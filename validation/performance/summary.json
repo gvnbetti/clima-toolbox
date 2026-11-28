@@ -1,0 +1,39 @@
+{
+ "thermal": {
+  "ts6": {
+   "ep_s": 1.397367865000092,
+   "app_s": 0.03553945050001493,
+   "ratio": 38.416155245081704,
+   "ratio_less_startup": 32.58734953502408,
+   "n": 144
+  },
+  "ts1": {
+   "ep_s": 0.5670133965000446,
+   "app_s": 0.03553945050001493,
+   "ratio": 16.503647594255384,
+   "ratio_less_startup": 10.153986515499408,
+   "n": 144
+  },
+  "app_option_ms": 79.34266149997711
+ },
+ "daylight": {
+  "rad_clear_s": 12.363647254000057,
+  "rad_clear_bin_s": 8.984280630999933,
+  "app_clear_s": 0.6616057875000405,
+  "ratio_clear": 18.687332377665,
+  "ratio_clear_bin": 13.57950731499516,
+  "rad_blinds_s": 37.34721781500025,
+  "app_job_s": 0.8235179948493997,
+  "ratio_blinds": 45.350821777525454,
+  "ratio_blinds_bin": 33.040101268188714
+ },
+ "run": {
+  "summary": "Run finished in 11 min 24 s: 50 daylight variants, 8,972 designs simulated (17,944 years), 201 DIN 4108-2 checks, 50 scenario runs, on 1 worker.",
+  "years": 18595,
+  "ep_h": 7.217793180465753,
+  "ep1_h": 2.92878169664398,
+  "rad_h": 2.0748454341666807,
+  "radb_h": 1.5116176636666598,
+  "app_min": 11.725602595011393
+ }
+}

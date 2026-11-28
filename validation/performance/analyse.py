@@ -1,0 +1,63 @@
+"""Run-time comparison: reads WORK/performance/*.json and writes results.md and summary.json."""
+import json, os, sys, statistics as st
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
+from paths import WORK
+W = os.path.join(WORK, 'performance'); J = lambda f: json.load(open(os.path.join(W, f)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+OVER = float(os.environ.get('EP_START', 0.21))   # start-up of the Python wrapper (interpreter, library), measured separately
+med = st.median
+def q(a, p): a = sorted(a); k = (len(a) - 1) * p; i = int(k); return a[i] + (a[min(i + 1, len(a) - 1)] - a[i]) * (k - i)
+def rng(a): return f"{med(a):.2f} ({q(a, .1):.2f} to {q(a, .9):.2f})"
+ta, te, da, dr, db = J('thermal_app.json'), J('thermal_ep.json'), J('daylight_app.json'), J('daylight_radiance.json'), J('daylight_radiance_binary.json')
+app = {r['id']: r for r in ta['rows']}
+L = ["# Run time: results", "", f"Machine: {ta['cpu']}, one core per process. Node {ta['node']}; {te['energyplus']}; {dr['radiance']}.",
+     "Medians, with the 10th to 90th percentile in brackets.", "", "## Thermal: one year of one room", "",
+     "| Reference setting | EnergyPlus (s) | EnergyPlus less start-up (s) | App (s) | Ratio | Ratio, less start-up |", "|---|---|---|---|---|---|"]
+S = {'thermal': {}, 'daylight': {}}
+for ts, name in ((6, '10-minute step (as validated)'), (1, '1-hour step (as the app)')):
+    rows = [r for r in te['rows'] if r['ts'] == ts and r['ok']]
+    e = [r['ep_s'] for r in rows]; a = [app[r['id']][r['mode']] / 1000 for r in rows]
+    rat = [x / y for x, y in zip(e, a)]; rat2 = [(x - OVER) / y for x, y in zip(e, a)]
+    L.append(f"| {name} | {rng(e)} | {med(e) - OVER:.2f} | {med(a):.3f} | {med(rat):.0f}× ({q(rat, .1):.0f} to {q(rat, .9):.0f}) | {med(rat2):.0f}× |")
+    S['thermal'][f'ts{ts}'] = {'ep_s': med(e), 'app_s': med(a), 'ratio': med(rat), 'ratio_less_startup': med(rat2), 'n': len(rows)}
+nC = len({r['id'] for r in te['rows']}); allA = [r['free'] / 1000 for r in ta['rows']] + [r['heat'] / 1000 for r in ta['rows']]
+L += ["", f"{nC} rooms drawn at random from the {len(ta['rows'])} rooms of the room-types study, each free-running and heated. "
+      f"App over all {len(ta['rows'])} rooms: {med(allA)*1000:.0f} ms per year ({q(allA, .1)*1000:.0f} to {q(allA, .9)*1000:.0f}); "
+      f"one design option as the app's search evaluates it (heated year and cooled year): {med([r['option'] for r in ta['rows']]):.0f} ms. "
+      f"Climate context, once per climate and use: {med(list(ta['context'].values())):.0f} ms. "
+      f"Writing the EnergyPlus model and schedule file: {med([r['write_s'] for r in te['rows']])*1000:.0f} ms, not counted above.", ""]
+S['thermal']['app_option_ms'] = med([r['option'] for r in ta['rows']])
+# daylight
+dc_r = {(x['room'], x['state']): x['s'] for x in dr['dc']}; sky_r = med([x['s'] for x in dr['sky']]); step_r = med([x['s'] for x in dr['step']])
+sky_b = med([x['s'] for x in db['sky']]); step_b = med([x['s'] for x in db['step']])
+dcC = med([v for (r_, s_), v in dc_r.items() if s_ == 'clear']); dcB = med(list(dc_r.values()))
+a_dc, a_il, a_job = (med([r[k] / 1000 for r in da['rows']]) for k in ('dc_ms', 'illum_ms', 'job_ms'))
+L += ["## Daylight: one room, one orientation, one climate", "",
+      "| Stage | Radiance, text matrices (as validated) (s) | Radiance, binary matrices (s) | App (s) |", "|---|---|---|---|",
+      f"| Daylight coefficients, clear glass | {dcC:.2f} | {dcC:.2f} | {a_dc:.2f} |",
+      f"| Sky matrix of the climate (once per climate) | {sky_r:.2f} | {sky_b:.2f} | in the next row |",
+      f"| Annual hourly illuminance at the sensors | {step_r:.2f} | {step_b:.2f} | {a_il:.2f} |",
+      f"| **Clear glass, sky matrix shared** | **{dcC + step_r:.1f}** | **{dcC + step_b:.1f}** | **{a_dc + a_il:.2f}** |",
+      f"| Clear glass and both blinds (three models) | {3 * (dcB + step_r):.1f} | {3 * (dcB + step_b):.1f} | {a_job:.2f} (whole job) |", ""]
+rC, rCb, rB, rBb = (dcC + step_r) / (a_dc + a_il), (dcC + step_b) / (a_dc + a_il), 3 * (dcB + step_r) / a_job, 3 * (dcB + step_b) / a_job
+L += [f"Ratio, clear glass: {rC:.0f}× (text matrices), {rCb:.0f}× (binary). With both blinds: {rB:.0f}× and {rBb:.0f}×. "
+      f"The app's daylight coefficients serve all eight orientations of a room; Radiance needs one set per orientation "
+      f"({dcC:.1f} s each). The app's whole job also reads every glass type and all metrics; it excludes the two thermal "
+      "runs of the reference room that give the blind hours (counted under thermal).", ""]
+S['daylight'] = {'rad_clear_s': dcC + step_r, 'rad_clear_bin_s': dcC + step_b, 'app_clear_s': a_dc + a_il, 'ratio_clear': rC, 'ratio_clear_bin': rCb,
+                 'rad_blinds_s': 3 * (dcB + step_r), 'app_job_s': a_job, 'ratio_blinds': rB, 'ratio_blinds_bin': rBb}
+# a complete app run
+try:
+    ar = J('app_run.json'); s = ar['summary']; import re
+    n = lambda pat: int(re.search(pat, s).group(1).replace(',', '')) if re.search(pat, s) else 0
+    dl, des, din, sc = n(r'([\d,]+) daylight variants'), n(r'([\d,]+) designs simulated'), n(r'([\d,]+) DIN'), n(r'([\d,]+) scenario')
+    nAz = len(ar['inputs']['facades']) or 1; years = 2 * des + din + sc + 2 * dl * nAz   # two blind-hour runs per variant and orientation
+    ep = years * S['thermal']['ts6']['ep_s']; ep1 = years * S['thermal']['ts1']['ep_s']; rad = dl * nAz * S['daylight']['rad_blinds_s']; radb = dl * nAz * 3 * (dcB + step_b)
+    L += ["## A complete run of the app", "", f"The page's default inputs: Mannheim, office, room types {' and '.join(ar['inputs']['types'])}, {nAz} orientations (8 facades). The page reports: {s}", "",
+          f"Thermal years in that run, including the blind-hour runs of the daylight variants: {years:,}. "
+          f"At the measured single-core times, EnergyPlus would need {ep/3600:.1f} h at the 10-minute step ({ep1/3600:.1f} h at 1 hour) "
+          f"and Radiance {rad/3600:.1f} h ({radb/3600:.1f} h with binary matrices), against {ar['wall_s']/60:.1f} min for the app in the browser, page included.", ""]
+    S['run'] = {'summary': s, 'years': years, 'ep_h': ep / 3600, 'ep1_h': ep1 / 3600, 'rad_h': rad / 3600, 'radb_h': radb / 3600, 'app_min': ar['wall_s'] / 60}
+except FileNotFoundError: pass
+open(os.path.join(HERE, 'results.md'), 'w').write("\n".join(L) + "\n"); json.dump(S, open(os.path.join(HERE, 'summary.json'), 'w'), indent=1)
+print("\n".join(L))
