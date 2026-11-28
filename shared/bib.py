@@ -1,5 +1,6 @@
 # APA 7 entries, keyed; used to write docs/references.md and each page's reference list
 B = {
+"phi_wincomfort": "Passive House Institute. (n.d.). *Comfort criteria for windows in PHPP 10* [Factsheet]. Passipedia. https://passipedia.org/_media/picopen/32_factsheet_window_comfort_phpp_10.pdf",
 "levine2007": "Levine, M., Ürge-Vorsatz, D., Blok, K., Geng, L., Harvey, D., Lang, S., Levermore, G., Mongameli Mehlwana, A., Mirasgedis, S., Novikova, A., Rilling, J., & Yoshino, H. (2007). Residential and commercial buildings. In B. Metz, O. R. Davidson, P. R. Bosch, R. Dave, & L. A. Meyer (Eds.), *Climate change 2007: Mitigation. Contribution of Working Group III to the Fourth Assessment Report of the Intergovernmental Panel on Climate Change* (pp. 387–446). Cambridge University Press.",
 "jiang_iea": "Jiang, Y. (n.d.). *Temperature and humidity independent control (THIC) of air-conditioning system* [Presentation]. International Energy Agency. https://www.iea.org/files/imports/events/113/16.YiJiang.pdf",
 "cibse_tm65": "CIBSE. (2021). *TM65: Embodied carbon in building services: A calculation methodology*. Chartered Institution of Building Services Engineers.",

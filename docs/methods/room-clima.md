@@ -43,6 +43,7 @@ transfer through the building elements, ventilation and heating or cooling syste
 | Ventilation through windows | Hourly airflow calculated using the EN 16798-7 single-sided ventilation method, based on effective opening area, sash height and indoor-outdoor temperature difference. Wind is not credited because site-specific wind conditions are unknown at concept stage. The method is therefore deliberately conservative. The openable area is a standard sash of 0.6 × 1.5 m for a facade 2.7 m wide, scaled by the facade width (1.35 m² for a 4.05 m room), or the window itself where it is smaller; the opening height is 1.5 m, or the window height where lower. The same sash serves tilt windows (17% of it free at 10°) and fully opened windows, by day and at night. It does not grow with the window, since a large glazed facade is subdivided and only part of it opens. | EN 16798-7 (CEN, 2017) |
 | Window ventilation control | Day ventilation opens when room air temperature exceeds 23 °C, outdoor temperature is at least 1 K lower and at least 12 °C. Night ventilation operates after a warm day, when operative temperature exceeded 24 °C during the last occupied period and the room is at least 2 K warmer than outside. Airflow is reduced to prevent the room from falling below the heating setpoint plus 2 K. In the cooled run windows and cooling take turns: a window opens only when the room dew point, with the air it lets in and the moisture gains, stays below the chilled-ceiling water temperature minus 1 K (15 °C); when the room still needs cooling the window is shut and the room is cooled. | App control rules; register: cool.class |
 | Workplace ventilation checks | Office configurations are additionally checked against ASR A3.6, including single-sided room depth, opening area per person and purge ventilation openings. | ASR A3.6 (Ausschuss für Arbeitsstätten, 2012) |
+| Cold window in winter | At the winter design temperature, the coldest 0.4% of hours of the weather file, the inner surface of the window is estimated as the heating setpoint minus U × 0.13 m²K/W × (setpoint − outdoor temperature). When it is more than 4.2 K below the setpoint, occupants near the window may feel the cold surface and a downdraught. The result notes this on the room card, the glazing switch and the facade tab; the score is not changed. The rule is the Passive House comfort criterion in its original, cautious form; PHPP 10 refines it by window size. | Passive House Institute (n.d.); ISO 7730 (ISO, 2005); register: comfort.coldWin |
 | Blinds | Two controls, chosen in the inputs. Comfort-driven (the default): exterior and interior blinds are lowered when the operative temperature of the room in the previous hour is above 26 °C, or above the upper edge of the comfort band where that is lower, and solar radiation on the window exceeds 100 W/m², on every orientation. Operative temperature is used because the adaptive limits are stated in it. DIN 4108-2: blinds are lowered when solar radiation on the window exceeds the threshold of clause 8.4.2 j, once the room air is above 23 °C. The DIN 4108-2 check always uses the standard's thresholds. Solar reduction factors (F_C) follow Table 7. The same operating hours are used in the daylight calculation. | DIN 4108-2, Table 7 (DIN, 2013); EN 16798-1 (CEN, 2019); ASHRAE 55 (ASHRAE, 2020b) |
 | Ceiling fans and chilled ceilings | Fans operate during occupied hours above 25 °C operative temperature, increasing the upper comfort limit by 1.8 K, based on the EN 16798-1 air-speed allowance at 0.9 m/s. Chilled ceilings are sized using product performance data (EN 14240 rating), up to 75 W/m² of floor area at a 10 K temperature difference, with 16 °C water and a 1 K dew-point margin. | EN 16798-1 (CEN, 2019); EN 14240 (CEN, 2004); product data |
 
@@ -203,7 +204,7 @@ These comparisons assess the implementation of the models and their agreement wi
 do not replace validation against measured performance in occupied buildings.
 
 ## References
-<!-- refs: iso52016 ashrae140 crawley2001 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea -->
+<!-- refs: iso52016 ashrae140 crawley2001 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
@@ -233,6 +234,8 @@ DIN. (2013). *DIN 4108-2:2013-02 Wärmeschutz und Energie-Einsparung in Gebäude
 
 DIN. (2021). *E DIN EN 16798-1/NA:2021-06 Nationaler Anhang: Nationale Ergänzungen und Hinweise zur Anwendung: Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1* [Draft standard, withdrawn]. Beuth.
 
+ISO. (2005). *ISO 7730:2005 Ergonomics of the thermal environment: Analytical determination and interpretation of thermal comfort using calculation of the PMV and PPD indices and local thermal comfort criteria*. International Organization for Standardization.
+
 ISO. (2017). *ISO 52016-1:2017 Energy performance of buildings: Energy needs for heating and cooling, internal temperatures and sensible and latent heat loads: Part 1: Calculation procedures*. International Organization for Standardization.
 
 Jiang, Y. (n.d.). *Temperature and humidity independent control (THIC) of air-conditioning system* [Presentation]. International Energy Agency. https://www.iea.org/files/imports/events/113/16.YiJiang.pdf
@@ -246,6 +249,8 @@ Meeus, J. (1998). *Astronomical algorithms* (2nd ed.). Willmann-Bell.
 Nabil, A., & Mardaljevic, J. (2005). Useful daylight illuminance: A new paradigm for assessing daylight in buildings. *Lighting Research & Technology, 37*(1), 41–57. https://doi.org/10.1191/1365782805li128oa
 
 NOAA Global Monitoring Laboratory. (n.d.). *NOAA solar calculator*. https://gml.noaa.gov/grad/solcalc/
+
+Passive House Institute. (n.d.). *Comfort criteria for windows in PHPP 10* [Factsheet]. Passipedia. https://passipedia.org/_media/picopen/32_factsheet_window_comfort_phpp_10.pdf
 
 Perez, R., Ineichen, P., Seals, R., Michalsky, J., & Stewart, R. (1990). Modeling daylight availability and irradiance components from direct and global irradiance. *Solar Energy, 44*(5), 271–289. https://doi.org/10.1016/0038-092X(90)90055-H
 
