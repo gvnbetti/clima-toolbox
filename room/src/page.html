@@ -1700,6 +1700,7 @@ ${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" 
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
+    ["0.13.1", "28 Nov 2026", "When no cooling is needed, the facade tab shows the time above the comfort band and the peak cooling demand to remove those hours, instead of the peak alone."],
     ["0.13.0", "28 Nov 2026", "Cooling by capacity class: no cooling, up to 30, up to 50, up to 100 or above 100 W/m² of floor, with the actual peak shown. Windows and cooling take turns: a window opens only when the air it lets in keeps the room dew point below the chilled-ceiling water temperature minus 1 K, and the room is cooled with the windows shut. Moisture removal, efficiency (COP 6, 5, 4, 3) and embodied carbon of the equipment follow the class. In Suggest optimum a cooling limit can be fixed. Strategies to test lists the options left out by name."],
     ["0.12.0", "28 Nov 2026", "Results in tabs: an Overview, one tab per room and facade, and Method and evidence. The inputs fold away after a run (Show inputs). One priority row at the top, Balanced, Daylight first, Comfort first or Energy first, sets the recommended design everywhere. The facade switches work in two ways: Manual changes, the default, changes one thing at a time; Suggest optimum fixes the choice you click and moves the other switches to the best design for that room alone, building-wide measures included, from the designs tested and a short search around your choices. Keep this design puts a design on the room's card in the Overview."],
     ["0.11.0", "28 Nov 2026", "Save results and Load results under Run. The file (a zip holding results.json) keeps the inputs of the run, the weather file and every result, so a loaded run shows at once, without simulating again. A file from another release is shown as saved, with a note to run again. The Claude review and chat are not saved."],
@@ -2485,7 +2486,7 @@ ${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" 
         + row("Energy", fmt(show.m.E), UE, d && `${d.dE > 0 ? "+" : "−"}${fmt(Math.abs(d.dE))} ${UE}`, d && d.dE < 0, d && Math.abs(d.dE) < 0.1)
         + (() => { const K = carbonOf(show), dK = wi ? K.tot - carbonOf(rec).tot : 0; return row("Carbon, " + Register.val("carbon.years") + " years", fmt(Math.round(K.tot)), "kg CO₂e/m²", d && `${dK > 0 ? "+" : "−"}${fmt(Math.round(Math.abs(dK)))} kg`, d && dK < 0, d && Math.abs(dK) < 5); })()
         + (() => { const xc = coolVerdict(show, sc, a), xr = wi ? coolVerdict(rec, sc, a) : null, chg = xr && xr.v !== xc.v && xc.v !== "wait" && xr.v !== "wait";
-          return `<div class="fr"><span>Cooling</span><b><span class="cvd ${xc.v}">${VSHORT[xc.v]}</span> <small>peak ${fmt(xc.peak)} W/m²</small></b>${d ? `<span style="color:${!chg ? "var(--mute)" : RANKV[xc.v] < RANKV[xr.v] ? "var(--cool)" : "var(--warm)"}">${chg ? "was: " + VSHORT[xr.v].toLowerCase() : "no change"}</span>` : ""}</div>`; })();
+          return `<div class="fr"><span>Cooling</span><b><span class="cvd ${xc.v}">${VSHORT[xc.v]}</span> <small>${xc.v === "none" ? noCoolTxt(xc) : "peak " + fmt(xc.peak) + " W/m²"}</small></b>${d ? `<span style="color:${!chg ? "var(--mute)" : RANKV[xc.v] < RANKV[xr.v] ? "var(--cool)" : "var(--warm)"}">${chg ? "was: " + VSHORT[xr.v].toLowerCase() : "no change"}</span>` : ""}</div>`; })();
       const c = show.r.cool; h += `<p class="small">${st.mode === "cool" ? `Delivered energy: heating ${fmt(c.qh / st.copH)}, cooling ${fmt(S.coolParts(c).es)}, removing moisture ${fmt(S.coolParts(c).el)} (COP ${S.coolParts(c).cop} for its cooling class)${c.fanE ? `, ceiling fans ${fmt(c.fanE)} (${fmt(c.fanH)} h at ${fmt(st.fanWRun)} W/m²)` : ""}${c.lightE ? `, lighting ${fmt(c.lightE)}` : ""} ${UE}.` : `Heating need ${fmt(show.r.heat.qh)} ${UE}, delivered ${fmt(show.m.E)} ${UE}.`}${show.short ? ` <span class="bad">Above the comfort limit of ${fmt(limitNow())} K·h/a.</span>` : ""}</p>`;
     }
     // building-wide changes: the other facades with the same change
@@ -2632,6 +2633,11 @@ ${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" 
     const rad = x.v === "c30" || x.v === "c50", dry = rad && x.qlc >= 0.05 ? ` In humid hours the fresh air must be dried (${fmt(x.qlc)} ${UE}), so that the cooled surfaces stay above the dew point.` : "";
     const hi = x.ceil75 ? ` A chilled ceiling with a higher rating (up to about ${CEIL_MAX} W/m² of floor at 10 K) could still cover this peak with dew-point control.` : "";
     return `${f} ${pk}: cooling ${L ? "up to " + L : "above 100"} W/m² of floor is needed, ${kind}.${dry}${hi} Windows and cooling take turns: a window opens only when the air it lets in keeps the room dew point below ${S.DP50} °C, and cooling runs with the windows shut.`;
+  }
+  // 0.13.1: no cooling needed, but some hours remain above the band: say how many, and the peak demand to remove them
+  function noCoolTxt(x) {
+    const why = x.useDin ? `DIN 4108-2: ${fmt(Math.round(x.dkh))} of ${fmt(dinLim())} K·h/a; ${pct(x.share)} of occupied hours above the band` : `${pct(x.share)} of occupied hours above the band (${fmt(st.maxOut)}% allowed)`;
+    return x.peak > 0 && x.share > 0 ? `${why}. To remove those hours: peak cooling demand ${fmt(x.peak)} W/m²` : why;
   }
   const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   function coolHtml(sc, B) {
