@@ -19,5 +19,5 @@ with sync_playwright() as p:
     pg.wait_for_timeout(5000); n = pg.locator('#rtabs button').count()
     for k in range(2, n):
         pg.click(f'#rtabs button:nth-child({k})'); pg.wait_for_timeout(1500)
-        t = pg.inner_text('body'); j = t.find('Cooling\n'); print('TAB', k, '|', pg.inner_text(f'#rtabs button:nth-child({k})'), '|', ' '.join(t[j:j+260].split()) if j >= 0 else '-')
+        t = pg.inner_text('body'); j = t.find('Cooling\n'); print('TAB', k, '|', pg.inner_text(f'#rtabs button:nth-child({k})'), '|', ' '.join(t[j:j+330].split()) if j >= 0 else '-')
     print('ERRORS', errs); b.close()
