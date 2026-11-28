@@ -90,7 +90,8 @@ provides a useful way to compare additional embodied carbon against operational 
 
 ## How carbon influences the recommendation
 Carbon is not a performance target and does not contribute to the design score. It is used to distinguish between
-designs with otherwise equivalent performance.
+designs with otherwise equivalent performance. With the priority Lowest overall carbon it decides instead: among the designs that meet every target, the one with
+the least whole-life carbon is recommended.
 
 Within the same tier, when scores are within 0.01 of each other, the design with lower whole-life carbon is preferred.
 

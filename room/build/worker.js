@@ -2127,7 +2127,10 @@ const ENGINE = { solOnWindows: false, skySplit: true };
     const fk = row.dz.fans && o.fanOk ? "_fan" : "";
     // v16 phase 3.2: with o.rk (ranking options from the page) also the share of hours above the band and the DIN estimate
     const rk = o.rk, hx = row.heat[o.key + fk], H = rk && rk.model !== "din" && Array.isArray(hx) ? 100 * hx[3] / rk.nOcc : null, din = rk && rk.dinLim != null ? row.heat["din_" + rk.region] : null;
-    return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? row.heat.qh / o.copH + (row.heat.fanE || 0) : row.cool.qh / o.copH + S.coolParts(row.cool).e + (row.cool.fanE || 0)) + (row.heat.lightE || 0) };
+    // 0.15.0: cooling energy only where the room needs cooling (same rule as the page: DIN 4108-2, or the share above the band)
+    const needC = !rk || rk.coolOut == null ? true : rk.dinLim != null ? !(din != null && din <= rk.dinLim)
+      : rk.model === "din" ? !(row.heat["dinh_" + rk.region] != null && 100 * row.heat["dinh_" + rk.region] / rk.nOcc <= rk.coolOut) : !(H == null || H <= rk.coolOut);
+    return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? row.heat.qh / o.copH + (row.heat.fanE || 0) : row.cool.qh / o.copH + (needC ? S.coolParts(row.cool).e : 0) + (row.cool.fanE || 0)) + (row.heat.lightE || 0) };
   }
   function evaluator(ctx, o) {
     const seen = new Map(), arch = [];
