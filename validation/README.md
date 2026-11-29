@@ -9,6 +9,7 @@ results; the scripts that produce them; and the result files they write. Every s
 | Hourly room model (EN ISO 52016-1 with four changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 4.8 %, cooling 12.7 % from the reference median | `thermal/` |
 | Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 held-out climates | hourly RMSE 0.69 K and 0.75 K, bias about −0.5 K; same ranking (0.98), same best design in 68 of 72 and 95 of 96 groups; regret at most 71 K·h, 7 % of the spread of the designs | `thermal/` |
 | Daylight with and without blinds | Room Clima | Radiance (Ward, 1994), 6 rooms × 6 climates | useful daylight within 2.9 points in all 108 cases; mean +1.0 (no blind), +0.3 (interior), −0.9 (exterior) | `daylight/` |
+| Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 36 ms against 1.40 s (38×; 17× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.66 s against 12.4 s (19×); a default run, 18,595 room-years and 200 daylight variants, 11.4 min against about 9 h | `performance/` |
 | Climate reading: sun, surfaces, psychrometrics, UTCI, adaptive comfort | Macro Clima | pvlib (Holmgren et al., 2018), psychrolib (Meyer & Thevenard, 2019), pythermalcomfort (Tartarini & Schiavon, 2020) | sun within 0.02°; surfaces within 0.2 %; psychrometrics and UTCI identical | `climate-reading/` |
 | Future climate | Macro, Micro, Room Clima | IPCC AR6 Atlas data (Iturbide et al., 2021); official regions (Iturbide et al., 2020); pyepwmorph (McCarty, n.d.) after Belcher et al. (2005) | table within 0.05 K on average; region 99.99 %; morphing equal on the annual mean, dew point within 0.01 K | `future-climate/` |
 | Urban heat island | Macro, Micro, Room Clima | Theeuwes et al. (2017), independent implementation | identical within 0.0001 K; the three apps share one implementation | `urban-heat-island/` |
@@ -32,6 +33,8 @@ were rerun on that code on 21 November 2026; the future-climate code itself did 
 - Not yet checked independently: the Givoni-Milne strategy zones of Macro Clima, and the German national annex comfort
   band (DIN EN 16798-1/NA), for which no open reference exists.
 - Daylight blinds are modelled as a diffusing layer; the angle dependence of venetian slats is not modelled.
+- Window airflow follows EN 16798-7 in every climate, one current standard throughout, with wind left out on purpose;
+  it is an assumption of the method and is not compared with another airflow model.
 
 Verification checks that the code computes the model it claims to. Validation compares the model with another
 established model. Neither compares the tools with measured buildings or outdoor spaces; that is beyond the scope of
@@ -57,7 +60,7 @@ build Room Clima first (`python3 room/build.py`).
 All results were produced on 20 November 2026 and, for the studies affected by the shared core, again on 21 November
 2026, with the code at the commit that adds them. The thermal studies were rerun later on 21 November 2026 with
 EnergyPlus 25.2, the standard as written without the sky treatment of EnergyPlus, each change tested on its own, and
-the held-out climates added. Earlier runs, on earlier versions, are kept in `history/` folders where they were
+the held-out climates added. The run-time study (`performance/`) was run on 28 November 2026 on release 0.13.2. Earlier runs, on earlier versions, are kept in `history/` folders where they were
 published.
 
 ## References
