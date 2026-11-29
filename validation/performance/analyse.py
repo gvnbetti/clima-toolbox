@@ -46,6 +46,23 @@ L += [f"Ratio, clear glass: {rC:.0f}× (text matrices), {rCb:.0f}× (binary). Wi
       "runs of the reference room that give the blind hours (counted under thermal).", ""]
 S['daylight'] = {'rad_clear_s': dcC + step_r, 'rad_clear_bin_s': dcC + step_b, 'app_clear_s': a_dc + a_il, 'ratio_clear': rC, 'ratio_clear_bin': rCb,
                  'rad_blinds_s': 3 * (dcB + step_r), 'app_job_s': a_job, 'ratio_blinds': rB, 'ratio_blinds_bin': rBb}
+# Radiance at the app's sky resolution, timed in one session with the app
+try:
+    m1, aS = J('daylight_radiance_mf1.json'), J('daylight_app_mf1session.json')
+    M = lambda k: med([x['s'] for x in m1[k]])
+    app1 = med([r['dc_ms'] / 1000 for r in aS['rows']]) + med([r['illum_ms'] / 1000 for r in aS['rows']])
+    r4t, r4b = M('dc4') + M('step4_txt'), M('dc4') + M('step4_bin'); r1t, r1b = M('dc') + M('step_txt'), M('dc') + M('step_bin')
+    q = [x['ratio'] for x in m1['mean_E_ratio']]
+    L += ["## Daylight at the app's sky resolution", "",
+          "Radiance with the Tregenza sky (MF:1, 145 patches and the ground), the resolution of the app's daylight coefficients, against MF:4 as validated; one session, clear glass, medians.", "",
+          "| | Coefficients (s) | Annual illuminance, text / binary (s) | Clear glass, text / binary (s) | App faster by |", "|---|---|---|---|---|",
+          f"| Radiance MF:4 (S35, W50) | {M('dc4'):.2f} | {M('step4_txt'):.2f} / {M('step4_bin'):.2f} | {r4t:.1f} / {r4b:.1f} | {r4t/app1:.0f}× / {r4b/app1:.0f}× |",
+          f"| Radiance MF:1 (six rooms) | {M('dc'):.2f} | {M('step_txt'):.2f} / {M('step_bin'):.2f} | {r1t:.1f} / {r1b:.1f} | {r1t/app1:.0f}× / {r1b/app1:.0f}× |",
+          f"| App | {med([r['dc_ms'] / 1000 for r in aS['rows']]):.2f} | {med([r['illum_ms'] / 1000 for r in aS['rows']]):.2f} | {app1:.2f} | |", "",
+          f"Mean illuminance with MF:1 against MF:4: {min(q):.3f} to {max(q):.3f} of the MF:4 value over 6 rooms and 6 climates.", ""]
+    S['daylight_mf1'] = {'app_s': app1, 'rad_mf4_txt_s': r4t, 'rad_mf4_bin_s': r4b, 'rad_mf1_txt_s': r1t, 'rad_mf1_bin_s': r1b,
+                         'ratio_mf4_txt': r4t / app1, 'ratio_mf4_bin': r4b / app1, 'ratio_mf1_txt': r1t / app1, 'ratio_mf1_bin': r1b / app1, 'E_ratio_range': [min(q), max(q)], 'cpu': aS['cpu']}
+except FileNotFoundError: pass
 # a complete app run
 try:
     ar = J('app_run.json'); s = ar['summary']; import re

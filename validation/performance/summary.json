@@ -27,6 +27,22 @@
   "ratio_blinds": 45.350821777525454,
   "ratio_blinds_bin": 33.040101268188714
  },
+ "daylight_mf1": {
+  "app_s": 1.0137541335001587,
+  "rad_mf4_txt_s": 17.87035685950059,
+  "rad_mf4_bin_s": 12.728573926000081,
+  "rad_mf1_txt_s": 7.308757226499438,
+  "rad_mf1_bin_s": 6.595955374999903,
+  "ratio_mf4_txt": 17.627900364558947,
+  "ratio_mf4_bin": 12.555878694227872,
+  "ratio_mf1_txt": 7.209595487679748,
+  "ratio_mf1_bin": 6.506464592382222,
+  "E_ratio_range": [
+   0.9825201666584604,
+   1.023550451035734
+  ],
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+ },
  "run": {
   "summary": "Run finished in 11 min 24 s: 50 daylight variants, 8,972 designs simulated (17,944 years), 201 DIN 4108-2 checks, 50 scenario runs, on 1 worker.",
   "years": 18595,

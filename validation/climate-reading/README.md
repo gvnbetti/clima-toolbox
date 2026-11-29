@@ -5,7 +5,7 @@
 - sun on walls and roofs;
 - psychrometrics;
 - UTCI;
-- the EN 16798-1 adaptive comfort band (CEN, 2019).
+- the adaptive comfort bands of EN 16798-1 (CEN, 2019) and ASHRAE 55 (ASHRAE, 2020b).
 
 Each is checked against an open reference implementation on the 13 reference weather files of `weather/`.
 Future climate and urban heat island have their own folders.
@@ -16,7 +16,8 @@ Future climate and urban heat island have their own folders.
 - **Sun on walls and roofs:** annual totals within 0.2 % of pvlib's Perez model (Perez et al., 1990); hourly RMS up to 1.6 W/m².
 - **Psychrometrics:** identical to psychrolib (Meyer & Thevenard, 2019; wet bulb within 0.0005 K).
 - **UTCI:** identical to pythermalcomfort (Tartarini & Schiavon, 2020; within 2e-11 K).
-- **Adaptive band:** identical to pythermalcomfort for the same running mean.
+- **Adaptive bands:** identical to pythermalcomfort for the same running mean, EN 16798-1 category II and ASHRAE 55
+  80 % acceptability (within 1e-6 K).
 
 | Part | Reference | Base cases |
 |---|---|---|
@@ -24,7 +25,8 @@ Future climate and urban heat island have their own folders.
 | Sun on surfaces | pvlib Perez 1990, the app's sun, albedo 0.2 | 4 walls and the roof × 13 files |
 | Psychrometrics | psychrolib (SI) | 2,000 random states, −30 to 45 °C, 800 to 1,050 hPa |
 | UTCI | pythermalcomfort 4.8.1 | 2,000 random conditions inside the polynomial's range |
-| Adaptive comfort | pythermalcomfort `adaptive_en` and an independent exponential running mean | 13 files, every day |
+| Adaptive comfort, EN 16798-1 | pythermalcomfort `adaptive_en` and an independent exponential running mean | 13 files, every day |
+| Adaptive comfort, ASHRAE 55 | pythermalcomfort `adaptive_ashrae` and an independent 7-day prevailing mean | 13 files, every day with a prevailing mean of 10 to 33.5 °C |
 
 **Method choices made visible by the checks.**
 - **Running mean outdoor temperature.** The app uses the exponential running mean of EN 16798-1, run twice over the
@@ -43,8 +45,12 @@ cd climate-reading && node dump.js && python3 verify.py      # pip install pvlib
 sky exchange, degree days, comfort bands, extremes, sky classes, driving rain, wind roses, the EPW reader, the
 interface) and a comparison of methods with CBE Clima (Betti et al., 2024). Its scripts are not in this repository.
 
+**Run.** 29 November 2026, release 0.15.0.
+
 ## References
-<!-- refs: cen16798_1 reda2004 holmgren2018 perez1990 meyer2019 tartarini2020 betti2023 -->
+<!-- refs: ashrae55 cen16798_1 reda2004 holmgren2018 perez1990 meyer2019 tartarini2020 betti2023 -->
+
+ASHRAE. (2020b). *ANSI/ASHRAE Standard 55-2020: Thermal environmental conditions for human occupancy*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
 Betti, G., Tartarini, F., Nguyen, C., & Schiavon, S. (2024). CBE Clima Tool: A free and open-source web application for climate analysis tailored to sustainable building design. *Building Simulation, 17*(3), 493–508. https://doi.org/10.1007/s12273-023-1090-5
 

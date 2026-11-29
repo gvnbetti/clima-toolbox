@@ -53,11 +53,15 @@ independent source:
   - **Sky infrared:** the apps raise it by 10.4 W/m² on average, pyepwmorph by 12.8 W/m² with Clark-Allen sky
     emissivity (Clark & Allen, 1978). Clark-Allen also counts the higher dew point, so the apps' (T'/T)⁴ is about a fifth lower.
 
-## Open points for decision
-- Replace the apps' table with the output of `atlas.py`, so the data path from the Atlas to the apps is fully
-  traceable. Results would change by 0.05 K on average.
-- Spread the monthly shift so that each month keeps its mean, or keep it constant per month as pyepwmorph does.
-- Scale sky infrared with Clark-Allen emissivity (temperature and dew point), as EnergyPlus and pyepwmorph do.
+## Decisions of 27 November 2026, not yet in the code
+- **Table.** The apps' table is to be replaced with the output of `atlas.py`, so the data path from the Atlas to the
+  apps is fully traceable. Results will change by 0.05 K on average.
+- **Monthly means.** No correction. The offset of up to 0.18 K in a month's mean comes from blending the change
+  linearly between mid-month values; it is stated, not changed.
+- **Sky infrared.** Under future warming, sky emissivity is to rise with the moister air (Clark-Allen, as EnergyPlus
+  and pyepwmorph); under the heat island, sky infrared stays as recorded.
+
+Until these are in the code, the results above describe the apps as they are. This check will be rerun when they are.
 
 ## Limits
 - Morphing keeps the file's weather sequence, so future heatwaves are underestimated. The apps say so.
@@ -71,6 +75,9 @@ cd future-climate && python3 atlas.py && python3 check_table.py && python3 check
 node morph_dump.js && python3 check_morph.py       # pip install pyepwmorph shapely
 ```
 Atlas commit ed29da33 (IPCC-WG1/Atlas, CC BY 4.0; Iturbide et al., 2021, 2022); pyepwmorph 3.6.1; shapely 2.2.
+
+**Run.** 21 November 2026. The code it checks (`futureDelta`, `morphWeather`, the table in `macro/future.js`) has not
+changed since, so the results stand for release 0.15.0.
 
 ## References
 <!-- refs: iturbide2021 iturbide2020 belcher2005 mccarty eyring2016 gutierrez2021 clark1978 iturbide2022 -->

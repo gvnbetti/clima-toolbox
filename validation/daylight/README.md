@@ -4,14 +4,15 @@
 illuminance (UDI; Nabil & Mardaljevic, 2005) over the floor and the occupied hours, without blinds and with blinds lowered as the app lowers them.
 The reference is Radiance (Ward, 1994).
 
-**Result in short.** Over 6 rooms and 6 climates (108 comparisons), the app's useful daylight is within 2.9 points of
+**Result in short.** Over 6 rooms and 6 climates (108 comparisons), the app's useful daylight is within 3.1 points of
 Radiance in every case:
 - without blinds, +1.0 points on average;
-- with interior blinds, +0.3 points;
+- with interior blinds, −0.5 points;
 - with exterior blinds, −0.9 points.
 
-What a blind costs in useful daylight matches too: interior −8.5 points in the app against −7.8 in Radiance, exterior
-−21.2 against −19.4.
+What a blind costs in useful daylight matches too: interior −23.2 points in the app against −21.8 in Radiance, exterior
+−38.0 against −36.1. Under the comfort-driven blind control of release 0.10.0 and later, blinds are down in 9 to 83 %
+of office hours (about half on average), against 1 to 66 % under the DIN 4108-2 thresholds before.
 
 Since 21 November 2026 the app takes its sun position from the calculation core shared with Macro and Micro Clima (NOAA
 solar calculator) instead of its replica of gendaymtx's; Radiance keeps its own. The results above are from that code.
@@ -40,8 +41,11 @@ solar calculator) instead of its replica of gendaymtx's; Radiance keeps its own.
   interreflections. The angle dependence of real slats is not modelled: a venetian blind that sends light to the
   ceiling is represented by its average.
 - **Hours with blinds down:** from a heated thermal run of a reference room with the same window, orientation and
-  blind type (register `dl.blindRef`). The rule is that of DIN 4108-2 (DIN, 2013): blinds down above 200 W/m² of sun on the
-  window, 150 W/m² facing north (offices); in design runs they stay up below 23 °C room air.
+  blind type (register `dl.blindRef`), under the app's blind control. Since release 0.10.0 the default is
+  comfort-driven: blinds down when the operative temperature of the previous hour is above 26 °C, or above the upper
+  edge of the comfort band where that is lower, and the sun on the window is above 100 W/m², on every orientation.
+  The rule of DIN 4108-2 (DIN, 2013; 200 W/m² of sun on the window, 150 W/m² facing north, room air above 23 °C)
+  remains an option. The results below use the default.
 
 ## Base cases
 
@@ -79,11 +83,15 @@ Per room, climate and blind state: `results.md`. Summary:
 
 | Blind | App minus Radiance, mean | Range | Mean absolute |
 |---|---|---|---|
-| none | +1.0 points | +0.2 to +2.1 | 1.0 |
-| interior | +0.3 points | −1.7 to +2.1 | 0.7 |
-| exterior | −0.9 points | −2.9 to +0.4 | 0.9 |
+| none | +1.0 points | +0.1 to +2.3 | 1.0 |
+| interior | −0.5 points | −3.0 to +1.4 | 1.0 |
+| exterior | −0.9 points | −3.1 to +0.7 | 1.0 |
 
-**History.** The run of 19 November 2026 (`history/`) used the earlier model of the app, which scaled the light of a
+The reference itself varies a little from run to run, since Radiance samples the ambient light at random: two runs
+of the unshaded rooms differ by 0.1 points of useful daylight on average, 0.3 at most.
+
+**History.** The run of 21 November 2026 (`history/results_21nov.md`), with blinds by the DIN 4108-2 thresholds, gave
++1.0, +0.3 and −0.9 points (within 2.9 points in every case). The run of 19 November 2026 (`history/`) used the earlier model of the app, which scaled the light of a
 window with its blind down by the blind's transmittance. Against a fully diffusing Radiance blind it read 7.7 points
 too low with blinds, and overstated what a blind costs in daylight, which biased recommendations against blinds. The
 two-part model above replaced it on 20 November 2026.
@@ -95,6 +103,13 @@ two-part model above replaced it on 20 November 2026.
   above.
 - Two-phase Radiance spreads the sun over sky patches, while the app traces it exactly, so sun patches differ
   slightly. Both are within the tolerances above.
+- The app is above Radiance in all 36 unshaded cases (+0.1 to +2.3 points) and has the smaller share above 3,000 lx
+  in 85 of 108 cases. This points at the sun patch. Two-phase Radiance spreads the sun over sky patches, so the
+  reference is weakest exactly there; a reference that traces the sun separately (five-phase) would settle it.
+- One room type: a cellular office of one size and wall depth, at office hours. Corner rooms, dwellings, other room
+  sizes and residential hours are not compared.
+- Only useful daylight is compared. The EN 17037 levels, sDA and ASE that the app also reports, and the electric
+  lighting it estimates from hourly illuminance, are not; nor is illuminance sensor by sensor.
 - No measured rooms.
 
 ## How to rerun
@@ -104,6 +119,8 @@ cd daylight && node dump.js && python3 run.py && python3 analyse.py
 ```
 `run.py` needs the Radiance programs, for example from `pip install pyradiance` (rfluxmtx, gendaymtx, dctimestep, rmtxop, epw2wea); `RADIANCE_BIN` points to
 them. About 40 minutes on two cores.
+
+**Run.** 29 November 2026, release 0.15.0.
 
 ## References
 <!-- refs: nabil2005 ward1994 bourgeois2008 tregenza1987 perez1993 perez1990 larson1998 din4108 pyradiance -->
