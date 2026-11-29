@@ -6,7 +6,7 @@ body.rc-running #runp { display: block !important }
 #results > * { order: 50 }
 #results > #modband { order: 1 } #results > #v4prio { order: 2 } #results > #finedet { order: 3 } #results > #ttabs { order: 4 }
 #results > #v4glance { order: 5 } #results > #facbox { order: 6 } #results > #cooldet { order: 7 } #results > #v4dec { order: 8 }
-#results > #verddet { order: 10 } #results > #notedet { order: 11 } #results > #aibox { order: 12 } #results > #runp { order: 13 }
+#results > #verddet { order: 10 } #results > #notedet { order: 11 } #results > #runp { order: 13 }
 #results > .evh { order: 20 } #results > #evpc { order: 21 } #results > .ev { order: 22 }
 #results > #loadnote { order: -3 } #results > #rtabs { order: -2 } #results > #ovcards { order: 2 } #results > #ovrech { order: 4 } main > #ptop { order: 0 }
 main { display: flex; flex-direction: column } main > #settings { order: 30 } main > #results { order: 10 } main > #empty { order: 5 }
@@ -110,8 +110,8 @@ select:focus-visible, button:focus-visible, input:focus-visible, tr:focus-visibl
 .rtabs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent) } .rtabs .rtm { margin-left: auto }
 body.infold .grid { grid-template-columns: minmax(0, 1fr) } body.infold aside { display: none }
 #v4glance { display: none }
-body[data-view="ov"] #facbox, body[data-view="ov"] #evpc, body[data-view="ov"] .evh, body[data-view="ov"] #aibox, body[data-view="ov"] #notedet, body[data-view="ov"] #methdet { display: none }
-body[data-view="room"] #ovcards, body[data-view="room"] #ovrech, body[data-view="room"] #ttabs, body[data-view="room"] #verddet, body[data-view="room"] #v4dec, body[data-view="room"] #finedet, body[data-view="room"] #aibox, body[data-view="room"] #notedet, body[data-view="room"] #methdet { display: none }
+body[data-view="ov"] #facbox, body[data-view="ov"] #evpc, body[data-view="ov"] .evh, body[data-view="ov"] #notedet, body[data-view="ov"] #methdet { display: none }
+body[data-view="room"] #ovcards, body[data-view="room"] #ovrech, body[data-view="room"] #ttabs, body[data-view="room"] #verddet, body[data-view="room"] #v4dec, body[data-view="room"] #finedet, body[data-view="room"] #notedet, body[data-view="room"] #methdet { display: none }
 body[data-view="m"] #ovcards, body[data-view="m"] #ovrech, body[data-view="m"] #ttabs, body[data-view="m"] #verddet, body[data-view="m"] #v4dec, body[data-view="m"] #finedet, body[data-view="m"] #facbox, body[data-view="m"] #evpc, body[data-view="m"] .evh { display: none }
 .ovt { margin-bottom: 14px } .ovth { margin: 6px 0 8px; font: 500 12px/1.2 var(--f-data); color: var(--mute) }
 .ovrech { margin: 22px 0 8px; font-size: 18px }
@@ -289,18 +289,11 @@ details.reading > summary { cursor: pointer; list-style: none; font-size: 13.5px
 table.guide td, table.guide th { font-size: 13px; padding: 5px 8px; white-space: nowrap } table.guide th.gc { cursor: pointer; text-align: left } table.guide th.gc:hover { color: var(--ink); background: var(--accent-soft) } table.guide td.gsh { background: var(--accent-soft) } table.guide .alt { color: var(--mute); font-size: 12px } table.guide tr.grph td { font: 500 12px var(--f-data); color: var(--mute); padding-top: 12px } table.guide tr.sr td { font-family: var(--f-data) }
 #pcdet > summary, #more > summary { cursor: pointer; font: 600 15px var(--f-disp); margin: 16px 0 8px } #more { margin-top: 6px }
 .strat > summary { cursor: pointer; list-style: revert } .sg { margin-top: 6px } .sgl { font-size: 12.5px; font-weight: 600 } .sgo { display: flex; flex-wrap: wrap; gap: 0 10px } .sgo .chk { font-size: 12.5px }
-.aibox { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--cool); border-radius: 6px; padding: 16px 18px } .aiconn { margin: 6px 0 10px; display: flex; flex-direction: column; gap: 6px } .aikeyrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center } .aikeyrow input[type=password] { font: 13px var(--f-data); padding: 5px 7px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink) }
-.aibtns { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px } .aimark { font-size: 12px; color: var(--mute); border-left: 3px solid var(--cool); padding-left: 8px; margin: 6px 0 10px }
-ol.checks { margin: 0; padding-left: 20px; max-width: 88ch } ol.checks li { margin: 0 0 10px } ol.checks p { margin: 2px 0 } .sev { font: 500 12px var(--f-data); color: var(--panel); border-radius: 3px; padding: 1px 5px} .sev-e { background: var(--warm) } .sev-c { background: var(--sun) } .sev-n { background: var(--out) }
-.aisum { max-width: 86ch; font-size: 14px } .aisum h4, .ca h4 { font: 600 14px var(--f-body); margin: 12px 0 4px } .aisum p, .ca p { margin: 4px 0 } .aisum ul, .ca ul { margin: 4px 0; padding-left: 18px }
-.chatlog { display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow-y: auto; margin-bottom: 8px } .chatlog:empty { display: none } .cq { align-self: flex-end; background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; max-width: 80%; font-size: 14px } .ca { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; max-width: 92%; font-size: 14px }
-.chatf { display: flex; gap: 8px } .chatf input { flex: 1; font: 14px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 8px }
 .lgi { white-space: nowrap } .aitag { font: 500 13px var(--f-data); color: var(--cool); vertical-align: 4px } .unocc { fill: var(--soft); opacity: .7 } .k.unk { background: var(--soft); height: 10px } .runbar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 14px 0 4px } .runbar .seg { width: auto } .runbar .seg button { padding: 4px 10px; font-size: 13px } .runbar .small { flex-basis: 100%; max-width: 80ch } .bsum { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 8px } @media (max-width: 700px) { .bsum { grid-template-columns: minmax(0, 1fr) } } .tcell { fill: var(--accent-soft) } .zbg { fill: transparent; cursor: crosshair } .zbox { fill: var(--accent); fill-opacity: .1; stroke: var(--accent); stroke-dasharray: 3 2; pointer-events: none } .toctl { display: flex; gap: 12px; align-items: center } .toctl .link { font-size: 12.5px }
 input.auto { color: var(--mute) } .din.bad { color: var(--warm) }
 @media (prefers-reduced-motion: reduce) { #bar { transition: none } }
 
 /* v4 */
-.askbtn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--f-body); color: var(--panel); background: var(--ink); border: 0; border-radius: 6px; padding: 10px 16px; min-height: 44px; cursor: pointer }
 .v4s { margin: 18px 0 }
 .v4card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px }
 .v4h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 12px } .v4h h2 { margin: 0; font-size: 20px }
@@ -387,7 +380,7 @@ details.ev.in { margin-top: 14px }
 #v5verd p.lead { font-size: 15px; margin: 6px 0 } #v5verd p.lead.ok { color: var(--ok) } #v5verd p.lead.bad { color: var(--warm) } #v5verd ul.miss { margin: 4px 0 8px 18px; padding: 0 } b.bad { color: var(--warm) } .mute { color: var(--mute) } .vtab td, .vtab th { vertical-align: top }
 </style>
 <div class="wrap">
-  <header class="top"><h1>Room Clima</h1><span class="tag">What to build, facade by facade, for daylight, comfort and energy in this climate</span><a class="draft" href="https://gvnbetti.github.io/clima-toolbox/validation.html" target="_blank" rel="noopener">Beta · validation</a><button type="button" id="askbtn" class="askbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Ask Claude</button></header>
+  <header class="top"><h1>Room Clima</h1><span class="tag">What to build, facade by facade, for daylight, comfort and energy in this climate</span><a class="draft" href="https://gvnbetti.github.io/clima-toolbox/validation.html" target="_blank" rel="noopener">Beta · validation</a></header>
   <div class="grid">
     <aside>
       <h2 class="colh">Inputs</h2>
@@ -479,16 +472,6 @@ details.ev.in { margin-top: 14px }
       <nav class="rtabs" id="rtabs" aria-label="Results"></nav>
       <div class="modband" id="modband" hidden></div>
       <details class="v4s v4card ev" id="notedet"><summary>Notes on this run <span class="small" id="notecount"></span></summary><div id="notes"></div></details>
-      <section class="aibox" id="aibox" hidden><h2>Critical review by Claude</h2>
-        <p class="sub">Claude reads the full results of this run, looks for likely errors and weak points, and writes a critical summary. Then you can ask it questions; it can look up the options already evaluated and simulate a specific design. It uses only the numbers computed here, and its text is marked.</p>
-        <div class="aiconn"><span class="small" id="aiconnnote"></span>
-          <div id="aikeyrow" class="aikeyrow" hidden><label class="inl">API key <input id="aikey" type="password" autocomplete="off" placeholder="sk-ant-…" style="width:260px"></label> <label class="chk"><input type="checkbox" id="aikeep"> remember in this browser</label>
-            <label class="inl">Model <select id="aimodel" style="width:auto"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (faster)</option><option value="claude-opus-5-5">Claude Opus 5.5 (most careful)</option></select></label></div></div>
-        <div class="aibtns"><button id="aigo" type="button" class="primary" style="width:auto;padding:8px 16px">Check the results</button> <select id="aiscope" style="width:auto"><option value="shown">The room type shown</option><option value="all">All room types</option></select> <button id="aistop" type="button" class="link" hidden>Stop</button> <span class="small" id="aistate"></span></div>
-        <div id="aiout"></div>
-        <h3 style="margin-top:16px">Ask about the results</h3>
-        <div id="chatlog" class="chatlog"></div>
-        <form id="chatf" class="chatf"><input id="chatq" type="text" placeholder="For example: what changes on the south and west facades without exterior blinds?" aria-label="Question about the results"><button id="chatgo" type="submit" class="primary" style="width:auto;padding:8px 14px">Ask</button></form></section>
       <section class="v4s" id="ovcards"></section>
       <section class="v4s" id="v4prio"></section>
       <details class="fine" id="finedet"><summary>Fine-tune the priorities</summary><div class="fgrid1"><div id="tri"></div><div><p class="small" id="wtxt"></p><button id="weq" type="button" class="link">Equal weights</button>

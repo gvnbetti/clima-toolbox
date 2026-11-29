@@ -11,7 +11,7 @@ Six browser tools for climate analysis and design guidance at the early stage of
 | Micro Clima | Site and street-scale climate: outdoor comfort, shading, heat island, future climate | `micro/` | Claude artifact (single file) |
 | Room Clima | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` | Claude artifact, v16 |
 
-Live: https://gvnbetti.github.io/clima-toolbox/ (the apps run in the browser; nothing leaves it unless you use the optional AI assistant with your own API key).
+Live: https://gvnbetti.github.io/clima-toolbox/ (the apps compute in the browser; your files and inputs are not sent to us).
 
 Code under the MIT licence (`LICENSE`); documentation, notes and validation results under CC BY 4.0
 (`LICENSE-docs.md`). To cite, see `CITATION.cff`.

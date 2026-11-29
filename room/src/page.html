@@ -145,7 +145,6 @@ self.onmessage=(e)=>{const m=e.data;
     st.modsRun = { level: st.mods.level, uhi: st.mods.uhi ? Object.assign({}, st.mods.uhi) : null }; modBand();
     st.gen++; const gen = st.gen;
     st.dl = { cellular: {}, corner: {} }; st.fac = FAC(); st.prog = FAC(); st.build = {};
-    AI.review = null; AI.chat = []; if (typeof renderReview === "function") { renderReview(); renderChat(); }
     st.coolClimate = null; if (st.wAuto) { st.w = EQW.slice(); st.wAuto = false; } st.zoom = {}; st.wwrFine = []; st.wwrBy = {}; st.refine = null; st.runDl = runKey4(); st.topping = null; st.wi = null; st.balCache = {}; st.fmap = {}; fmPending.clear(); st.evals = 0; st.dlDone = 0; st.running = true; st.mainRun = true; st.sel = null; st.rate = null; st.autoT = st.autoU = null; st.cache = {};
     st.scenR = {}; scenPending.clear(); st.scenLv = scenLevel(); st.tm = {}; st.nDin = 0; st.nScen = 0;
     const eng = setupCtx();
@@ -555,7 +554,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (!facList(st.scen).includes(st.fa)) st.fa = facList(st.scen)[0];
     $("notes").innerHTML = notesHtml(); readingLine();
     { const nN = $("notes").children.length, el = $("notecount"); if (el) el.textContent = nN ? `${nN} note${nN === 1 ? "" : "s"}` : "none"; }
-    maybeTopUp(); renderTypeTabs(); renderV4(); aiConn(); renderFacade();
+    maybeTopUp(); renderTypeTabs(); renderV4(); renderFacade();
     if ($("evpc").open) renderExplorer();
     if ($("evdet").open) { autoSel(); if (st.sel) renderDetail(); } else $("detail").innerHTML = "";
   }
@@ -1387,106 +1386,8 @@ self.onmessage=(e)=>{const m=e.data;
     if (st.model === "din") duration($("adapt"), sim); else adaptive($("adapt"), sim, bd);
   }
 
-  // ------------------------------------------------------------ AI: critical review, summary, questions
-  /* Claude reads a digest of this run (inputs, reading, each room type's building option per facade, the modelled effect
-     of each measure, the recommendations and the model's known limits), checks it for likely errors and weak points,
-     writes a critical summary, and answers questions. It may look up options already evaluated and simulate a specific
-     design, through page functions. Every number it uses comes from the engine; its text is marked.
-     Two ways to reach Claude: on claude.ai through the page's "sample" capability (the viewer's own account), or as a
-     standalone file through an Anthropic API key the viewer pastes in (kept in this browser only). */
-  const AI = { mode: null, sample: null, tools: false, key: "", model: "claude-sonnet-5-5", runKey: null, review: null, chat: [], ctl: null, scope: "shown" };
-  const MW = { fans: "ceiling fans at 0.9 m/s, on in occupied hours when the room is at 25 °C or more; electricity and heat as set in the inputs (see model_notes, default 1.5 W/m² floor); raise the upper comfort limit by 1.8 K under EN 16798-1 and ASHRAE 55 (German annex only if chosen; never in the DIN 4108-2 check) and the cooling limit likewise", wwr: "window-to-wall ratio of facade A (and B for corner rooms)", fixed: "fixed outdoor shading", shading: "movable blinds", dayAch: "windows opened in occupied hours when the room is above 23 °C and warmer than outside (air changes per hour)", nightAch: "night ventilation outside presence hours when the room is above the night minimum and warmer than outside (air changes per hour)", mass: "thermal mass", opaque: "opaque envelope U value (walls; roof on the top floor)", uglass: "window U value incl. frame (double 1.3 or triple 0.8 W/m²K)", gglass: "glass total solar energy transmittance g", roof: "roof finish (top floor only)" };
+  // ------------------------------------------------------------ single-design runs (used by the facade what-if)
   const r1 = (x) => x == null || !isFinite(x) ? null : Math.round(x * 10) / 10;
-  function optView(r) { return { measures: Object.fromEntries(MEASURES(r.sc).map((p) => [p, lvWord(p, r.dz[p])])), daylight: pts(r.m.S), daylight_minimum_met: r.m.A1, overheating_Kh: r1(r.m.C), energy_kWh_m2a: r1(r.m.E), score: pts(r.D), comfort_limit_met: bandMode() ? "no limit for the band in Germany; see din_4108_2" : !r.short, din_4108_2: (() => { const c = dinComply(r.sc, r.a, r, false); return { complies: c.ok, Kh_per_year: r1(c.kh), checked_with: c.exact ? "the conditions of DIN 4108-2, 8.4.2, on this weather file (an indication; the proof uses the test reference year)" : "the design run (estimate: the app's controls, not the standard's)" }; })() }; }
-  // every single change of a design that has been simulated: the modelled effect of each measure, like for like
-  function effectsOf(sc, a, base) {
-    const F = st.fac[sc][a], out = [];
-    VARM(sc).forEach((p) => LVa(p).forEach((lv) => { if (lv === base.dz[p]) return; const x = F.byKey.get(FS.keyOf(Object.assign({}, base.dz, { [p]: lv }))); if (!x) return;
-      const r = scoreRow(sc, a, x.dz, x.r), d = delta(base, r); out.push({ measure: p, from: lvWord(p, base.dz[p]), to: lvWord(p, lv), d_daylight: d.dS, d_overheating_Kh: r1(d.dC), d_energy_kWh_m2a: r1(d.dE) }); }));
-    return out;
-  }
-  const strip = (h) => { const d = document.createElement("div"); d.innerHTML = h.replace(/<\/(li|p|h3)>/g, "\n").replace(/<h3>/g, "\n## "); return d.textContent.replace(/\n{3,}/g, "\n\n").trim(); };
-  function climateOf() {
-    const t = st.wx.t, m = []; let i = 0; [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].forEach((d) => { let s = 0; for (let k = 0; k < d * 24; k++) s += t[i++]; m.push(r1(s / (d * 24))); });
-    return { weather_file: st.wx.name, source: st.wx.source, weather_modifiers: st.modsRun ? modLabel(st.modsRun) || "none" : "none", latitude: r1(st.wx.lat), longitude: r1(st.wx.lon), monthly_mean_air_C: m, annual_mean_C: r1(t.reduce((a, b) => a + b, 0) / 8760), max_air_C: r1(Math.max(...t)), min_air_C: r1(Math.min(...t)), din_region: st.region };
-  }
-  // energy of one option split into heating, sensible cooling and moisture removal (delivered, kWh/m²a)
-  function eSplit(r) { const c = r.r.cool, h = r.r.heat, nc = coolCls(r) > 0; return st.mode === "heat" ? { heating: r1(h.qh / st.copH), ceiling_fans: r1(h.fanE || 0) } : { heating: r1(c.qh / st.copH), cooling_sensible: nc ? r1(S.coolParts(c).es) : 0, cooling_moisture_removal: nc ? r1(S.coolParts(c).el) : 0, ceiling_fans_electricity: r1(c.fanE || 0), lighting_electricity: r1(c.lightE || 0) }; }
-  // when no option scores above 0: ranges and the best option for each metric, so the review is never silent
-  function noScore(sc) {
-    return { result: "no combination of facades scores above 0", facades: facList(sc).map((a) => { const fa = facade(sc, a); if (!fa || !fa.rows.length) return { facade: orientLabel(sc, a), result: "not searched" };
-      const R = fa.rows, ok = R.filter((r) => r.m.A1), rg = (f) => [r1(Math.min(...R.map(f))), r1(Math.max(...R.map(f)))], top = (f) => optView(R.slice().sort((x, y) => f(x) - f(y))[0]);
-      return { facade: orientLabel(sc, a), options_evaluated: R.length, meeting_daylight_minimum: ok.length, range_daylight: rg((r) => pts(r.m.S)), range_overheating_Kh: rg((r) => r.m.C), range_energy_kWh_m2a: rg((r) => r.m.E),
-        comfort_score_half_at_Kh: r1(limitNow()), energy_target: r1(targetNow()), energy_limit_score_half: r1(upperNow()), daylight_target: r1(dlTNow() * 100),
-        best_daylight: top((r) => -r.m.S), least_overheating: top((r) => r.m.C), least_energy: top((r) => r.m.E) }; }) };
-  }
-  // v14: geometry of a room as built for the recommended design: glass area, solar aperture and exterior wall area per m² floor
-  function global_zone(sc, a, dz) {
-    const z = SweepZone.buildZone(S.zoneParams(st.ctx, Object.assign({ scenario: sc, azimuth: S.PARAMS.azimuth[a], supply: "outdoor" }, dz))), Af = z.floorArea;
-    const gl = z.elements.filter((e) => e.kind === "window").reduce((s0, e) => s0 + e.area, 0), ow = z.elements.filter((e) => e.bc === "outdoor" && e.kind !== "window").reduce((s0, e) => s0 + e.area, 0);
-    return { floor_m2: r1(Af), glass_m2: r1(gl), solar_aperture_g_x_glass_m2: Math.round(dz.gglass * gl * 100) / 100, glass_per_m2_floor: Math.round(gl / Af * 100) / 100, exterior_opaque_m2_per_m2_floor: Math.round(ow / Af * 100) / 100 };
-  }
-  function digest(compact, scope) {
-    const list = (scope || AI.scope || "shown") === "all" ? st.types : [st.scen];
-    const types = list.map((sc) => {
-      const B = buildResult(sc); if (!B) return Object.assign({ room_type: SCLAB[sc] }, noScore(sc));
-      const o = scoreOpts(sc);
-      const geo = (a) => { const r = B.best.per[a], z = global_zone(sc, a, r.dz); return z; };
-      return { room_type: SCLAB[sc], building_wide_choice: B.global ? { note: "glass, wall insulation and mass are chosen once for all room types (highest mean score over every facade of every room type)", this_room_type_alone_would_choose: B.own && SH4.some((q) => B.own.shared[q] !== B.best.shared[q]) ? Object.fromEntries(SH4.filter((q) => B.own.shared[q] !== B.best.shared[q]).map((q) => [q, lvWord(q, B.own.shared[q])])) : "the same" } : "per room type (one room type tested)",
-        geometry_per_facade: Object.fromEntries(B.A.map((a) => [orientLabel(sc, a), geo(a)])), comfort_scoring: o.cZero != null ? `relative to this run, because no option meeting the daylight minimum meets the comfort limit: 1 at ${r1(o.cBest)} K·h/a, 0 at ${r1(o.cZero)} K·h/a` : "1 at 0 K·h/a, 0 at twice the limit",
-        facades: B.A.map((a) => { const fa = facade(sc, a), base = B.best.per[a];
-          return { facade: orientLabel(sc, a), label: SCLAB[sc] + ", " + orientLabel(sc, a), building_option: Object.assign(optView(base), { energy_split_kWh_m2a: eSplit(base) }), facade_own_best: optView(fa.best), priority_daylight_first: (() => { const P = presetDesigns(sc); return P.daylight && P.daylight.best.per[a] ? optView(P.daylight.best.per[a]) : null; })(), priority_energy_first: (() => { const P = presetDesigns(sc); return P.energy && P.energy.best.per[a] ? optView(P.energy.best.per[a]) : null; })(), options_evaluated: fa.rows.length, effects_of_single_changes: compact ? "call get_effects" : effectsOf(sc, a, base) }; }),
-        shared_measures: Object.fromEntries(FS.SHARED.filter((p) => p !== "roof" || sc === "corner_top").map((p) => [p, lvWord(p, B.best.shared[p])])),
-        recommendations_as_shown: strip(briefHtml(sc)) };
-    });
-    return {
-      app: {
-        name: "Room Clima",
-        purpose: "Early-design study of typical rooms of one building. For each room type and each facade orientation, it searches combinations of design measures and recommends a set for the building.",
-        how_the_search_works: "Each facade of each room type is searched on its own: 60 random designs, then 4 rounds of 30 variations around the options on the Pareto front (no other option better in daylight, comfort and energy), then every single change of every design on the front is simulated until the front stops changing (Pareto local search). Checked against brute force (every combination) at 7 facades in 3 climates: the whole front and the best option for every weighting were found in all cases. Each option is simulated twice: heated with no cooling (gives overheating) and heated and cooled (gives energy). The facades are then combined into one building option from the options found: measures marked shared (opaque U value, glazing U and g, thermal mass, roof finish) must be the same at every facade of a room type; the others may differ by facade. Single-change effects compare the building option with the same option where only one measure is changed, simulated exactly. Day and night ventilation, and blinds and fixed shading, are also tested with both removed, because they can stand in for each other.",
-        scope_of_this_review: list.length === 1 ? `only the ${SCLAB[list[0]].toLowerCase()}, the room type shown on the page; other room types tested: ${st.types.filter((x) => x !== list[0]).map((x) => SCLAB[x].toLowerCase()).join(", ") || "none"}` : "all room types tested",
-      },
-      climate: climateOf(),
-      inputs: { use: st.use, room_width_depth_height_m: st.dims, wall_depth_m: st.wall, building_facades: st.ori.map((a) => AZN[a]), room_types: st.types.map((s) => SCLAB[s]), corner_room_note: "facade A faces the first direction, facade B 90° clockwise", cooling_limit: coolTxt(), internal_gains_occupied_W_m2: st.gainRun, din_check_internal_gains_W_m2: DIN_GAIN[st.use], location_defaults: st.locNote || null,
-        strategies_tested: Object.fromEntries(STRAT.filter((p) => p !== "roof" || st.types.includes("corner_top")).map((p) => [p, LVa(p).map((lv) => lvWord(p, lv))])), measure_meaning: MW,
-        mass_levels: { light: "timber floors on dry screed, suspended gypsum ceiling, gypsum lining to outer walls, lightweight partitions", medium: "concrete floor slab with screed, suspended ceiling below the slab, sand-lime masonry inner leaf to outer walls, lightweight partitions", heavy: "concrete slab with screed, exposed concrete ceiling (70% of it; the rest behind acoustic panels and lights), sand-lime masonry inner leaf to outer walls, lightweight partitions; about 390 kJ/m²K per m² floor (cellular room)", vheavy: "as heavy, with sand-lime masonry partitions; about 700 kJ/m²K", capacity_kJ_m2K_cellular: { light: 98, medium: 226, heavy: 386, vheavy: 701 } } },
-      reading: { daylight_measure: DLNAME[st.dlm], daylight_minimum: FLOORNAME[st.floor], comfort_model: MODELS[st.model].label + (MODELS[st.model].cats.length ? ", " + MODELS[st.model].catLabel(st.cat[st.model]) : ""), comfort_model_note: "the comfort model is chosen by the user; do not compare with other comfort models", comfort_metric: `degree-hours per year above the upper edge of the comfort band in occupied hours, room heated, no cooling, internal gains ${fmt(st.gainRun)} W/m² in occupied hours (the DIN 4108-2 check alone uses ${fmt(Math.round(DIN_GAIN[st.use] * 100) / 100)} W/m²)`, comfort_limit_Kh: limitNow(),
-        operation: st.mode === "cool" ? `heating and ideal cooling to ${coolTxt()} operative in occupied hours, with moisture removal above 12 g/kg` : "heating only", energy_metric: "delivered energy = need ÷ COP, kWh per m² floor and year; cooling includes moisture removal (latent load) when the room air is above 12 g/kg", cop_heating: st.copH, cop_cooling: st.copC, energy_target: targetNow(), energy_upper_value: upperNow(), energy_anchors: st.target == null ? "proposed from this run" : "set by the user",
-        priority: prioName(), priority_weights_daylight_comfort_energy: st.w.map((x) => Math.round(x * 100) / 100), score: "weighted geometric mean of three 0 to 1 scores; daylight 0 below the minimum; comfort 1 at 0 and 0 at twice the limit (or relative to the run, see comfort_scoring); energy 1 at or below the target and 0 at or above the upper value",
-        thresholds: `small difference: ${TH.S} daylight points or less (the accuracy of the daylight search), below ${TH.C} K·h/a and ${TH.E} kWh/m²a; large: ${BIG} times that` },
-      room_types: types,
-      model_notes: [
-        "Thermal engine: EN ISO 52016-1 hourly model; against EnergyPlus for these room types: ranking correlation 0.98, hourly error 0.7 K, rooms about 0.45 K cooler on average, DIN degree-hours about 5% low.",
-        "Moisture removal by the cooling coil: checked against EnergyPlus ideal loads with a humidistat in four climates; latent energy within 8%, total cooling within 7%.",
-        "Rooms are single zones with adiabatic internal walls, floor and ceiling (except the roof on the top floor), so the mass of these elements is fully active. Corner rooms have two exterior facades.",
-        "Boundary conditions follow DIN 4108-2 as quoted in secondary sources (gains, air change, heating setpoint, schedules).",
-        "Two ways of running the room, deliberately different (decision of 31 October 2026). Run without cooling (overheating, comfort, ranking): a building run without cooling; windows open by temperature only, at any outdoor humidity, as adaptive comfort assumes for naturally ventilated buildings. Cooled run (energy, cooling loads): a mixed-mode building; windows stay shut in humid air (above 12 g/kg) and while cooling runs. So window ventilation can lower overheating a lot while changing energy little; both are correct for their building.",
-        "Cooling need: in Germany (or with the DIN 4108-2 model) the DIN 4108-2 summer protection check with the standard's gains decides; elsewhere the share of occupied hours above the comfort band of the chosen standard (allowed share set in the page). Adaptive bands are held at their top value when the running mean outdoor temperature is above the range of the model (EN 16798-1: 30 °C; ASHRAE 55: 33.5 °C); they are not extended.",
-        `${st.prio === "carbon" ? "Priority: lowest overall carbon, among the designs that meet every target the one with the least whole-life carbon; designs that miss a target are ranked by closeness. " : ""}Priorities: weights daylight ${Math.round(st.w[0] * 100)}%, comfort ${Math.round(st.w[1] * 100)}%, energy ${Math.round(st.w[2] * 100)}%.${st.coolClimate ? ` This climate is treated as needing cooling (the best design is at ${fmt(Math.round(st.coolClimate.best))} K·h/a without cooling, more than twice the limit): ${st.wAuto ? "comfort was given weight 0, so " : ""}overheating without cooling is reported as free-running performance (thermal autonomy), and comfort scores do not drive the recommendation.` : ""}`,
-        "Energy in humid climates: moisture removal by the coil depends on outdoor humidity and ventilation, hardly on the facade measures; facade measures act on the sensible cooling.",
-        "Blinds: comfort-driven by default (operative temperature above 26 °C or the upper edge of the comfort band, whichever is lower, and sun on the window above 100 W/m², every orientation), or by the DIN 4108-2 irradiance thresholds when the room air is above 23 °C if chosen in the inputs. The DIN 4108-2 check itself uses the thresholds alone. Thresholds: offices and schools 200 W/m², 150 W/m² on facades facing north (NW to NE); dwellings 300 W/m², 200 W/m² facing north. Above 23.44° S the lower threshold applies to facades facing south; between the tropics every facade uses the higher one. Blinds operated by hand stay up at weekends in offices and schools. For daylight, the blind hours come from a heated run of a reference room with the same window, fixed shading and orientation (medium mass, triple glazing, tilt windows by day); daylight from a window with the blind down is scaled by its light transmittance. The EN 17037 minimum is read without blinds.",
-        "Window ventilation. Run without cooling: by day in presence hours when the room air is above 23 °C and warmer than outside; at night outside presence hours when the room is warmer than outside and above 23 °C (the night rule is an assumption still to be confirmed against DIN 4108-2). Cooled run (mixed mode): windows stay shut while cooling runs; by day they open only when the outdoor air is at least 2 K below the cooling limit and at most 12 g/kg; at night only when the outdoor air is at most 12 g/kg. Window air flow: tilt or side-hung windows, a standard sash of 0.6 × 1.5 m per 2.7 m of facade, scaled by the facade width, or the window where smaller, single-sided without wind (EN 16798-7), checked against ASR A3.6 for offices and schools; air across storeys at 5 1/h. Blinds comfort-driven by default (operative temperature above 26 °C or the upper edge of the comfort band, whichever is lower, and sun on the window above 100 W/m², every orientation), or by the DIN 4108-2 irradiance thresholds when the room air is above 23 °C if chosen in the inputs, also for daylight; lighting electricity with continuous dimming for offices and schools.",
-        `Internal gains: every run uses the gains and schedules of DIN 4108-2 (${fmt(Math.round(DIN_GAIN[st.use] * 100) / 100)} W/m² in occupied hours). The DIN 4108-2 check also uses the standard's controls; the design runs use the app's.`,
-        `Ceiling fans (a design measure): ${fmt(st.fanWRun)} W/m² floor while on (occupied hours at 25 °C or more), counted as electricity in delivered energy and as heat; they raise the upper comfort limit by 1.8 K under EN 16798-1 and ASHRAE 55 (German annex only if chosen) and the cooling limit likewise; never in the DIN 4108-2 check.`,
-        "The designs labelled priority_daylight_first and priority_energy_first are the building options of the priority buttons (weights 4:1:1), the same as on the page.",
-        "Daylight: climate-based model in the page, validated against Radiance (sDA within about 1 point); fewer rays in the search (sDA within about 3 points). Light transmittance of the glazing types are typical values, not product data.",
-        "Cooling is ideal and unlimited; needs are at the room, without distribution or generation losses beyond the COP.",
-        "Useful daylight score: each point and hour earns full credit from 300 to 3,000 lx, part credit below 300 lx and none above 3,000 lx; so a larger window can lower it through excess light.",
-        "Humidity is not part of the comfort metric. Evaporative cooling is not modelled. Cost and carbon are not included." ],
-    };
-  }
-  const STYLE = "Write in plain English for architects and engineers: short sentences, no jargon, no superlatives, few adjectives, never use em dashes. Use only numbers that appear in the data or in tool results, with their units; never estimate or invent a number. If the data cannot answer something, say so plainly. Do not use the words \"level\" or \"cost\": name the measure and the choice (for example \"a 20% window instead of 35%\"), and say \"more overheating\" or \"more energy\" rather than cost; the app makes no price estimate.";
-  const runKeyNow = () => readKey() + "|" + AI.scope + (AI.scope === "all" ? "" : st.scen) + "|" + st.gen + "|" + facCount() + "|" + st.types.map((sc) => (st.build[sc] && st.build[sc].done ? 1 : 0)).join("");
-  // page functions Claude may call while answering questions
-  const findAz = (sc, label) => { const L = String(label || "").replace(/\s/g, "").toUpperCase(); return facList(sc).find((a) => orientLabel(sc, a).replace(/\s/g, "").toUpperCase() === L); };
-  const findSc = (t) => { const x = String(t || "").toLowerCase(); return st.types.find((sc) => sc === x || SCLAB[sc].toLowerCase() === x || (x.includes("top") ? sc === "corner_top" : x.includes("corner") ? sc === "corner" : x.includes("cell") ? sc === "cellular" : false)); };
-  function parseLevels(sc, req) {
-    const dz = {}; if (!req || typeof req !== "object") return dz;
-    for (const [p, v] of Object.entries(req)) { if (!S.PARAMS[p]) throw new Error("Unknown measure " + p + ". Measures: " + STRAT.join(", "));
-      const lv = S.PARAMS[p].find((x) => String(x) === String(v) || lvWord(p, x).toLowerCase() === String(v).toLowerCase() || levelLabel(p, x).toLowerCase() === String(v).toLowerCase());
-      if (lv === undefined) throw new Error(`Unknown level ${v} for ${p}. Levels: ${S.PARAMS[p].map((x) => String(x) + " (" + lvWord(p, x) + ")").join(", ")}`); dz[p] = lv; }
-    return dz;
-  }
   const oneWait = new Map();
   function simulateOne(sc, a, dz) {
     if (!workers.length) return Promise.reject(new Error("The simulation workers are not running; press Run first."));
@@ -1494,158 +1395,6 @@ self.onmessage=(e)=>{const m=e.data;
     return new Promise((res, rej) => { oneWait.set(id, { res, rej, sc, a, dz }); queue.unshift({ kind: "one", id, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz }); wake(); setTimeout(() => { if (oneWait.has(id)) { oneWait.delete(id); rej(new Error("Simulation timed out.")); } }, 120000); });
   }
   function oneDone(id, r) { const w = oneWait.get(id); if (!w) return; oneWait.delete(id); addRows(w.sc, w.a, [{ dz: w.dz, heat: r.heat, cool: r.cool }]); w.res(scoreRow(w.sc, w.a, w.dz, r)); }
-  const TOOLS = [
-    { name: "get_effects", description: "Modelled effect of each single change of the building option at one facade (each measure at each other level tested, simulated like for like): differences in daylight points, overheating K·h/a and energy kWh/m²a.",
-      inputSchema: { type: "object", properties: { room_type: { type: "string", description: "cellular, corner or corner_top" }, facade: { type: "string", description: "facade label as in the data, e.g. S or S + W" } }, required: ["room_type", "facade"] },
-      execute: (inp) => { const sc = findSc(inp.room_type); if (!sc) throw new Error("Unknown room type"); const a = findAz(sc, inp.facade); if (a == null) throw new Error("Unknown facade; facades: " + facList(sc).map((x) => orientLabel(sc, x)).join(", "));
-        const B = buildResult(sc); if (!B) throw new Error("No building option for this room type"); return { building_option: optView(B.best.per[a]), effects: effectsOf(sc, a, B.best.per[a]) }; } },
-    { name: "find_options", description: "Best options already evaluated at one facade of one room type, optionally restricted to given levels of some measures (for example no night ventilation). Returns up to 6 options with their measures, daylight, overheating, energy and score under the current reading. Use it for what-if questions before simulating anything.",
-      inputSchema: { type: "object", properties: { room_type: { type: "string", description: "cellular, corner or corner_top" }, facade: { type: "string", description: "facade label as in the data, e.g. S or S + W" }, require: { type: "object", description: "measure key to level, e.g. {\"nightAch\": 0, \"shading\": \"interior blind\"}" } }, required: ["room_type", "facade"] },
-      execute: (inp) => { const sc = findSc(inp.room_type); if (!sc) throw new Error("Unknown room type"); const a = findAz(sc, inp.facade); if (a == null) throw new Error("Unknown facade; facades: " + facList(sc).map((x) => orientLabel(sc, x)).join(", "));
-        const req = parseLevels(sc, inp.require), fa = facade(sc, a);
-        const rows = fa.rows.filter((r) => Object.entries(req).every(([p, v]) => r.dz[p] === v)).sort((x, y) => y.D - x.D || y.m.S - x.m.S).slice(0, 6);
-        return { evaluated_matching: fa.rows.filter((r) => Object.entries(req).every(([p, v]) => r.dz[p] === v)).length, options: rows.map(optView) }; } },
-    { name: "simulate_design", description: "Simulate one specific design at one facade (about 1 to 3 seconds): measures not given are taken from the building option at that facade. Returns daylight, overheating, energy and score. Use only when find_options has no matching option.",
-      inputSchema: { type: "object", properties: { room_type: { type: "string" }, facade: { type: "string" }, measures: { type: "object", description: "measure key to level, as in find_options" } }, required: ["room_type", "facade", "measures"] },
-      execute: async (inp) => { const sc = findSc(inp.room_type); if (!sc) throw new Error("Unknown room type"); const a = findAz(sc, inp.facade); if (a == null) throw new Error("Unknown facade");
-        const B = buildResult(sc), base = B ? B.best.per[a].dz : facade(sc, a).best.dz, dz = Object.assign({}, base, parseLevels(sc, inp.measures));
-        const x = st.fac[sc][a].byKey.get(FS.keyOf(dz)); const r = x ? scoreRow(sc, a, x.dz, x.r) : await simulateOne(sc, a, dz); return Object.assign({ already_evaluated: !!x }, optView(r)); } },
-  ];
-  // two ways to reach Claude
-  async function aiInit() {
-    try { const k = localStorage.getItem("rdg_key"); if (k) { AI.key = k; $("aikey").value = k; $("aikeep").checked = true; } const m = localStorage.getItem("rdg_model"); if (m) { AI.model = m; $("aimodel").value = m; } } catch (e) { /* storage unavailable */ }
-    if (window.claude && typeof window.claude.use === "function") {
-      try { AI.sample = await window.claude.use("sample"); } catch (e) { AI.sample = null; }
-      if (AI.sample) { AI.mode = "claude"; try { const l = await AI.sample.limits(); AI.tools = !!(l && l.tools); } catch (e) { AI.tools = false; } }
-    }
-    if (!AI.mode) AI.mode = "api";
-    aiConn();
-  }
-  function aiConn() {
-    const api = AI.mode === "api";
-    $("aikeyrow").hidden = !api;
-    $("aiconnnote").textContent = api ? (AI.key ? "Standalone: Claude is reached with your Anthropic API key, kept in this browser only. Each check uses that key's credit." : "Standalone: paste an Anthropic API key to use Claude here. It is kept in this browser only, and only if you tick \"remember\".") : "On claude.ai: Claude is reached with your own Claude account; the first use asks your permission.";
-    const ready = st.fac && !st.running && facCount() === facTotal(), can = AI.mode === "claude" || !!AI.key;
-    $("aigo").disabled = !ready || !can || !!AI.ctl; $("chatgo").disabled = !ready || !can || !!AI.ctl;
-    $("aistate").textContent = !ready ? "Available when the run has finished." : !can ? "Add an API key to start." : AI.review && AI.review.key !== runKeyNow() ? "The reading or the results changed since this check; check again to update it." : "";
-  }
-  async function apiCall(input, o) {
-    const msgs = (typeof input === "string" ? [{ role: "user", content: input }] : input).map((m) => ({ role: m.role, content: m.content }));
-    const body = { model: AI.model, max_tokens: 8000, messages: msgs };
-    if (o.tools) body.tools = o.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema || { type: "object", properties: {} } }));
-    let all = "";
-    for (let round = 0; round < 8; round++) {
-      let res;
-      try { res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: o.signal, headers: { "content-type": "application/json", "x-api-key": AI.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(body) }); }
-      catch (e) { throw { code: e.name === "AbortError" ? "cancelled" : "network", message: "No connection to the Anthropic API (" + e.message + ")." }; }
-      if (!res.ok) { let m = res.status + ""; try { const j = await res.json(); m += " " + ((j.error && j.error.message) || ""); } catch (e) { /* no body */ } throw { code: res.status === 401 ? "bad_key" : res.status === 429 ? "rate_limited" : "http", message: m }; }
-      const j = await res.json(), text = j.content.filter((c) => c.type === "text").map((c) => c.text).join("\n\n");
-      if (text) { all += (all ? "\n\n" : "") + text; if (o.onText) o.onText({ text: all }); }
-      body.messages.push({ role: "assistant", content: j.content });
-      const uses = j.content.filter((c) => c.type === "tool_use");
-      if (j.stop_reason !== "tool_use" || !uses.length || !o.tools) return { text: all, last: text };
-      const results = await Promise.all(uses.map(async (u) => { const t = o.tools.find((x) => x.name === u.name);
-        try { const out = await t.execute(u.input || {}, { signal: o.signal }); return { type: "tool_result", tool_use_id: u.id, content: typeof out === "string" ? out : JSON.stringify(out) }; }
-        catch (e) { return { type: "tool_result", tool_use_id: u.id, content: "Error: " + (e.message || e), is_error: true }; } }));
-      body.messages.push({ role: "user", content: results });
-    }
-    return { text: all, last: all };
-  }
-  async function aiAsk(input, o) {
-    if (AI.mode === "claude") {
-      const opt = { signal: o.signal, onText: o.onText, modelTier: o.tier || "default", cache: false };
-      if (o.tools && AI.tools) opt.tools = o.tools;
-      if (o.json) return { value: await AI.sample.json(input, opt) };
-      const r = await AI.sample(input, opt); return { text: r.text, truncated: r.truncated };
-    }
-    const r = await apiCall(input, o);
-    if (o.json) { const t = r.last || r.text; let v = null; try { v = JSON.parse(t); } catch (e) { const f = t.match(/```(?:json)?\s*([\s\S]*?)```/); const s0 = f ? f[1] : t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1); try { v = JSON.parse(s0); } catch (e2) { throw { code: "invalid_json", message: "The reply could not be read as data.", text: t }; } } return { value: v }; }
-    return { text: r.text };
-  }
-  const aiErr = (e) => ({ not_granted: "Claude was not allowed for this page.", sampling_disabled: "Claude is not available for this account.", rate_limited: "Too many requests for now; try again in a while.", bad_key: "The API key was not accepted.", invalid_json: "The answer could not be read; try again.", network: e.message, cancelled: "Stopped." })[e.code] || ("Something went wrong: " + (e.message || e.code || e));
-  // minimal Markdown: headings, bullets, bold; everything else as text
-  function md(t) {
-    const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), inl = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-    let h = "", ul = false;
-    String(t || "").split("\n").forEach((line) => { const l = line.trim();
-      if (/^[-*•] /.test(l)) { if (!ul) { h += "<ul>"; ul = true; } h += "<li>" + inl(l.slice(2)) + "</li>"; return; }
-      if (ul) { h += "</ul>"; ul = false; }
-      if (!l) return; const m = l.match(/^#{1,4}\s+(.*)/); h += m ? "<h4>" + inl(m[1]) + "</h4>" : "<p>" + inl(l) + "</p>"; });
-    return h + (ul ? "</ul>" : "");
-  }
-  const SEV = { "likely error": "sev-e", "check": "sev-c", "note": "sev-n" };
-  function renderReview() {
-    const R = AI.review, el = $("aiout");
-    if (!R) { el.innerHTML = ""; return; }
-    if (R.pending) { el.innerHTML = `<p class="wait">${R.spin ? '<span class="spin" aria-hidden="true"></span> ' : ""}${R.pending}</p>`; return; }
-    if (R.error) { el.innerHTML = `<p class="bad">${R.error}</p>`; return; }
-    const v = R.value || {}, checks = Array.isArray(v.checks) ? v.checks : [];
-    el.innerHTML = `<div class="aimark">Written by Claude from the results of this run. Numbers come from the simulation; reasoning about causes is Claude's and should be checked.</div>
-      <h3>Checks</h3>${checks.length ? `<ol class="checks">${checks.map((c) => `<li><span class="sev ${SEV[String(c.severity).toLowerCase()] || "sev-n"}">${String(c.severity || "note").replace(/^./, (x) => x.toUpperCase())}</span> <b>${String(c.title || "")}</b><div>${md(c.evidence)}</div>${c.cause ? `<div class="small"><b>Likely cause:</b> ${String(c.cause)}</div>` : ""}${c.how_to_check ? `<div class="small"><b>How to check:</b> ${String(c.how_to_check)}</div>` : ""}</li>`).join("")}</ol>` : `<p class="small">No problems found.</p>`}
-      <h3>Critical summary</h3><div class="aisum">${md(v.summary)}</div>`;
-  }
-  async function runReview() {
-    if (AI.ctl) return;
-    AI.ctl = new AbortController(); $("aistop").hidden = false; aiConn();
-    // v13: finish the like-for-like comparison runs first, so the review sees simulated numbers, not estimates
-    const t0r = performance.now(), sec = () => Math.round((performance.now() - t0r) / 1000), mmss = () => { const t = sec(); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
-    const pend = () => { st.types.forEach((t) => briefCore(t)); return queue.filter((q) => q.kind === "swap").length + workers.filter((w) => !w.idle).length; };
-    for (let i = 0; i < 180 && pend() > 0 && !AI.ctl.signal.aborted; i++) { AI.review = { pending: `Finishing the comparison runs first (${pend()} left)… ${mmss()}`, spin: true }; renderReview(); await new Promise((r) => setTimeout(r, 1000)); }
-    const key = runKeyNow(); let chars = 0;
-    const tick = setInterval(() => { if (AI.review && AI.review.spin) { AI.review.pending = chars ? `Claude is writing the review: ${fmt(chars)} characters so far… ${mmss()}` : `Claude is reading the results and checking them… ${mmss()} (usually one to three minutes)`; renderReview(); } }, 1000);
-    AI.review = { key, pending: `Claude is reading the results and checking them… ${mmss()}`, spin: true }; renderReview();
-    const prompt = `You are a building physicist reviewing the results of an early-design simulation study before they are given to a design team. The data below is the complete output of one run of the app, as JSON.
-
-Do two things.
-
-1. Check the results critically for likely errors and weak points. Look for: results that contradict basic building physics (for example interior blinds preferred to exterior blinds in a hot facade, shading that raises overheating, night ventilation that raises heating); recommendations that contradict each other across facades or room types without a physical reason; effects that are implausibly large or small; results that depend on a modelling assumption or control rule listed in model_notes, or on how a metric is defined, rather than on the design; inputs that do not fit the climate (for example night ventilation where nights are warm); thin evidence (few options evaluated, effects estimated rather than simulated, very small differences presented as recommendations); and anything a careful engineer would question before relying on it. Stay within scope_of_this_review; do not discuss room types that are not in the data. Use only the comfort model selected. For each finding give the severity ("likely error", "check" or "note"), a short title that names the room type and facade it concerns (or says "all facades"), the evidence with the numbers from the data, the likely cause, and how the user can check it in the app (by changing the strategies to test, the reading, or the inputs). Do not report something as an error when the physics explains it; say why instead. Order by severity. At most 8 findings.
-
-2. Write a critical summary of the findings for the design team, in Markdown, under three headings: "What holds", "What depends on assumptions or priorities", "Open questions". About 200 to 350 words. Say how sure each statement is and why.
-
-${STYLE}
-
-Reply with only a JSON object: {"checks": [{"severity": "...", "title": "...", "evidence": "...", "cause": "...", "how_to_check": "..."}], "summary": "..."}
-
-DATA:
-${JSON.stringify(digest())}`;
-    try { const r = await aiAsk(prompt, { json: true, tier: "complex", signal: AI.ctl.signal, onText: (x) => { chars = (x && x.text ? x.text.length : 0); } }); AI.review = { key, value: r.value }; }
-    catch (e) { AI.review = { key, error: aiErr(e) }; }
-    clearInterval(tick);
-    AI.ctl = null; $("aistop").hidden = true; renderReview(); aiConn();
-  }
-  function renderChat() {
-    $("chatlog").innerHTML = AI.chat.map((m) => m.role === "user" ? `<div class="cq">${m.content.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>` : `<div class="ca">${m.pending ? `<p class="wait">${m.pending}</p>` : md(m.content)}</div>`).join("");
-    $("chatlog").scrollTop = $("chatlog").scrollHeight;
-  }
-  async function ask(q) {
-    if (AI.ctl || !q.trim()) return;
-    AI.ctl = new AbortController(); $("aistop").hidden = false; aiConn();
-    const rules = `You answer questions about the results of an early-design simulation study, for an architect. The data below is the complete output of the current run, as JSON.${AI.review && AI.review.value ? " A critical review of the run is included after the data." : ""} You can call get_effects for the modelled effect of each single change of the building option at a facade, find_options to look up options already evaluated at a facade (for example with a measure set to another level), and simulate_design to simulate one specific design when nothing evaluated matches. Prefer data and find_options; simulate only when needed, and say when you did. Keep answers short: a direct answer first, then the numbers that support it. ${STYLE}
-
-DATA:
-${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" + JSON.stringify(AI.review.value) : ""}`;
-    const hist = AI.chat.filter((m) => !m.pending).slice(-8);
-    AI.chat.push({ role: "user", content: q }); const ans = { role: "assistant", content: "", pending: "Thinking…" }; AI.chat.push(ans); renderChat();
-    const turns = [{ role: "user", content: rules }].concat(hist.length ? [{ role: "assistant", content: "Understood. I will answer from this data." }] : [], hist, [{ role: "user", content: q }]);
-    // turns must alternate for the API: merge consecutive same-role turns
-    const merged = []; turns.forEach((t) => { const l = merged[merged.length - 1]; if (l && l.role === t.role) l.content += "\n\n" + t.content; else merged.push({ role: t.role, content: t.content }); });
-    try { const r = await aiAsk(merged, { tools: TOOLS, tier: "default", signal: AI.ctl.signal, onText: ({ text }) => { ans.pending = null; ans.content = text; renderChat(); } }); ans.pending = null; ans.content = r.text; }
-    catch (e) { ans.pending = null; ans.content = (e.text ? e.text + "\n\n" : "") + "*" + aiErr(e) + "*"; }
-    AI.ctl = null; $("aistop").hidden = true; renderChat(); aiConn(); scheduleRender(false);
-  }
-  function bindAI() {
-    // v16: the Claude review is for debugging only; it shows when the page address carries #debug or ?debug
-    const DEBUG = /[?#&]debug\b/.test(String(location.href)); $("askbtn").hidden = !DEBUG; if (!DEBUG) { $("aibox").hidden = true; }
-    $("aigo").onclick = () => runReview();
-    $("askbtn").onclick = () => { const b = $("aibox"); b.hidden = !b.hidden; if (!b.hidden) b.scrollIntoView({ behavior: "smooth", block: "start" }); };
-    $("aiscope").onchange = (e) => { AI.scope = e.target.value; renderReview(); };
-    $("aistop").onclick = () => { if (AI.ctl) AI.ctl.abort(); };
-    $("chatf").onsubmit = (e) => { e.preventDefault(); const q = $("chatq").value; $("chatq").value = ""; ask(q); };
-    $("aikey").onchange = () => { AI.key = $("aikey").value.trim(); try { if ($("aikeep").checked && AI.key) localStorage.setItem("rdg_key", AI.key); else localStorage.removeItem("rdg_key"); } catch (e) { /* storage unavailable */ } aiConn(); };
-    $("aikeep").onchange = () => $("aikey").onchange();
-    $("aimodel").onchange = () => { AI.model = $("aimodel").value; try { localStorage.setItem("rdg_model", AI.model); } catch (e) { /* storage unavailable */ } };
-    aiInit();
-  }
 
   // ------------------------------------------------------------ controls
   function fillControls() {
@@ -1947,7 +1696,6 @@ ${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" 
     st.cache = {}; st.pcache = {}; st.prCache = {}; st.balCache = {}; st.modCache = null; st.detRun = null; st.stale = false;
     st.locks = st.locks || {}; st.kept = st.kept || {}; st.lockS = st.lockS || {}; Object.keys(st.lockS).forEach((k) => { if (!st.lockS[k].done) delete st.lockS[k]; }); st.view = st.view || "ov"; st.swMode = st.swMode || "manual"; foldInputs(true);
     fmPending.clear(); scenPending.clear(); dinPending.clear();
-    AI.review = null; AI.chat = []; if (typeof renderReview === "function") { renderReview(); renderChat(); }
     const dinC = st.dinC, eng = setupCtx(); st.dinC = dinC;
     st.runIn = snapIn(); st.runWx = st.wx; st.running = false; st.mainRun = false; st.facQueued = true;
     const fail = () => { stopWorkers(); spawn(gen, eng, fail); };
@@ -2041,7 +1789,6 @@ ${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" 
     dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) loadFile(f); };
     $("run").onclick = () => startRun();
     bindSaveLoad(); bindTop();
-    bindAI();
     pcPointer();
     let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.fac) renderAll(); }, 200); });
   }
@@ -2769,7 +2516,7 @@ ${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" 
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".xb"); if (!b) return; const [k, f] = b.dataset.x.split("|"); doExport(k, f); });
 
-  window.App = { loadFile, selectBuiltin, builtins: () => st.wxList.slice(0, WXDATA.length), current: () => st.wx, state: st, ai: { digest: (c, sc) => digest(c, sc), tools: TOOLS, state: AI }, audit: { briefCore, briefHtml, facade, buildResult, facList, orientLabel, lvWord, TH, BIG, sev, mag, queueLen: () => queue.length, busy: () => workers.some((w) => !w.idle) } };
+  window.App = { loadFile, selectBuiltin, builtins: () => st.wxList.slice(0, WXDATA.length), current: () => st.wx, state: st, audit: { briefCore, briefHtml, facade, buildResult, facList, orientLabel, lvWord, TH, BIG, sev, mag, queueLen: () => queue.length, busy: () => workers.some((w) => !w.idle) } };
   init();
 })();
 </script>

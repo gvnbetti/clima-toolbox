@@ -1,4 +1,4 @@
-/* Macro Clima: page logic. Loading, the reading, chart cards, filter, exports, explorer, Claude inspection. */
+/* Macro Clima: page logic. Loading, the reading, chart cards, filter, exports, explorer. */
 (function () {
   "use strict";
   const C = window.Clima, K = window.K, S = window.Sections, fmt = K.fmt, esc = K.esc, N = C.N;
@@ -31,7 +31,6 @@
     await catalogueReady();
     ctx = makeCtx(P.W, X, name, label); ctx.W0 = W; ctx.uhi = P.uhi; ctx.fut = P.fut;
     console.log("processed in", Math.round(performance.now() - t0), "ms");
-    st.insp = null;
     render(); uhiSync(); futSync(); wxInfo();
   }
   // urban heat island (Theeuwes et al. 2017, as in Micro Clima): raise air temperature, hold vapour pressure
@@ -728,12 +727,11 @@
     $("toc").innerHTML = GROUPS.map(([t, ids]) => `<a href="#${ids[0]}" title="${esc(ids.map((i) => SECTIONS.find((s) => s.id === i).title).join(", "))}">${esc(t)}</a>`).join("");
     $("filtsum").textContent = fl ? "on" : "whole year";
     let h = "";
-    if (st.insp && st.insp.overall) h += `<div class="insp"><h4>Claude inspection, overall</h4>${esc(st.insp.overall)}</div>`;
     for (const s of SECTIONS) {
       h += `<section class="part" id="${s.id}"><h2>${esc(s.title)}</h2>`;
       if (ctx.fut && s.id !== "explorer") h += `<p class="uhiband futband">Morphed to ${esc(futLab(ctx.fut.level))}: air temperature, humidity and precipitation changed by the CMIP6 projection for ${esc(regName(ctx.fut.region))}. <button class="link" data-goto="future">See the change</button></p>`;
       if (ctx.uhi && s.id !== "explorer") h += `<p class="uhiband">Air temperature and humidity include an estimated urban heat island: ${esc(uhiLabel())}. <button class="link" data-goto="c-uhi">See the estimate</button></p>`;
-      if (s.reading) { const ps = S.readings[s.reading](ctx); s._plain = ps.map((p) => p.replace(/<[^>]+>/g, "")); h += `<div class="reading">${ps.map((p) => `<p>${p}</p>`).join("")}</div>`; h += inspBlock(s.id); }
+      if (s.reading) { const ps = S.readings[s.reading](ctx); s._plain = ps.map((p) => p.replace(/<[^>]+>/g, "")); h += `<div class="reading">${ps.map((p) => `<p>${p}</p>`).join("")}</div>`; }
       if (s.cards.length) h += `<p class="note fnote" ${fl ? "" : "hidden"}>${fl ? esc(fl) + ". Charts leave filtered-out hours out of their totals or show them in grey." : ""}</p>`;
       if (s.tiles) h += s.tiles();
       if (s.id === "explorer") h += explorerControls();
@@ -758,13 +756,6 @@
   addEventListener("scroll", () => { if (!spy.q) { spy.q = 1; requestAnimationFrame(() => { spy.q = 0; spy(); }); } }, { passive: true });
   let narrowW = innerWidth < 700;
   addEventListener("resize", () => { spy(); const n = innerWidth < 700; if (n !== narrowW) { narrowW = n; clearTimeout(spy.rt); spy.rt = setTimeout(() => rerenderCards(), 200); } });
-  function inspBlock(sec) {
-    const I = st.insp; if (!I) return "";
-    if (I.pending) return sec === "summary" ? `<div class="insp"><h4>Claude inspection</h4>Claude is reading the readings…</div>` : "";
-    const items = (I.items || []).filter((x) => x.section === sec), miss = (I.missing || []).filter((x) => x.section === sec);
-    if (!items.length && !miss.length) return "";
-    return `<div class="insp"><h4>Claude inspection</h4>${items.length ? `<ul>${items.map((x) => `<li>“${esc(x.sentence)}”: ${esc(x.issue)}${x.suggestion ? ` <i>${esc(x.suggestion)}</i>` : ""}</li>`).join("")}</ul>` : ""}${miss.length ? `<div style="margin-top:4px">Possibly missing: <ul>${miss.map((x) => `<li>${esc(x.observation)}</li>`).join("")}</ul></div>` : ""}</div>`;
-  }
   function cardShell(c) {
     const tools = (c.tools || []).map((t) => `<select data-card="${c.id}" data-k="${t.k}" aria-label="${esc(t.label)}">${t.options.map(([v, l]) => `<option value="${v}" ${v === ui(c.id, t.k, t.def) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`).join("");
     return `<div class="card${c.wide ? " wide" : ""}" id="${c.id}"><div class="ch"><div class="t"><h3>${esc(c.title)}</h3>${c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ""}</div><div class="tools">${tools}<button class="info" data-gl="${c.id}" aria-label="About this chart, in the guide">?</button><button class="btn small" data-exp="svg" data-card="${c.id}">SVG</button><button class="btn small" data-exp="png" data-card="${c.id}">PNG</button><button class="btn small" data-exp="csv" data-card="${c.id}">CSV</button></div></div><div class="body" data-body="${c.id}"></div></div>`;
@@ -934,39 +925,6 @@
     ["dragleave", "drop"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
     drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
     document.addEventListener("dragover", (e) => e.preventDefault()); document.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && !drop.contains(e.target)) loadFile(f); });
-    $("inspect").addEventListener("click", inspect);
-  }
-
-  /* ---------------- Claude inspection ---------------- */
-  let SAMPLE;
-  async function inspect() {
-    if (!ctx) return;
-    if (SAMPLE === undefined) { try { SAMPLE = window.claude && window.claude.use ? await window.claude.use("sample") : null; } catch (e) { SAMPLE = null; } }
-    if (!SAMPLE) { $("insphint").textContent = "Claude inspection is not available in this view."; return; }
-    st.insp = { pending: true }; render();
-    const secs = SECTIONS.filter((s) => s.reading).map((s) => ({ section: s.id, title: s.title, reading: s._plain }));
-    const R = ctx.R, facts = { place: ctx.siteName, lat: ctx.W.meta.lat, lon: ctx.W.meta.lon, elevation_m: ctx.W.meta.elev, koppen: ctx.koppen, dbt_p01: R.p01, dbt_p99: R.p99, dbt_mean: R.mean, monthly_mean_dbt: R.mMean, monthly_mean_daily_max: R.mMax, monthly_mean_daily_min: R.mMin, ghi_kwh_m2: R.ghi, diffuse_share_pct: R.diffShare, monthly_ghi_kwh_m2_day: R.mGhiDay, hdd: R.hdd.annual, cdd: R.cdd.annual, rh_winter: R.rhWinter, rh_summer: R.rhSummer, extremes: { summer: R.ex.summerDays, hot: R.ex.hotDays, tropical_nights: R.ex.tropicalNights, frost: R.ex.frostDays, ice: R.ex.iceDays }, wind_mean: R.rose.mean, calm_pct: 100 * R.rose.calm / R.rose.total, facade_annual_kwh_m2: Object.fromEntries(Object.entries(ctx.X.surf).map(([k, v]) => [k, Math.round(v.annual)])), zone_hours: R.zoneHours, utci_sun_wind_classes_hours: R.utci.sunWind.cls, precip_total_mm: R.precOK ? R.precTot : null };
-    const prompt = `You are reviewing the automatically generated written readings of a climate description app for architects (DCA project teams and students). The readings are produced by fixed rules from an EPW weather file. The app describes one climate; it is not a comparison tool. Your task is critique only: you do not rewrite the readings, you do not give design advice, and you do not tell the reader which method or source to trust. Keep each point to one short sentence.
-
-For each section, point out sentences that are unclear, ambiguous, misleading in emphasis, or inconsistent with the numbers given. Then name notable patterns visible in the numbers that the readings do not mention. Be specific and brief. Use plain English, no jargon, no em dashes. Only raise real issues; it is fine to return few or no items.
-
-Return JSON only, in this form:
-{"overall": "one or two sentences on the readings as a whole",
- "items": [{"section": "<section id>", "sentence": "<short quote from the reading>", "issue": "<what is wrong>", "suggestion": "<how the rule could phrase it, optional>"}],
- "missing": [{"section": "<section id>", "observation": "<pattern in the numbers the readings miss>"}]}
-
-Readings:
-${JSON.stringify(secs, null, 1)}
-
-Numbers behind them:
-${JSON.stringify(facts, (k, v) => (typeof v === "number" ? +v.toFixed(2) : v))}`;
-    try {
-      let out;
-      if (SAMPLE.json) out = await SAMPLE.json(prompt, { modelTier: "default" });
-      else { const r = await SAMPLE(prompt, { modelTier: "default" }); const t = r.text, a = t.indexOf("{"), b = t.lastIndexOf("}"); out = JSON.parse(t.slice(a, b + 1)); }
-      st.insp = out || { overall: "No answer." };
-    } catch (e) { st.insp = { overall: e && e.code === "not_granted" ? "Claude inspection was not allowed for this page." : e && e.code === "rate_limited" ? "Claude is busy; please try again in a minute." : "Claude inspection failed: " + ((e && e.message) || e) }; }
-    const t = window.scrollY; render(); requestAnimationFrame(() => window.scrollTo(0, t));
   }
 
   K.axisOv = st.axisOv;

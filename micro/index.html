@@ -155,14 +155,6 @@ td.pos { color: var(--ok) } td.neg { color: var(--warm) }
 .method { font-size: 13.5px; max-width: 86ch } .method p { margin: 0 0 8px } .method h3 { margin-top: 14px } .method ul { margin: 4px 0 8px; padding-left: 18px }
 .method blockquote { margin: 6px 0 10px; padding: 6px 12px; border-left: 3px solid var(--cool); background: var(--panel); font-style: italic }
 
-/* AI */
-.aibox { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--cool); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px }
-.aikeyrow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center } .aikeyrow input[type=password] { font: 13px var(--f-data); padding: 5px 7px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink) }
-.chatlog { display: flex; flex-direction: column; gap: 8px; max-height: 560px; overflow-y: auto } .chatlog:empty { display: none }
-.cq { align-self: flex-end; background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; max-width: 80%; font-size: 14px }
-.ca { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; max-width: 92%; font-size: 14px } .ca p { margin: 4px 0 } .ca ul { margin: 4px 0; padding-left: 18px } .ca h4 { font: 600 14px var(--f-body); margin: 10px 0 4px }
-.chatf { display: flex; gap: 8px } .chatf input { flex: 1; min-width: 0; font: 14px var(--f-body); padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink) }
-.examples { display: flex; flex-wrap: wrap; gap: 6px } .examples button { font: 12.5px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px; cursor: pointer } .examples button:hover { border-color: var(--accent) }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 
 /* option toggles */
@@ -306,23 +298,10 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
         <button type="button" role="tab" data-t="rec" aria-selected="true">Design</button>
         <button type="button" role="tab" data-t="scen">All scenarios</button>
         <button type="button" role="tab" data-t="eff">Effects</button>
-        <button type="button" role="tab" data-t="ask">Ask Claude</button>
       </nav>
       <section class="pane" id="p-rec"></section>
       <section class="pane" id="p-scen" hidden></section>
       <section class="pane" id="p-eff" hidden></section>
-      <section class="pane" id="p-ask" hidden>
-        <div class="aibox"><h2>Ask Claude about these results <button type="button" class="qm" data-gl="ai" aria-label="About Ask Claude">?</button></h2>
-          <p class="sub">Claude answers from the stored simulation results of this run only. Every number it gives comes from a lookup in these results; it does not simulate or estimate on its own. The app works fully without it.</p>
-          <span class="small" id="aiconnnote"></span>
-          <div id="aikeyrow" class="aikeyrow" hidden><label class="inl">API key <input id="aikey" type="password" autocomplete="off" placeholder="sk-ant-…" style="width:240px"></label> <label class="chk"><input type="checkbox" id="aikeep"> remember in this browser</label>
-            <label class="inl">Model <select id="aimodel"><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-opus-5-5">Claude Opus 5.5</option></select></label></div>
-          <div class="examples" id="aiex"></div>
-          <div id="chatlog" class="chatlog"></div>
-          <form id="chatf" class="chatf"><input id="chatq" type="text" placeholder="For example: does vegetation add anything beyond shade in summer?" aria-label="Question about the results"><button id="chatgo" type="submit" class="primary" style="width:auto;padding:8px 14px">Ask</button></form>
-          <span class="small" id="aistate"></span> <button id="aistop" type="button" class="link" hidden>Stop</button>
-        </div>
-      </section>
     </main>
   </div>
 </div>
@@ -1124,7 +1103,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
   };
 
   const PARTS = [
-    { t: "Using the app", s: ["start", "matrix", "reading", "recs", "detail", "carpets", "allscen", "effects", "export", "ai"] },
+    { t: "Using the app", s: ["start", "matrix", "reading", "recs", "detail", "carpets", "allscen", "effects", "export"] },
     { t: "Comfort", s: ["utci", "accept", "posture"] },
     { t: "What is simulated", s: ["mrt", "solarcal", "shading", "responsive", "ground", "materials", "wind", "enclosure", "future", "uhi", "canopy"] },
     { t: "Limits and checks", s: ["limits", "verify", "sourcing", "sensitivity", "ladybug", "sources"] }];
@@ -1166,10 +1145,6 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
       w: "Panels: What matters here, the choice table, the month by hour heat maps, the monthly chart, each of the three carpets, the average day, the effects table and the scenario table. SVG keeps text and shapes editable; PNG is an image at twice screen resolution.",
       y: "A saved figure carries everything needed to read it, so it can go into a report or a presentation without a separate caption.",
       a: "The browser asks you to confirm each file. SVG files use the IBM Plex fonts if installed and fall back to a system sans-serif." },
-    ai: { t: "Ask Claude", h: "An optional assistant that answers questions from the stored results of this run. It can look up any scenario, months or hours, but does not simulate or estimate.",
-      w: "Claude receives a summary of the run and two lookup tools: one scenario's figures for any months and hours, and a ranking of scenarios with optional fixed choices.",
-      y: "Useful for questions the screens do not answer directly, such as what changes if the space is used mainly in spring and autumn.",
-      a: "On claude.ai it uses your own Claude account and asks permission on first use. Outside claude.ai it needs your Anthropic API key, kept in this browser only if you ask. The app works fully without it." },
     utci: { t: "UTCI and its stress classes", h: "The Universal Thermal Climate Index: the air temperature of a reference environment that would cause the same physiological response as the actual conditions. Ten classes from extreme cold to extreme heat stress.",
       w: "UTCI combines air temperature, mean radiant temperature, wind speed at 10 m and humidity through a multi-node model of human thermoregulation with an adaptive clothing model. The stress classes were derived from the simulated physiological responses, not from comfort votes. 9 to 26 °C is \"no thermal stress\".",
       y: "It is the most widely used outdoor comfort index and responds to all four drivers that design can change: sun and shade (radiant temperature), wind, and, at neighbourhood scale, air temperature.",
@@ -1530,7 +1505,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
   function showTab(t) {
     st.tab = t;
     document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.t === t)));
-    ["rec", "scen", "eff", "ask"].forEach((k) => { $("p-" + k).hidden = k !== t; });
+    ["rec", "scen", "eff"].forEach((k) => { $("p-" + k).hidden = k !== t; });
     if (t === "rec" && st.A) drawCarpets();
     try { localStorage.setItem("mc_tab", t); } catch (e) { /* storage unavailable */ }
   }
@@ -1614,7 +1589,7 @@ self.onmessage = (m) => { const d = m.data;
     return n ? k / n : 0;
   }
 
-  function renderAll() { for (const k in HX) delete HX[k]; renderNotes(); renderRec(); renderScen(); renderEff(); aiConn(); }
+  function renderAll() { for (const k in HX) delete HX[k]; renderNotes(); renderRec(); renderScen(); renderEff(); }
   function renderNotes() {
     const R = st.R, c = R.c, ni = c.nbInfo, n = [];
     if (st.P.seated) n.push(["warm", `UTCI describes a person walking at about 4 km/h. People sitting still feel cool conditions as colder than the index suggests. The sun on the body is calculated for a seated person. ${qm("posture", "posture")}`]);
@@ -2179,110 +2154,8 @@ self.onmessage = (m) => { const d = m.data;
   }
   window.__mcBuildExport = buildExport;
 
-  // ------------------------------------------------------------ Ask Claude
-  const AI = { mode: null, sample: null, key: "", model: "claude-sonnet-5-5", chat: [], ctl: null };
-  const findV = (lst, name) => { if (name == null || name === "") return null; const n = String(name).toLowerCase(); const k = lst.findIndex((x) => x.name.toLowerCase() === n || x.id === n); return k >= 0 ? k : lst.findIndex((x) => x.name.toLowerCase().includes(n)); };
-  function statsOf(i, months, h0, h1) {
-    const A = st.A, R = st.R, P = st.P;
-    let mo = A.mo[i], ms = P.months;
-    if (h0 != null || h1 != null) { const hm = MA.hourMask({ h0: h0 == null ? P.h0 : h0, h1: h1 == null ? P.h1 : h1, weekdays: P.weekdays }); mo = MA.monthly(R.scen[i][A.F], hm); }
-    if (months && months.length) ms = Array.from({ length: 12 }, (_, m) => months.includes(m + 1));
-    const t = MA.sumM(mo, ms), x = R.scen[i];
-    return { scenario: { shading: SH()[x.s].name, ground: GR()[x.g].name, wind: WI()[x.w].name, enclosure: EN()[x.e].name }, occupied_hours: t.n, acceptable_hours: t.acc, acceptable_pct: +(100 * t.share).toFixed(1), heat_stress_hours: t.heat, above_32C_hours: t.h32, cold_stress_hours: t.cold, below_0C_hours: t.c0, mean_utci_C: +t.mean.toFixed(1) };
-  }
-  function digest() {
-    const A = st.A, R = st.R, P = st.P;
-    return { location: R.wx.name, lat: R.wx.lat, context: R.ctx.urban ? { urban: true, svf: R.ctx.svf, vegetation_fraction: R.ctx.fveg, canopy_pct: R.ctx.canopy, uhi_night_mean_K: +R.c.nbInfo.uhiNightMean.toFixed(2), canopy_cooling_applied: R.c.nbInfo.canopyOn } : { urban: false },
-      use: MA.USES[P.use].name, posture_for_sun_on_body: P.seated ? "seated" : "standing", occupied: { from_hour: P.h0, to_hour: P.h1, weekdays_only: P.weekdays, months: P.months.map((v, m) => v ? m + 1 : 0).filter(Boolean) },
-      simulated_options: Object.fromEntries(["s", "g", "w", "e"].map((k) => [{ s: "shading", g: "ground", w: "wind", e: "enclosure" }[k], R.vals[k].map((v) => LIST[k]()[v].name)])),
-      option_properties: { shading: MC.SHADING.map((s) => ({ name: s.name, sky_covered: s.c, sun_transmitted: s.tb == null ? 1 : s.tb, bare_transmitted: s.tbOff, seasonal: s.seasonal || (s.virtual ? "hour by hour when it helps" : "all year") })), ground: MC.GROUND.map((g) => ({ name: g.name, albedo: g.alb, emissivity: g.eps, heat_capacity_MJm3K: g.rc / 1e6, conductivity_WmK: g.k, moisture: g.beta })) },
-      baseline: baseName(), baseline_stats: statsOf(A.bi), best: statsOf(A.best), scenarios_total: R.scen.length,
-      top10: A.order.slice(0, 10).map((i) => statsOf(i)),
-      single_changes_from_baseline: A.singles.map((s) => ({ parameter: s.pname, value: s.item.name, d_acceptable_hours: s.dAcc, d_points: +s.dPts.toFixed(1), d_heat_hours: s.dHeat, d_above32_hours: s.dH32, d_cold_hours: s.dCold, d_points_by_season: Object.fromEntries(MA.SEASONS.map((x, k) => [x.name, +s.seasons[k].toFixed(1)])) })),
-      main_effects_points: Object.fromEntries(A.params.map((p) => [p.name, A.main[p.key].map((m) => ({ value: p.list()[m.v].name, selected_months: +m.year.toFixed(1), by_season: Object.fromEntries(MA.SEASONS.map((x, k) => [x.name, +m.seasons[k].toFixed(1)])) }))])),
-      model_limits: "Archetypal points; UTCI for a walking person; wind shelter is a fixed factor; canopy properties, wind factors, UHI day profile, canopy cooling strength and moisture of grass and permeable paving are placeholders; trees inside the space do not cool the air; responsive shade is an ideally operated fixed canopy; not yet validated." };
-  }
-  const TOOLS = [
-    { name: "get_scenario", description: "Stored results for one scenario in the selected use and period, or in other months and hours. Values by name: shading (No shade, Fixed canopy, Deciduous tree, Evergreen tree, Seasonal shade, Responsive shade), ground (Asphalt, aged; Grey paving, aged; Light paving; White or cool paving; Gravel, loose; Permeable paving; Grass), wind (Exposed, Partly sheltered, Sheltered, Seasonal screen), enclosure (Open field unless others were run). Only simulated options exist. months: 1-12 list; from_hour/to_hour 0-24.",
-      inputSchema: { type: "object", properties: { shading: { type: "string" }, ground: { type: "string" }, wind: { type: "string" }, enclosure: { type: "string" }, months: { type: "array", items: { type: "integer" } }, from_hour: { type: "integer" }, to_hour: { type: "integer" } }, required: ["shading", "ground", "wind"] },
-      execute: (a) => { const v = { s: findV(MC.SHADING, a.shading), g: findV(MC.GROUND, a.ground), w: findV(MC.WIND, a.wind), e: a.enclosure ? findV(MC.ENCL, a.enclosure) : 0 };
-        const i = [v.s, v.g, v.w, v.e].some((x) => x == null || x < 0) ? -1 : st.A.idx(v.s, v.g, v.w, v.e);
-        if (i < 0) throw new Error("Unknown or not simulated value. Use the names listed in the tool description and in simulated_options.");
-        return statsOf(i, a.months, a.from_hour, a.to_hour); } },
-    { name: "rank_scenarios", description: "Rank stored scenarios by acceptable hours for given months and hours (default: the selected use and period). Optional fixed values narrow the list (same names as get_scenario). Returns up to 'limit' scenarios (default 10).",
-      inputSchema: { type: "object", properties: { shading: { type: "string" }, ground: { type: "string" }, wind: { type: "string" }, enclosure: { type: "string" }, months: { type: "array", items: { type: "integer" } }, from_hour: { type: "integer" }, to_hour: { type: "integer" }, limit: { type: "integer" } } },
-      execute: (a) => { const fix = { s: findV(MC.SHADING, a.shading), g: findV(MC.GROUND, a.ground), w: findV(MC.WIND, a.wind), e: findV(MC.ENCL, a.enclosure) };
-        const list = st.R.scen.map((x, i) => i).filter((i) => ["s", "g", "w", "e"].every((k) => fix[k] == null || fix[k] < 0 || st.R.scen[i][k] === fix[k]));
-        return list.map((i) => statsOf(i, a.months, a.from_hour, a.to_hour)).sort((p, q) => q.acceptable_hours - p.acceptable_hours).slice(0, Math.min(40, a.limit || 10)); } }];
-  const STYLE = "Write plainly for an architect. No jargon, no superlatives, minimal adjectives, never use em dashes. Give the direct answer first, then the numbers that support it, each traceable to the data or a tool result.";
-  async function aiInit() {
-    try { const k = localStorage.getItem("mc_key"); if (k) { AI.key = k; $("aikey").value = k; $("aikeep").checked = true; } } catch (e) { /* storage unavailable */ }
-    if (window.claude && typeof window.claude.use === "function") { try { AI.sample = await window.claude.use("sample"); } catch (e) { AI.sample = null; } if (AI.sample) AI.mode = "claude"; }
-    if (!AI.mode) AI.mode = "api";
-    aiConn();
-  }
-  function aiConn() {
-    const api = AI.mode === "api", ready = !!st.A && !st.running, can = AI.mode === "claude" || !!AI.key;
-    $("aikeyrow").hidden = !api;
-    $("aiconnnote").textContent = AI.mode == null ? "" : api ? "Standalone: Claude is reached with your Anthropic API key, kept in this browser only and only if you tick \"remember\". Each question uses that key's credit." : "On claude.ai: Claude is reached with your own Claude account; the first question asks your permission.";
-    $("chatgo").disabled = !ready || !can || !!AI.ctl;
-    $("aistate").textContent = !ready ? "Available when the run has finished." : !can ? "Add an API key to start." : "";
-    $("aiex").innerHTML = ["What are the most effective strategies for summer comfort here?", "Does a tree add anything beyond a fixed canopy?", "What changes if the space is used mainly in spring and autumn?", "Which ground surface is best on hot afternoons, and why?"].map((q) => `<button type="button">${q}</button>`).join("");
-    $("aiex").querySelectorAll("button").forEach((b) => { b.onclick = () => { if (!$("chatgo").disabled) ask(b.textContent); }; });
-  }
-  function md(t) {
-    const inl = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-    let h = "", ul = false;
-    String(t || "").split("\n").forEach((line) => { const l = line.trim();
-      if (/^[-*•] /.test(l)) { if (!ul) { h += "<ul>"; ul = true; } h += "<li>" + inl(l.slice(2)) + "</li>"; return; }
-      if (ul) { h += "</ul>"; ul = false; } if (!l) return; const m = l.match(/^#{1,4}\s+(.*)/); h += m ? "<h4>" + inl(m[1]) + "</h4>" : "<p>" + inl(l) + "</p>"; });
-    return h + (ul ? "</ul>" : "");
-  }
-  function renderChat() { $("chatlog").innerHTML = AI.chat.map((m) => m.role === "user" ? `<div class="cq">${esc(m.content)}</div>` : `<div class="ca">${m.pending ? `<p class="wait">${m.pending}</p>` : md(m.content)}</div>`).join(""); $("chatlog").scrollTop = $("chatlog").scrollHeight; }
-  async function apiCall(msgs, o) {
-    const body = { model: AI.model, max_tokens: 4000, messages: msgs.slice(), tools: TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })) };
-    let all = "";
-    for (let round = 0; round < 8; round++) {
-      let res;
-      try { res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: o.signal, headers: { "content-type": "application/json", "x-api-key": AI.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(body) }); }
-      catch (e) { throw { message: e.name === "AbortError" ? "Stopped." : "No connection to the Anthropic API (" + e.message + ")." }; }
-      if (!res.ok) { let m = "API error " + res.status; try { const j = await res.json(); m += ": " + ((j.error && j.error.message) || ""); } catch (e) { /* no body */ } throw { message: m }; }
-      const j = await res.json(), text = j.content.filter((c) => c.type === "text").map((c) => c.text).join("\n\n");
-      if (text) { all += (all ? "\n\n" : "") + text; o.onText({ text: all }); }
-      body.messages.push({ role: "assistant", content: j.content });
-      const uses = j.content.filter((c) => c.type === "tool_use");
-      if (j.stop_reason !== "tool_use" || !uses.length) return all;
-      body.messages.push({ role: "user", content: uses.map((u) => { const t = TOOLS.find((x) => x.name === u.name);
-        try { return { type: "tool_result", tool_use_id: u.id, content: JSON.stringify(t.execute(u.input || {})) }; } catch (e) { return { type: "tool_result", tool_use_id: u.id, content: "Error: " + e.message, is_error: true }; } }) });
-    }
-    return all;
-  }
-  async function ask(q) {
-    if (AI.ctl || !q.trim() || !st.A) return;
-    AI.ctl = new AbortController(); $("aistop").hidden = false;
-    const rules = `You answer questions about the stored results of an outdoor thermal comfort study for an architect. The data below summarises the current run. Use the tools get_scenario and rank_scenarios to look up any other scenario, months or hours. Every number you give must come from the data or a tool result; never estimate, extrapolate or invent values, and never describe effects the model does not include (see model_limits). If the results cannot answer a question, say so and say what would be needed. ${STYLE}\n\nDATA:\n${JSON.stringify(digest())}`;
-    const hist = AI.chat.filter((m) => !m.pending && m.content).slice(-6).map((m) => ({ role: m.role, content: m.content }));
-    AI.chat.push({ role: "user", content: q }); const ans = { role: "assistant", content: "", pending: "Looking at the results…" }; AI.chat.push(ans); renderChat(); aiConn();
-    const msgs = [{ role: "user", content: rules }, { role: "assistant", content: "Understood. I will answer only from these results and tool lookups." }].concat(hist, [{ role: "user", content: q }]);
-    const onText = (e) => { ans.content = e.text; ans.pending = null; renderChat(); };
-    try {
-      if (AI.mode === "claude") { const r = await AI.sample(msgs, { signal: AI.ctl.signal, onText, cache: false, modelTier: "default", tools: TOOLS.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema, execute: async (i) => t.execute(i) })) }); ans.content = r.text; }
-      else { ans.content = await apiCall(msgs, { signal: AI.ctl.signal, onText }); }
-      ans.pending = null;
-    } catch (e) { ans.pending = null; ans.content = (e && e.text ? e.text + "\n\n" : "") + "(" + ((e && e.message) || "The request failed.") + ")"; if (e && e.code === "not_granted") AI.mode = "api"; }
-    AI.ctl = null; $("aistop").hidden = true; renderChat(); aiConn();
-  }
-  function bindAI() {
-    $("chatf").onsubmit = (e) => { e.preventDefault(); const q = $("chatq").value; $("chatq").value = ""; ask(q); };
-    $("aistop").onclick = () => { if (AI.ctl) AI.ctl.abort(); };
-    $("aikey").onchange = () => { AI.key = $("aikey").value.trim(); try { if ($("aikeep").checked && AI.key) localStorage.setItem("mc_key", AI.key); else localStorage.removeItem("mc_key"); } catch (e) { /* storage unavailable */ } aiConn(); };
-    $("aikeep").onchange = () => $("aikey").onchange();
-    $("aimodel").onchange = () => { AI.model = $("aimodel").value; };
-    aiInit();
-  }
-
   // ------------------------------------------------------------ start: run the first city so the page opens with results
-  initControls(); bindAI();
+  initControls();
   try { let t = localStorage.getItem("mc_tab"); if (t === "det") t = "rec"; if (t && $("p-" + t)) showTab(t); } catch (e) { /* storage unavailable */ }
   $("p-rec").innerHTML = `<p class="wait">Simulating ${st.wxList[0].name}…</p>`;
   window.MicroClima = { st, run, analyse: () => st.A, openGuide };

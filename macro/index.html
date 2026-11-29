@@ -130,9 +130,6 @@ table.t td.r, table.t th.r { text-align: right; font-family: var(--f-data) }
 .results { max-height: 180px; overflow: auto; border: 1px solid var(--soft); border-radius: 4px }
 .results div { padding: 4px 8px; cursor: pointer; font-size: 13px }
 .results div:hover { background: var(--accent-soft) }
-.insp { border-left: 3px solid var(--s6); background: var(--bg); padding: 8px 12px; border-radius: 0 4px 4px 0; margin: 6px 0 10px; font-size: 13px }
-.insp h4 { margin: 0 0 4px; font: 600 12px var(--f-data); color: var(--s6) }
-.insp ul { margin: 4px 0 0; padding-left: 18px }
 #hdd, #cdd { width: 84px; flex: none }
 .futband { border-left-color: #6b0f00 !important }
 .uhiband { margin: -4px 0 10px; padding: 6px 10px; border-left: 3px solid var(--warm); background: var(--warm-soft, #f3dcd4); font-size: 13px; color: var(--ink) }
@@ -238,11 +235,6 @@ table.t td.r, table.t th.r { text-align: right; font-family: var(--f-data) }
         <div class="row"><label for="hdd">Heating base</label><input type="number" id="hdd" value="15" step="0.5"><label id="hddu">°C</label></div>
         <div class="row"><label for="cdd">Cooling base</label><input type="number" id="cdd" value="18" step="0.5"><label id="cddu">°C</label></div>
         <label class="chk"><input type="checkbox" id="gtz"> Show the German Gradtagzahl G 20/15</label>
-      </details>
-      <details class="grp fold">
-        <summary class="lab">Claude inspection</summary>
-        <button class="btn" id="inspect">Ask Claude to critique the readings</button>
-        <div class="hint" id="insphint">Claude reads the written readings and the numbers behind them and points out unclear sentences or patterns the rules missed. It does not write the readings.</div>
       </details>
     </aside>
     <main id="main"><div class="loading">Loading the weather file</div></main>
