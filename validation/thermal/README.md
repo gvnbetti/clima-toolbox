@@ -204,6 +204,9 @@ recessed and framed (Room Clima), in EnergyPlus and in all six variants of the e
 - The calibration and held-out sets share rooms and designs; they differ in climate only.
 - One zone. Neighbouring rooms are at the same temperature (adiabatic). No ground contact.
 - The airflow through open windows (EN 16798-7) is not compared here. The same air change is given to both models.
+  The app uses EN 16798-7 in every climate, as one current standard throughout, with wind left out on purpose. It is
+  an assumption of the method, not a result to validate: another airflow model, such as the EnergyPlus airflow network,
+  follows a different method, and a comparison would measure the difference between the two.
 - Glazing transmission by angle (change 2) uses one curve, from EnergyPlus's double clear glazing, for all glazing types.
 - Sun absorbed on the outside of window frames is ignored by the app; the room study sets the EnergyPlus frames to
   absorb none, so it does not test this. In the test box with Room Clima's windows, a frame absorptance of 0.6 adds

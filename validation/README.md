@@ -33,6 +33,8 @@ were rerun on that code on 21 November 2026; the future-climate code itself did 
 - Not yet checked independently: the Givoni-Milne strategy zones of Macro Clima, and the German national annex comfort
   band (DIN EN 16798-1/NA), for which no open reference exists.
 - Daylight blinds are modelled as a diffusing layer; the angle dependence of venetian slats is not modelled.
+- Window airflow follows EN 16798-7 in every climate, one current standard throughout, with wind left out on purpose;
+  it is an assumption of the method and is not compared with another airflow model.
 
 Verification checks that the code computes the model it claims to. Validation compares the model with another
 established model. Neither compares the tools with measured buildings or outdoor spaces; that is beyond the scope of
