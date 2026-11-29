@@ -1140,6 +1140,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
   const FAN_W = RV("run.fan.power"); // W/m² floor while running (register; editable through ctx.fanW)
   const CM = RV("ceil.model"), T_WATER = CM.tWater; // °C: lowest mean water temperature of a chilled ceiling (rating point)
   const W_DEHUM = 0.012; // kg/kg: humidity ratio above which the cooled room is dehumidified in occupied hours (as the humid-hours limit)
+  const WU = RV("run.warmup"); // run-up: repetitions of 1 January and the temperature tolerance, as EnergyPlus
   const BI = RV("din.blind.irr"), SHADE_IRR = { dwelling: BI.res, office: BI.nonres, school: BI.nonres }; // [north, other], W/m2
   const PARAMS = {
     azimuth: [0, 45, 90, 135, 180, 225, 270, 315],
@@ -1284,6 +1285,20 @@ const ENGINE = { solOnWindows: false, skySplit: true };
   // percentile of a list of values (q = 0.99: the value exceeded in 1 % of the entries); the largest when fewer than 100
   function pctl(a, q) { if (!a.length) return 0; const s = Float64Array.from(a).sort(); return s.length < 100 ? s[s.length - 1] : s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
   // mode: "free" | "heat" | { cool: Float32Array upper limit } | "din" (DIN 4108-2 check: the standard's controls only)
+  /* Run-up as EnergyPlus (decision of 29 November 2026): the first day of the year is repeated, at least WU.min and at most
+     WU.max times, until the daily maximum and minimum of air and operative temperature change by no more than WU.tol from
+     one repetition to the next (EnergyPlus Building object: warm-up days 6 to 25, temperature tolerance 0.4 K; EnergyPlus
+     also checks the loads, within 4 %). Before: four weeks of December. step(i) runs hour i and returns [air, operative]. */
+  function warmUp(step) {
+    const W = WU; let prev = null, d = 0;
+    for (; d < W.max; d++) {
+      const lo = [1e9, 1e9], hi = [-1e9, -1e9];
+      for (let i = 0; i < 24; i++) { const t = step(i); for (let k = 0; k < 2; k++) { if (t[k] < lo[k]) lo[k] = t[k]; if (t[k] > hi[k]) hi[k] = t[k]; } }
+      const ok = prev && [0, 1].every((k) => Math.abs(hi[k] - prev.hi[k]) <= W.tol && Math.abs(lo[k] - prev.lo[k]) <= W.tol);
+      prev = { lo, hi }; if (ok && d + 1 >= W.min) break;
+    }
+    return d + 1;
+  }
   function simulate(ctx, c, mode, keepHourly) {
     const { wx, use: u, occ, pres, rho } = ctx, din = mode === "din";
     const zone = Z.buildZone(zoneParams(ctx, c)), shd = shadeOf(ctx, c);
@@ -1391,7 +1406,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
             if (L30 > 0) qL30 += L30 * 2.45e6 / 3600; if (L50 > 0) qL50 += L50 * 2.45e6 / 3600; } } // latH: hours with moisture removal above 0.5 W/m² floor
       }
     };
-    for (let i = 8760 - 672; i < 8760; i++) run(i, false); // four weeks of December as run-up
+    warmUp((i) => { run(i, false); return [tAir, topPrev]; }); // run-up as EnergyPlus: 1 January repeated until settled
     for (let i = 0; i < 8760; i++) run(i, true);
     // design peaks (v16): the 99th percentile of the occupied cooling hours, so that a Monday restart does not set the size
     if (cL.length) { cL.sort((a, b) => a[0] - b[0]); const k = cL.length < 100 ? cL.length - 1 : Math.min(cL.length - 1, Math.floor(VR.peak * cL.length)); cPeak = cL[k][0]; cPeakVent = cL[k][1]; }
@@ -1436,7 +1451,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
     const out = []; for (let i = 0; i < k; i++) { const d = {}; keys.forEach((key) => { d[key] = cols[key][i]; }); out.push(d); }
     return out;
   }
-  const api = { coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
+  const api = { warmUp, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Sweep = api;
 })(this);
 

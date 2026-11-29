@@ -34,6 +34,7 @@ transfer through the building elements, ventilation and heating or cooling syste
 | Part | Method | Source / validation |
 |---|---|---|
 | Room heat balance | Hourly EN ISO 52016-1 method, with a single thermal zone and calculation nodes for each building element. | EN ISO 52016-1 (ISO, 2017); validation against ASHRAE Standard 140 (ASHRAE, 2020a) and EnergyPlus (Crawley et al., 2001) |
+| Run-up | Before the year, 1 January is repeated, at least 6 and at most 25 times, until the daily maximum and minimum of air and operative temperature change by no more than 0.4 K between repetitions. This is the warm-up of EnergyPlus, so that both start the year in the same state. | U.S. Department of Energy (2025); validation/thermal/ |
 | Sun position | NOAA solar calculator at the middle of each hour, from the calculation core shared with Macro and Micro Clima. Used by the thermal and the daylight model alike. | NOAA Global Monitoring Laboratory (n.d.); Meeus (1998); shared core; validation/climate-reading/ |
 | Solar radiation on the facade | Perez 1990 transposition model, with ground albedo of 0.2. | Perez et al. (1990); shared core with Macro Clima; validation/climate-reading/ |
 | Shading | Hourly calculation of the sunlit fraction of the glazing, accounting for overhangs, fins, frames and window reveals. Uses the same geometry as the daylight model. | Geometric calculation; validation/thermal/room-types/ |
@@ -209,7 +210,7 @@ These comparisons assess the implementation of the models and their agreement wi
 do not replace validation against measured performance in occupied buildings.
 
 ## References
-<!-- refs: iso52016 ashrae140 crawley2001 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
+<!-- refs: iso52016 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
@@ -264,6 +265,8 @@ Perez, R., Seals, R., & Michalsky, J. (1993). All-weather model for sky luminanc
 Tregenza, P. R. (1987). Subdivision of the sky hemisphere for luminance measurements. *Lighting Research & Technology, 19*(1), 13–14. https://doi.org/10.1177/096032718701900103
 
 U.S. Department of Energy. (2024). *EnergyPlus version 24.2 documentation: Engineering reference; Auxiliary programs*. https://energyplus.net/documentation
+
+U.S. Department of Energy. (2025). *EnergyPlus version 25.2 documentation: Engineering reference*. https://energyplus.net/documentation
 
 Walton, G. N. (1983). *Thermal analysis research program reference manual* (NBSIR 83-2655). National Bureau of Standards.
 

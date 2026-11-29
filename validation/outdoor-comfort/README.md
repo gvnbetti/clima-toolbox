@@ -91,7 +91,7 @@ for t in Mannheim Bologna Phoenix HoChiMinhCity; do python3 lb_run.py $t; done &
 ```
 pvlib 0.16.1, pythermalcomfort 4.8.1, ladybug-comfort 0.19.18.
 
-**Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit.
+**Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit; the code it checks is unchanged in release 0.15.1.
 
 ## References
 <!-- refs: tartarini2020 arens2015 ashrae55 reda2004 holmgren2018 perez1990 carslaw1959 clark1978 brode2012 roudsari2013 lindberg2008 bruse1998 -->

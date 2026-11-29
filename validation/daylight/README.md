@@ -84,7 +84,7 @@ Per room, climate and blind state: `results.md`. Summary:
 | Blind | App minus Radiance, mean | Range | Mean absolute |
 |---|---|---|---|
 | none | +1.0 points | +0.1 to +2.3 | 1.0 |
-| interior | −0.5 points | −3.0 to +1.4 | 1.0 |
+| interior | −0.5 points | −3.1 to +1.4 | 1.0 |
 | exterior | −0.9 points | −3.1 to +0.7 | 1.0 |
 
 The reference itself varies a little from run to run, since Radiance samples the ambient light at random: two runs
@@ -120,7 +120,7 @@ cd daylight && node dump.js && python3 run.py && python3 analyse.py
 `run.py` needs the Radiance programs, for example from `pip install pyradiance` (rfluxmtx, gendaymtx, dctimestep, rmtxop, epw2wea); `RADIANCE_BIN` points to
 them. About 40 minutes on two cores.
 
-**Run.** 29 November 2026, release 0.15.0.
+**Run.** 29 November 2026, release 0.15.1.
 
 ## References
 <!-- refs: nabil2005 ward1994 bourgeois2008 tregenza1987 perez1993 perez1990 larson1998 din4108 pyradiance -->
