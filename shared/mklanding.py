@@ -235,7 +235,7 @@ footer {{ padding: 22px 0 48px; font-size: 13px; color: var(--mute) }}
     <h1><b>Clima</b> Toolbox</h1>
     <p class="sub">Bringing climate into architectural design</p>
   </div>
-  <div class="lede"><p>Clima Toolbox is a collection of free, open-source tools for exploring the relationship between climate, place and architecture.</p>
+  <div class="lede"><p>Clima Toolbox is a collection of free, open-source tools for exploring the relationship between climate, place and architecture, developed by <a href="https://www.linkedin.com/in/gbetti/" rel="noopener">Giovanni Betti</a>.</p>
   <p>Start by finding a weather file for your location. Understand the climate and explore future and urban climate scenarios, and set it beside a climate you know. Analyse outdoor comfort and test different configurations. Then move indoors to explore how room dimensions, facade design and building configurations influence energy, thermal comfort and daylight. When the work moves on to other simulation tools, take the future and urban climate with you in the weather file itself.</p>
   <p>All tools run directly in your browser.</p></div>
 </header>
