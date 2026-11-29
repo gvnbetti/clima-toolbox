@@ -24,6 +24,18 @@ Medians, with the 10th to 90th percentile in brackets.
 
 Ratio, clear glass: 19× (text matrices), 14× (binary). With both blinds: 45× and 33×. The app's daylight coefficients serve all eight orientations of a room; Radiance needs one set per orientation (3.5 s each). The app's whole job also reads every glass type and all metrics; it excludes the two thermal runs of the reference room that give the blind hours (counted under thermal).
 
+## Daylight at the app's sky resolution
+
+Radiance with the Tregenza sky (MF:1, 145 patches and the ground), the resolution of the app's daylight coefficients, against MF:4 as validated; one session, clear glass, medians.
+
+| | Coefficients (s) | Annual illuminance, text / binary (s) | Clear glass, text / binary (s) | App faster by |
+|---|---|---|---|---|
+| Radiance MF:4 (S35, W50) | 6.37 | 11.50 / 6.35 | 17.9 / 12.7 | 18× / 13× |
+| Radiance MF:1 (six rooms) | 6.25 | 1.05 / 0.34 | 7.3 / 6.6 | 7× / 7× |
+| App | 0.63 | 0.39 | 1.01 | |
+
+Mean illuminance with MF:1 against MF:4: 0.983 to 1.024 of the MF:4 value over 6 rooms and 6 climates.
+
 ## A complete run of the app
 
 The page's default inputs: Mannheim, office, room types cellular and corner, 4 orientations (8 facades). The page reports: Run finished in 11 min 24 s: 50 daylight variants, 8,972 designs simulated (17,944 years), 201 DIN 4108-2 checks, 50 scenario runs, on 1 worker.

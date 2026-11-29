@@ -4,18 +4,21 @@ Every model in the apps is checked against an established tool, an open referenc
 an exact solution. Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
+**Release.** The results hold for release 0.15.0. Each report says when its study was run and, where it was run on
+an earlier release, that the code it checks has not changed since.
+
 | Model | Used by | Reference | Result | Folder |
 |---|---|---|---|---|
 | Hourly room model (EN ISO 52016-1 with four changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 4.8 %, cooling 12.7 % from the reference median | `thermal/` |
-| Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 held-out climates | hourly RMSE 0.69 K and 0.75 K, bias about −0.5 K; same ranking (0.98), same best design in 68 of 72 and 95 of 96 groups; regret at most 71 K·h, 7 % of the spread of the designs | `thermal/` |
-| Daylight with and without blinds | Room Clima | Radiance (Ward, 1994), 6 rooms × 6 climates | useful daylight within 2.9 points in all 108 cases; mean +1.0 (no blind), +0.3 (interior), −0.9 (exterior) | `daylight/` |
-| Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 36 ms against 1.40 s (38×; 17× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.66 s against 12.4 s (19×); a default run, 18,595 room-years and 200 daylight variants, 11.4 min against about 9 h | `performance/` |
-| Climate reading: sun, surfaces, psychrometrics, UTCI, adaptive comfort | Macro Clima | pvlib (Holmgren et al., 2018), psychrolib (Meyer & Thevenard, 2019), pythermalcomfort (Tartarini & Schiavon, 2020) | sun within 0.02°; surfaces within 0.2 %; psychrometrics and UTCI identical | `climate-reading/` |
+| Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 held-out climates | hourly RMSE 0.66 K and 0.73 K, bias about −0.4 K; degree-hours above 26 °C −8 to −11 % (mild climates −18 to −49 %); same ranking (0.98), same best design in 72 of 72 and 96 of 96 groups | `thermal/` |
+| Daylight with and without blinds | Room Clima | Radiance (Ward, 1994), 6 rooms × 6 climates | useful daylight within 3.1 points in all 108 cases; mean +1.0 (no blind), −0.5 (interior), −0.9 (exterior) | `daylight/` |
+| Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 36 ms against 1.40 s (38×; 17× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.66 s against 12.4 s (19×; 7× against Radiance at the app's sky resolution); a default run, 18,595 room-years and 200 daylight variants, 11.4 min against about 9 h | `performance/` |
+| Climate reading: sun, surfaces, psychrometrics, UTCI, adaptive comfort (EN 16798-1, ASHRAE 55) | Macro Clima | pvlib (Holmgren et al., 2018), psychrolib (Meyer & Thevenard, 2019), pythermalcomfort (Tartarini & Schiavon, 2020) | sun within 0.02°; surfaces within 0.2 %; psychrometrics, UTCI and both adaptive bands identical | `climate-reading/` |
 | Future climate | Macro, Micro, Room Clima | IPCC AR6 Atlas data (Iturbide et al., 2021); official regions (Iturbide et al., 2020); pyepwmorph (McCarty, n.d.) after Belcher et al. (2005) | table within 0.05 K on average; region 99.99 %; morphing equal on the annual mean, dew point within 0.01 K | `future-climate/` |
 | Urban heat island | Macro, Micro, Room Clima | Theeuwes et al. (2017), independent implementation | identical within 0.0001 K; the three apps share one implementation | `urban-heat-island/` |
 | Exported weather file | Clima Morph | the shared core's hourly values read back; EnergyPlus 24.2 (U.S. Department of Energy, 2024); Ladybug (Sadeghipour Roudsari & Pak, 2013) | file within its rounding (0.05 °C, 0.5 %, 0.5 W/m²) in every hour; unchanged fields byte for byte; EnergyPlus and Ladybug read all 12 files | `clima-morph/` |
 | Two files side by side: alignment, differences, reading | Clima Compare | Macro Clima itself; exact checks (self comparison, swap, a southern twin of Berlin); the shared sun position | 123 figures equal Macro Clima's within 0.005; every difference zero against itself and reversed on swap; the sun's height centres on solar noon within 0.002 h; the season shift lines up the twin in every hour | `clima-compare/` |
-| Outdoor comfort | Micro Clima | pvlib, pythermalcomfort, exact solutions; Ladybug Tools (Sadeghipour Roudsari & Pak, 2013) | UTCI identical, SolarCal within 0.06 K; sun within 0.02°; ranking of 70 designs 0.97 against Ladybug | `outdoor-comfort/` |
+| Outdoor comfort | Micro Clima | pvlib, pythermalcomfort, exact solutions; Ladybug Tools (Sadeghipour Roudsari & Pak, 2013) | UTCI identical, SolarCal within 0.06 K; sun within 0.02°; ranking of 70 designs 0.97 against Ladybug given Micro Clima's own sky view, shade and surface temperatures (same best design in 6 of 12 cases, the others within 0.3 points) | `outdoor-comfort/` |
 
 ## Shared calculation core
 Since 21 November 2026 Macro, Micro and Room Clima (and, from 27 November 2026, Clima Morph) compute sun position, sun on surfaces (Perez et al., 1990), psychrometrics,
@@ -26,13 +29,25 @@ were rerun on that code on 21 November 2026; the future-climate code itself did 
 
 ## Known limits
 - Future climate: the shipped table differs from the reconstructed calculation by 0.05 K on average and up to about
-  0.5 K in single months; monthly mean shifts are up to 0.18 K off after morphing, entirely from the blending of the monthly change between mid-month points (confirmed in `clima-morph/`); sky infrared rises by 10.4 W/m²
-  where pyepwmorph gives 12.8 W/m². Corrections are under review.
+  0.5 K in single months. A month's mean shift is up to 0.18 K off its Atlas value over the 13 reference files (0.11 K
+  in the four files of `clima-morph/`), from the blending of the monthly change between mid-month points. Sky infrared
+  rises by 10.4 W/m² where pyepwmorph gives 12.8 W/m². Decided on 27 November 2026, not yet in the code: the table
+  from `atlas.py`, no correction of the monthly means, Clark-Allen sky emissivity under future warming.
 - Room Clima's hourly model is set for its own rooms: in the Standard 140 test box it reaches 32 of 44 ranges and
-  overestimates cooling by 12.7 %. In its rooms the settings hold in eight climates not used to choose them.
+  overestimates cooling by 12.7 %. In its rooms the settings hold in eight climates not used to choose them. Three of
+  the four changes take over EnergyPlus sub-models, so part of the agreement with EnergyPlus comes by construction.
+- Overheating in Room Clima is optimistic by about 0.4 K. In mild climates, where degree-hours are few, this is 18 to
+  49 % of the total (Mannheim −23 %), which matters for the DIN 4108-2 check.
+- The room study compares six widely different designs per group. Agreement among the near-optimal designs the app's
+  search chooses between is not tested.
+- Cooling in Room Clima's rooms (capacity classes, peak loads, radiant cooling) is not compared with a reference; only
+  the Standard 140 box tests cooling.
+- Micro Clima's surface heat balance, shading geometry and wind factors are not checked against an independent model.
 - Not yet checked independently: the Givoni-Milne strategy zones of Macro Clima, and the German national annex comfort
   band (DIN EN 16798-1/NA), for which no open reference exists.
 - Daylight blinds are modelled as a diffusing layer; the angle dependence of venetian slats is not modelled.
+- Daylight is compared in one room type (a cellular office) and for useful daylight only, against two-phase Radiance,
+  which spreads the sun over sky patches. EN 17037 levels, sDA, ASE and the lighting estimate are not compared.
 - Window airflow follows EN 16798-7 in every climate, one current standard throughout, with wind left out on purpose;
   it is an assumption of the method and is not compared with another airflow model.
 

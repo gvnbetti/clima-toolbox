@@ -6,14 +6,16 @@ Department of Energy, 2025). EnergyPlus itself is first checked against ASHRAE S
 
 **Result in short.**
 - EnergyPlus 25.2 falls within 43 of 44 Standard 140 ranges, so it can serve as the reference.
-- In Room Clima's own rooms, the app follows EnergyPlus within 0.69 K hourly (RMSE) in the six climates where its
-  settings were chosen, and within 0.75 K in eight further climates that played no part in that choice. It runs about
-  0.5 K cooler, so it counts 8 to 11 % fewer degree-hours above 26 °C.
+- In Room Clima's own rooms, the app follows EnergyPlus within 0.66 K hourly (RMSE) in the six climates where its
+  settings were chosen, and within 0.73 K in eight further climates that played no part in that choice. It runs about
+  0.4 K cooler, so it counts 8 to 11 % fewer degree-hours above 26 °C over all rooms. In mild climates, where the
+  totals are small, the shortfall is larger: Mannheim −23 %, Vancouver −33 %, Yellowknife −35 %, San Francisco −49 %.
 - It ranks the designs of each group as EnergyPlus does: rank correlation 0.98 in both sets; the same
-  least-overheating design in 68 of 72 groups and in 95 of 96 held-out groups. Where it picks another design, that
-  design overheats by 4 to 71 K·h more in EnergyPlus, at most 7 % of the spread between the six designs.
-- Together the four changes cut the hourly RMSE in these rooms from 0.79 to 0.69 K (calibration) and from 0.88 to
-  0.75 K (held out). Changes 3 and 4 help on their own; changes 1 and 2 help only in combination.
+  least-overheating design in all 72 and all 96 groups. The standard as written does almost as well (69 of 72 and 96
+  of 96): with six designs that differ widely, this test shows that the app's ranking holds, not that the changes are
+  needed for it (see Limits).
+- Together the four changes cut the hourly RMSE in these rooms from 0.76 to 0.66 K (calibration) and from 0.86 to
+  0.73 K (held out). Changes 3 and 4 help on their own; changes 1 and 2 help only in combination.
 - In the Standard 140 box, which Room Clima does not use, the same changes cut the heating error and raise the
   cooling and overheating error: cooling is 13 % above the reference programs, overheating 14 % above EnergyPlus over
   14 climates.
@@ -95,7 +97,8 @@ same changes overestimate cooling and overheating. Change 1 alone raises overhea
 by day as well as by night. Change 2 lowers it, and change 3 raises it slightly. The window diagnostic below shows
 that change 1 is the main cause of the warm bias in the box, and that about half of the bias disappears when the
 box gets Room Clima's recessed, framed windows. Study 2 tests the changes in Room Clima's own rooms. The peak heating loads of the simplified model sit 1 to 16 % above the reference range.
-Room Clima does not report peak loads.
+Room Clima reports the peak cooling load (as a capacity class, from release 0.13.0). Peak and annual cooling are
+checked only in this box (peak cooling 6.9 %, annual cooling +12.7 % in Denver), not in Room Clima's rooms.
 
 ## Study 2: Room Clima's rooms, as the app runs them (`room-types/`)
 
@@ -152,37 +155,32 @@ regret: the EnergyPlus result of the app's choice minus that of EnergyPlus's own
 
 | Set | Rooms | Hourly RMSE | Bias | Degree-hours above 26 °C | Heating need | Rank correlation, overheating | Same least-overheating design |
 |---|---|---|---|---|---|---|---|
-| Calibration | 432 | 0.69 K | −0.49 K | −8 % | +7 % | 0.982 | 68 of 72 |
-| Held out | 576 | 0.75 K | −0.45 K | −11 % | +4 % | 0.981 | 95 of 96 |
+| Calibration | 432 | 0.66 K | −0.45 K | −8 % | +6 % | 0.975 | 72 of 72 |
+| Held out | 576 | 0.73 K | −0.41 K | −11 % | +4 % | 0.983 | 96 of 96 |
 
-- **Regret, overheating.** In the 4 calibration groups where the choices differ (all in San Francisco), EnergyPlus
-  gives the app's choice 4 to 71 K·h more above 26 °C, 32 K·h on average, 1 to 7 % of the spread between the best and
-  the worst of the six designs. In the one held-out group (Vancouver, dwelling, cellular, south), 22 K·h, 1 % of the
-  spread.
-- **Heating.** Rank correlation 0.984 (calibration, 45 groups with heating) and 0.981 (held out, 78 groups); same
-  lowest-heating design in 43 of 45 and 69 of 78 groups. Where they differ, the app's choice needs 0.5 and 0.1 kWh/m²a
-  more heating on average, at most 1.0 kWh/m²a.
-- **By climate.** Overheating is underestimated by 7 to 14 % in hot climates and by up to 53 % in mild ones, where the
-  totals are small (San Francisco: 720 K·h per room in EnergyPlus). Montreal has the largest hourly scatter (RMSE
-  1.13 K, bias −0.22 K); Bologna dwellings facing west the largest bias (about −1 K).
+- **Heating.** Rank correlation 0.989 (calibration, 45 groups with heating) and 0.987 (held out, 76 groups); same
+  lowest-heating design in 44 of 45 and 72 of 76 groups. Where they differ, the app's choice needs less than
+  0.05 kWh/m²a more heating in EnergyPlus.
+- **By climate.** Overheating is underestimated by 6 to 13 % in hot climates and by 18 to 49 % in mild ones, where the
+  totals are small (San Francisco: 1,248 K·h per room in EnergyPlus; Mannheim 2,808 K·h). Montreal has the largest
+  hourly scatter (RMSE 1.12 K, bias −0.20 K); Bologna dwellings facing west the largest bias (−0.9 to −1.2 K).
 
 Each change on these rooms (`replay.js`):
 
 | Engine | Hourly RMSE, calibration | Hourly RMSE, held out | Bias, held out | Same least-overheating design, calibration / held out |
 |---|---|---|---|---|
-| EN ISO 52016-1 as written | 0.79 K | 0.88 K | −0.59 K | 65 of 72 / 95 of 96 |
-| + (1) wind-driven convection | 0.85 K | 0.93 K | −0.70 K | 65 / 95 |
-| + (2) angle-dependent transmission | 0.81 K | 0.89 K | −0.61 K | 65 / 95 |
-| + (3) sun on opaque surfaces only | 0.76 K | 0.85 K | −0.54 K | 65 / 95 |
-| + (4) sky over √F_sky | 0.73 K | 0.82 K | −0.49 K | 67 / 95 |
-| Room Clima, (1) to (4) | 0.69 K | 0.75 K | −0.45 K | 68 / 95 |
+| EN ISO 52016-1 as written | 0.76 K | 0.86 K | −0.56 K | 69 of 72 / 96 of 96 |
+| + (1) wind-driven convection | 0.82 K | 0.92 K | −0.67 K | 71 / 96 |
+| + (2) angle-dependent transmission | 0.79 K | 0.86 K | −0.58 K | 69 / 96 |
+| + (3) sun on opaque surfaces only | 0.73 K | 0.83 K | −0.51 K | 70 / 96 |
+| + (4) sky over √F_sky | 0.70 K | 0.80 K | −0.45 K | 71 / 96 |
+| Room Clima, (1) to (4) | 0.66 K | 0.73 K | −0.41 K | 72 / 96 |
 
 **What this means.** The app ranks designs as EnergyPlus does, in the climates where its settings were chosen and in
-eight climates where they were not; this is what its recommendations rest on. Where it picks a different design,
-the loss is small against the differences between designs. The changes help in the held-out climates as much as in
+eight climates where they were not; this is what its recommendations rest on. The changes help in the held-out climates as much as in
 the calibration climates, so they are not fitted to those six weather files. Change 1 alone makes the rooms cooler and
 worse; it improves the result only together with the others. Absolute overheating is somewhat optimistic, by about
-0.5 K. This matters most for the DIN 4108-2 check in mild climates, where the limit is reached by few degree-hours. The
+0.4 K. This matters most for the DIN 4108-2 check in mild climates, where the limit is reached by few degree-hours. The
 bias is known and stated in the app.
 
 ## Window diagnostic: why the box runs warm (`window-diagnostic/`)
@@ -202,6 +200,15 @@ recessed and framed (Room Clima), in EnergyPlus and in all six variants of the e
 ## Limits
 - Model against model: no measured room. Outside Denver the reference is one programme, EnergyPlus.
 - The calibration and held-out sets share rooms and designs; they differ in climate only.
+- The six designs of a group differ widely, so naming the same best design is an easy test. The app's search chooses
+  among thousands of designs, whose best candidates are close; agreement among those near-optimal designs is not
+  tested here.
+- Changes 1, 2 and 4 take over EnergyPlus's own sub-models (DOE-2 exterior convection, its glazing angle curve, Walton's
+  sky exchange). Part of the agreement with EnergyPlus therefore comes by construction. The independent check is
+  Standard 140 (Study 1): there the changed model is better on heating (4.8 % against 17.2 %) but worse on cooling
+  (12.7 % against 6.9 %) and within fewer ranges (32 against 33) than the standard as written.
+- EnergyPlus receives the app's hourly operation (blinds, windows) as decided on the app's own temperatures. How the
+  0.4 K cool bias feeds back into comfort-driven blinds and window opening is not tested.
 - One zone. Neighbouring rooms are at the same temperature (adiabatic). No ground contact.
 - The airflow through open windows (EN 16798-7) is not compared here. The same air change is given to both models.
   The app uses EN 16798-7 in every climate, as one current standard throughout, with wind left out on purpose. It is
@@ -211,6 +218,9 @@ recessed and framed (Room Clima), in EnergyPlus and in all six variants of the e
 - Sun absorbed on the outside of window frames is ignored by the app; the room study sets the EnergyPlus frames to
   absorb none, so it does not test this. In the test box with Room Clima's windows, a frame absorptance of 0.6 adds
   7 % overheating in EnergyPlus.
+- Cooling in Room Clima's rooms is not compared: the room study runs free-running and heated. The cooling classes,
+  their peak loads and the rule for radiant cooling (dew-point limit, windows closed while it runs) are untested
+  against a reference.
 - The DIN 4108-2 check in the app uses the bundled weather. A formal proof uses the DWD test reference year (Bundesinstitut für Bau-,
   Stadt- und Raumforschung, 2017).
 
@@ -227,6 +237,12 @@ EnergyPlus 25.2.0 (build cf7368216c), run through the EnergyPlus library of the 
 (Wang, n.d.) with the input data dictionary of EnergyPlus 25.2.0 from its source; any EnergyPlus 25.2 executable will do
 (`EPLUS=/path/to/energyplus`). Node 22; Python 3.13 with numpy, pandas, scipy. On two cores the engine study takes
 about 5 minutes and the room studies about 45 minutes.
+
+**Release.** The room study (Study 2) was rerun on 29 November 2026 on release 0.15.0 (comfort-driven blinds and the
+standard window sash, from release 0.10.0). The engine study and the window diagnostic were run on 21 November 2026;
+the engine they test (`Iso52016`) has not changed since, so they stand for release 0.15.0. The room study of
+21 November 2026, with blinds by the DIN 4108-2 thresholds and openings of half the window area, gave hourly RMSE
+0.69 and 0.75 K and the same best design in 68 of 72 and 95 of 96 groups (`room-types/history/results_21nov.md`).
 
 The runs of 21 November 2026 with EnergyPlus 24.2.0 (build 94a887817b) gave the same EnergyPlus results to the
 reported precision: `engine/history/results_ep24.2_21nov.md`, `room-types/history/results_ep24.2_21nov.md`.

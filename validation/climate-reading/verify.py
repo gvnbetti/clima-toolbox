@@ -5,9 +5,9 @@ reference weather files. Writes verification.md.
 - Psychrometrics: psychrolib (SI): saturation pressure, humidity ratio, wet bulb, enthalpy, dew point; 2,000 random states.
 - UTCI: pythermalcomfort utci; 2,000 random conditions.
 - Adaptive comfort, EN 16798-1: running mean of outdoor temperature (alpha 0.8) and the category II band, against
-  pythermalcomfort running_mean_outdoor_temperature and adaptive_en."""
+  pythermalcomfort running_mean_outdoor_temperature, adaptive_en and adaptive_ashrae."""
 import json, os, sys, numpy as np, pandas as pd, pvlib, psychrolib as P
-from pythermalcomfort.models import utci as ptc_utci, adaptive_en
+from pythermalcomfort.models import utci as ptc_utci, adaptive_en, adaptive_ashrae
 from pythermalcomfort.utilities import running_mean_outdoor_temperature
 P.SetUnitSystem(P.SI)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
@@ -54,4 +54,16 @@ for f, d in R["files"].items():
 md += ["", "## Adaptive comfort, EN 16798-1 (pythermalcomfort)", "",
        f"- Running mean outdoor temperature (alpha 0.8): the app runs the exponential mean of EN 16798-1 over the year (two passes, so 1 January follows 31 December). An independent implementation of that form agrees within {max(rm_exact):.1e} K. pythermalcomfort uses the 7-day approximation of the standard; the two forms differ by up to {max(rm_err):.2f} K on single days.",
        f"- Category II band from the same running mean (upper limit for a running mean of 10 to 30 °C, lower limit from 15 °C, below which the app holds it at its 15 °C value): largest difference {max(band_err):.1e} K."]
+pm_err, ash_err, ash_n = [], [], 0
+for f, d in R["files"].items():
+    dm = np.array(d["dm"]); pm = np.array(d["rmA"])
+    ref_pm = np.array([np.concatenate([dm, dm])[365 + k - 7:365 + k].mean() for k in range(365)])   # ASHRAE 55: arithmetic mean of the 7 previous days
+    pm_err.append(np.abs(pm - ref_pm).max())
+    v = np.array(d["ashValid"]) > 0; ash_n += int(v.sum())
+    r = adaptive_ashrae(tdb=np.full(365, 25.0), tr=np.full(365, 25.0), t_running_mean=pm, v=np.full(365, 0.1), limit_inputs=False, round_output=False)
+    g = lambda k: np.asarray(getattr(r, k) if hasattr(r, k) else r[k], dtype=float)
+    ash_err.append(max(np.abs(np.array(d["ashHi"])[v] - g("tmp_cmf_80_up")[v]).max(), np.abs(np.array(d["ashLo"])[v] - g("tmp_cmf_80_low")[v]).max()))
+md += ["", "## Adaptive comfort, ASHRAE 55 (pythermalcomfort)", "",
+       f"- Prevailing mean outdoor temperature: the arithmetic mean of the 7 previous daily means (ASHRAE 55 allows 7 to 30 days), wrapping from 1 January to 31 December. An independent implementation agrees within {max(pm_err):.1e} K.",
+       f"- 80 % acceptability band from the same prevailing mean, on the {ash_n:,} days with a prevailing mean of 10 to 33.5 °C (outside that range the app holds the band at its edge value and marks it outside the standard's range): largest difference {max(ash_err):.1e} K."]
 open(os.path.join(HERE, "verification.md"), "w").write("\n".join(md) + "\n"); print("\n".join(md))

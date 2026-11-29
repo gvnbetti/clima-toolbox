@@ -6,7 +6,7 @@ for (const f of fs.readdirSync(WX).filter((x) => x.endsWith('.epw') && !x.starts
   for (const [tilt, az] of [[90, 0], [90, 90], [90, 180], [90, 270], [0, 180]]) { const a = new Float32Array(8760); for (let i = 0; i < 8760; i++) a[i] = C.poa(tilt, az, S.zen[i], S.az[i], W.dni[i], W.dhi[i], W.ghi[i], C.T.doy[i], 0.2).tot; walls[`${tilt}_${az}`] = Array.from(a, (x) => +x.toFixed(2)); }
   const dm = []; for (let d = 0; d < 365; d++) { let s = 0; for (let h = 0; h < 24; h++) s += W.dbt[d * 24 + h]; dm.push(s / 24); }
   const ab = C.adaptiveBands(Float32Array.from(dm));
-  res.files[f] = { lat: W.meta.lat, lon: W.meta.lon, tz: W.meta.tz, alt: Array.from(S.alt), az: Array.from(S.az), dni: Array.from(W.dni), dhi: Array.from(W.dhi), ghi: Array.from(W.ghi), walls, dm, rmEN: Array.from(C.runningMeanEN(Float32Array.from(dm), 0.8)), enLo: Array.from(ab.en.lo), enHi: Array.from(ab.en.hi), enValid: Array.from(ab.en.valid) };
+  res.files[f] = { lat: W.meta.lat, lon: W.meta.lon, tz: W.meta.tz, alt: Array.from(S.alt), az: Array.from(S.az), dni: Array.from(W.dni), dhi: Array.from(W.dhi), ghi: Array.from(W.ghi), walls, dm, rmEN: Array.from(C.runningMeanEN(Float32Array.from(dm), 0.8)), enLo: Array.from(ab.en.lo), enHi: Array.from(ab.en.hi), enValid: Array.from(ab.en.valid), rmA: Array.from(ab.rmA), ashLo: Array.from(ab.ash.lo), ashHi: Array.from(ab.ash.hi), ashValid: Array.from(ab.ash.valid) };
 }
 let s = 7; const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
 for (let k = 0; k < 2000; k++) { const t = -30 + 75 * r(), rh = 5 + 95 * r(), p = 80000 + 25000 * r(), pv = C.pws(t) * rh / 100, w = C.humRatio(pv, p); res.psy.push([t, rh, p, C.pws(t), w, C.wetBulb(t, w, p), C.enthalpy(t, w), C.dewFromPw(pv)]); }

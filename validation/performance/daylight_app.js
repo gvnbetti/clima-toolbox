@@ -3,7 +3,7 @@
 // (2) annual hourly illuminance at the sensors for one climate and orientation, clear glass, (3) the whole daylight job
 // of one orientation as the app runs it (every glass type, without and with both blinds, all readings), less the two
 // thermal runs of the reference room that give the blind hours. Median of REP repeats after a warm-up.
-// Output: WORK/performance/daylight_app.json
+// Output: WORK/performance/daylight_app.json (OUTNAME sets another file name)
 const fs = require('fs'), path = require('path'), H = require('../lib/app.js'), { S, DS, wx } = H, DL = H.sb.Daylight, P = require('../lib/paths.js');
 const OUT = path.join(P.WORK, 'performance'); fs.mkdirSync(OUT, { recursive: true });
 const ROOMS = [['S35', 180, 0.35, 'none'], ['S65', 180, 0.65, 'none'], ['W50', 270, 0.5, 'none'], ['N50', 0, 0.5, 'none'], ['S50-overhang', 180, 0.5, 'oh10'], ['E50-frame', 90, 0.5, 'box05']];
@@ -27,5 +27,5 @@ for (const [id, az, wwr, fixed] of ROOMS) {
   }
   console.error(id);
 }
-fs.writeFileSync(path.join(OUT, 'daylight_app.json'), JSON.stringify({ node: process.version, cpu: require('os').cpus()[0].model, rep: REP, settings: FAST, rows }, null, 1));
+fs.writeFileSync(path.join(OUT, process.env.OUTNAME || 'daylight_app.json'), JSON.stringify({ node: process.version, cpu: require('os').cpus()[0].model, rep: REP, settings: FAST, rows }, null, 1));
 for (const k of ['dc_ms', 'illum_ms', 'job_ms', 'job_with_ref_ms']) console.log(k, med(rows.map((r) => r[k])).toFixed(1));
