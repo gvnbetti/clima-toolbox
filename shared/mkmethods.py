@@ -23,18 +23,18 @@ CSS = '''<style>
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-body) }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 48px max(20px, env(safe-area-inset-left, 0px)) 64px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px }
 nav.toc { font-size: 14px; position: sticky; top: 16px; align-self: start }
-nav.toc b { display: block; font: 600 11px var(--f-data); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 0 0 10px }
+nav.toc b { display: block; font: 600 12px var(--f-data); color: var(--mute); margin: 0 0 10px }
 nav.toc a { display: block; color: var(--mute); text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid var(--line) }
 nav.toc a:hover { color: var(--ink) } nav.toc a[aria-current] { color: var(--ink); border-left-color: var(--accent); font-weight: 600 }
 article { max-width: 780px }
 h1 { font-size: 38px; font-weight: 300; letter-spacing: -.01em; line-height: 1.15; margin: 0 0 28px }
-h2 { font: 600 13px var(--f-data); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 40px 0 12px }
+h2 { font: 500 20px/1.3 var(--f-body); color: var(--ink); margin: 40px 0 12px }
 h3 { font-size: 17px; margin: 28px 0 8px }
 p { margin: 0 0 14px } a { color: var(--accent) } code { font: 13px var(--f-data); overflow-wrap: anywhere } pre { overflow-x: auto; font-size: 13px }
 ul, ol { margin: 0 0 14px; padding-left: 22px } li { margin: 0 0 6px } li > ul { margin: 6px 0 0 }
 table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; background: var(--panel); border: 1px solid var(--line); margin: 0 0 18px }
 th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-top: 1px solid var(--line) }
-thead th { font: 600 11px var(--f-data); text-transform: uppercase; letter-spacing: .06em; color: var(--mute); border-top: 0 }
+thead th { font: 600 12px var(--f-data); color: var(--mute); border-top: 0 }
 .tw { overflow-x: auto }
 .next { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; display: flex; justify-content: space-between; gap: 16px }
 .next a { text-decoration: none }

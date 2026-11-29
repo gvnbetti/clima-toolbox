@@ -140,22 +140,22 @@ PREV = {'map': svgwrap(mp, 'Weather stations of the world, coloured by climate g
         'compare': svgwrap(prev_compare(), 'Monthly mean temperature of Berlin and Cairo, with the difference')}
 
 CARDS = [
-    ('map', 'Clima', 'Map', 'map/index.html', 'Finds the weather file.',
+    ('map', 'Clima', 'Map', 'map/index.html', 'Finds the weather file',
      'Some 30,000 weather stations with 67,000 typical-year files. Search a place or click the map; the nearest stations come with their elevation and climate type, and each file downloads in one click.',
      ['Typical years from recent periods', 'Nearest stations to any point', 'Climate type of each station']),
-    ('morph', 'Clima', 'Morph', 'morph/index.html', 'Exports the weather file.',
+    ('morph', 'Clima', 'Morph', 'morph/index.html', 'Exports the weather file',
      'The future climate and the urban heat island of the toolbox, written into the weather file itself. The download is a valid EPW file for EnergyPlus, Ladybug and other simulation tools, with the same hours as in Macro, Micro and Room Clima.',
      ['+1.5, +2 and +3 °C of global warming', 'Urban heat island', 'Read by EnergyPlus and Ladybug']),
-    ('compare', 'Clima', 'Compare', 'compare/index.html', 'Compares two weather files.',
+    ('compare', 'Clima', 'Compare', 'compare/index.html', 'Compares two weather files',
      'Two climates side by side, on the same scales: two places, two periods of one place, or a place today against a level of global warming. A written reading says what carries over from the climate you know, and what does not.',
      ['Every chart for both files', 'Solar time and season shift', 'Which strategies carry over']),
-    ('macro', 'Macro', 'Clima', 'macro/index.html', 'Reads the weather file.',
+    ('macro', 'Macro', 'Clima', 'macro/index.html', 'Reads the weather file',
      'What the climate asks of a building: temperature and humidity through the year, sun, wind, sky, rain, comfort and the strategies that suit it, with the climate at +1.5, +2 and +3 °C of global warming and the urban heat island.',
      ['Comfort, sun, wind, rain', 'Future climate after IPCC AR6', 'Urban heat island']),
-    ('micro', 'Micro', 'Clima', 'micro/index.html', 'Outdoor comfort.',
+    ('micro', 'Micro', 'Clima', 'micro/index.html', 'Outdoor comfort',
      'Which moves make an outdoor space comfortable, and for how many hours: trees, canopies, ground surfaces, walls, courtyards and street canyons, compared hour by hour with the thermal comfort index UTCI.',
      ['Shade, ground, wind, enclosure', 'Hours of comfort gained or lost', 'Season by season trade-offs']),
-    ('room', 'Room', 'Clima', 'room/build/index.html', 'Room and facade.',
+    ('room', 'Room', 'Clima', 'room/build/index.html', 'Room and facade',
      'What to build, facade by facade: window size, glazing, shading, ventilation, mass and fans searched against daylight, overheating, energy and whole-life carbon, with the DIN 4108-2 summer check.',
      ['Hourly ISO 52016-1 room model', 'Checked against EnergyPlus and Radiance', 'Packages that meet every target']),
 ]
@@ -200,7 +200,7 @@ body {{ margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(
 .lede p {{ margin: 0 0 12px }}
 @media (max-width: 640px) {{ .hero {{ grid-template-columns: 1fr; padding-top: 40px; gap: 16px }} .hero .mark svg {{ width: 84px; height: 84px }} }}
 .flow {{ display: flex; align-items: center; gap: 0; margin: 12px auto 48px; flex-wrap: wrap; max-width: 940px }}
-.step {{ display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 15px var(--f-disp); letter-spacing: .02em; text-transform: uppercase; padding: 6px 4px }}
+.step {{ display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 15px var(--f-disp); padding: 6px 4px }}
 .step:hover span {{ color: var(--accent) }}
 .arr {{ flex: 1; min-width: 28px; height: 1px; background: var(--line); margin: 0 14px; position: relative }}
 .arr::after {{ content: ""; position: absolute; right: -1px; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--line); border-right: 0 }}
@@ -213,18 +213,18 @@ body {{ margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(
 .body {{ padding: 18px 22px 22px; display: flex; flex-direction: column; flex: 1 }}
 .body h2 {{ display: flex; align-items: center; gap: 12px; margin: 0 0 6px; font-size: 26px; letter-spacing: -.01em; line-height: 1 }}
 .body h2 .b {{ font-weight: 600 }} .body h2 .l {{ font-weight: 300 }}
-.what {{ font: 500 13px var(--f-data); text-transform: uppercase; letter-spacing: .07em; color: var(--accent); margin: 4px 0 10px }}
+.what {{ font: 500 13px var(--f-data); color: var(--mute); margin: 4px 0 10px }}
 .body p {{ margin: 0 0 12px; font-size: 15px }}
 .body ul {{ margin: 0 0 18px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px }}
-.body li {{ font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--mute) }}
+.body li {{ font-size: 13px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; color: var(--mute) }}
 .go {{ margin-top: auto; align-self: flex-start; color: #fff; background: var(--accent); text-decoration: none; font-weight: 500; padding: 9px 16px; border-radius: 6px }}
 
 .go:hover {{ filter: brightness(1.1) }}
 .facts {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 64px 0 24px; border-bottom: 1px solid var(--line) }}
 @media (max-width: 860px) {{ .facts {{ grid-template-columns: 1fr }} }}
-.facts h3 {{ font: 600 13px var(--f-data); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 8px; color: var(--mute) }}
+.facts h3 {{ font: 600 13px var(--f-data); margin: 0 0 8px; color: var(--mute) }}
 .facts p {{ margin: 0; font-size: 15px }}
-.facts a, footer a {{ color: inherit }}
+.facts a, footer a {{ color: inherit }} .lede a {{ color: var(--accent); text-underline-offset: 3px }}
 footer {{ padding: 22px 0 48px; font-size: 13px; color: var(--mute) }}
 </style>
 </head>
@@ -233,9 +233,9 @@ footer {{ padding: 22px 0 48px; font-size: 13px; color: var(--mute) }}
   <div class="mark">{svg('studio', 120)}</div>
   <div>
     <h1><b>Clima</b> Toolbox</h1>
-    <p class="sub">Bringing climate into architectural design.</p>
+    <p class="sub">Bringing climate into architectural design</p>
   </div>
-  <div class="lede"><p>Clima Toolbox is a collection of free, open-source tools for exploring the relationship between climate, place and architecture.</p>
+  <div class="lede"><p>Clima Toolbox is a collection of free, open-source tools for exploring the relationship between climate, place and architecture, developed by <a href="https://www.linkedin.com/in/gbetti/" rel="noopener">Giovanni Betti</a>.</p>
   <p>Start by finding a weather file for your location. Understand the climate and explore future and urban climate scenarios, and set it beside a climate you know. Analyse outdoor comfort and test different configurations. Then move indoors to explore how room dimensions, facade design and building configurations influence energy, thermal comfort and daylight. When the work moves on to other simulation tools, take the future and urban climate with you in the weather file itself.</p>
   <p>All tools run directly in your browser.</p></div>
 </header>

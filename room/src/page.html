@@ -1581,7 +1581,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (R.error) { el.innerHTML = `<p class="bad">${R.error}</p>`; return; }
     const v = R.value || {}, checks = Array.isArray(v.checks) ? v.checks : [];
     el.innerHTML = `<div class="aimark">Written by Claude from the results of this run. Numbers come from the simulation; reasoning about causes is Claude's and should be checked.</div>
-      <h3>Checks</h3>${checks.length ? `<ol class="checks">${checks.map((c) => `<li><span class="sev ${SEV[String(c.severity).toLowerCase()] || "sev-n"}">${String(c.severity || "note")}</span> <b>${String(c.title || "")}</b><div>${md(c.evidence)}</div>${c.cause ? `<div class="small"><b>Likely cause:</b> ${String(c.cause)}</div>` : ""}${c.how_to_check ? `<div class="small"><b>How to check:</b> ${String(c.how_to_check)}</div>` : ""}</li>`).join("")}</ol>` : `<p class="small">No problems found.</p>`}
+      <h3>Checks</h3>${checks.length ? `<ol class="checks">${checks.map((c) => `<li><span class="sev ${SEV[String(c.severity).toLowerCase()] || "sev-n"}">${String(c.severity || "note").replace(/^./, (x) => x.toUpperCase())}</span> <b>${String(c.title || "")}</b><div>${md(c.evidence)}</div>${c.cause ? `<div class="small"><b>Likely cause:</b> ${String(c.cause)}</div>` : ""}${c.how_to_check ? `<div class="small"><b>How to check:</b> ${String(c.how_to_check)}</div>` : ""}</li>`).join("")}</ol>` : `<p class="small">No problems found.</p>`}
       <h3>Critical summary</h3><div class="aisum">${md(v.summary)}</div>`;
   }
   async function runReview() {
@@ -1736,7 +1736,7 @@ ${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" 
     const esc2 = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const v2s = (v) => typeof v === "object" ? JSON.stringify(v).replace(/[{}"]/g, "").replace(/,/g, ", ").replace(/:/g, ": ") : String(v);
     $("regtable").innerHTML = "<thead><tr><th>Entry</th><th>Value</th><th>Meaning</th><th>Status</th><th>Source</th></tr></thead><tbody>" + Object.entries(Register.REG).map(([k, r]) =>
-      `<tr><td><code>${esc2(k)}</code></td><td>${esc2(v2s(r.v))}${r.unit ? " " + esc2(r.unit) : ""}</td><td>${esc2(r.text)}</td><td class="st ${r.status}">${r.status}</td><td>${esc2(r.src)}</td></tr>`).join("") + "</tbody>";
+      `<tr><td><code>${esc2(k)}</code></td><td>${esc2(v2s(r.v))}${r.unit ? " " + esc2(r.unit) : ""}</td><td>${esc2(r.text)}</td><td class="st ${r.status}">${String(r.status).replace(/^./, (x) => x.toUpperCase())}</td><td>${esc2(r.src)}</td></tr>`).join("") + "</tbody>";
     $("changelog").innerHTML = "<thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead><tbody>" + CHANGES.map(([v, d, t]) => `<tr><td>${v}</td><td style="white-space:nowrap">${d}</td><td>${esc2(t)}</td></tr>`).join("") + "</tbody>";
   }
   // ---- weather modifiers: controls and notes (wording as in Macro Clima)
@@ -1903,7 +1903,7 @@ ${JSON.stringify(digest(true))}${AI.review && AI.review.value ? "\n\nREVIEW:\n" 
   };
   const slCopy = (o) => JSON.parse(JSON.stringify(o, slPack), slRevive);
   const snapIn = () => { const o = {}; SL_IN.forEach((k) => { if (k in st) o[k] = st[k]; }); return slCopy(o); };
-  const release = () => { const e = document.querySelector(".tbver"); return e ? e.textContent.replace(/\s*beta\s*$/i, "").trim() : ""; };
+  const release = () => { const e = document.querySelector(".csb-ver"); return e ? e.textContent.replace(/\s*beta\s*$/i, "").trim() : ""; };
   const slBusy = () => st.running || queue.length > 0 || workers.some((w) => !w.idle);
   function slButtons() { const b = $("savres"); if (b && b.textContent === "Save results") b.disabled = !st.fac || slBusy(); const q = $("ptsave"); if (q && b) q.disabled = b.disabled; }
   async function saveResults() {
