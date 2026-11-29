@@ -1171,6 +1171,13 @@ const ENGINE = { solOnWindows: false, skySplit: true };
   const isNorth = (az) => { const a = ((az % 360) + 360) % 360; return a >= 315 || a <= 45; };
   // the facade that gets little direct sun (lower blind threshold of DIN 4108-2): north above the Tropic of Cancer,
   // south below the Tropic of Capricorn, none in between, where the sun reaches every facade in some months
+  /* default blind thresholds by facade (register run.blind.orient): tier 0 the low-sun facade (north above the Tropic of
+     Cancer, south below the Tropic of Capricorn, both between them), tier 1 the diagonals beside it, tier 2 the rest */
+  function orientThr(lat, az, useKey) {
+    const T = useKey === "dwelling" ? BORI.res : BORI.nonres, k = Math.round((((az % 360) + 360) % 360) / 45) % 8;
+    const tier = lat >= 23.44 ? [0, 1, 2, 2, 2, 2, 2, 1][k] : lat <= -23.44 ? [2, 2, 2, 1, 0, 1, 2, 2][k] : [0, 1, 2, 1, 0, 1, 2, 1][k];
+    return T[tier];
+  }
   const shadeSide = (lat, az) => { const a = ((az % 360) + 360) % 360; return lat >= 23.44 ? (a >= 315 || a <= 45) : lat <= -23.44 ? (a >= 135 && a <= 225) : false; };
 
   function schedules(u) {
@@ -1208,7 +1215,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
     const dinMask = useKey === "dwelling" ? new Uint8Array(8760).fill(1) : s.occ;
     if (!wx._supply) wx._supply = supplyAir(wx);
     const wall = opt.wallDepth != null ? { depth: opt.wallDepth, glass: Math.max(0, opt.wallDepth - 0.1) } : WALL;
-    return { wx, use: u, useKey, occ: s.occ, pres: s.pres, rho, dinMask, BN: wx._bands, wall, dims: opt.dims || null, coolSet: opt.coolSet || 26, coolHi: opt.coolHi ? Float32Array.from(opt.coolHi) : null, coolHiFan: opt.coolHiFan ? Float32Array.from(opt.coolHiFan) : null, fanW: opt.fanW != null ? opt.fanW : null, gOcc: opt.gainOcc != null ? opt.gainOcc : null, blindCtl: opt.blindCtl || "auto", blindRule: opt.blindRule === "din" ? "din" : "comfort", blinds: opt.blinds || null };
+    return { wx, use: u, useKey, occ: s.occ, pres: s.pres, rho, dinMask, BN: wx._bands, wall, dims: opt.dims || null, coolSet: opt.coolSet || 26, coolHi: opt.coolHi ? Float32Array.from(opt.coolHi) : null, coolHiFan: opt.coolHiFan ? Float32Array.from(opt.coolHiFan) : null, fanW: opt.fanW != null ? opt.fanW : null, gOcc: opt.gainOcc != null ? opt.gainOcc : null, blindCtl: opt.blindCtl || "auto", blindRule: opt.blindRule === "din" ? "din" : "orient", blinds: opt.blinds || null };
   }
   // ground temperature at about 2 m: annual mean plus a damped, delayed 30-day mean (used only by the earth-tempered
   // supply, which is set aside; not part of any run)
@@ -1245,7 +1252,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
      (C_k at 10°) or fully open side-hung windows. v16 phase 3.5 (decision of 27 November 2026): a standard sash of
      0.6 x 1.5 m per 2.7 m of facade, scaled by the facade width, or the window where smaller; height 1.5 m or the window
      height where lower. Before: half the window area, so a larger window meant a larger opening. */
-  const HOLD = RV("run.blind.heatHold"), VM = RV("vent.method"), V_SASH = RV("vent.sash"), V_CK = RV("vent.tilt").ck, BCOM = RV("run.blind.comfort");
+  const HOLD = RV("run.blind.heatHold"), VM = RV("vent.method"), V_SASH = RV("vent.sash"), V_CK = RV("vent.tilt").ck, BORI = RV("run.blind.orient");
   function openings(ctx, c) {
     const dims = c.dims || ctx.dims || ctx.use.dims, W = dims[0], D = dims[1], H = dims[2];
     const walls = c.scenario === "cellular" ? [W] : [W, D];
@@ -1305,6 +1312,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
     const eng = G.Iso52016(zone, wx, Object.assign({ wind: { terrain: "station" }, fw: "angle", shade: shd.fc < 1 ? { tau: 0, rho: 0, ratio: shd.fc, dR: shd.dR } : null }, ENGINE, ctx.engineOpt || {}));
     const wins = eng.windows(), thr = SHADE_IRR[ctx.useKey];
     const irr = wins.map((w) => G.irradiance(wx, 90, w.azimuth).tot), wthr = wins.map((w) => (shadeSide(wx.lat, w.azimuth) ? thr[0] : thr[1]));
+    const othr = wins.map((w) => orientThr(wx.lat, w.azimuth, ctx.useKey)); // default blind control, by facade
     const V = zone.volume, Af = zone.floorArea, heat = mode !== "free", coolHi = mode && mode.cool ? (c.fans && mode.coolFan ? mode.coolFan : mode.cool) : null;
     let fanH = 0, topPrev = 20; const fanW = ctx.fanW != null ? ctx.fanW : FAN_W, fanT = ctx.fanT != null ? ctx.fanT : VR.fanT; // ceiling fans: hours on, power, start temperature
     const fanMask = c.fans && !din ? new Uint8Array(8760) : null; // hours in which the fans ran (the comfort credit applies only there)
@@ -1329,12 +1337,13 @@ const ENGINE = { solOnWindows: false, skySplit: true };
       /* blinds down when the sun on the window is above the DIN 4108-2 threshold of the use (8.4.2 j), both blind types. Design
          runs keep them up while the room air is at or below 23 °C (winter sun); the DIN check uses the threshold alone
          (decision of 17 November 2026). Blinds operated by hand stay up at weekends in non-residential use. */
-      /* v16 phase 3.5 (decision of 27 November 2026): comfort-driven control, the default. Blinds down when the operative
-         temperature of the previous hour is above 26 °C or the upper edge of the comfort band (ctx.coolHi), whichever is
-         lower, and the sun on the window is above 100 W/m², every orientation. The DIN 4108-2 check keeps the thresholds. */
-      if (!din && ctx.blindRule !== "din") { const tLim = ctx.coolHi ? Math.min(BCOM.tOp, ctx.coolHi[i]) : BCOM.tOp;
-        if (shd.fc < 1 && !(hand && weekend) && topPrev > tLim && !(ctx.blindHalf && ((i / 24) | 0) % 2)) for (let w = 0; w < wins.length; w++) if (irr[w][i] > BCOM.irr) mask |= wins[w].bit; }
-      else if (shd.fc < 1 && !(hand && weekend) && (din || HOLD == null || tAir > HOLD) && !(ctx.blindHalf && ((i / 24) | 0) % 2)) for (let w = 0; w < wins.length; w++) if (irr[w][i] > wthr[w]) mask |= wins[w].bit;
+      /* 0.16.0 (decision of 29 November 2026): the default control lowers the blinds when the room air is above 23 °C and
+         the sun on the window exceeds the threshold of its facade (othr, register run.blind.orient), below DIN 4108-2's so
+         that north facades are shaded too. "DIN 4108-2 exactly" and the DIN 4108-2 check use the standard's thresholds
+         alone. Before: comfort-driven (operative above 26 °C, 100 W/m²), and DIN thresholds with the 23 °C hold. */
+      const bOK = shd.fc < 1 && !(hand && weekend) && !(ctx.blindHalf && ((i / 24) | 0) % 2);
+      if (bOK && !din && ctx.blindRule !== "din") { if (HOLD == null || tAir > HOLD) for (let w = 0; w < wins.length; w++) if (irr[w][i] > othr[w]) mask |= wins[w].bit; }
+      else if (bOK) for (let w = 0; w < wins.length; w++) if (irr[w][i] > wthr[w]) mask |= wins[w].bit;
       const base = occ[i] ? achOcc : u.achUnocc;
       let want = base, isDay = false;
       /* window ventilation. DIN check (8.4.2 h, i): by day up to 3 1/h when the room air is above 23 °C and above the outdoor
@@ -1451,7 +1460,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
     const out = []; for (let i = 0; i < k; i++) { const d = {}; keys.forEach((key) => { d[key] = cols[key][i]; }); out.push(d); }
     return out;
   }
-  const api = { warmUp, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
+  const api = { warmUp, orientThr, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Sweep = api;
 })(this);
 

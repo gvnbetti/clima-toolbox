@@ -58,7 +58,7 @@ python3 weather/fetch.py
 cd urban-heat-island && node uhi_dump.js && python3 uhi_check.py
 ```
 
-**Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit; the code it checks is unchanged in release 0.15.1.
+**Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit; the code it checks is unchanged up to release 0.16.0.
 
 ## References
 <!-- refs: theeuwes2017 -->

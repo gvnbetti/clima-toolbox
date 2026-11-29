@@ -77,7 +77,7 @@ node morph_dump.js && python3 check_morph.py       # pip install pyepwmorph shap
 Atlas commit ed29da33 (IPCC-WG1/Atlas, CC BY 4.0; Iturbide et al., 2021, 2022); pyepwmorph 3.6.1; shapely 2.2.
 
 **Run.** 21 November 2026. The code it checks (`futureDelta`, `morphWeather`, the table in `macro/future.js`) has not
-changed since, so the results stand for release 0.15.0; the code it checks is unchanged in release 0.15.1.
+changed since, so the results stand for release 0.15.0; the code it checks is unchanged up to release 0.16.0.
 
 ## References
 <!-- refs: iturbide2021 iturbide2020 belcher2005 mccarty eyring2016 gutierrez2021 clark1978 iturbide2022 -->

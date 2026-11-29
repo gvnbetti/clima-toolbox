@@ -1,0 +1,256 @@
+{
+ "overheating_rel": {
+  "air23": {
+   "Berlin": 61.6,
+   "Bologna": 95.2,
+   "Dubai": 99.4,
+   "Ho Chi Minh City": 100.0,
+   "Mannheim": 72.8,
+   "Moscow": 58.4
+  },
+  "beam": {
+   "Berlin": 144.1,
+   "Bologna": 128.3,
+   "Dubai": 111.1,
+   "Ho Chi Minh City": 118.1,
+   "Mannheim": 153.1,
+   "Moscow": 148.2
+  },
+  "din": {
+   "Berlin": 83.9,
+   "Bologna": 112.1,
+   "Dubai": 105.8,
+   "Ho Chi Minh City": 112.1,
+   "Mannheim": 103.9,
+   "Moscow": 81.5
+  },
+  "hybrid": {
+   "Berlin": 83.7,
+   "Bologna": 105.6,
+   "Dubai": 103.2,
+   "Ho Chi Minh City": 112.1,
+   "Mannheim": 98.6,
+   "Moscow": 81.7
+  },
+  "now": {
+   "Berlin": 100.0,
+   "Bologna": 100.0,
+   "Dubai": 100.0,
+   "Ho Chi Minh City": 100.0,
+   "Mannheim": 100.0,
+   "Moscow": 100.0
+  },
+  "orient": {
+   "Berlin": 82.2,
+   "Bologna": 110.7,
+   "Dubai": 105.2,
+   "Ho Chi Minh City": 107.3,
+   "Mannheim": 102.0,
+   "Moscow": 80.1
+  },
+  "orientLow": {
+   "Berlin": 72.7,
+   "Bologna": 103.9,
+   "Dubai": 102.7,
+   "Ho Chi Minh City": 103.0,
+   "Mannheim": 88.6,
+   "Moscow": 70.7
+  },
+  "total": {
+   "Berlin": 118.3,
+   "Bologna": 115.4,
+   "Dubai": 106.3,
+   "Ho Chi Minh City": 112.1,
+   "Mannheim": 125.1,
+   "Moscow": 119.2
+  }
+ },
+ "udi_office": {
+  "Berlin|exterior": {
+   "air23": 41.74,
+   "beam": 61.05,
+   "din": 54.96,
+   "hybrid": 50.14,
+   "now": 45.72,
+   "orient": 52.32,
+   "orientLow": 46.59,
+   "total": 56.25
+  },
+  "Berlin|interior": {
+   "air23": 51.75,
+   "beam": 65.14,
+   "din": 62.54,
+   "hybrid": 57.99,
+   "now": 53.34,
+   "orient": 60.4,
+   "orientLow": 55.85,
+   "total": 62.6
+  },
+  "Bologna|exterior": {
+   "air23": 39.42,
+   "beam": 69.45,
+   "din": 59.25,
+   "hybrid": 52.28,
+   "now": 44.26,
+   "orient": 55.36,
+   "orientLow": 47.12,
+   "total": 60.7
+  },
+  "Bologna|interior": {
+   "air23": 54.16,
+   "beam": 75.29,
+   "din": 70.06,
+   "hybrid": 64.03,
+   "now": 56.39,
+   "orient": 66.92,
+   "orientLow": 60.59,
+   "total": 70.25
+  },
+  "Dubai|exterior": {
+   "air23": 26.5,
+   "beam": 76.4,
+   "din": 58.2,
+   "hybrid": 44.78,
+   "now": 27.19,
+   "orient": 52.91,
+   "orientLow": 38.83,
+   "total": 58.24
+  },
+  "Dubai|interior": {
+   "air23": 52.31,
+   "beam": 86.81,
+   "din": 76.41,
+   "hybrid": 65.68,
+   "now": 52.58,
+   "orient": 72.3,
+   "orientLow": 61.99,
+   "total": 76.42
+  },
+  "Ho Chi Minh City|exterior": {
+   "air23": 21.92,
+   "beam": 76.86,
+   "din": 60.04,
+   "hybrid": 60.04,
+   "now": 21.92,
+   "orient": 39.1,
+   "orientLow": 25.88,
+   "total": 60.04
+  },
+  "Ho Chi Minh City|interior": {
+   "air23": 49.19,
+   "beam": 82.79,
+   "din": 75.78,
+   "hybrid": 75.78,
+   "now": 49.19,
+   "orient": 61.84,
+   "orientLow": 52.26,
+   "total": 75.78
+  },
+  "Mannheim|exterior": {
+   "air23": 43.88,
+   "beam": 64.94,
+   "din": 58.26,
+   "hybrid": 53.41,
+   "now": 48.85,
+   "orient": 55.49,
+   "orientLow": 49.55,
+   "total": 60.05
+  },
+  "Mannheim|interior": {
+   "air23": 54.0,
+   "beam": 69.03,
+   "din": 66.15,
+   "hybrid": 61.78,
+   "now": 56.51,
+   "orient": 63.84,
+   "orientLow": 58.92,
+   "total": 66.41
+  },
+  "Moscow|exterior": {
+   "air23": 42.18,
+   "beam": 58.3,
+   "din": 53.76,
+   "hybrid": 49.69,
+   "now": 46.25,
+   "orient": 51.58,
+   "orientLow": 46.79,
+   "total": 54.91
+  },
+  "Moscow|interior": {
+   "air23": 50.3,
+   "beam": 61.94,
+   "din": 60.0,
+   "hybrid": 56.28,
+   "now": 52.29,
+   "orient": 58.19,
+   "orientLow": 54.25,
+   "total": 60.15
+  }
+ },
+ "down_share_ext": {
+  "air23": {
+   "Berlin": 21.5,
+   "Bologna": 32.6,
+   "Dubai": 57.9,
+   "Ho Chi Minh City": 57.8,
+   "Mannheim": 23.2,
+   "Moscow": 18.1
+  },
+  "beam": {
+   "Berlin": 3.4,
+   "Bologna": 6.8,
+   "Dubai": 15.9,
+   "Ho Chi Minh City": 8.5,
+   "Mannheim": 3.8,
+   "Moscow": 3.2
+  },
+  "din": {
+   "Berlin": 11.2,
+   "Bologna": 17.0,
+   "Dubai": 31.2,
+   "Ho Chi Minh City": 23.6,
+   "Mannheim": 12.0,
+   "Moscow": 9.5
+  },
+  "hybrid": {
+   "Berlin": 11.2,
+   "Bologna": 20.3,
+   "Dubai": 40.6,
+   "Ho Chi Minh City": 23.6,
+   "Mannheim": 13.0,
+   "Moscow": 9.6
+  },
+  "now": {
+   "Berlin": 8.8,
+   "Bologna": 22.4,
+   "Dubai": 53.1,
+   "Ho Chi Minh City": 57.8,
+   "Mannheim": 11.6,
+   "Moscow": 7.7
+  },
+  "orient": {
+   "Berlin": 12.5,
+   "Bologna": 19.2,
+   "Dubai": 34.6,
+   "Ho Chi Minh City": 39.4,
+   "Mannheim": 13.4,
+   "Moscow": 10.6
+  },
+  "orientLow": {
+   "Berlin": 16.8,
+   "Bologna": 25.5,
+   "Dubai": 45.4,
+   "Ho Chi Minh City": 51.4,
+   "Mannheim": 17.9,
+   "Moscow": 14.0
+  },
+  "total": {
+   "Berlin": 5.5,
+   "Bologna": 12.3,
+   "Dubai": 29.7,
+   "Ho Chi Minh City": 23.6,
+   "Mannheim": 6.7,
+   "Moscow": 4.8
+  }
+ }
+}

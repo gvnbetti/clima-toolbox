@@ -84,7 +84,7 @@ python3 validation/clima-morph/eplus_check.py <EnergyPlus 24.2 folder> /tmp/morp
 Run on 27 November 2026 with Node.js 22, EnergyPlus 24.2.0 (build 94a887817b) and ladybug-core 0.45.4.
 
 **Run.** 27 November 2026. Since then only Clima Morph's charts have changed; the file writing and the shared core
-are unchanged, so the results stand for release 0.15.0; the code it checks is unchanged in release 0.15.1.
+are unchanged, so the results stand for release 0.15.0; the code it checks is unchanged up to release 0.16.0.
 
 ## References
 <!-- refs: belcher2005 theeuwes2017 clark1978 usdoe2024 roudsari2013 -->
