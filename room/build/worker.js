@@ -347,6 +347,7 @@
     "run.vent.floor": { v: 2, unit: "K above the heating setpoint", status: "decision", src: "Decision of 12 November 2026, after tests in three climates", text: "Window air flow is reduced in the hour so that the operative temperature does not fall below the heating setpoint plus 2 K (23 °C non-residential, 22 °C residential); windows never open while heating runs" },
     "run.blinds": { v: "comfort-driven (default) or DIN 4108-2 irradiance", status: "decision", src: "Decisions of 17 and 27 November 2026", text: "Every design run, exterior and interior blinds alike, follows the blind control chosen in the inputs: comfort-driven (default everywhere) or the DIN 4108-2 thresholds (8.4.2 j). The same hours apply to daylight. The DIN 4108-2 check always uses the thresholds alone" },
     "run.blind.comfort": { v: { tOp: 26, irr: 100 }, unit: "°C operative, W/m² on the window", status: "decision", src: "Decision of 27 November 2026", text: "Comfort-driven blinds: down when the operative temperature of the room in the previous hour is above 26 °C or the upper edge of the comfort band, whichever is lower, and the sun on the window is above 100 W/m². Every orientation. Operative temperature, as the comfort limits of EN 16798-1 and ASHRAE 55 are stated" },
+    "run.warmup": { v: { min: 6, max: 25, tol: 0.4 }, unit: "days, K", status: "decision", src: "Decision of 29 November 2026; EnergyPlus Building object (U.S. Department of Energy, 2025)", text: "Run-up before the year: 1 January repeated at least 6 and at most 25 times, until the daily maximum and minimum of air and operative temperature change by no more than 0.4 K between repetitions, as EnergyPlus warms up. Before: four weeks of December" },
     "run.blind.heatHold": { v: 23, unit: "°C", status: "decision", src: "Decision of 17 November 2026", text: "Design runs with DIN 4108-2 blind control: blinds stay up while the room air is at or below 23 °C, to keep winter sun; above it they follow the DIN 4108-2 irradiance thresholds. The DIN 4108-2 check uses the thresholds alone" },
     "dl.blindRef": { v: { mass: "medium", uglass: 0.8, gglass: 0.45, opaque: "u15", dayAch: 1, nightAch: 0 }, unit: "design", status: "assumption", src: "Decision of 17 November 2026 (daylight with the blind hours of the thermal runs)", text: "Daylight with blinds: the hours with blinds down come from a heated run of a reference room with the same window size, fixed shading, orientation and blind type (medium mass, triple glazing g 0.45, tilt windows by day). Daylight is computed once per window size and orientation, not per design" },
     "score.shape": { v: "d = 1 / (1 + x)", unit: "score 0 to 1", status: "decision", src: D17 + " (absolute scales, brief section 6)", text: "Scores on fixed scales, never against the run: daylight is the useful daylight share; comfort 1 with no overheating, 0.5 at the limit, 1/3 at twice the limit; energy 1 at or below the target, 0.5 at the limit. Scores never reach 0, so designs that miss a target are still ranked; whether a design meets the targets is decided separately" },
@@ -1548,6 +1549,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
   const FAN_W = RV("run.fan.power"); // W/m² floor while running (register; editable through ctx.fanW)
   const CM = RV("ceil.model"), T_WATER = CM.tWater; // °C: lowest mean water temperature of a chilled ceiling (rating point)
   const W_DEHUM = 0.012; // kg/kg: humidity ratio above which the cooled room is dehumidified in occupied hours (as the humid-hours limit)
+  const WU = RV("run.warmup"); // run-up: repetitions of 1 January and the temperature tolerance, as EnergyPlus
   const BI = RV("din.blind.irr"), SHADE_IRR = { dwelling: BI.res, office: BI.nonres, school: BI.nonres }; // [north, other], W/m2
   const PARAMS = {
     azimuth: [0, 45, 90, 135, 180, 225, 270, 315],
@@ -1692,6 +1694,20 @@ const ENGINE = { solOnWindows: false, skySplit: true };
   // percentile of a list of values (q = 0.99: the value exceeded in 1 % of the entries); the largest when fewer than 100
   function pctl(a, q) { if (!a.length) return 0; const s = Float64Array.from(a).sort(); return s.length < 100 ? s[s.length - 1] : s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
   // mode: "free" | "heat" | { cool: Float32Array upper limit } | "din" (DIN 4108-2 check: the standard's controls only)
+  /* Run-up as EnergyPlus (decision of 29 November 2026): the first day of the year is repeated, at least WU.min and at most
+     WU.max times, until the daily maximum and minimum of air and operative temperature change by no more than WU.tol from
+     one repetition to the next (EnergyPlus Building object: warm-up days 6 to 25, temperature tolerance 0.4 K; EnergyPlus
+     also checks the loads, within 4 %). Before: four weeks of December. step(i) runs hour i and returns [air, operative]. */
+  function warmUp(step) {
+    const W = WU; let prev = null, d = 0;
+    for (; d < W.max; d++) {
+      const lo = [1e9, 1e9], hi = [-1e9, -1e9];
+      for (let i = 0; i < 24; i++) { const t = step(i); for (let k = 0; k < 2; k++) { if (t[k] < lo[k]) lo[k] = t[k]; if (t[k] > hi[k]) hi[k] = t[k]; } }
+      const ok = prev && [0, 1].every((k) => Math.abs(hi[k] - prev.hi[k]) <= W.tol && Math.abs(lo[k] - prev.lo[k]) <= W.tol);
+      prev = { lo, hi }; if (ok && d + 1 >= W.min) break;
+    }
+    return d + 1;
+  }
   function simulate(ctx, c, mode, keepHourly) {
     const { wx, use: u, occ, pres, rho } = ctx, din = mode === "din";
     const zone = Z.buildZone(zoneParams(ctx, c)), shd = shadeOf(ctx, c);
@@ -1799,7 +1815,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
             if (L30 > 0) qL30 += L30 * 2.45e6 / 3600; if (L50 > 0) qL50 += L50 * 2.45e6 / 3600; } } // latH: hours with moisture removal above 0.5 W/m² floor
       }
     };
-    for (let i = 8760 - 672; i < 8760; i++) run(i, false); // four weeks of December as run-up
+    warmUp((i) => { run(i, false); return [tAir, topPrev]; }); // run-up as EnergyPlus: 1 January repeated until settled
     for (let i = 0; i < 8760; i++) run(i, true);
     // design peaks (v16): the 99th percentile of the occupied cooling hours, so that a Monday restart does not set the size
     if (cL.length) { cL.sort((a, b) => a[0] - b[0]); const k = cL.length < 100 ? cL.length - 1 : Math.min(cL.length - 1, Math.floor(VR.peak * cL.length)); cPeak = cL[k][0]; cPeakVent = cL[k][1]; }
@@ -1844,7 +1860,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
     const out = []; for (let i = 0; i < k; i++) { const d = {}; keys.forEach((key) => { d[key] = cols[key][i]; }); out.push(d); }
     return out;
   }
-  const api = { coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
+  const api = { warmUp, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Sweep = api;
 })(this);
 

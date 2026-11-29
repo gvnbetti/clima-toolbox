@@ -19,9 +19,9 @@ function run(eng, ctx, zone, hr, heat) {
     const p = { hVe: ctx.rho[i] * 1006 / 3600 * V * hr.ach[i], thSup: ctx.wx.t[i], qInt: hr.q[i] * Af, phiHC: 0, shadeMask: hr.mask[i] };
     let r = eng.trial(i, p);
     if (heat && r.thOp < ctx.use.tHeat) { p.phiHC = 1000; const r1 = eng.trial(i, p), q = 1000 * (ctx.use.tHeat - r.thOp) / (r1.thOp - r.thOp); p.phiHC = q; r = eng.trial(i, p); if (rec) qh += q; }
-    eng.commit(r); if (rec) top[i] = r.thOp;
+    eng.commit(r); if (rec) top[i] = r.thOp; return [r.thAir, r.thOp];
   };
-  for (let i = 8760 - 672; i < 8760; i++) step(i, false);
+  S.warmUp((i) => step(i, false)); // the app's run-up: 1 January repeated until settled, as EnergyPlus
   for (let i = 0; i < 8760; i++) step(i, true);
   return { top: Array.from(top, (x) => Math.round(x * 1000) / 1000), qh: qh / 1000 / Af };
 }

@@ -1451,6 +1451,7 @@ self.onmessage=(e)=>{const m=e.data;
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
+    ["0.15.1", "29 Nov 2026", "Run-up as EnergyPlus: 1 January is repeated until the room temperatures settle (6 to 25 days, 0.4 K), in place of four weeks of December, so that the app and EnergyPlus start the year alike."],
     ["0.15.0", "28 Nov 2026", "Priority Lowest overall carbon: among the designs that meet every target, the least whole-life carbon. The design buttons above the switches are always all shown; a design that is the same as another says so. Cooling energy and moisture removal are counted only in rooms that need cooling, in the energy figure, the ranking, carbon and the CSV."],
     ["0.14.0", "28 Nov 2026", "Cold window: at the winter design temperature of the weather file the inner surface of the glazing is checked against the Passivhaus comfort criterion (at most 4.2 K below the room); a glazing that fails is noted on the room card, the glazing switch and the facade tab, without changing the score. Fixed shading None can be chosen again in both switch modes."],
     ["0.13.2", "28 Nov 2026", "When no cooling is needed, the delivered-energy line of the facade tab leaves out cooling, moisture removal and the cooling COP."],
