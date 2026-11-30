@@ -251,7 +251,7 @@ On release 0.15.1, with the comfort-driven blinds, the same best design was foun
 (`room-types/history/results_0.15.1.md`). On release 0.15.0, with four weeks of
 December as the app's run-up, the hourly RMSE was 0.66 and 0.73 K: the two models started the year in different states,
 and single hours in the first ten days of January differed by up to 17 K (`room-types/history/results_0.15.0.md`). The engine study and the window diagnostic were run on 21 November 2026;
-the engine they test (`Iso52016`) has not changed since, so they stand for release 0.16.0. The room study of
+the engine they test (`Iso52016`) has not changed since, so they stand for release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which these studies do not use, so its results stand for 0.17.0.  The room study of
 21 November 2026, with blinds by the DIN 4108-2 thresholds and openings of half the window area, gave hourly RMSE
 0.69 and 0.75 K and the same best design in 68 of 72 and 95 of 96 groups (`room-types/history/results_21nov.md`).
 

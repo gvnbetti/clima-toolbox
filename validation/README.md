@@ -4,7 +4,7 @@ Every model in the apps is checked against an established tool, an open referenc
 an exact solution. Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
-**Release.** The results hold for release 0.16.0. Each report says when its study was run and, where it was run on
+**Release.** The results hold for release 0.17.0. Each report says when its study was run and, where it was run on
 an earlier release, that the code it checks has not changed since.
 
 | Model | Used by | Reference | Result | Folder |
@@ -15,8 +15,8 @@ an earlier release, that the code it checks has not changed since.
 | Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 36 ms against 1.40 s (38×; 17× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.66 s against 12.4 s (19×; 7× against Radiance at the app's sky resolution); a default run, 18,595 room-years and 200 daylight variants, 11.4 min against about 9 h | `performance/` |
 | Blind control rule (a choice of method) | Room Clima | eight rules on the same rooms with the app's own engine, 6 climates × 8 facades | default from 0.16.0 (room air > 23 °C, thresholds by facade below DIN 4108-2): overheating 71 to 104 % of the earlier comfort-driven rule, north 50 to 100 %; daylight 0.6 to 12 points higher | `blinds/` |
 | Climate reading: sun, surfaces, psychrometrics, UTCI, adaptive comfort (EN 16798-1, ASHRAE 55) | Macro Clima | pvlib (Holmgren et al., 2018), psychrolib (Meyer & Thevenard, 2019), pythermalcomfort (Tartarini & Schiavon, 2020) | sun within 0.02°; surfaces within 0.2 %; psychrometrics, UTCI and both adaptive bands identical | `climate-reading/` |
-| Future climate | Macro, Micro, Room Clima | IPCC AR6 Atlas data (Iturbide et al., 2021); official regions (Iturbide et al., 2020); pyepwmorph (McCarty, n.d.) after Belcher et al. (2005) | table within 0.05 K on average; region 99.99 %; morphing equal on the annual mean, dew point within 0.01 K | `future-climate/` |
-| Urban heat island | Macro, Micro, Room Clima | Theeuwes et al. (2017), independent implementation | identical within 0.0001 K; the three apps share one implementation | `urban-heat-island/` |
+| Future climate | Macro, Micro, Room Clima, Clima Morph, Clima Compare | IPCC AR6 Atlas data (Iturbide et al., 2021); official regions (Iturbide et al., 2020); pyepwmorph (McCarty, n.d.) after Belcher et al. (2005) | table written from the Atlas data (identical); region 99.99 %; morphing equal on the annual mean, dew point within 0.01 K, sky infrared within 0.1 W/m²; the same in every app, hour by hour | `future-climate/` |
+| Urban heat island | Macro, Micro, Room Clima, Clima Morph, Clima Compare | Theeuwes et al. (2017), independent implementation | identical within 0.0001 K; the three apps share one implementation | `urban-heat-island/` |
 | Exported weather file | Clima Morph | the shared core's hourly values read back; EnergyPlus 24.2 (U.S. Department of Energy, 2024); Ladybug (Sadeghipour Roudsari & Pak, 2013) | file within its rounding (0.05 °C, 0.5 %, 0.5 W/m²) in every hour; unchanged fields byte for byte; EnergyPlus and Ladybug read all 12 files | `clima-morph/` |
 | Two files side by side: alignment, differences, reading | Clima Compare | Macro Clima itself; exact checks (self comparison, swap, a southern twin of Berlin); the shared sun position | 123 figures equal Macro Clima's within 0.005; every difference zero against itself and reversed on swap; the sun's height centres on solar noon within 0.002 h; the season shift lines up the twin in every hour | `clima-compare/` |
 | Outdoor comfort | Micro Clima | pvlib, pythermalcomfort, exact solutions; Ladybug Tools (Sadeghipour Roudsari & Pak, 2013) | UTCI identical, SolarCal within 0.06 K; sun within 0.02°; ranking of 70 designs 0.97 against Ladybug given Micro Clima's own sky view, shade and surface temperatures (same best design in 6 of 12 cases, the others within 0.3 points) | `outdoor-comfort/` |
@@ -26,14 +26,16 @@ Since 21 November 2026 Macro, Micro and Room Clima (and, from 27 November 2026, 
 SolarCal, sky longwave (file data, or Clark and Allen (1978) where missing), UTCI (inputs outside the polynomial's range held at
 its edge), future climate and the urban heat island with the same code, `shared/climamods.js`, copied verbatim from
 Macro Clima. The studies it affects (thermal, room types, daylight, climate reading, outdoor comfort, urban heat island)
-were rerun on that code on 21 November 2026; the future-climate code itself did not change.
+were rerun on that code on 21 November 2026; the future-climate code itself did not change. Release 0.17.0 (30 November
+2026) put the decisions of 27 November 2026 into the shared core: the warming table is written by `atlas.py` from the
+Atlas data, and sky infrared under future warming follows Clark and Allen. It also made the apps fill missing sky radiation
+the same way. `future-climate/apps_same.md` rebuilds the weather of every app as its code does it and finds it identical
+hour by hour.
 
 ## Known limits
-- Future climate: the shipped table differs from the reconstructed calculation by 0.05 K on average and up to about
-  0.5 K in single months. A month's mean shift is up to 0.18 K off its Atlas value over the 13 reference files (0.11 K
-  in the four files of `clima-morph/`), from the blending of the monthly change between mid-month points. Sky infrared
-  rises by 10.4 W/m² where pyepwmorph gives 12.8 W/m². Decided on 27 November 2026, not yet in the code: the table
-  from `atlas.py`, no correction of the monthly means, Clark-Allen sky emissivity under future warming.
+- Future climate: a month's mean shift is up to 0.20 K off its Atlas value over the 13 reference files, from the
+  blending of the monthly change between mid-month points; kept as a property of the method (decision of 27 November
+  2026).
 - Room Clima's hourly model is set for its own rooms: in the Standard 140 test box it reaches 32 of 44 ranges and
   overestimates cooling by 12.7 %. In its rooms the settings hold in eight climates not used to choose them. Three of
   the four changes take over EnergyPlus sub-models, so part of the agreement with EnergyPlus comes by construction.
@@ -76,7 +78,7 @@ build Room Clima first (`python3 room/build.py`).
 All results were produced on 20 November 2026 and, for the studies affected by the shared core, again on 21 November
 2026, with the code at the commit that adds them. The thermal studies were rerun later on 21 November 2026 with
 EnergyPlus 25.2, the standard as written without the sky treatment of EnergyPlus, each change tested on its own, and
-the held-out climates added. The run-time study (`performance/`) was run on 28 November 2026 on release 0.13.2. Earlier runs, on earlier versions, are kept in `history/` folders where they were
+the held-out climates added. The run-time study (`performance/`) was run on 28 November 2026 on release 0.13.2. The future-climate, Clima Morph, Clima Compare and urban heat island checks were rerun on 30 November 2026 on release 0.17.0. Earlier runs, on earlier versions, are kept in `history/` folders where they were
 published.
 
 ## References

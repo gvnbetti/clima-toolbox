@@ -91,7 +91,7 @@ for t in Mannheim Bologna Phoenix HoChiMinhCity; do python3 lb_run.py $t; done &
 ```
 pvlib 0.16.1, pythermalcomfort 4.8.1, ladybug-comfort 0.19.18.
 
-**Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit; the code it checks is unchanged up to release 0.16.0.
+**Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0. Micro Clima now reads the opaque sky cover (field 24) for those files, as the other apps; it read the total sky cover before.
 
 ## References
 <!-- refs: tartarini2020 arens2015 ashrae55 reda2004 holmgren2018 perez1990 carslaw1959 clark1978 brode2012 roudsari2013 lindberg2008 bruse1998 -->

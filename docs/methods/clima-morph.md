@@ -46,8 +46,9 @@ days. Files with more than one record per hour are not supported.
 ## Limits
 The limits of the two modifiers apply to the file: the sequence of weather is that of the recorded years, so future heat
 waves are not made longer or stronger; the heat island is a neighbourhood average calibrated in north-western Europe;
-sun, wind and cloud are not changed. Sky infrared under the future climate is scaled with air temperature alone; a rise
-in sky emissivity with the moister air (Clark & Allen, 1978) is planned in the shared core.
+sun, wind and cloud are not changed. Sky infrared rises under the future climate with the warmer and moister air
+(Clark & Allen, 1978) and stays as recorded under the heat island. Hours the source file lacks stay missing in the
+morphed file; other programs then estimate them with their own method.
 
 ## Validation
 The file read back matches the core within its rounding in every hour, unchanged fields are copied byte for byte, and

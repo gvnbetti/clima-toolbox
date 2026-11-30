@@ -44,8 +44,7 @@
     const pr = raw(9, 999999), p = Float64Array.from(pr.map((x) => isNaN(x) ? p0 : x)), ws = Float64Array.from(raw(21, 999).map((x) => isNaN(x) ? 0 : x));
     if (pr.some(isNaN)) gaps.p = { label: "Pressure (set from elevation)", hours: pr.filter(isNaN).length };
     const irr = raw(12, 9999), sky = raw(23, 99), nIr = irr.filter(isNaN).length;
-    const ir = Float64Array.from(irr.map((x, i) => { if (!isNaN(x)) return x; const N = isNaN(sky[i]) ? 5 : sky[i], Tk = t[i] + 273.15, Td = td[i] + 273.15;
-      const eps = (0.787 + 0.764 * Math.log(Td / 273)) * (1 + 0.0224 * N - 0.0035 * N * N + 0.00028 * N * N * N); return eps * 5.6697e-8 * Tk ** 4; }));
+    const ir = Float64Array.from(irr.map((x, i) => (isNaN(x) ? CM.skyIR(t[i], td[i], sky[i]) : x))); // Clark-Allen from the shared core, as every app
     if (nIr) gaps.ir = { label: "Long-wave sky radiation (computed from dew point and sky cover)", hours: nIr };
     const cc = h[3] || "", rhr = raw(8, 999), comments = L.slice(0, 8).filter((l) => /^COMMENTS/i.test(l));
     const rh = Float64Array.from(rhr.map((x, i) => isNaN(x) ? 100 * CM.pws(Math.min(td[i], t[i])) / CM.pws(t[i]) : x));
@@ -1451,6 +1450,7 @@ self.onmessage=(e)=>{const m=e.data;
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
+    ["0.17.0", "30 Nov 2026", "Future climate, the same in every Clima Toolbox app: the monthly changes are written directly from the IPCC AR6 Atlas data (0.03 K on average from the table before), and long-wave sky radiation rises with the warmer and moister air (Clark and Allen 1978, as EnergyPlus), about a fifth more than before. Missing sky radiation is estimated with the shared formula."],
     ["0.16.0", "29 Nov 2026", "Blind control by orientation, the new default: blinds come down when the room air is above 23 °C and the sun on the window exceeds 100 W/m² facing north and on the north diagonals and 150 W/m² elsewhere (offices and schools), or 100, 150 and 200 W/m² (dwellings); mirrored in the southern hemisphere, north and south alike between the tropics. It replaces the comfort-driven rule, which reacted only once the room was above 26 °C. The second option now follows DIN 4108-2 exactly, with its thresholds alone."],
     ["0.15.1", "29 Nov 2026", "Run-up as EnergyPlus: 1 January is repeated until the room temperatures settle (6 to 25 days, 0.4 K), in place of four weeks of December, so that the app and EnergyPlus start the year alike."],
     ["0.15.0", "28 Nov 2026", "Priority Lowest overall carbon: among the designs that meet every target, the least whole-life carbon. The design buttons above the switches are always all shown; a design that is the same as another says so. Cooling energy and moisture removal are counted only in rooms that need cooling, in the energy figure, the ranking, carbon and the CSV."],

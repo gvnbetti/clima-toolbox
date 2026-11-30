@@ -7,88 +7,88 @@
      "file": "DEU_BE_Berlin-Tegel.AP.103820_TMYx_+2C.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.049951010406994456,
-      "dpt": 0.04999841954183348,
+      "dbt": 0.04995096272327881,
+      "dpt": 0.049980348584952594,
       "rh": 0,
-      "hir": 0.49997675272885544
+      "hir": 0.49992762204618657
      },
      "rhHeldMax": 0,
      "monthly": [
       {
        "month": 1,
-       "applied": 1.254,
-       "atlas": 1.299,
-       "diff": -0.045
+       "applied": 1.226,
+       "atlas": 1.261,
+       "diff": -0.035
       },
       {
        "month": 2,
-       "applied": 1.142,
-       "atlas": 1.096,
-       "diff": 0.046
-      },
-      {
-       "month": 3,
-       "applied": 1.217,
-       "atlas": 1.28,
-       "diff": -0.063
-      },
-      {
-       "month": 4,
-       "applied": 1.02,
-       "atlas": 0.971,
-       "diff": 0.049
-      },
-      {
-       "month": 5,
-       "applied": 1.063,
-       "atlas": 1.064,
-       "diff": -0.001
-      },
-      {
-       "month": 6,
-       "applied": 1.179,
-       "atlas": 1.147,
+       "applied": 1.152,
+       "atlas": 1.12,
        "diff": 0.032
       },
       {
+       "month": 3,
+       "applied": 1.193,
+       "atlas": 1.252,
+       "diff": -0.059
+      },
+      {
+       "month": 4,
+       "applied": 0.971,
+       "atlas": 0.925,
+       "diff": 0.046
+      },
+      {
+       "month": 5,
+       "applied": 0.99,
+       "atlas": 0.972,
+       "diff": 0.018
+      },
+      {
+       "month": 6,
+       "applied": 1.161,
+       "atlas": 1.16,
+       "diff": 0.001
+      },
+      {
        "month": 7,
-       "applied": 1.431,
-       "atlas": 1.487,
-       "diff": -0.056
+       "applied": 1.336,
+       "atlas": 1.353,
+       "diff": -0.017
       },
       {
        "month": 8,
-       "applied": 1.381,
-       "atlas": 1.385,
-       "diff": -0.004
+       "applied": 1.383,
+       "atlas": 1.413,
+       "diff": -0.03
       },
       {
        "month": 9,
-       "applied": 1.246,
-       "atlas": 1.253,
-       "diff": -0.007
+       "applied": 1.236,
+       "atlas": 1.236,
+       "diff": 0
       },
       {
        "month": 10,
-       "applied": 1.082,
-       "atlas": 1.067,
-       "diff": 0.015
+       "applied": 1.057,
+       "atlas": 1.058,
+       "diff": -0.001
       },
       {
        "month": 11,
-       "applied": 1.025,
-       "atlas": 0.997,
-       "diff": 0.028
+       "applied": 0.925,
+       "atlas": 0.871,
+       "diff": 0.054
       },
       {
        "month": 12,
-       "applied": 1.151,
-       "atlas": 1.153,
-       "diff": -0.002
+       "applied": 1.11,
+       "atlas": 1.125,
+       "diff": -0.015
       }
      ],
-     "monthlyMaxDiff": 0.063,
-     "annualChange": 1.184
+     "monthlyMaxDiff": 0.059,
+     "annualChange": 1.146
     },
     "urban": {
      "file": "DEU_BE_Berlin-Tegel.AP.103820_TMYx_urban.epw",
@@ -110,87 +110,87 @@
      "file": "DEU_BE_Berlin-Tegel.AP.103820_TMYx_+3C_dense.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04999718966249489,
-      "dpt": 0.04999785754274333,
-      "rh": 0.49997811055479247,
-      "hir": 0.4999054797302733
+      "dbt": 0.04998271009570132,
+      "dpt": 0.049994275995628,
+      "rh": 0.49998693091348656,
+      "hir": 0.4997656908433896
      },
      "monthly": [
       {
        "month": 1,
-       "applied": 2.555,
-       "atlas": 2.599,
-       "diff": -0.044
+       "applied": 2.483,
+       "atlas": 2.501,
+       "diff": -0.018
       },
       {
        "month": 2,
-       "applied": 2.354,
-       "atlas": 2.316,
-       "diff": 0.038
+       "applied": 2.396,
+       "atlas": 2.38,
+       "diff": 0.016
       },
       {
        "month": 3,
-       "applied": 2.297,
-       "atlas": 2.35,
-       "diff": -0.053
+       "applied": 2.331,
+       "atlas": 2.392,
+       "diff": -0.061
       },
       {
        "month": 4,
-       "applied": 2.02,
-       "atlas": 1.971,
-       "diff": 0.049
+       "applied": 1.983,
+       "atlas": 1.925,
+       "diff": 0.058
       },
       {
        "month": 5,
-       "applied": 2.049,
-       "atlas": 1.994,
-       "diff": 0.055
+       "applied": 1.977,
+       "atlas": 1.932,
+       "diff": 0.045
       },
       {
        "month": 6,
-       "applied": 2.454,
-       "atlas": 2.447,
-       "diff": 0.007
+       "applied": 2.321,
+       "atlas": 2.29,
+       "diff": 0.031
       },
       {
        "month": 7,
-       "applied": 2.895,
-       "atlas": 2.957,
-       "diff": -0.062
+       "applied": 2.83,
+       "atlas": 2.903,
+       "diff": -0.073
       },
       {
        "month": 8,
-       "applied": 2.936,
-       "atlas": 2.975,
-       "diff": -0.039
+       "applied": 2.899,
+       "atlas": 2.943,
+       "diff": -0.044
       },
       {
        "month": 9,
-       "applied": 2.69,
-       "atlas": 2.683,
-       "diff": 0.007
+       "applied": 2.649,
+       "atlas": 2.636,
+       "diff": 0.013
       },
       {
        "month": 10,
-       "applied": 2.436,
-       "atlas": 2.447,
-       "diff": -0.011
+       "applied": 2.413,
+       "atlas": 2.438,
+       "diff": -0.025
       },
       {
        "month": 11,
-       "applied": 2.217,
-       "atlas": 2.127,
-       "diff": 0.09
+       "applied": 2.144,
+       "atlas": 2.041,
+       "diff": 0.103
       },
       {
        "month": 12,
-       "applied": 2.497,
-       "atlas": 2.543,
-       "diff": -0.046
+       "applied": 2.431,
+       "atlas": 2.485,
+       "diff": -0.054
       }
      ],
-     "monthlyMaxDiff": 0.09,
-     "annualChange": 2.452,
+     "monthlyMaxDiff": 0.103,
+     "annualChange": 2.406,
      "uhi": {
       "mean": 1.837,
       "nightMean": 2.575,
@@ -206,88 +206,88 @@
      "file": "EGY_QH_Cairo.Intl.AP.623660_TMYx_+2C.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.049508959660766294,
-      "dpt": 0.04999837150395603,
+      "dbt": 0.04993595210841306,
+      "dpt": 0.049999203857110874,
       "rh": 0,
-      "hir": 0.4999331722070792
+      "hir": 0.4999338968471534
      },
      "rhHeldMax": 0,
      "monthly": [
       {
        "month": 1,
-       "applied": 0.744,
-       "atlas": 0.746,
-       "diff": -0.002
+       "applied": 0.75,
+       "atlas": 0.758,
+       "diff": -0.008
       },
       {
        "month": 2,
-       "applied": 0.674,
-       "atlas": 0.64,
-       "diff": 0.034
+       "applied": 0.71,
+       "atlas": 0.684,
+       "diff": 0.026
       },
       {
        "month": 3,
-       "applied": 0.801,
-       "atlas": 0.822,
-       "diff": -0.021
+       "applied": 0.815,
+       "atlas": 0.83,
+       "diff": -0.015
       },
       {
        "month": 4,
-       "applied": 0.855,
-       "atlas": 0.848,
-       "diff": 0.007
+       "applied": 0.872,
+       "atlas": 0.864,
+       "diff": 0.008
       },
       {
        "month": 5,
-       "applied": 0.952,
-       "atlas": 0.934,
+       "applied": 0.984,
+       "atlas": 0.966,
        "diff": 0.018
       },
       {
        "month": 6,
-       "applied": 1.153,
-       "atlas": 1.16,
-       "diff": -0.007
+       "applied": 1.189,
+       "atlas": 1.206,
+       "diff": -0.017
       },
       {
        "month": 7,
-       "applied": 1.3,
-       "atlas": 1.33,
-       "diff": -0.03
+       "applied": 1.297,
+       "atlas": 1.306,
+       "diff": -0.009
       },
       {
        "month": 8,
-       "applied": 1.271,
-       "atlas": 1.26,
-       "diff": 0.011
+       "applied": 1.316,
+       "atlas": 1.338,
+       "diff": -0.022
       },
       {
        "month": 9,
-       "applied": 1.239,
-       "atlas": 1.274,
-       "diff": -0.035
+       "applied": 1.197,
+       "atlas": 1.198,
+       "diff": -0.001
       },
       {
        "month": 10,
-       "applied": 1.02,
-       "atlas": 1,
-       "diff": 0.02
+       "applied": 1.046,
+       "atlas": 1.048,
+       "diff": -0.002
       },
       {
        "month": 11,
-       "applied": 0.895,
-       "atlas": 0.886,
-       "diff": 0.009
+       "applied": 0.887,
+       "atlas": 0.88,
+       "diff": 0.007
       },
       {
        "month": 12,
-       "applied": 0.837,
-       "atlas": 0.844,
-       "diff": -0.007
+       "applied": 0.782,
+       "atlas": 0.77,
+       "diff": 0.012
       }
      ],
-     "monthlyMaxDiff": 0.035,
-     "annualChange": 0.98
+     "monthlyMaxDiff": 0.026,
+     "annualChange": 0.989
     },
     "urban": {
      "file": "EGY_QH_Cairo.Intl.AP.623660_TMYx_urban.epw",
@@ -309,91 +309,91 @@
      "file": "EGY_QH_Cairo.Intl.AP.623660_TMYx_+3C_dense.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04999461947894446,
-      "dpt": 0.04999671099131309,
-      "rh": 0.4999597002680005,
-      "hir": 0.4999796886286276
+      "dbt": 0.04999771487126736,
+      "dpt": 0.04999521847924626,
+      "rh": 0.4999925994281469,
+      "hir": 0.4999328920636117
      },
      "monthly": [
       {
        "month": 1,
-       "applied": 1.742,
-       "atlas": 1.746,
-       "diff": -0.004
+       "applied": 1.817,
+       "atlas": 1.838,
+       "diff": -0.021
       },
       {
        "month": 2,
-       "applied": 1.672,
-       "atlas": 1.65,
-       "diff": 0.022
+       "applied": 1.757,
+       "atlas": 1.734,
+       "diff": 0.023
       },
       {
        "month": 3,
-       "applied": 1.755,
-       "atlas": 1.742,
-       "diff": 0.013
+       "applied": 1.817,
+       "atlas": 1.82,
+       "diff": -0.003
       },
       {
        "month": 4,
-       "applied": 1.952,
-       "atlas": 1.938,
-       "diff": 0.014
+       "applied": 1.918,
+       "atlas": 1.884,
+       "diff": 0.034
       },
       {
        "month": 5,
-       "applied": 2.234,
-       "atlas": 2.244,
-       "diff": -0.01
+       "applied": 2.224,
+       "atlas": 2.226,
+       "diff": -0.002
       },
       {
        "month": 6,
-       "applied": 2.495,
-       "atlas": 2.47,
-       "diff": 0.025
+       "applied": 2.56,
+       "atlas": 2.556,
+       "diff": 0.004
       },
       {
        "month": 7,
-       "applied": 2.848,
-       "atlas": 2.9,
-       "diff": -0.052
+       "applied": 2.873,
+       "atlas": 2.916,
+       "diff": -0.043
       },
       {
        "month": 8,
-       "applied": 2.908,
-       "atlas": 2.92,
-       "diff": -0.012
+       "applied": 2.919,
+       "atlas": 2.938,
+       "diff": -0.019
       },
       {
        "month": 9,
-       "applied": 2.794,
-       "atlas": 2.844,
-       "diff": -0.05
+       "applied": 2.769,
+       "atlas": 2.808,
+       "diff": -0.039
       },
       {
        "month": 10,
-       "applied": 2.378,
-       "atlas": 2.36,
-       "diff": 0.018
+       "applied": 2.379,
+       "atlas": 2.358,
+       "diff": 0.021
       },
       {
        "month": 11,
-       "applied": 2.033,
-       "atlas": 2.016,
-       "diff": 0.017
+       "applied": 2.07,
+       "atlas": 2.07,
+       "diff": 0
       },
       {
        "month": 12,
-       "applied": 1.831,
-       "atlas": 1.814,
-       "diff": 0.017
+       "applied": 1.824,
+       "atlas": 1.78,
+       "diff": 0.044
       }
      ],
-     "monthlyMaxDiff": 0.052,
-     "annualChange": 2.224,
+     "monthlyMaxDiff": 0.044,
+     "annualChange": 2.247,
      "uhi": {
       "mean": 2.773,
       "nightMean": 4.087,
-      "max": 6.965
+      "max": 6.964
      }
     }
    }
@@ -405,88 +405,88 @@
      "file": "SGP_SG_Singapore-Changi.Intl.AP.486980_Custom_+2C.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04987096774193489,
-      "dpt": 0.04998873887201327,
+      "dbt": 0.04974346136277674,
+      "dpt": 0.049999251271696465,
       "rh": 0,
-      "hir": 0.49999964220103266
+      "hir": 0.49992541876468977
      },
      "rhHeldMax": 0,
      "monthly": [
       {
        "month": 1,
-       "applied": 0.957,
-       "atlas": 0.978,
-       "diff": -0.021
+       "applied": 0.914,
+       "atlas": 0.936,
+       "diff": -0.022
       },
       {
        "month": 2,
-       "applied": 0.886,
-       "atlas": 0.866,
-       "diff": 0.02
+       "applied": 0.86,
+       "atlas": 0.844,
+       "diff": 0.016
       },
       {
        "month": 3,
-       "applied": 0.92,
-       "atlas": 0.926,
-       "diff": -0.006
+       "applied": 0.889,
+       "atlas": 0.89,
+       "diff": -0.001
       },
       {
        "month": 4,
-       "applied": 0.94,
-       "atlas": 0.938,
-       "diff": 0.002
+       "applied": 0.926,
+       "atlas": 0.926,
+       "diff": 0
       },
       {
        "month": 5,
-       "applied": 0.959,
-       "atlas": 0.966,
-       "diff": -0.007
+       "applied": 0.949,
+       "atlas": 0.958,
+       "diff": -0.009
       },
       {
        "month": 6,
-       "applied": 0.936,
-       "atlas": 0.94,
-       "diff": -0.004
+       "applied": 0.915,
+       "atlas": 0.92,
+       "diff": -0.005
       },
       {
        "month": 7,
-       "applied": 0.887,
-       "atlas": 0.878,
-       "diff": 0.009
+       "applied": 0.854,
+       "atlas": 0.842,
+       "diff": 0.012
       },
       {
        "month": 8,
-       "applied": 0.89,
-       "atlas": 0.886,
-       "diff": 0.004
+       "applied": 0.863,
+       "atlas": 0.858,
+       "diff": 0.005
       },
       {
        "month": 9,
-       "applied": 0.918,
-       "atlas": 0.928,
+       "applied": 0.9,
+       "atlas": 0.91,
        "diff": -0.01
       },
       {
        "month": 10,
-       "applied": 0.899,
-       "atlas": 0.886,
-       "diff": 0.013
+       "applied": 0.892,
+       "atlas": 0.884,
+       "diff": 0.008
       },
       {
        "month": 11,
-       "applied": 0.937,
-       "atlas": 0.946,
-       "diff": -0.009
+       "applied": 0.911,
+       "atlas": 0.924,
+       "diff": -0.013
       },
       {
        "month": 12,
-       "applied": 0.938,
-       "atlas": 0.93,
-       "diff": 0.008
+       "applied": 0.878,
+       "atlas": 0.86,
+       "diff": 0.018
       }
      ],
-     "monthlyMaxDiff": 0.021,
-     "annualChange": 0.922
+     "monthlyMaxDiff": 0.022,
+     "annualChange": 0.896
     },
     "urban": {
      "file": "SGP_SG_Singapore-Changi.Intl.AP.486980_Custom_urban.epw",
@@ -508,87 +508,87 @@
      "file": "SGP_SG_Singapore-Changi.Intl.AP.486980_Custom_+3C_dense.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04999986580879323,
-      "dpt": 0.04999329299328181,
-      "rh": 0.4999751734312099,
-      "hir": 0.4999404877504503
+      "dbt": 0.050000784764520745,
+      "dpt": 0.049997208347079436,
+      "rh": 0.4998884817508511,
+      "hir": 0.4999599564518462
      },
      "monthly": [
       {
        "month": 1,
-       "applied": 1.801,
-       "atlas": 1.808,
-       "diff": -0.007
+       "applied": 1.765,
+       "atlas": 1.766,
+       "diff": -0.001
       },
       {
        "month": 2,
-       "applied": 1.768,
-       "atlas": 1.756,
-       "diff": 0.012
+       "applied": 1.742,
+       "atlas": 1.734,
+       "diff": 0.008
       },
       {
        "month": 3,
-       "applied": 1.809,
-       "atlas": 1.806,
-       "diff": 0.003
-      },
-      {
-       "month": 4,
-       "applied": 1.871,
-       "atlas": 1.878,
-       "diff": -0.007
-      },
-      {
-       "month": 5,
-       "applied": 1.893,
-       "atlas": 1.896,
-       "diff": -0.003
-      },
-      {
-       "month": 6,
-       "applied": 1.879,
-       "atlas": 1.89,
-       "diff": -0.011
-      },
-      {
-       "month": 7,
-       "applied": 1.807,
-       "atlas": 1.798,
-       "diff": 0.009
-      },
-      {
-       "month": 8,
-       "applied": 1.778,
-       "atlas": 1.776,
-       "diff": 0.002
-      },
-      {
-       "month": 9,
-       "applied": 1.774,
-       "atlas": 1.768,
+       "applied": 1.776,
+       "atlas": 1.77,
        "diff": 0.006
       },
       {
+       "month": 4,
+       "applied": 1.852,
+       "atlas": 1.856,
+       "diff": -0.004
+      },
+      {
+       "month": 5,
+       "applied": 1.895,
+       "atlas": 1.908,
+       "diff": -0.013
+      },
+      {
+       "month": 6,
+       "applied": 1.855,
+       "atlas": 1.86,
+       "diff": -0.005
+      },
+      {
+       "month": 7,
+       "applied": 1.78,
+       "atlas": 1.772,
+       "diff": 0.008
+      },
+      {
+       "month": 8,
+       "applied": 1.753,
+       "atlas": 1.748,
+       "diff": 0.005
+      },
+      {
+       "month": 9,
+       "applied": 1.764,
+       "atlas": 1.76,
+       "diff": 0.004
+      },
+      {
        "month": 10,
-       "applied": 1.809,
-       "atlas": 1.806,
-       "diff": 0.003
+       "applied": 1.801,
+       "atlas": 1.804,
+       "diff": -0.003
       },
       {
        "month": 11,
-       "applied": 1.852,
-       "atlas": 1.866,
-       "diff": -0.014
+       "applied": 1.817,
+       "atlas": 1.824,
+       "diff": -0.007
       },
       {
        "month": 12,
-       "applied": 1.817,
-       "atlas": 1.81,
-       "diff": 0.007
+       "applied": 1.791,
+       "atlas": 1.79,
+       "diff": 0.001
       }
      ],
-     "monthlyMaxDiff": 0.014,
-     "annualChange": 1.822,
+     "monthlyMaxDiff": 0.013,
+     "annualChange": 1.8,
      "uhi": {
       "mean": 1.983,
       "nightMean": 2.946,
@@ -604,88 +604,88 @@
      "file": "RUS_MOS_Moscow-Bibirevo.276120_TMYx_+2C.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04996619706234684,
-      "dpt": 0.04999894762125967,
+      "dbt": 0.05000002384185809,
+      "dpt": 0.04999365313433035,
       "rh": 0,
-      "hir": 0.4999499850190432
+      "hir": 0.49995834238416137
      },
      "rhHeldMax": 0,
      "monthly": [
       {
        "month": 1,
-       "applied": 1.268,
-       "atlas": 1.344,
-       "diff": -0.076
+       "applied": 1.17,
+       "atlas": 1.216,
+       "diff": -0.046
       },
       {
        "month": 2,
-       "applied": 1.082,
-       "atlas": 1.026,
-       "diff": 0.056
+       "applied": 1.054,
+       "atlas": 1.02,
+       "diff": 0.034
       },
       {
        "month": 3,
-       "applied": 1.121,
-       "atlas": 1.18,
-       "diff": -0.059
+       "applied": 1.067,
+       "atlas": 1.112,
+       "diff": -0.045
       },
       {
        "month": 4,
-       "applied": 0.927,
-       "atlas": 0.876,
-       "diff": 0.051
-      },
-      {
-       "month": 5,
-       "applied": 0.976,
-       "atlas": 0.984,
-       "diff": -0.008
-      },
-      {
-       "month": 6,
-       "applied": 1.074,
-       "atlas": 1.032,
+       "applied": 0.892,
+       "atlas": 0.85,
        "diff": 0.042
       },
       {
-       "month": 7,
-       "applied": 1.359,
-       "atlas": 1.422,
-       "diff": -0.063
-      },
-      {
-       "month": 8,
-       "applied": 1.306,
-       "atlas": 1.31,
-       "diff": -0.004
-      },
-      {
-       "month": 9,
-       "applied": 1.159,
-       "atlas": 1.168,
-       "diff": -0.009
-      },
-      {
-       "month": 10,
-       "applied": 0.964,
-       "atlas": 0.952,
+       "month": 5,
+       "applied": 0.944,
+       "atlas": 0.932,
        "diff": 0.012
       },
       {
+       "month": 6,
+       "applied": 1.108,
+       "atlas": 1.11,
+       "diff": -0.002
+      },
+      {
+       "month": 7,
+       "applied": 1.249,
+       "atlas": 1.268,
+       "diff": -0.019
+      },
+      {
+       "month": 8,
+       "applied": 1.256,
+       "atlas": 1.278,
+       "diff": -0.022
+      },
+      {
+       "month": 9,
+       "applied": 1.115,
+       "atlas": 1.116,
+       "diff": -0.001
+      },
+      {
+       "month": 10,
+       "applied": 0.954,
+       "atlas": 0.948,
+       "diff": 0.006
+      },
+      {
        "month": 11,
-       "applied": 0.876,
-       "atlas": 0.832,
-       "diff": 0.044
+       "applied": 0.869,
+       "atlas": 0.826,
+       "diff": 0.043
       },
       {
        "month": 12,
-       "applied": 1.073,
-       "atlas": 1.068,
-       "diff": 0.005
+       "applied": 1.042,
+       "atlas": 1.05,
+       "diff": -0.008
       }
      ],
-     "monthlyMaxDiff": 0.076,
-     "annualChange": 1.1
+     "monthlyMaxDiff": 0.046,
+     "annualChange": 1.061
     },
     "urban": {
      "file": "RUS_MOS_Moscow-Bibirevo.276120_TMYx_urban.epw",
@@ -707,87 +707,87 @@
      "file": "RUS_MOS_Moscow-Bibirevo.276120_TMYx_+3C_dense.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04998780351388632,
-      "dpt": 0.04999997110236354,
-      "rh": 0.4999160283771573,
-      "hir": 0.4999625379011263
+      "dbt": 0.04999623664480701,
+      "dpt": 0.049977954741327935,
+      "rh": 0.49998064039442625,
+      "hir": 0.4999854252395153
      },
      "monthly": [
       {
        "month": 1,
-       "applied": 2.569,
-       "atlas": 2.644,
-       "diff": -0.075
+       "applied": 2.427,
+       "atlas": 2.456,
+       "diff": -0.029
       },
       {
        "month": 2,
-       "applied": 2.294,
-       "atlas": 2.246,
-       "diff": 0.048
+       "applied": 2.298,
+       "atlas": 2.28,
+       "diff": 0.018
       },
       {
        "month": 3,
-       "applied": 2.202,
-       "atlas": 2.25,
-       "diff": -0.048
+       "applied": 2.205,
+       "atlas": 2.252,
+       "diff": -0.047
       },
       {
        "month": 4,
-       "applied": 1.927,
-       "atlas": 1.876,
-       "diff": 0.051
+       "applied": 1.905,
+       "atlas": 1.85,
+       "diff": 0.055
       },
       {
        "month": 5,
-       "applied": 1.962,
-       "atlas": 1.914,
-       "diff": 0.048
+       "applied": 1.931,
+       "atlas": 1.892,
+       "diff": 0.039
       },
       {
        "month": 6,
-       "applied": 2.349,
-       "atlas": 2.332,
-       "diff": 0.017
+       "applied": 2.268,
+       "atlas": 2.24,
+       "diff": 0.028
       },
       {
        "month": 7,
-       "applied": 2.822,
-       "atlas": 2.892,
-       "diff": -0.07
+       "applied": 2.743,
+       "atlas": 2.818,
+       "diff": -0.075
       },
       {
        "month": 8,
-       "applied": 2.861,
-       "atlas": 2.9,
-       "diff": -0.039
+       "applied": 2.772,
+       "atlas": 2.808,
+       "diff": -0.036
       },
       {
        "month": 9,
-       "applied": 2.602,
-       "atlas": 2.598,
-       "diff": 0.004
+       "applied": 2.529,
+       "atlas": 2.516,
+       "diff": 0.013
       },
       {
        "month": 10,
-       "applied": 2.319,
-       "atlas": 2.332,
-       "diff": -0.013
+       "applied": 2.31,
+       "atlas": 2.328,
+       "diff": -0.018
       },
       {
        "month": 11,
-       "applied": 2.068,
-       "atlas": 1.962,
-       "diff": 0.106
+       "applied": 2.088,
+       "atlas": 1.996,
+       "diff": 0.092
       },
       {
        "month": 12,
-       "applied": 2.418,
-       "atlas": 2.458,
-       "diff": -0.04
+       "applied": 2.363,
+       "atlas": 2.41,
+       "diff": -0.047
       }
      ],
-     "monthlyMaxDiff": 0.106,
-     "annualChange": 2.368,
+     "monthlyMaxDiff": 0.092,
+     "annualChange": 2.321,
      "uhi": {
       "mean": 1.82,
       "nightMean": 2.463,

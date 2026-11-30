@@ -40,7 +40,7 @@
     if (level) { const reg = futRegion(W0), d = reg ? C.futureDelta(window.CLIMA_FUTURE, reg.id, level, futMid(W0).year) : null; if (d) { const m = C.morphWeather(W0, d); W = Object.assign({}, W0, { dbt: m.dbt, dpt: m.dpt, hir: m.hir, prec: m.prec }); fut = Object.assign(d, { region: reg, dh: m.dh }); } }
     if (!withUhi) return { W, uhi: null, fut };
     const S0 = C.solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = C.urbanHeatIsland(W, S0, st.uhi.svf, st.uhi.fveg);
-    return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh }), uhi: u, fut };
+    return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: C.skyIRFilled(W) }), uhi: u, fut };
   }
   /* future climate: IPCC AR6 region of the file, and the middle of its years */
   const FUT_LEVELS = [[1.5, "+1.5 °C", "around 2030"], [2, "+2 °C", "around 2050"], [3, "+3 °C", "around 2080 to 2100"]];

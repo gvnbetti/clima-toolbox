@@ -289,9 +289,14 @@
   /* ---------------- longwave exchange with the sky (as Ladybug Tools' outdoor SolarCal) ---------------- */
   const SIGMA = 5.6697e-8;
   // sky temperature from the file's horizontal infrared radiation; where that is missing, from dew point and opaque sky cover (Clark and Allen, as EnergyPlus)
+  // Clark and Allen (1978), as EnergyPlus: clear-sky emissivity from the dew point, times a factor for opaque sky cover (tenths)
+  const clearSkyEmissivity = (tdp) => 0.787 + 0.764 * Math.log((tdp + 273.15) / 273);
+  function skyIR(tdb, tdp, osc) {
+    const n = isFinite(osc) ? Math.max(0, Math.min(10, osc)) : 5;
+    return clearSkyEmissivity(tdp) * (1 + 0.0224 * n - 0.0035 * n * n + 0.00028 * n * n * n) * SIGMA * (tdb + 273.15) ** 4;
+  }
   function skyTemperature(hir, tdb, tdp, osc) {
-    let ir = hir;
-    if (!(ir > 0 && ir < 9999)) { const n = isFinite(osc) ? Math.max(0, Math.min(10, osc)) : 5, td = tdp + 273.15, eps = (0.787 + 0.764 * Math.log(td / 273)) * (1 + 0.0224 * n - 0.0035 * n * n + 0.00028 * n * n * n); ir = eps * SIGMA * (tdb + 273.15) ** 4; }
+    const ir = hir > 0 && hir < 9999 ? hir : skyIR(tdb, tdp, osc);
     return (ir / (0.95 * SIGMA)) ** 0.25 - 273.15;
   }
   // change of MRT from the upper half of the view being sky rather than surfaces at air temperature
@@ -542,7 +547,9 @@
      Regional monthly change of mean temperature and precipitation from CMIP6 (IPCC AR6 Atlas regional means), at a global warming
      level, measured from the file's own years: change(level, from 1995-2014) minus change(file mid-year, from 1995-2014).
      Temperature is shifted (Belcher et al. 2005), interpolated day by day between mid-month values; relative humidity is held, so
-     dew point rises; longwave sky radiation is scaled with (T'/T)^4 in kelvin; precipitation is scaled by its monthly change. */
+     dew point rises; longwave sky radiation from the file is scaled by the change of Clark-Allen sky radiation, (eps(Td') T'^4) /
+     (eps(Td) T^4): the cloud factor cancels, so the file's cloud information is kept and the moister air counts (as EnergyPlus
+     and pyepwmorph); precipitation is scaled by its monthly change. Missing values stay missing. */
   function pointInRings(lon, lat, rings) {
     let inside = false;
     for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
@@ -583,12 +590,16 @@
     for (let i = 0; i < n; i++) {
       const d = Math.floor(i / 24), m = T.month[i] - 1, t = W.dbt[i], t2 = t + dd[d]; dh[i] = dd[d];
       dbt[i] = t2;
-      const pv = Math.max(1, Math.min(100, W.rh[i])) / 100 * pws(t2); dpt[i] = Math.min(t2, dewFromPw(pv));
-      hir[i] = W.hir[i] > 0 ? W.hir[i] * Math.pow((t2 + 273.15) / (t + 273.15), 4) : W.hir[i];
+      const r = Math.max(1, Math.min(100, W.rh[i])) / 100; dpt[i] = Math.min(t2, dewFromPw(r * pws(t2)));
+      const td = W.dpt && W.dpt[i] < 99 ? Math.min(t, W.dpt[i]) : Math.min(t, dewFromPw(r * pws(t))); // dew point before: as recorded (else from the humidity)
+      hir[i] = W.hir[i] > 0 && W.hir[i] < 9999 ? W.hir[i] * (clearSkyEmissivity(dpt[i]) / clearSkyEmissivity(td)) * Math.pow((t2 + 273.15) / (t + 273.15), 4) : W.hir[i];
       prec[i] = W.prec[i] > 0 ? Math.max(0, W.prec[i] * (1 + delta.dP[m] / 100)) : W.prec[i];
     }
     return { dbt, dpt, hir, prec, dh };
   }
+  // the heat island leaves the sky radiation as recorded; hours the file lacks are estimated (Clark-Allen) from the air before
+  // the heat island is added, as Micro Clima and Room Clima do, so the warmer urban air does not raise the sky radiation
+  const skyIRFilled = (W) => Float64Array.from(W.hir, (x, i) => (x > 0 && x < 9999 ? x : skyIR(W.dbt[i], W.dpt[i], W.osc ? W.osc[i] : NaN)));
   /* ---------- urban heat island (same model and code path as Micro Clima) ----------
      Theeuwes et al. 2017: UHImax = (2 - SVF - Fveg) * (S * DTR^3 / U)^(1/4); S = daily mean global radiation / (rho cp) [K m/s],
      DTR = station daily temperature range [K], U = daily mean 10 m wind [m/s] (at least 0.5). S over 01:00 to 00:00; DTR and U over
@@ -765,6 +776,6 @@
     return X;
   }
 
-  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
+  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Clima = api;
 })(this);
