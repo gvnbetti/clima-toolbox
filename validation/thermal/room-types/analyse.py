@@ -109,7 +109,7 @@ for s, sub in SETS.items():
     # engine variants, same operation as EnergyPlus
     if all(len(x['var']) == len(VARIANTS) for x in rows):
         out(''); out('### Each change to EN ISO 52016-1 on these rooms'); out('')
-        out('Each variant of the engine runs the same rooms with the same hourly operation that EnergyPlus receives (`replay.js`). With all four changes, the replay reproduces the app\'s own run within 0.1 K hourly RMSE in every room; the small rest comes from the four-week run-up, which the app runs under its own control.'); out('')
+        out('Each variant of the engine runs the same rooms with the same hourly operation that EnergyPlus receives (`replay.js`). With all four changes, the replay reproduces the app\'s own run within 0.1 K hourly RMSE in every room; the small rest comes from the run-up (1 January repeated until settled), which the app runs under its own control.'); out('')
         out('| Engine | Hourly RMSE (K) | Bias (K) | Degree-hours > 26 °C | Heating need | Rank correlation, overheating | Same least-overheating design | Mean regret (K·h) |')
         out('|---|---|---|---|---|---|---|---|')
         K2 = sum(x['kh_ep'] for x in rows); Q2 = sum(x['qh_ep'] for x in rows)

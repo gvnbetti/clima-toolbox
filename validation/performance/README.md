@@ -22,8 +22,8 @@ Radiance 6.0a (Ward, 1994) on the same rooms, with the same models and settings 
 EnergyPlus on a single room and two-phase Radiance are themselves fast. The difference that matters for design is the
 number of runs. A run of the app evaluates about 9,000 designs; in the reference tools this is a working day of computing with a scripted
 setup, in the app about ten minutes in a browser, with nothing to install. The accuracy of
-the simplified models for the same rooms is reported in `thermal/` (hourly RMSE 0.66 K, same ranking of designs, 0.98)
-and `daylight/` (useful daylight within 3.1 points).
+the simplified models for the same rooms is reported in `thermal/` (hourly RMSE 0.59 K, same ranking of designs, 0.98)
+and `daylight/` (useful daylight within 3.0 points).
 
 ## Base cases
 
@@ -142,7 +142,8 @@ it in `thermal_app.js` (8 min), `thermal_ep.py` (10 min), `daylight_radiance.py`
 
 Run of 28 November 2026, release 0.13.2 (commit e4e9524); the sky-resolution comparison on 29 November 2026, release
 0.15.0. Between the two releases the engine changed in five lines (cooling energy reported only where needed), which
-do not touch the timed runs.
+do not touch the timed runs. Release 0.15.1 replaces the app's run-up of 28 days with 6 to 25 repetitions of
+1 January, so the app's times can only be lower than measured here.
 
 ## References
 <!-- refs: crawley2001 usdoe2025 ward1994 tregenza1987 pyenergyplus pyradiance -->

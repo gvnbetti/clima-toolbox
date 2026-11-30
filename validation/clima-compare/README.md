@@ -73,4 +73,4 @@ python3 validation/clima-compare/verify.py [path to Chrome]
 ```
 
 **Run.** 27 November 2026. Clima Compare's calculation and the shared core are unchanged since, so the results stand
-for release 0.15.0.
+for release 0.15.0; the code it checks is unchanged up to release 0.16.0.

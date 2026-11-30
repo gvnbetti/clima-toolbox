@@ -84,7 +84,7 @@
   const st = {
     wxList: WXDATA.map(fromRecord), wxIdx: 0, wx: null, use: "office", region: "C",
     model: "na", cat: { en: "II", ash: "80", na: "II" }, fans: false,
-    dims: S.USE.office.dims.slice(), wall: 0.35, coolSet: 26, fanW: Register.val("run.fan.power"), blindCtl: "auto", blindRule: "comfort", blinds: { exterior: { fc: null, tau: Register.val("blind.ext").tau }, interior: { fc: null, tau: Register.val("blind.int").tau } }, mods: { level: 0, uhi: null }, uhiLast: { svf: 0.6, fveg: 0.2 }, dinC: {}, copH: 3, copC: 3.5,
+    dims: S.USE.office.dims.slice(), wall: 0.35, coolSet: 26, fanW: Register.val("run.fan.power"), blindCtl: "auto", blindRule: "orient", blinds: { exterior: { fc: null, tau: Register.val("blind.ext").tau }, interior: { fc: null, tau: Register.val("blind.int").tau } }, mods: { level: 0, uhi: null }, uhiLast: { svf: 0.6, fveg: 0.2 }, dinC: {}, copH: 3, copC: 3.5,
     limit: null, target: null, upper: null, autoT: null, autoU: null, w: [1 / 3, 1 / 3, 1 / 3],
     scen: "corner", fa: 4, yAx: "E", allow: { mass: ["light", "medium", "heavy"], nightAch: [0, 1] }, ori: [0, 2, 4, 6], types: ["cellular", "corner"], showTen: false, mode: "cool", dlm: "UDI", floor: "en", zoom: {}, fac: null, dl: null, running: false, sel: null, ctx: null, gen: 0,
     brush: {}, excl: {}, rate: null, build: {}, dlDone: 0, dlTotal: 0, evals: 0,
@@ -1451,6 +1451,8 @@ self.onmessage=(e)=>{const m=e.data;
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
+    ["0.16.0", "29 Nov 2026", "Blind control by orientation, the new default: blinds come down when the room air is above 23 °C and the sun on the window exceeds 100 W/m² facing north and on the north diagonals and 150 W/m² elsewhere (offices and schools), or 100, 150 and 200 W/m² (dwellings); mirrored in the southern hemisphere, north and south alike between the tropics. It replaces the comfort-driven rule, which reacted only once the room was above 26 °C. The second option now follows DIN 4108-2 exactly, with its thresholds alone."],
+    ["0.15.1", "29 Nov 2026", "Run-up as EnergyPlus: 1 January is repeated until the room temperatures settle (6 to 25 days, 0.4 K), in place of four weeks of December, so that the app and EnergyPlus start the year alike."],
     ["0.15.0", "28 Nov 2026", "Priority Lowest overall carbon: among the designs that meet every target, the least whole-life carbon. The design buttons above the switches are always all shown; a design that is the same as another says so. Cooling energy and moisture removal are counted only in rooms that need cooling, in the energy figure, the ranking, carbon and the CSV."],
     ["0.14.0", "28 Nov 2026", "Cold window: at the winter design temperature of the weather file the inner surface of the glazing is checked against the Passivhaus comfort criterion (at most 4.2 K below the room); a glazing that fails is noted on the room card, the glazing switch and the facade tab, without changing the score. Fixed shading None can be chosen again in both switch modes."],
     ["0.13.2", "28 Nov 2026", "When no cooling is needed, the delivered-energy line of the facade tab leaves out cooling, moisture removal and the cooling COP."],
@@ -1519,9 +1521,11 @@ self.onmessage=(e)=>{const m=e.data;
     $("svf").onchange = sl; $("fveg").onchange = sl;
   }
   // the DIN 4108-2 thresholds for blinds, shown in the inputs (decision of 17 November 2026)
-  function blindThr() { const t = S.SHADE_IRR[st.use], bc = Register.val("run.blind.comfort");
-    if (st.blindRule !== "din") { $("blindthr").textContent = `Comfort-driven: blinds come down when the room's operative temperature is above ${bc.tOp} °C or the upper edge of the comfort band, whichever is lower, and the sun on the window is above ${bc.irr} W/m², on every orientation. The DIN 4108-2 check uses the standard's thresholds (${t[1]} W/m², ${t[0]} W/m² facing north). Daylight uses the same blind hours as the design runs.`; return; }
-    $("blindthr").textContent = `Blinds come down when the sun on the window exceeds ${t[1]} W/m² (${t[0]} W/m² on north, north-east and north-west facades), as DIN 4108-2, 8.4.2 j, for ${st.use === "dwelling" ? "dwellings" : "offices and schools"}, and the room air is above 23 °C, so winter sun is kept. The DIN 4108-2 check uses the thresholds alone. Daylight uses the same rule.`; }
+  function blindThr() { const t = S.SHADE_IRR[st.use], o = Register.val("run.blind.orient")[st.use === "dwelling" ? "res" : "nonres"];
+    if (st.blindRule !== "din") st.blindRule = "orient"; // results saved before 0.16.0 with the comfort-driven rule take the new default
+    const who = st.use === "dwelling" ? "dwellings" : "offices and schools";
+    if (st.blindRule !== "din") { $("blindthr").textContent = `By orientation: blinds come down when the room air is above 23 °C and the sun on the window exceeds ${o[0]} W/m² facing north, ${o[1]} W/m² on north-east and north-west facades and ${o[2]} W/m² elsewhere (${who}). South of the Tropic of Capricorn south takes the north values; between the tropics north and south both do. Lower than DIN 4108-2, so that north facades are shaded too. The DIN 4108-2 check uses the standard's thresholds (${t[1]} W/m², ${t[0]} W/m² facing north). Daylight uses the same blind hours as the design runs.`; return; }
+    $("blindthr").textContent = `DIN 4108-2 exactly: blinds come down when the sun on the window exceeds ${t[1]} W/m² (${t[0]} W/m² on north, north-east and north-west facades), clause 8.4.2 j, for ${who}, whatever the room temperature, so winter sun is kept out too. Daylight uses the same rule.`; }
   // ---- 0.12.0: tabs, the priority on top, Manual changes and Suggest optimum (decisions of 28 November 2026)
   const TABL = (sc, a) => `${SCLAB[sc].replace(/ room.*$/, "")}${sc === "corner_top" ? " top" : ""} ${orientLabel(sc, a)}`;
   const prioName = () => { const x = curPreset(); return x ? x[1] : "your own priorities"; };
@@ -1711,7 +1715,7 @@ self.onmessage=(e)=>{const m=e.data;
   // the input controls redrawn from the state (after loading a run)
   function syncInputs() {
     fillControls(); $("region").value = st.region; wxInfo(); regionInfo(); modsSync();
-    $("blindctl").value = st.blindCtl; $("blindrule").value = st.blindRule; blindThr();
+    if (st.blindRule !== "din") st.blindRule = "orient"; $("blindctl").value = st.blindCtl; $("blindrule").value = st.blindRule; blindThr();
     [["fcext", "exterior", "fc"], ["tauext", "exterior", "tau"], ["fcint", "interior", "fc"], ["tauint", "interior", "tau"]].forEach(([id, k, f]) => { const v = st.blinds[k][f]; $(id).value = v == null ? "" : v; });
     ["modeSeg|mode", "useSeg|use"].forEach((x) => { const [id, k] = x.split("|"); document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === String(st[k]))); });
     $("dlm").value = st.dlm; $("floor").value = st.floor; $("dlnote").textContent = DLNOTE[st.dlm]; $("refwin").checked = !!st.refineWin;
@@ -2427,7 +2431,7 @@ self.onmessage=(e)=>{const m=e.data;
     h += `<div class="v4h"><h3 class="v4k">${orientLabel(sc, fa)}: hours of cooling by load</h3><span class="xbtn"><button type="button" class="ghost xb" data-x="cool|svg">SVG</button><button type="button" class="ghost xb" data-x="cool|png">PNG</button></span></div>`;
     { const dz = recFa.dz, v = ["dayAch", "nightAch"].filter((p) => dz[p]); if (v.length) h += `<p class="small">Window ventilation in this design at ${orientLabel(sc, fa)}: ${v.map((p) => `${PNAME[p].toLowerCase()}: ${openTxt(p, dz, sc)}`).join("; ")}; single-sided, without wind (EN 16798-7).</p>`; }
     h += `<div class="cchart" id="coolchart">${coolSvg(sc, B)}</div>`;
-    h += `<p class="small">Bars: hours with cooling, by the load a ceiling alone would have to deliver at its rating (10 K), humidity included; orange beyond the ceiling.${recFa.dz.shading ? ` The loads assume the ${lcF(choice4("shading", recFa.dz.shading))} come down automatically ${st.blindRuleRun === "din" ? `when the sun on the facade is above ${S.SHADE_IRR[st.use][S.shadeSide(st.wx.lat, S.PARAMS.azimuth[fa]) ? 0 : 1]} W/m² and the room air is above 23 °C` : `when the room is above ${Register.val("run.blind.comfort").tOp} °C (or the comfort band, if lower) and the sun on the window is above ${Register.val("run.blind.comfort").irr} W/m²`}; left up, sunny facades need more cooling.` : ""} The loads come from ideal cooling: a first estimate, not a sizing. They include the fresh air at outdoor temperature, which a supply air system that pre-cools it would take off the ceiling. Reference capacity: clay ceiling with capillary tube mats 71 W/m² of ceiling at 10 K (argillatherm), plaster ceiling 76 W/m² (EN 14240); with part of the ceiling inactive, 50 W/m² of floor is a cautious default.</p>`;
+    h += `<p class="small">Bars: hours with cooling, by the load a ceiling alone would have to deliver at its rating (10 K), humidity included; orange beyond the ceiling.${recFa.dz.shading ? ` The loads assume the ${lcF(choice4("shading", recFa.dz.shading))} come down automatically ${st.blindRuleRun === "din" ? `when the sun on the facade is above ${S.SHADE_IRR[st.use][S.shadeSide(st.wx.lat, S.PARAMS.azimuth[fa]) ? 0 : 1]} W/m² (DIN 4108-2)` : `when the room air is above 23 °C and the sun on the window is above ${S.orientThr(st.wx.lat, S.PARAMS.azimuth[fa], st.use)} W/m²`}; left up, sunny facades need more cooling.` : ""} The loads come from ideal cooling: a first estimate, not a sizing. They include the fresh air at outdoor temperature, which a supply air system that pre-cools it would take off the ceiling. Reference capacity: clay ceiling with capillary tube mats 71 W/m² of ceiling at 10 K (argillatherm), plaster ceiling 76 W/m² (EN 14240); with part of the ceiling inactive, 50 W/m² of floor is a cautious default.</p>`;
     return h;
   }
   const c8 = (x) => x.histD;
