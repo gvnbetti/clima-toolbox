@@ -4,7 +4,7 @@ Every model in the apps is checked against an established tool, an open referenc
 an exact solution. Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
-**Release.** The results hold for release 0.17.0. Each report says when its study was run and, where it was run on
+**Release.** The results hold for release 0.18.0 (0.18.0 changed only how Room Clima presents and filters its results, not its models). Each report says when its study was run and, where it was run on
 an earlier release, that the code it checks has not changed since.
 
 | Model | Used by | Reference | Result | Folder |
