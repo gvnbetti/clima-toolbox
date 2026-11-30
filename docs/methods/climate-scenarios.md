@@ -45,8 +45,12 @@ The calculation follows five steps:
    more recent ones.
 5. **Adjust the weather file.** Using the morphing method of Belcher et al. (2005), monthly temperature changes are
    interpolated between mid-month values and applied day by day. Relative humidity is held constant, allowing dew
-   point and absolute humidity to increase with temperature. Sky infrared radiation is scaled by the fourth power of
-   the absolute temperature ratio (T'/T)⁴, while precipitation is adjusted according to the monthly percentage change.
+   point and absolute humidity to increase with temperature. Sky infrared radiation from the file is scaled by the
+   change of the clear-sky emissivity and of the fourth power of absolute temperature, ε(T_d') T'⁴ / (ε(T_d) T⁴), with ε
+   from the dew point after Clark and Allen (1978), as EnergyPlus does: the moister air radiates more, and the cloud
+   information in the file is kept. Precipitation is adjusted according to the monthly percentage change.
+6. **One table for all apps.** The monthly changes are written by `validation/future-climate/atlas.py` directly from
+   the Atlas data (Iturbide et al., 2021), so every value in the apps can be traced to its source.
 
 ### Assumptions
 - **One adjustment for the whole file.** The typical months are assumed to represent the full period from which the
@@ -87,7 +91,7 @@ temperature. Vapour pressure is held constant.
 
 where α<sub>h</sub> is the sun's altitude at the middle of hour h and α<sub>max</sub> is the highest altitude that day. At solar noon 15% of the maximum remains. The square root lets the heat island fall quickly after sunrise and recover late in the afternoon. On days when the sun stays very low, sin α<sub>max</sub> is held at no less than 0.05. The profile, its 15% midday floor and its shape are assumptions made for the apps. They are not taken from the original paper and have not been fitted to measurements.
 
-**What changes in the weather data.** The hourly heat island is added to the air temperature. Vapour pressure is held, so dew point and humidity ratio stay as recorded and relative humidity falls, limited to between 1% and 100%. Sky longwave radiation, solar radiation and wind are not changed.
+**What changes in the weather data.** The hourly heat island is added to the air temperature. Vapour pressure is held, so dew point and humidity ratio stay as recorded and relative humidity falls, limited to between 1% and 100%. Sky longwave radiation, solar radiation and wind are not changed: the file's sky radiation describes the atmosphere above the station, while the model gives only the air near the ground. Where the file has no sky radiation, every app estimates it from dew point and cloud cover (Clark & Allen, 1978) with the air temperature before the heat island is added.
 
 **Neighbourhood presets.** Three representative urban conditions are available, defined by their sky view factor and
 vegetation fraction:
@@ -118,9 +122,11 @@ The urban heat island calculation is checked against an independent implementati
 published by Theeuwes et al. (2017): see [urban heat island](../../validation/urban-heat-island/).
 
 ## References
-<!-- refs: gutierrez2021 iturbide2021 iturbide2020 eyring2016 belcher2005 theeuwes2017 oke1982 mccarty -->
+<!-- refs: gutierrez2021 iturbide2021 iturbide2020 eyring2016 belcher2005 clark1978 theeuwes2017 oke1982 mccarty -->
 
 Belcher, S. E., Hacker, J. N., & Powell, D. S. (2005). Constructing design weather data for future climates. *Building Services Engineering Research and Technology, 26*(1), 49–61. https://doi.org/10.1191/0143624405bt112oa
+
+Clark, G., & Allen, C. P. (1978). The estimation of atmospheric radiation for clear and cloudy skies. In *Proceedings of the 2nd National Passive Solar Conference* (pp. 675–678). AS/ISES.
 
 Eyring, V., Bony, S., Meehl, G. A., Senior, C. A., Stevens, B., Stouffer, R. J., & Taylor, K. E. (2016). Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geoscientific Model Development, 9*(5), 1937–1958. https://doi.org/10.5194/gmd-9-1937-2016
 

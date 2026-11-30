@@ -14,7 +14,7 @@ Ladybug read it.
   the dry bulb. All other fields are unchanged.
 - EnergyPlus 24.2 runs a full year on all 12 morphed files without severe errors and without new warnings about the
   weather file; Ladybug reads all 12 with 8,760 hours.
-- A month's mean change differs from its IPCC Atlas value by up to 0.11 K. The whole difference comes from the linear
+- A month's mean change differs from its IPCC Atlas value by up to 0.10 K. The whole difference comes from the linear
   blending of the monthly change between mid-month points (`dailyFromMonthly`): the applied hourly change is that
   blend and nothing else.
 
@@ -45,18 +45,18 @@ programs documentation (U.S. Department of Energy, 2024).
 ## Results
 | File | Case | Identity | Dry bulb, max °C | Dew point, max °C | RH, max % | Sky infrared, max W/m² | Monthly mean vs Atlas, max K | Format |
 |---|---|---|--:|--:|--:|--:|--:|---|
-| Berlin-Tegel | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.063 | ok |
+| Berlin-Tegel | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.059 | ok |
 | Berlin-Tegel | urban | yes | 0.050 | 0.000 | 0.50 | 0.00 | – | ok |
-| Berlin-Tegel | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.090 | ok |
-| Cairo | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.035 | ok |
+| Berlin-Tegel | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.103 | ok |
+| Cairo | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.026 | ok |
 | Cairo | urban | yes | 0.050 | 0.000 | 0.50 | 0.00 | – | ok |
-| Cairo | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.052 | ok |
-| Singapore Changi | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.021 | ok |
+| Cairo | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.044 | ok |
+| Singapore Changi | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.022 | ok |
 | Singapore Changi | urban | yes | 0.050 | 0.000 | 0.50 | 0.00 | – | ok |
-| Singapore Changi | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.014 | ok |
-| Moscow-Bibirevo | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.076 | ok |
+| Singapore Changi | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.013 | ok |
+| Moscow-Bibirevo | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.046 | ok |
 | Moscow-Bibirevo | urban | yes | 0.050 | 0.000 | 0.50 | 0.00 | – | ok |
-| Moscow-Bibirevo | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.106 | ok |
+| Moscow-Bibirevo | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.092 | ok |
 
 The maxima are differences between the file read back and the core's hourly values, over all 8,760 hours; they are
 the rounding of the file and nothing more. Full results, with the monthly values: `results.json`.
@@ -71,9 +71,8 @@ every morphed file, with 8,760 hours.
 ## Assumptions and limits
 - Only hourly files. In a leap-year file the 24 hours of 29 February take the hourly changes of 28 February, since
   the core works on 365 days.
-- Sky infrared under the future climate is scaled with air temperature alone, as the core does on 27 November 2026.
-  A rise in sky emissivity with the moister air (Clark & Allen, 1978) is decided and will follow in the core, with the
-  future-climate validation rerun.
+- Sky infrared under the future climate rises with the warmer and moister air (Clark & Allen, 1978; release 0.17.0);
+  under the heat island it stays as recorded. Run on release 0.17.0 (30 November 2026).
 - The typical and extreme periods in the header were chosen on the present climate and are kept.
 
 ## How to rerun
@@ -83,8 +82,8 @@ python3 validation/clima-morph/eplus_check.py <EnergyPlus 24.2 folder> /tmp/morp
 ```
 Run on 27 November 2026 with Node.js 22, EnergyPlus 24.2.0 (build 94a887817b) and ladybug-core 0.45.4.
 
-**Run.** 27 November 2026. Since then only Clima Morph's charts have changed; the file writing and the shared core
-are unchanged, so the results stand for release 0.15.0; the code it checks is unchanged up to release 0.16.0.
+**Run.** 30 November 2026, release 0.17.0 (`check.js`, and Ladybug reading all 12 files). The EnergyPlus format check
+was run on 27 November 2026 and not repeated: the file writing is unchanged, only the values of the sky infrared field.
 
 ## References
 <!-- refs: belcher2005 theeuwes2017 clark1978 usdoe2024 roudsari2013 -->

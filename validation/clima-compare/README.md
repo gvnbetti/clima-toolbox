@@ -72,5 +72,4 @@ python3 -m http.server 8765            # from the repository root
 python3 validation/clima-compare/verify.py [path to Chrome]
 ```
 
-**Run.** 27 November 2026. Clima Compare's calculation and the shared core are unchanged since, so the results stand
-for release 0.15.0; the code it checks is unchanged up to release 0.16.0.
+**Run.** 30 November 2026, release 0.17.0. All six checks pass.

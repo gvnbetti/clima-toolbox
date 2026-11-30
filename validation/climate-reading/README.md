@@ -45,7 +45,7 @@ cd climate-reading && node dump.js && python3 verify.py      # pip install pvlib
 sky exchange, degree days, comfort bands, extremes, sky classes, driving rain, wind roses, the EPW reader, the
 interface) and a comparison of methods with CBE Clima (Betti et al., 2024). Its scripts are not in this repository.
 
-**Run.** 29 November 2026, release 0.15.0; the code it checks is unchanged up to release 0.16.0.
+**Run.** 29 November 2026, release 0.15.0; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0.
 
 ## References
 <!-- refs: ashrae55 cen16798_1 reda2004 holmgren2018 perez1990 meyer2019 tartarini2020 betti2023 -->

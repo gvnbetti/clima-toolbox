@@ -129,7 +129,7 @@
   "note": "No southern-hemisphere file is bundled; the test uses Berlin's data rolled by 182 days with the latitude negated, so after the shift both files must match hour by hour."
  },
  "readings": {
-  "numbers": 41,
+  "numbers": 39,
   "badLinks": [],
   "notInGlance": [],
   "pass": true

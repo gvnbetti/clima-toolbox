@@ -1,17 +1,18 @@
 # Future climate (Macro, Micro and Room Clima)
 
-**What is checked.** The future-climate generator shared by the three apps (`macro/core.js` `futureDelta` and
-`morphWeather`, copied to the shared core `shared/climamods.js` used by Micro and Room Clima). It shifts a weather file to a level of global
+**What is checked.** The future-climate generator shared by all apps that offer future climate (`macro/core.js` `futureDelta` and
+`morphWeather`, copied to the shared core `shared/climamods.js` used by Clima Morph, Clima Compare, Micro and Room Clima). It shifts a weather file to a level of global
 warming: +1.5, +2 or +3 °C above 1850-1900. The check asks whether the calculation follows the open data and method it
 cites. It does not ask whether the morphed files match future observations. Each step is checked against an open,
 independent source:
 
 | Step | Cited source | Check | Result |
 |---|---|---|---|
-| Regional monthly change of temperature at each level | IPCC AR6 WGI Atlas, CMIP6 regional means (Iturbide et al., 2021) | rebuilt from the Atlas data (`atlas.py`) | within 0.05 K on average; 88 to 97 % of monthly values within 0.1 K |
-| Warming already in the file, at its years | the same model runs, 1960 to 2030 | rebuilt | within 0.06 K on average |
+| Regional monthly change of temperature at each level | IPCC AR6 WGI Atlas, CMIP6 regional means (Iturbide et al., 2021) | the apps' table is written by `atlas.py` from the Atlas data | identical (since release 0.17.0) |
+| Warming already in the file, at its years | the same model runs, 1960 to 2030 | written by `atlas.py` | identical |
 | Region of the weather file | IPCC reference regions v4 (Iturbide et al., 2020) | the official polygons, 64,919 station positions | same region in 99.99 % (9 stations on a border) |
-| Morphing | Belcher et al. (2005) | pyepwmorph (McCarty, n.d.), with the same monthly changes | annual shift equal (0.002 K); dew point within 0.01 K |
+| Morphing | Belcher et al. (2005) | pyepwmorph (McCarty, n.d.), with the same monthly changes | annual shift equal (0.002 K); dew point within 0.01 K; sky infrared +12.8 against +12.8 W/m² |
+| Same logic in every app | the shared core | each app's weather rebuilt as its code does it (`apps_same.js`) | identical, hour by hour |
 
 ## The method and the choices made (recovered from the code)
 1. **Region.** The weather file's latitude and longitude select an IPCC AR6 reference region (land regions first).
@@ -30,38 +31,40 @@ independent source:
    "stretch": the Atlas gives the change of the mean only, not of the daily maximum and minimum, so the day-night swing
    and the spread of hot and cold spells stay as recorded.
 7. **Humidity.** Relative humidity held, so dew point and absolute humidity rise with the temperature.
-8. **Sky infrared radiation.** Scaled with (T'/T)⁴ in kelvin.
+8. **Sky infrared radiation.** The file's value is scaled by the change of the Clark-Allen sky radiation (Clark & Allen, 1978),
+   ε(T_d') T'⁴ / (ε(T_d) T⁴), with ε the clear-sky emissivity from the dew point (before: as recorded; after: from the held
+   humidity). The cloud factor of Clark-Allen cancels in the ratio, so the cloud information in the file is kept, and the
+   moister air raises the sky radiation, as in EnergyPlus and pyepwmorph (decision of 27 November 2026). Hours without a
+   recorded value stay missing and are estimated by each app from the morphed air and dew point with the same formula,
+   which gives the same result.
 9. **Precipitation.** Scaled by the median monthly percentage change.
 
 ## Results
-- `table_check.md`: the apps' table (`macro/future.js`) against the reconstruction from the Atlas data (`atlas.py`).
-  - **Tabulated change at each level:** within 0.02 to 0.05 K on average (median), and 88 to 97 % of all monthly
-    values within 0.1 K.
-  - **Shift actually applied to a file:** within 0.05 to 0.08 K on average, 94 to 98 % within 0.2 K. Single months
-    differ by up to 0.5 K, mostly in high-latitude regions (Greenland, Russian Arctic, Siberia).
-  - **Why they differ:** the script that produced the apps' table was not kept, so `atlas.py` is a reconstruction.
-    Which ensemble members, scenario weighting and percentile convention were used originally cannot be recovered.
-  - **Global warming at the file's years** (shown to the user): within 0.06 K.
+Run on release 0.17.0 (30 November 2026).
+- `table_check.md`: the apps' table (`macro/future.js`) against `atlas.py`. Since release 0.17.0 the table is written by
+  `atlas.py` itself (decision of 27 November 2026), so the data path from the Atlas to the apps is fully traceable, and
+  every value is identical. The table shipped before had been made by a script that was not kept; it differed from the
+  reconstruction by 0.02 to 0.05 K on average and up to about 0.5 K in single months, mostly in high-latitude regions
+  (the earlier report is in the repository history). `atlas.py` also writes the regional summaries shown in Macro
+  Clima (warming of the year, June to August and December to February since 1850-1900, the change of precipitation over
+  the same months) and the crossing years of each scenario.
 - `regions_check.md`: region lookup. The 9 differing stations lie on or within 0.001° of a region border, where the
   apps' polygons (rounded coordinates) and the official ones disagree by a few hundred metres.
 - `morph_check.md`: the morphing of 13 reference weather files at the three levels, against pyepwmorph.
-  - **Annual mean shift:** identical.
-  - **Monthly mean shift:** up to 0.18 K from the tabulated monthly change, because the day-by-day spreading between
+  - **Annual mean shift:** identical (within 0.002 K).
+  - **Monthly mean shift:** up to 0.20 K from the tabulated monthly change, because the day-by-day spreading between
     mid-month values does not keep each month's mean exactly. pyepwmorph keeps the change constant within each month,
-    so the two differ hour by hour by up to 0.6 K (RMS up to 0.17 K).
+    so the two differ hour by hour by up to 0.6 K (RMS up to 0.16 K). Kept as a property of the method, not corrected
+    (decision of 27 November 2026).
   - **Dew point at held humidity:** identical within 0.01 K.
-  - **Sky infrared:** the apps raise it by 10.4 W/m² on average, pyepwmorph by 12.8 W/m² with Clark-Allen sky
-    emissivity (Clark & Allen, 1978). Clark-Allen also counts the higher dew point, so the apps' (T'/T)⁴ is about a fifth lower.
-
-## Decisions of 27 November 2026, not yet in the code
-- **Table.** The apps' table is to be replaced with the output of `atlas.py`, so the data path from the Atlas to the
-  apps is fully traceable. Results will change by 0.05 K on average.
-- **Monthly means.** No correction. The offset of up to 0.18 K in a month's mean comes from blending the change
-  linearly between mid-month values; it is stated, not changed.
-- **Sky infrared.** Under future warming, sky emissivity is to rise with the moister air (Clark-Allen, as EnergyPlus
-  and pyepwmorph); under the heat island, sky infrared stays as recorded.
-
-Until these are in the code, the results above describe the apps as they are. This check will be rerun when they are.
+  - **Sky infrared:** +12.8 W/m² on average in the apps and in pyepwmorph, every case within 0.1 W/m². Before release
+    0.17.0 the apps scaled it with (T'/T)⁴ alone, +10.4 W/m².
+- `apps_same.md`: the weather each app computes with, rebuilt as the code of that app does it (Macro Clima from
+  `macro/core.js`; Micro Clima and Room Clima from their embedded copies of the shared core; Clima Morph and Clima Compare
+  call the shared core directly), for 5 files, with and without the file's sky radiation, at +2 °C, in an urban
+  neighbourhood and at +3 °C in a dense one. Air temperature, dew point, relative humidity and the sky radiation each app
+  uses are identical hour by hour, the embedded cores carry the same fingerprint, and the heat island leaves the sky
+  radiation as it is without it.
 
 ## Limits
 - Morphing keeps the file's weather sequence, so future heatwaves are underestimated. The apps say so.
@@ -71,13 +74,13 @@ Until these are in the code, the results above describe the apps as they are. Th
 ```
 sh future-climate/fetch_atlas.sh        # about 400 MB from github.com/IPCC-WG1/Atlas
 python3 weather/fetch.py
-cd future-climate && python3 atlas.py && python3 check_table.py && python3 check_regions.py
+cd future-climate && python3 atlas.py && python3 check_table.py && python3 check_regions.py   # atlas.py writes macro/future.js
 node morph_dump.js && python3 check_morph.py       # pip install pyepwmorph shapely
+cd ../.. && node validation/future-climate/apps_same.js   # every app the same; exits non-zero if not
 ```
 Atlas commit ed29da33 (IPCC-WG1/Atlas, CC BY 4.0; Iturbide et al., 2021, 2022); pyepwmorph 3.6.1; shapely 2.2.
 
-**Run.** 21 November 2026. The code it checks (`futureDelta`, `morphWeather`, the table in `macro/future.js`) has not
-changed since, so the results stand for release 0.15.0; the code it checks is unchanged up to release 0.16.0.
+**Run.** 30 November 2026, release 0.17.0.
 
 ## References
 <!-- refs: iturbide2021 iturbide2020 belcher2005 mccarty eyring2016 gutierrez2021 clark1978 iturbide2022 -->
