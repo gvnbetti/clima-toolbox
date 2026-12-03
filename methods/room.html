@@ -255,10 +255,19 @@ assessment cannot be traded against other performance criteria.</p>
 choose Lowest overall carbon. Among the designs that meet every target, the one with the least whole-life carbon over
 the study period, embodied and operational, is recommended. Designs that miss a target are still ranked by how close
 they come. The building-wide measures are chosen the same way, by the mean over the facades.</p>
+<p><strong>States of a facade.</strong> Since release 0.20.0, what a facade tab shows can be saved as a state, to test
+constraints of the project on the same run (no ceiling fans, no night ventilation, a cooling limit). A state is one of two
+kinds. An optimised state records the choices fixed in Suggest optimum and the cooling limit; the other measures take the
+best combination under the chosen priority, and are found again when the priority changes. A manual state records every
+switch; when the priority changes it keeps its design and is only scored again. Optimum, the recommended design, is always
+the first state. One state per facade is starred and shown on the Overview's room card. The states of a facade are
+compared in a table (daylight, overheating, energy, carbon, cooling, the DIN 4108-2 check, with the difference from
+Optimum) and in a chart of daylight against overheating. The report gives, facade by facade, the comparison and the
+design of every state. States are kept in the results file.</p>
 <p><strong>Recommendations for the room type.</strong> The Overview gathers what the facades of one room type have in common. Each
-facade starts from its recommended design under the chosen priority. Designs kept on a facade tab, choices fixed in
-Suggest optimum and changes made by hand record constraints of the project; the room cards show them, but they do not
-change the recommendations (since release 0.19.0). For every facade measure (window size,
+facade starts from its recommended design under the chosen priority. States saved on a facade tab, choices fixed in
+Suggest optimum and changes made by hand record constraints of the project; the room cards show the starred state, but
+they do not change the recommendations (since release 0.19.0). For every facade measure (window size,
 fixed shading, blinds, day and night ventilation, fans) and every option tested, the same design with only that
 option changed is simulated. At each facade the option counts as best when no other option does better by more than
 the small differences (3 daylight points, 100 K·h/a overheating, 1 kWh/m²a energy). It counts as a large cost at five
