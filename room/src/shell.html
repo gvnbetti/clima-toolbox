@@ -359,7 +359,7 @@ details.ev.in { margin-top: 14px }
 .fr .cvd { font-size: 12.5px }
 .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; vertical-align: -2px } @keyframes spin { to { transform: rotate(360deg) } }
 .coold > summary { cursor: pointer; list-style: none } .coold > summary::-webkit-details-marker { display: none }
-.cdh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px } .h2l { font: 600 20px var(--f-disp); color: var(--ink) } .h2l::before { content: "▸ "; color: var(--mute); font-size: 15px } .coold[open] .h2l::before { content: "▾ " }
+.cdh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px } .h2l { font: 600 20px var(--f-disp); color: var(--ink) } .h2l::before { content: "▸ "; color: var(--mute); font-size: 15px } .coold[open] .h2l::before, #evdet[open] .h2l::before { content: "▾ " } #evdet > summary { list-style: none } #evdet > summary::-webkit-details-marker { display: none } #evdet > summary .small { margin-left: 0 } .cdh > .xbtn { margin-left: auto; align-self: center }
 .coolsum { display: flex; flex-wrap: wrap; gap: 6px } .coold[open] > summary { margin-bottom: 10px }
 .cvd { display: inline-block; font: 600 12px var(--f-body); padding: 2px 8px; border-radius: 10px; white-space: nowrap }
 .cvd.none { background: var(--accent-soft); color: var(--accent) } .cvd.c30, .cvd.c50 { background: rgba(63,111,154,.15); color: var(--cool) } .cvd.c100 { background: rgba(168,118,19,.15); color: var(--sun) } .cvd.c200 { background: var(--warm-soft); color: var(--warm) }
@@ -487,8 +487,8 @@ details.ev.in { margin-top: 14px }
 
       <section class="v4s v4card" id="facbox">
         <div id="v4fac"></div>
-      <details class="coold in" id="cooldet"><summary><span class="cdh"><span class="h2l" id="coolh">Does this room need cooling?</span><span class="coolsum" id="coolsum"></span></span></summary><div id="v5cool"></div></details>
-        <details class="ev in" id="evdet"><summary>How the room behaves through the year <span class="small">comfort diagram, hottest week, every hour, comfort under every standard, daylight readings</span></summary>
+      <details class="coold in" id="cooldet"><summary><span class="cdh"><span class="h2l" id="coolh">Does this room need cooling?</span><span class="coolsum" id="coolsum"></span><span class="xbtn" data-html2canvas-ignore><button type="button" class="ghost xb" data-x="sec:cooldet|png" title="This section as an image, opened if closed">Save as image (PNG)</button></span></span></summary><div id="v5cool"></div></details>
+        <details class="ev in" id="evdet"><summary><span class="cdh"><span class="h2l">How the room behaves through the year</span><span class="small">comfort diagram, hottest week, every hour, comfort under every standard, daylight readings</span><span class="xbtn" data-html2canvas-ignore><button type="button" class="ghost xb" data-x="sec:evdet|png" title="This section as an image, opened if closed">Save as image (PNG)</button></span></span></summary>
         <section id="detail"></section></details>
       </section>
       <h2 class="evh">Evidence and method</h2>
