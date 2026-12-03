@@ -1,4 +1,4 @@
-"""Builds Room Clima: index.html (page with engine, weather data, fonts and JSZip inline) and worker.js
+"""Builds Room Clima: index.html (page with engine, weather data, fonts, JSZip and html2canvas inline) and worker.js
 (engine + worker tail), from v16/src. No request leaves the page: fonts and JSZip are bundled."""
 import base64, re, sys, pathlib
 
@@ -32,13 +32,15 @@ assert fontcss in shell
 
 jszip = (V / 'jszip-3.10.1' / 'package' / 'dist' / 'jszip.min.js').read_text()
 jszip = jszip.replace('</script', '<\\/script')
+h2c = (V / 'html2canvas-1.4.1' / 'package' / 'dist' / 'html2canvas.min.js').read_text().replace('</script', '<\\/script')  # 0.19.0 (#34): image of the facade tab
 
 m = re.search(r'const WTAIL = `(.*?)`;', page, re.S)
 assert m, 'worker tail not found'
 wtail = m.group(1)
 
 mods = '\n'.join('<script>' + (S.parent.parent / 'macro' / f).read_text().replace('</script', '<\\/script') + '</script>' for f in ('future.js', 'regions.js'))  # one copy, in Macro Clima
-html = '\n'.join([shell, wx, '<script>/* JSZip 3.10.1, MIT or GPLv3 */\n' + jszip + '\n</script>', mods,
+html = '\n'.join([shell, wx, '<script>/* JSZip 3.10.1, MIT or GPLv3 */\n' + jszip + '\n</script>',
+                  '<script>/* html2canvas 1.4.1, MIT */\n' + h2c + '\n</script>', mods,
                   '<script id="core">' + core + '</script>', page])
 for bad in ('fonts.googleapis', 'fonts.gstatic', 'cdnjs.cloudflare'):
     assert bad not in html, bad

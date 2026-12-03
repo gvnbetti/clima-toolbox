@@ -137,7 +137,9 @@ the study period, embodied and operational, is recommended. Designs that miss a 
 they come. The building-wide measures are chosen the same way, by the mean over the facades.
 
 **Recommendations for the room type.** The Overview gathers what the facades of one room type have in common. Each
-facade starts from its recommended design, or from the design kept for it. For every facade measure (window size,
+facade starts from its recommended design under the chosen priority. Designs kept on a facade tab, choices fixed in
+Suggest optimum and changes made by hand record constraints of the project; the room cards show them, but they do not
+change the recommendations (since release 0.19.0). For every facade measure (window size,
 fixed shading, blinds, day and night ventilation, fans) and every option tested, the same design with only that
 option changed is simulated. At each facade the option counts as best when no other option does better by more than
 the small differences (3 daylight points, 100 K·h/a overheating, 1 kWh/m²a energy). It counts as a large cost at five
