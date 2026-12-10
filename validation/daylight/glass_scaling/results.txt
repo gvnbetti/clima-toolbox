@@ -1,0 +1,7 @@
+scaled minus own tau_v; min / mean / max
+d60 | mean illuminance % -2.0 / -1.5 / -1.3 | useful daylight score, points -0.3 / 0.1 / 0.6 | UDA -4.8 / 0.2 / 3.2 | sDA -3.2 / -0.1 / 0.0 | ASE 0.0 / 0.0 / 0.0 | same EN 17037 level 33/36
+d45 | mean illuminance % 0.0 / 0.0 / 0.0 | useful daylight score, points 0.0 / 0.0 / 0.0 | UDA 0.0 / 0.0 / 0.0 | sDA 0.0 / 0.0 / 0.0 | ASE 0.0 / 0.0 / 0.0 | same EN 17037 level 36/36
+d30 | mean illuminance % 2.3 / 2.7 / 3.6 | useful daylight score, points -0.6 / 0.1 / 0.6 | UDA -1.6 / 0.6 / 3.2 | sDA 0.0 / 0.5 / 4.7 | ASE 0.0 / 0.1 / 1.6 | same EN 17037 level 35/36
+t60 | mean illuminance % -0.8 / -0.6 / -0.5 | useful daylight score, points -0.1 / 0.0 / 0.2 | UDA -1.6 / -0.0 / 0.0 | sDA -1.6 / -0.0 / 0.0 | ASE 0.0 / 0.0 / 0.0 | same EN 17037 level 36/36
+t45 | mean illuminance % 0.6 / 0.7 / 0.9 | useful daylight score, points -0.2 / -0.0 / 0.1 | UDA -1.6 / -0.0 / 1.5 | sDA 0.0 / 0.1 / 1.6 | ASE 0.0 / 0.0 / 0.0 | same EN 17037 level 36/36
+t30 | mean illuminance % 3.2 / 3.8 / 5.0 | useful daylight score, points -0.6 / 0.3 / 1.0 | UDA -1.6 / 1.7 / 6.3 | sDA 0.0 / 0.8 / 3.2 | ASE 0.0 / 0.0 / 1.6 | same EN 17037 level 35/36
