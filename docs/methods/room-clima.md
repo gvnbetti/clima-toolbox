@@ -90,6 +90,34 @@ calculation core, as in the thermal model.
 **Direct sunlight.** Direct solar radiation is calculated using an exact ray test from each sensor point through the
 glazing. Glazing transmission follows the Radiance glass model (Larson & Shakespeare, 1998).
 
+**Light transmittance of the glass.** The daylight model simulates one glass only, with a light transmittance (τv) of
+0.70 at normal incidence. For each glazing option, every hourly illuminance at every sensor point is multiplied by one
+fixed factor, τv ÷ 0.70, and the daylight readings (useful daylight, EN 17037 levels, sDA, ASE) are then computed from
+these scaled hourly values. Scaling the hourly values rather than the readings matters because the readings count
+hours above or below fixed illuminance thresholds. τv is not an input of its own: it follows from the glazing (double
+or triple) and the g value chosen. The values are typical for such glazing, not product data (register entry `dl.tv`).
+
+| Glazing | g 0.60 | g 0.45 | g 0.30 |
+|---|---|---|---|
+| Double, U 1.3 W/m²K | 0.80 | 0.70 | 0.55 |
+| Triple, U 0.8 W/m²K | 0.74 | 0.66 | 0.50 |
+
+*τv at normal incidence (0°).*
+
+The scaled glass keeps the angle dependence of the 0.70 glass: a clearer glass loses slightly too much light at oblique
+angles, a darker glass slightly too little. Against the same rooms simulated with each glass's own τv (3 climates,
+offices and dwellings, 4 orientations, 180 cases), mean illuminance differs by −2 to +5 %, the useful daylight score by
+at most 1 percentage point, and the EN 17037 level by one step in 5 cases. Readings that count floor area above a
+threshold (UDA, sDA) move by up to 6 points in single cases, where sensor points sit at the threshold. The check is in
+[validation/daylight/glass_scaling/](../../validation/daylight/glass_scaling/). A second error is not measured: the glass
+model describes a single pane, while double and triple units with coatings lose more light at oblique angles, so all
+glass types are somewhat optimistic for low sun, triple glazing most.
+
+These errors are acceptable for a comparison of options at an early design stage. They are smaller than the model's own
+difference from Radiance (useful daylight +0.1 to +2.3 points without blinds, mean +1.0), smaller than the spread of τv
+between real products with the same g value, and small next to the differences between the options compared. Once a
+glass product is chosen, a detailed daylight simulation should use its own τv and angle data.
+
 **Blinds.** Venetian blinds are represented as a two-part optical layer, following a modelling decision dated
 20 November 2026. A small proportion of light passes directly through, while the remainder is scattered evenly.
 
@@ -220,6 +248,9 @@ Standard 140 test box, the model falls within 32 of the 44 reported ranges and o
 **Blinds.** Venetian blinds are represented as a diffusing optical layer in the daylight calculation. The
 angle-dependent behaviour of individual slats is not modelled.
 
+**Glass light transmittance.** One glass (τv 0.70) is simulated and scaled to the other glazing types; the τv values
+are typical, not product data, and the angle dependence is that of a single pane (see Daylight).
+
 **German summer assessment.** The DIN 4108-2 assessment is an estimate when performed using a weather file other than
 the official test reference year for the relevant climate region.
 
@@ -234,6 +265,7 @@ The calculation modules have been checked against established simulation tools, 
 | Thermal engine | ASHRAE Standard 140 and EnergyPlus, across 14 climates; the standard as written and each change on its own. [validation/thermal/engine/](../../validation/thermal/engine/) |
 | Room configurations | Comparison with EnergyPlus: 432 rooms in the six climates where the settings were chosen, 576 in eight held-out climates. [validation/thermal/room-types/](../../validation/thermal/room-types/) |
 | Daylight and blinds | Comparison with Radiance. [validation/daylight/](../../validation/daylight/) |
+| Glass light transmittance | Scaling from one glass against each glass simulated with its own τv, 180 cases. [validation/daylight/glass_scaling/](../../validation/daylight/glass_scaling/) |
 | Future climate and urban heat island | Reference climate data and independent model implementations. [validation/future-climate/](../../validation/future-climate/), [validation/urban-heat-island/](../../validation/urban-heat-island/) |
 
 These comparisons assess the implementation of the models and their agreement with established reference tools. They
