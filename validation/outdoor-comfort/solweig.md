@@ -53,10 +53,10 @@ This is a comparison of two models, not a validation against measurements.
 | Scenario | Sky view, Micro Clima / SOLWEIG | Mannheim | Bologna | Phoenix | Ho Chi Minh City |
 |---|---|---|---|---|---|
 | No shade, Asphalt, open field | 1.000 / 1.000 | +0.13 / 1.23 | -0.62 / 1.02 | -0.37 / 0.96 | -0.49 / 0.98 |
-| No shade, Asphalt, wall to the north | 0.854 / 0.854 | -0.01 / 1.51 | -0.76 / 1.33 | -0.25 / 1.74 | -0.46 / 1.37 |
-| No shade, Asphalt, wall to the east | 0.854 / 0.857 | +0.21 / 1.81 | -0.52 / 1.60 | +0.01 / 1.94 | -0.58 / 1.15 |
-| No shade, Asphalt, wall to the south | 0.854 / 0.855 | +0.60 / 2.44 | -0.05 / 2.04 | +0.53 / 2.26 | -0.16 / 1.60 |
-| No shade, Asphalt, wall to the west | 0.854 / 0.857 | +0.01 / 1.59 | -0.56 / 1.71 | -0.18 / 1.75 | -0.77 / 1.09 |
+| No shade, Asphalt, wall to the north | 0.854 / 0.854 | -0.20 / 1.04 | -0.88 / 1.14 | -0.55 / 1.08 | -0.66 / 1.06 |
+| No shade, Asphalt, wall to the east | 0.854 / 0.857 | -0.08 / 1.11 | -0.77 / 1.10 | -0.37 / 1.03 | -0.65 / 1.06 |
+| No shade, Asphalt, wall to the south | 0.854 / 0.855 | -0.01 / 1.17 | -0.66 / 1.11 | -0.15 / 1.00 | -0.60 / 1.04 |
+| No shade, Asphalt, wall to the west | 0.854 / 0.857 | -0.23 / 1.01 | -0.89 / 1.11 | -0.54 / 1.01 | -0.82 / 1.03 |
 | No shade, Asphalt, courtyard H/W 0.5 | 0.554 / 0.568 | -0.51 / 1.01 | -0.99 / 1.25 | -0.48 / 1.02 | -0.78 / 1.01 |
 | No shade, Asphalt, canyon E-W H/W 0.5 | 0.707 / 0.709 | -0.33 / 1.05 | -0.89 / 1.20 | -0.37 / 0.99 | -0.69 / 1.06 |
 | No shade, Asphalt, canyon N-S H/W 0.5 | 0.707 / 0.713 | -0.44 / 1.03 | -1.01 / 1.23 | -0.56 / 1.07 | -0.89 / 1.08 |
@@ -77,18 +77,19 @@ This is a comparison of two models, not a validation against measurements.
 | Evergreen tree, Asphalt, courtyard H/W 1 | 0.239 / 0.273 | -0.35 / 0.75 | -0.44 / 0.76 | -0.30 / 0.83 | -0.09 / 0.51 |
 | Evergreen tree, Grass, courtyard H/W 1 | 0.239 / 0.273 | -0.23 / 0.73 | -0.25 / 0.72 | +0.29 / 0.92 | +0.09 / 0.51 |
 
-Outside the single walls (80 cases), the hourly RMS is 0.51 to 1.44 K, 0.97 K on average, and the mean difference lies
-between −1.0 and +0.8 K. The single walls have 1.09 to 2.44 K, because of the shading error described below.
+Over all 96 cases the hourly RMS is 0.51 to 1.44 K, 0.99 K on average, and the mean difference lies between −1.0 and
++0.8 K. Results are for release 0.20.2, after the single-wall correction described below; before it, the single walls
+had 1.09 to 2.44 K.
 
 ## Hourly mean radiant temperature, SOLWEIG minus Micro Clima (K, mean / RMS)
 
 | Scenario | Mannheim | Bologna | Phoenix | Ho Chi Minh City |
 |---|---|---|---|---|
 | No shade, Asphalt, open field | +0.5 / 3.8 | -1.9 / 3.4 | -1.3 / 3.6 | -2.0 / 4.2 |
-| No shade, Asphalt, wall to the north | +0.1 / 4.8 | -2.3 / 4.5 | -0.7 / 7.0 | -1.8 / 5.9 |
-| No shade, Asphalt, wall to the east | +0.8 / 5.5 | -1.6 / 5.0 | -0.1 / 6.5 | -2.4 / 4.8 |
-| No shade, Asphalt, wall to the south | +2.1 / 7.9 | +0.2 / 7.1 | +2.0 / 8.5 | -0.6 / 6.8 |
-| No shade, Asphalt, wall to the west | +0.1 / 4.9 | -1.8 / 5.4 | -0.8 / 6.1 | -3.3 / 4.6 |
+| No shade, Asphalt, wall to the north | -0.5 / 3.1 | -2.8 / 3.6 | -2.0 / 3.9 | -2.7 / 4.5 |
+| No shade, Asphalt, wall to the east | -0.1 / 3.4 | -2.4 / 3.5 | -1.3 / 3.8 | -2.7 / 4.5 |
+| No shade, Asphalt, wall to the south | +0.1 / 3.6 | -2.0 / 3.6 | -0.6 / 3.7 | -2.5 / 4.4 |
+| No shade, Asphalt, wall to the west | -0.6 / 3.0 | -2.8 / 3.6 | -2.0 / 3.7 | -3.5 / 4.3 |
 | No shade, Asphalt, courtyard H/W 0.5 | -1.4 / 2.9 | -3.0 / 3.9 | -1.6 / 3.6 | -3.2 / 4.1 |
 | No shade, Asphalt, canyon E-W H/W 0.5 | -0.8 / 3.1 | -2.7 / 3.7 | -1.3 / 3.5 | -2.8 / 4.4 |
 | No shade, Asphalt, canyon N-S H/W 0.5 | -1.2 / 3.0 | -3.1 / 3.9 | -2.0 / 3.8 | -3.7 / 4.5 |
@@ -117,32 +118,32 @@ window) SOLWEIG would lose by taking Micro Clima's best instead of its own.
 | Climate | Set | Window | Rank correlation | Same best | Micro Clima's best | SOLWEIG's best | Loss (points) |
 |---|---|---|---|---|---|---|---|
 | Mannheim | shade and ground (12) | café, 11:00 to 22:00 | 0.993 | yes | Deciduous tree, Grass, courtyard H/W 1 | Deciduous tree, Grass, courtyard H/W 1 | 0.00 |
-| Mannheim | enclosures (14) | café, 11:00 to 22:00 | 0.965 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
+| Mannheim | enclosures (14) | café, 11:00 to 22:00 | 0.991 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
 | Mannheim | shade and ground (12) | plaza, 08:00 to 22:00 | 0.991 | yes | Deciduous tree, Grass, courtyard H/W 1 | Deciduous tree, Grass, courtyard H/W 1 | 0.00 |
-| Mannheim | enclosures (14) | plaza, 08:00 to 22:00 | 0.947 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
+| Mannheim | enclosures (14) | plaza, 08:00 to 22:00 | 0.996 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
 | Mannheim | shade and ground (12) | all day | 0.951 | no | Deciduous tree, Grass, courtyard H/W 1 | Deciduous tree, Asphalt, courtyard H/W 1 | 0.19 |
-| Mannheim | enclosures (14) | all day | 0.965 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
+| Mannheim | enclosures (14) | all day | 0.996 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
 | Bologna | shade and ground (12) | café, 11:00 to 22:00 | 0.972 | no | Deciduous tree, Grass, courtyard H/W 1 | Deciduous tree, Asphalt, courtyard H/W 1 | 0.10 |
-| Bologna | enclosures (14) | café, 11:00 to 22:00 | 0.947 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
+| Bologna | enclosures (14) | café, 11:00 to 22:00 | 0.991 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
 | Bologna | shade and ground (12) | plaza, 08:00 to 22:00 | 0.981 | no | Deciduous tree, Grass, courtyard H/W 1 | Deciduous tree, Asphalt, courtyard H/W 1 | 0.00 |
-| Bologna | enclosures (14) | plaza, 08:00 to 22:00 | 0.925 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
+| Bologna | enclosures (14) | plaza, 08:00 to 22:00 | 0.991 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
 | Bologna | shade and ground (12) | all day | 0.958 | no | Deciduous tree, Grass, courtyard H/W 1 | Deciduous tree, Asphalt, courtyard H/W 1 | 0.07 |
-| Bologna | enclosures (14) | all day | 0.921 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
+| Bologna | enclosures (14) | all day | 0.974 | yes | No shade, Asphalt, courtyard H/W 2 | No shade, Asphalt, courtyard H/W 2 | 0.00 |
 | Phoenix | shade and ground (12) | café, 11:00 to 22:00 | 0.930 | no | Evergreen tree, Grass, courtyard H/W 1 | Deciduous tree, Grass, courtyard H/W 1 | 0.02 |
-| Phoenix | enclosures (14) | café, 11:00 to 22:00 | 0.916 | no | No shade, Asphalt, courtyard H/W 1 | No shade, Asphalt, courtyard H/W 2 | 0.37 |
+| Phoenix | enclosures (14) | café, 11:00 to 22:00 | 0.956 | no | No shade, Asphalt, courtyard H/W 1 | No shade, Asphalt, courtyard H/W 2 | 0.37 |
 | Phoenix | shade and ground (12) | plaza, 08:00 to 22:00 | 0.930 | no | Evergreen tree, Grass, courtyard H/W 1 | Deciduous tree, Grass, courtyard H/W 1 | 0.04 |
-| Phoenix | enclosures (14) | plaza, 08:00 to 22:00 | 0.960 | no | No shade, Asphalt, courtyard H/W 1 | No shade, Asphalt, courtyard H/W 2 | 0.98 |
+| Phoenix | enclosures (14) | plaza, 08:00 to 22:00 | 0.978 | no | No shade, Asphalt, courtyard H/W 1 | No shade, Asphalt, courtyard H/W 2 | 0.98 |
 | Phoenix | shade and ground (12) | all day | 0.951 | no | Evergreen tree, Grass, courtyard H/W 1 | Deciduous tree, Grass, courtyard H/W 1 | 0.02 |
-| Phoenix | enclosures (14) | all day | 0.974 | no | No shade, Asphalt, courtyard H/W 1 | No shade, Asphalt, courtyard H/W 2 | 0.88 |
+| Phoenix | enclosures (14) | all day | 0.987 | no | No shade, Asphalt, courtyard H/W 1 | No shade, Asphalt, courtyard H/W 2 | 0.88 |
 | Ho Chi Minh City | shade and ground (12) | café, 11:00 to 22:00 | 0.832 | no | Evergreen tree, Grass, open field | No shade, Grass, open field | 0.62 |
-| Ho Chi Minh City | enclosures (14) | café, 11:00 to 22:00 | 0.972 | yes | No shade, Asphalt, open field | No shade, Asphalt, open field | 0.00 |
+| Ho Chi Minh City | enclosures (14) | café, 11:00 to 22:00 | 0.969 | yes | No shade, Asphalt, open field | No shade, Asphalt, open field | 0.00 |
 | Ho Chi Minh City | shade and ground (12) | plaza, 08:00 to 22:00 | 0.858 | yes | Evergreen tree, Grass, open field | Evergreen tree, Grass, open field | 0.00 |
-| Ho Chi Minh City | enclosures (14) | plaza, 08:00 to 22:00 | 0.836 | no | No shade, Asphalt, open field | No shade, Asphalt, canyon N-S H/W 0.5 | 0.45 |
+| Ho Chi Minh City | enclosures (14) | plaza, 08:00 to 22:00 | 0.874 | no | No shade, Asphalt, open field | No shade, Asphalt, canyon N-S H/W 0.5 | 0.45 |
 | Ho Chi Minh City | shade and ground (12) | all day | 0.956 | yes | No shade, Grass, open field | No shade, Grass, open field | 0.00 |
-| Ho Chi Minh City | enclosures (14) | all day | 0.965 | yes | No shade, Asphalt, open field | No shade, Asphalt, open field | 0.00 |
+| Ho Chi Minh City | enclosures (14) | all day | 0.969 | yes | No shade, Asphalt, open field | No shade, Asphalt, open field | 0.00 |
 
 Shade and ground set: rank correlation 0.942 on average (lowest 0.832), same best in 4 of 12 cases, largest loss 0.62
-points. Enclosures: 0.941 on average (lowest 0.836), same best in 8 of 12, largest loss 0.98 points. Where the best
+points. Enclosures: 0.973 on average (lowest 0.874), same best in 8 of 12, largest loss 0.98 points. Where the best
 differs, the two scenarios are close in both models: the choice between the deciduous and the evergreen tree, between
 asphalt and grass under a tree in a courtyard, or between the two deepest courtyards in Phoenix.
 
@@ -152,10 +153,10 @@ Mean gain in hours without thermal stress (points) over the 4 climates and 3 win
 
 | Change from the hard plaza | Micro Clima | SOLWEIG | Same sign |
 |---|---|---|---|
-| wall to the north | +0.5 | +0.5 | 12 of 12 |
-| wall to the east | +1.0 | +0.7 | 9 of 12 |
-| wall to the south | +2.9 | +0.2 | 7 of 12 |
-| wall to the west | +2.4 | +2.1 | 12 of 12 |
+| wall to the north | +0.0 | +0.5 | 12 of 12 |
+| wall to the east | +0.7 | +0.7 | 10 of 12 |
+| wall to the south | +0.8 | +0.2 | 11 of 12 |
+| wall to the west | +1.8 | +2.1 | 12 of 12 |
 | courtyard H/W 0.5 | +4.7 | +4.2 | 12 of 12 |
 | canyon E-W H/W 0.5 | +1.5 | +0.8 | 10 of 12 |
 | canyon N-S H/W 0.5 | +2.7 | +2.8 | 11 of 12 |
@@ -169,20 +170,21 @@ Mean gain in hours without thermal stress (points) over the 4 climates and 3 win
 | Deciduous tree | +5.5 | +4.8 | 10 of 12 |
 | Evergreen tree | +6.0 | +5.0 | 11 of 12 |
 
-Every courtyard and canyon, the trees and grass change comfort in the same direction in both models in almost all cases,
-and by similar amounts. The south and east walls do not, because of the shading error below.
+Every enclosure, the trees and grass change comfort in the same direction in both models in almost all cases, and by
+similar amounts. Before the single-wall correction the wall to the south gained 2.9 points in Micro Clima against 0.2
+in SOLWEIG, with the same sign in only 7 of 12 cases; now 0.8 against 0.2, 11 of 12.
 
-## Finding: single walls shade too much in Micro Clima
+## Finding: single walls shaded too much in Micro Clima (corrected in 0.20.2)
 
-Micro Clima treats a single wall as shading the centre point whenever the sun is on the wall's side and lower than 45°,
-whatever its direction. A wall at a distance equal to its height shades the point only when the tangent of the sun's
-elevation is lower than the cosine of its angle from the wall's normal. For oblique sun Micro Clima therefore shades the
-point when SOLWEIG, correctly, does not. Example: 21 June in Mannheim, wall to the south, 08:00 to 09:00, sun at 37°
+Up to release 0.20.1, Micro Clima treated a single wall as shading the centre point whenever the sun was on the wall's
+side and lower than 45°, whatever its direction. A wall at a distance equal to its height shades the point only when the tangent of the sun's
+elevation is lower than the cosine of its angle from the wall's normal. For oblique sun Micro Clima therefore shaded the
+point when SOLWEIG, correctly, did not. Example: 21 June in Mannheim, wall to the south, 08:00 to 09:00, sun at 37°
 almost due east: Micro Clima 26 °C mean radiant temperature in shade, SOLWEIG 51 °C in sun.
 
-The exact rule is one line in `sunlitEnc` (engine): `return !(d < 90 && t < Math.cos(d * D2R));` in place of
-`return !(d < 90 && el < 45);`. Tested on a copy of the engine, not yet applied to the app, it brings the walls in line
-with the other enclosures. Hourly UTCI RMS against SOLWEIG (K), before and after:
+Release 0.20.2 uses the exact rule in `sunlitEnc` (engine): `return !(d < 90 && t < Math.cos(d * D2R));` in place of
+`return !(d < 90 && el < 45);`. It changes only the four single-wall enclosures; every other scenario in this study gives
+exactly the same values as before. Hourly UTCI RMS against SOLWEIG (K), 0.20.1 → 0.20.2:
 
 | Single wall | Mannheim | Bologna | Phoenix | Ho Chi Minh City |
 |---|---|---|---|---|
@@ -221,7 +223,8 @@ The courtyard and canyon rules are exact for the centre point and agree with SOL
 
 ## Run
 
-12 December 2026, release 0.20.1 (code unchanged). Python 3.13, numpy 2.5.3, umep 0.0.1b47, rasterio 1.5.2,
+12 December 2026: SOLWEIG runs on release 0.20.1; Micro Clima side rerun on 0.20.2 after the single-wall correction
+(SOLWEIG's results do not depend on Micro Clima and were not rerun). Python 3.13, numpy 2.5.3, umep 0.0.1b47, rasterio 1.5.2,
 pythermalcomfort 4.8.1. One year takes 70 to 440 seconds per scenario on one core; 96 runs took about 2.5 hours on two
 cores.
 

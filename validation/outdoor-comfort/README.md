@@ -22,13 +22,13 @@ The heat island is checked in `urban-heat-island/`.
   0.969 on average over 12 cases. Where the best design differs, taking Micro Clima's best costs at most 0.3 % of hours
   without thermal stress.
 - **Against SOLWEIG** (UMEP; Lindberg et al., 2008, 2018), which computes geometry, shadows, surface temperatures and
-  sky radiation itself from the same weather: hourly UTCI within 0.97 K RMS on average outside the single walls (0.51 to
-  1.44 K, 80 cases in 4 climates); designs ranked the same way with rank correlation 0.94 on average; every courtyard,
-  canyon, tree and grass changes comfort in the same direction in nearly all cases. Taking Micro Clima's best design costs
-  at most 1 point of hours without thermal stress under SOLWEIG.
-- **Found by the SOLWEIG comparison:** single walls shade the point too much in Micro Clima for oblique sun (a 45° rule in
-  place of the exact one). A one-line fix, tested on a copy of the engine and not yet applied, brings the walls in line
-  with the other enclosures (UTCI RMS 1.1 to 2.4 K down to 1.0 to 1.2 K).
+  sky radiation itself from the same weather: hourly UTCI within 0.99 K RMS on average (0.51 to 1.44 K, 96 cases in 4
+  climates); designs ranked the same way with rank correlation 0.96 on average; every enclosure, tree and grass changes
+  comfort in the same direction in nearly all cases. Taking Micro Clima's best design costs at most 1 point of hours
+  without thermal stress under SOLWEIG.
+- **Found by the SOLWEIG comparison and corrected in 0.20.2:** single walls shaded the point too much for oblique sun (a
+  45° rule in place of the exact one). With the exact rule the walls agree as well as the other enclosures (UTCI RMS 1.1
+  to 2.4 K down to 1.0 to 1.2 K).
 - **Shared core.** Since 21 November 2026 the sun position, sun on walls (Perez), saturation pressure, SolarCal table and
   coefficient, sky longwave estimate (Clark & Allen, 1978), UTCI, future climate and heat island come from the calculation core shared with Macro and Room Clima
   (`shared/climamods.js`). All checks above were rerun on that code.
@@ -120,7 +120,8 @@ for t in Mannheim Bologna Phoenix HoChiMinhCity; do python3 lb_run.py $t; done &
 ```
 pvlib 0.16.1, pythermalcomfort 4.8.1, ladybug-comfort 0.19.18.
 
-**Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0. Micro Clima now reads the opaque sky cover (field 24) for those files, as the other apps; it read the total sky cover before.
+**Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0. Release 0.20.2 changed only the sun on the point for single walls, which neither the verification nor the Ladybug
+comparison uses (open field and courtyard), so their results also stand for 0.20.2. Micro Clima now reads the opaque sky cover (field 24) for those files, as the other apps; it read the total sky cover before.
 
 ## References
 <!-- refs: tartarini2020 arens2015 ashrae55 reda2004 holmgren2018 perez1990 carslaw1959 clark1978 brode2012 roudsari2013 lindberg2008 bruse1998 lindberg2016 lindberg2018 -->
