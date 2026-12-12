@@ -19,7 +19,7 @@ an earlier release, that the code it checks has not changed since.
 | Urban heat island | Macro, Micro, Room Clima, Clima Morph, Clima Compare | Theeuwes et al. (2017), independent implementation | identical within 0.0001 K; the three apps share one implementation | `urban-heat-island/` |
 | Exported weather file | Clima Morph | the shared core's hourly values read back; EnergyPlus 24.2 (U.S. Department of Energy, 2024); Ladybug (Sadeghipour Roudsari & Pak, 2013) | file within its rounding (0.05 °C, 0.5 %, 0.5 W/m²) in every hour; unchanged fields byte for byte; EnergyPlus and Ladybug read all 12 files | `clima-morph/` |
 | Two files side by side: alignment, differences, reading | Clima Compare | Macro Clima itself; exact checks (self comparison, swap, a southern twin of Berlin); the shared sun position | 123 figures equal Macro Clima's within 0.005; every difference zero against itself and reversed on swap; the sun's height centres on solar noon within 0.002 h; the season shift lines up the twin in every hour | `clima-compare/` |
-| Outdoor comfort | Micro Clima | pvlib, pythermalcomfort, exact solutions; Ladybug Tools (Sadeghipour Roudsari & Pak, 2013) | UTCI identical, SolarCal within 0.06 K; sun within 0.02°; ranking of 70 designs 0.97 against Ladybug given Micro Clima's own sky view, shade and surface temperatures (same best design in 6 of 12 cases, the others within 0.3 points) | `outdoor-comfort/` |
+| Outdoor comfort | Micro Clima | pvlib, pythermalcomfort, exact solutions; Ladybug Tools (Sadeghipour Roudsari & Pak, 2013); SOLWEIG (Lindberg et al., 2008) | UTCI identical, SolarCal within 0.06 K; sun within 0.02°; ranking of 70 designs 0.97 against Ladybug given Micro Clima's own sky view, shade and surface temperatures (same best design in 6 of 12 cases, the others within 0.3 points); against SOLWEIG, computing geometry and surfaces itself, hourly UTCI 0.97 K RMS on average and design ranking 0.94 over 96 cases, with a single-wall shading error found (fix tested, not yet applied) | `outdoor-comfort/` |
 
 ## Shared calculation core
 Since 21 November 2026 Macro, Micro and Room Clima (and, from 27 November 2026, Clima Morph) compute sun position, sun on surfaces (Perez et al., 1990), psychrometrics,
@@ -82,7 +82,7 @@ the held-out climates added. The run-time study (`performance/`) was run on 28 N
 published.
 
 ## References
-<!-- refs: ashrae140 crawley2001 usdoe2025 pyenergyplus ward1994 holmgren2018 meyer2019 tartarini2020 iturbide2021 iturbide2020 mccarty belcher2005 theeuwes2017 roudsari2013 perez1990 clark1978 usdoe2024 pyradiance -->
+<!-- refs: ashrae140 crawley2001 usdoe2025 pyenergyplus ward1994 holmgren2018 meyer2019 tartarini2020 iturbide2021 iturbide2020 mccarty belcher2005 theeuwes2017 roudsari2013 perez1990 clark1978 usdoe2024 pyradiance lindberg2008 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
@@ -99,6 +99,8 @@ Iturbide, M., Fernández, J., Gutiérrez, J. M., Bedia, J., Cimadevilla, E., Dí
 Iturbide, M., Gutiérrez, J. M., Alves, L. M., Bedia, J., Cerezo-Mota, R., Cimadevilla, E., Cofiño, A. S., Di Luca, A., Faria, S. H., Gorodetskaya, I. V., Hauser, M., Herrera, S., Hennessy, K., Hewitt, H. T., Jones, R. G., Krakovska, S., Manzanas, R., Martínez-Castro, D., Narisma, G. T., … Vera, C. S. (2020). An update of IPCC climate reference regions for subcontinental analysis of climate model data: Definition and aggregated datasets. *Earth System Science Data, 12*(4), 2959–2970. https://doi.org/10.5194/essd-12-2959-2020
 
 Lawrence Berkeley National Laboratory. (n.d.). *pyradiance: Python interface for Radiance* (Version 1.3.1) [Computer software]. https://github.com/LBNL-ETA/pyradiance
+
+Lindberg, F., Holmer, B., & Thorsson, S. (2008). SOLWEIG 1.0: Modelling spatial variations of 3D radiant fluxes and mean radiant temperature in complex urban settings. *International Journal of Biometeorology, 52*(7), 697–713. https://doi.org/10.1007/s00484-008-0162-7
 
 McCarty, J. (n.d.). *pyepwmorph* (Version 3.6.1) [Computer software]. https://github.com/justinfmccarty/pyepwmorph
 

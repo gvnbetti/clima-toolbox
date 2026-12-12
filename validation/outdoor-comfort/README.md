@@ -21,6 +21,14 @@ The heat island is checked in `urban-heat-island/`.
 - **Against Ladybug,** given the same surroundings, Micro Clima ranks 70 outdoor designs the same way: rank correlation
   0.969 on average over 12 cases. Where the best design differs, taking Micro Clima's best costs at most 0.3 % of hours
   without thermal stress.
+- **Against SOLWEIG** (UMEP; Lindberg et al., 2008, 2018), which computes geometry, shadows, surface temperatures and
+  sky radiation itself from the same weather: hourly UTCI within 0.97 K RMS on average outside the single walls (0.51 to
+  1.44 K, 80 cases in 4 climates); designs ranked the same way with rank correlation 0.94 on average; every courtyard,
+  canyon, tree and grass changes comfort in the same direction in nearly all cases. Taking Micro Clima's best design costs
+  at most 1 point of hours without thermal stress under SOLWEIG.
+- **Found by the SOLWEIG comparison:** single walls shade the point too much in Micro Clima for oblique sun (a 45° rule in
+  place of the exact one). A one-line fix, tested on a copy of the engine and not yet applied, brings the walls in line
+  with the other enclosures (UTCI RMS 1.1 to 2.4 K down to 1.0 to 1.2 K).
 - **Shared core.** Since 21 November 2026 the sun position, sun on walls (Perez), saturation pressure, SolarCal table and
   coefficient, sky longwave estimate (Clark & Allen, 1978), UTCI, future climate and heat island come from the calculation core shared with Macro and Room Clima
   (`shared/climamods.js`). All checks above were rerun on that code.
@@ -70,6 +78,24 @@ V2 isolates the sun on the body, the sky exchange and UTCI. V1 shows what Micro 
   - Against V1, the rank correlation is 0.89 to 0.96. V1 cannot tell grounds apart and so prefers asphalt as often as
     grass.
 
+## Comparison with SOLWEIG (`sv_dump.js`, `sv_run.py`, `sv_compare.py`, `sv_batch.sh`, `sv_summary.py`, results in `solweig.md`)
+
+**Base cases.** The four climates and the neighbourhood of the Ladybug comparison; 24 scenarios per climate:
+- the hard plaza (no shade, aged asphalt, exposed) in all 14 enclosures;
+- no shade, deciduous tree and evergreen tree, on aged asphalt and grass, in the open field and the courtyard H/W 1.
+
+**Reference.** SOLWEIG 2022a (Lindberg et al., 2008, 2016) in UMEP's standalone Python package (`umep`; Lindberg et al.,
+2018), called as the package's own runner calls it, on synthetic rasters (1 m pixels, buildings 10 m high). Only the
+weather is shared: SOLWEIG computes the sky view, shadows, ground and wall temperatures, sky longwave and radiation on
+the body itself. UTCI from each model's mean radiant temperature with the same air temperature, humidity and wind.
+
+**Order.** `verify_dump.js` (writes the engine), then for each climate `sh sv_batch.sh "<city>"` (runs `sv_dump.js`,
+`sv_run.py` and `sv_compare.py` for its 24 scenarios), then `sv_summary.py`.
+
+**Results.** See `solweig.md`: hourly agreement for each scenario and climate, the decision check, single changes from
+the hard plaza, the single-wall finding, and the differences of model (sky longwave, ground surface, sky view on
+pixels, tree) that explain the remaining offsets.
+
 ## Not repeated here
 The sensitivity study of the placeholder values (October 2026, on version 6) sets the defaults and does not check the
 code. It is not part of this validation and should be repeated on the current version before the values are cited.
@@ -77,9 +103,12 @@ code. It is not part of this validation and should be repeated on the current ve
 ## Limits
 - The Ladybug comparison takes Micro Clima's sky view, sunlit share and wind, and in V2 its surface temperatures. It
   therefore checks the body radiation, the sky exchange and UTCI, not the surface heat balance, the shading geometry or
-  the wind factors, which no independent model checks here.
-- No measurements, no SOLWEIG (Lindberg et al., 2008) or ENVI-met (Bruse & Fleer, 1998) comparison. Ladybug shares part of the method (SolarCal, UTCI), so it checks
-  the implementation and the radiant exchange, not the underlying models.
+  the wind factors. The SOLWEIG comparison checks the shading geometry and, against a different model, the surface
+  temperatures. No independent model checks the wind factors.
+- No measurements and no ENVI-met (Bruse & Fleer, 1998) comparison. Ladybug shares part of the method (SolarCal, UTCI), so it checks
+  the implementation and the radiant exchange, not the underlying models. SOLWEIG is an independent model, tested against
+  measurements in its own literature, but the comparison is still between two models, at one point per space and for
+  idealised geometry.
 - Wind shelter factors, enclosure wind factors and the moisture of permeable paving are still placeholders (see the
   app's guide, "Where the values come from").
 
@@ -94,7 +123,7 @@ pvlib 0.16.1, pythermalcomfort 4.8.1, ladybug-comfort 0.19.18.
 **Run.** 29 November 2026, release 0.15.0; the results are those of 21 November 2026 to the last digit; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0. Micro Clima now reads the opaque sky cover (field 24) for those files, as the other apps; it read the total sky cover before.
 
 ## References
-<!-- refs: tartarini2020 arens2015 ashrae55 reda2004 holmgren2018 perez1990 carslaw1959 clark1978 brode2012 roudsari2013 lindberg2008 bruse1998 -->
+<!-- refs: tartarini2020 arens2015 ashrae55 reda2004 holmgren2018 perez1990 carslaw1959 clark1978 brode2012 roudsari2013 lindberg2008 bruse1998 lindberg2016 lindberg2018 -->
 
 Arens, E., Hoyt, T., Zhou, X., Huang, L., Zhang, H., & Schiavon, S. (2015). Modeling the comfort effects of short-wave solar radiation indoors. *Building and Environment, 88*, 3–9. https://doi.org/10.1016/j.buildenv.2014.09.004
 
@@ -110,7 +139,11 @@ Clark, G., & Allen, C. P. (1978). The estimation of atmospheric radiation for cl
 
 Holmgren, W. F., Hansen, C. W., & Mikofski, M. A. (2018). pvlib python: A python package for modeling solar energy systems. *Journal of Open Source Software, 3*(29), 884. https://doi.org/10.21105/joss.00884
 
+Lindberg, F., Grimmond, C. S. B., Gabey, A., Huang, B., Kent, C. W., Sun, T., Theeuwes, N. E., Järvi, L., Ward, H. C., Capel-Timms, I., Chang, Y., Jonsson, P., Krave, N., Liu, D., Meyer, D., Olofson, K. F. G., Tan, J., Wästberg, D., Xue, L., & Zhang, Z. (2018). Urban Multi-scale Environmental Predictor (UMEP): An integrated tool for city-based climate services. *Environmental Modelling & Software, 99*, 70–87. https://doi.org/10.1016/j.envsoft.2017.09.020
+
 Lindberg, F., Holmer, B., & Thorsson, S. (2008). SOLWEIG 1.0: Modelling spatial variations of 3D radiant fluxes and mean radiant temperature in complex urban settings. *International Journal of Biometeorology, 52*(7), 697–713. https://doi.org/10.1007/s00484-008-0162-7
+
+Lindberg, F., Onomura, S., & Grimmond, C. S. B. (2016). Influence of ground surface characteristics on the mean radiant temperature in urban areas. *International Journal of Biometeorology, 60*(9), 1439–1452. https://doi.org/10.1007/s00484-016-1135-x
 
 Perez, R., Ineichen, P., Seals, R., Michalsky, J., & Stewart, R. (1990). Modeling daylight availability and irradiance components from direct and global irradiance. *Solar Energy, 44*(5), 271–289. https://doi.org/10.1016/0038-092X(90)90055-H
 
