@@ -15,7 +15,8 @@ const PARTS = C.PARTS, LAYERS = ['op', ...PARTS];
 const NAME = { op: 'Operations', structure: 'Structure', envelope: 'Envelope', mep: 'MEP', interiors: 'Interiors' };
 const UCOL = { office: '#4e79a7', residential: '#f28e2b', retail: '#e15759', education: '#76b7b2', science: '#59a14f', health: '#edc948', culture: '#b07aa1', industry: '#9c755f', parking: '#bab0ac' };
 const MNAME = { ceiling: 'Sector pathway budget', fair: 'Allocated budget' }, MSUB = { ceiling: 'bottom-up, after Betti et al. 2025', fair: 'top-down, after Woytowicz et al. 2025' };
-const COL = { op: 'var(--c-op)', structure: 'var(--c-str)', envelope: 'var(--c-env)', mep: 'var(--c-mep)', interiors: 'var(--c-int)' };
+// plain colours, not CSS variables: the exported SVG and PNG stand alone, without the page's style sheet
+const COL = { op: '#7fb6cc', structure: '#d9787a', envelope: '#f4a184', mep: '#f6c3c3', interiors: '#efcf8f' };
 const EXAMPLE = {
   country: 'de', pname: 'Example project', year: 2030, est: '', method: 'ceiling', view: 'comp',
   areas: { residential: 9000, office: 3000, education: 1200, parking: 2500 },
