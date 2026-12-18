@@ -57,9 +57,9 @@ function regionUI() {
     $('region').innerHTML = r.map(q => `<option value="${esc(q.key)}">${esc(q.name)}</option>`).join(''); $('region').value = S.region; }
   const c = D.countries.find(q => q.key === S.country), cd = D.country_data[S.country], n = [];
   n.push(`Operational pathway: ${c.op_source}.`);
-  if (/CO2 excl/.test(c.op_source)) n.push('CRREM publishes no GHG pathway with F-gases for North America, so this operational budget leaves out refrigerant emissions that the other countries include.');
+  if (/CO2 excl/.test(c.op_source)) n.push('CRREM gives North America as CO₂ only, so this operational budget does not include refrigerant gases, which the other countries include.');
   if (D.op_mapping?.[S.country] && c.group === 'North America') n.push('Use mapping to CRREM property types is provisional.');
-  n.push(cd?.alloc ? 'Allocated budget uses national floor area data.' : 'Allocated budget uses the German floor area per person until national data are added.');
+  n.push(cd?.alloc ? 'Allocated budget uses national floor area data.' : 'Allocated budget uses the German floor area per person, as no national data are given.');
   $('cnote').textContent = n.join(' ');
 }
 $('dset').innerHTML = Object.entries(D.discipline_sets).map(([k, r]) => `<option value="${esc(k)}">${esc(r.label)}</option>`).join('');
@@ -201,7 +201,7 @@ const ro = new ResizeObserver(() => { try { bars(); big(); } catch {} }); ro.obs
 function basis() {
   const A = { ...D.allocation.defaults, ...alloc() };
   $('basis').textContent = S.method === 'ceiling'
-    ? 'Sector pathway budget (bottom-up), after Betti et al. 2025 (corrected release v2.1): published sector pathways added together. CRREM V2 operational pathway (B6.1, dynamic emission factors, 50 years from completion) plus SBTi upfront embodied pathway (A1 to A5); 1.5°C, about 50% probability, 2020 budget. A building above it is clearly misaligned; below it is not shown to be aligned.'
+    ? 'Sector pathway budget (bottom-up), after the method of Betti et al. 2025: the 1.5°C pathways of the building sector added together. CRREM v2.05 operational pathway (B6.1, falling emission factors, 50 years from completion) plus SBTi upfront embodied pathway (A1 to A5); about 50% probability, global budget from 2020. A building above it is not aligned with 1.5°C; a building below it may still not be.'
     : `Allocated budget (top-down), after Woytowicz et al. 2025: the remaining global CO₂ budget for ${A.temp}°C at ${A.prob}% probability (${A.source === 'forster2026' ? 'Forster et al. 2026' : A.source === 'custom' ? 'custom value' : 'IPCC AR6'}), allocated to the country ${A.principle === 'gf' ? 'by grandfathering' : A.principle === 'blend' ? 'by a blend of per capita and grandfathering' : 'equally per capita'}, ${Math.round(A.sector * 100)}% to buildings, spent with the same reduction rate every year from ${A.start}${R.fs ? ` (${pct(R.fs.allocation.reduction_rate)} per year)` : ''}. Same scope and floor area as the sector pathway budget. Settings below.` + (R.fsErr ? ' ' + R.fsErr : '');
 }
 

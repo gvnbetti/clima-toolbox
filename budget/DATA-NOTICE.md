@@ -8,8 +8,8 @@ Toolbox. The data in `budget/data/reference.js` are not all covered by those lic
 The operational budgets (B6.1) of every country and region, and the annual intensities recovered from them, derive
 from the decarbonisation pathways of the Carbon Risk Real Estate Monitor:
 
-> Carbon Risk Real Estate Monitor (CRREM), www.crrem.org. CRREM 1.5 °C pathways, V2 (European countries, via the
-> published workbook of Betti et al.) and v2.05 (countries and regions outside Europe).
+> Carbon Risk Real Estate Monitor (CRREM), www.crrem.org. CRREM 1.5 °C pathways, v2.05, for every country and region.
+> The published workbook of Betti et al., kept for release v2.0.1 and the validation, used CRREM V2.
 
 CRREM permits their use in Clima Budget for non-commercial purposes, with this attribution. The permission does not
 extend to anyone who copies them. If you reuse these values, or a modified copy of them, for any purpose, including in

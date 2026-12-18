@@ -2,17 +2,18 @@
 
 ## What it is for
 Clima Budget gives the greenhouse gas budget of a new building at the brief stage: how much it may emit per m² of net
-floor area (NFA), over its construction and fifty years of use, to stay in line with limiting warming to 1.5 °C. The
+floor area (NFA), over its construction and fifty years of use, to stay in line with 1.5 °C of warming. The
 inputs are the country (or region), the completion year and the floor area of each use. The result is a reference for
 design decisions and for reading a life cycle assessment (LCA), not a limit in law.
 
-The app continues the method of Betti et al. (2025) and its public tool, carbonbudget.eu (CarbonBudget, n.d.),
+The app extends the method of Betti et al. (2025) and its public tool, carbonbudget.eu (CarbonBudget, n.d.),
 developed further by the paper's first author. It adds:
 
 - a second, **allocated** budget, derived top-down from the remaining global carbon budget;
 - countries outside Europe: Australia, Canada (by province), China, Hong Kong, Japan, New Zealand, Singapore, South
   Korea and the United States (by grid region and climate zone);
-- a corrected data release (v2.1) and a ninth use, Education;
+- operational values from CRREM v2.05 for every country, corrected embodied values (release v2.1) and a ninth use,
+  Education;
 - indicative **budgets per component** (structure, envelope, services, interiors), so that a partial LCA, of the
   structure alone for example, has a reference;
 - a like-for-like check of a project LCA against both budgets.
@@ -22,7 +23,7 @@ written by `budget/mkdata.py` from the build script of the source repository.
 
 ## Scope
 Embodied: upfront emissions, life cycle modules A1 to A5. Operational: B6.1, energy use, with emission factors that
-fall over time (dynamic), summed over the 50 years after completion. Replacement (B4) and end of life (C1 to C4) are
+fall over time, summed over the 50 years after completion. Replacement (B4) and end of life (C1 to C4) are
 outside the budget. The SBTi embodied values are defined per m² of gross floor area; like the original tool, Clima
 Budget applies them per m² of net floor area.
 
@@ -34,19 +35,25 @@ for completion year y, uses u with area shares w<sub>u</sub>, and country or reg
 **Embodied, E.** The 1.5 °C upfront embodied pathways of SBTi for office, residential and retail (Science Based Targets
 initiative, 2025, Table 6.1). Every other use takes the office pathway times a factor: the median, over independent
 sources, of the ratio of that use to office within each source (SBTi; the Finnish limit-value study, Ministry of the
-Environment, Finland, 2025; the CLF benchmark data, Benke et al., 2025; DGNB). Taking ratios within a source cancels
-its scope, area basis and country. The factors (Education 1.02, Science 1.20, Health 1.07, Culture 1.05, Industry
+Environment, Finland, 2025; the CLF benchmark data, Benke et al., 2025; DGNB). Taking each ratio within one source
+removes differences of scope, area basis and country between sources. The factors (Education 1.02, Science 1.20, Health 1.07, Culture 1.05, Industry
 0.75, Parking 0.75) are editable; the original tool used DGNB class ratios.
 
 **Operational, O.** The sum over 50 years of the annual CRREM 1.5 °C intensity of the use's property type, from the
-completion year; years after 2050 take the 2050 value. For the 30 European countries the sums are those of the
-published workbook (Betti et al., 2026), from CRREM V2 greenhouse gas pathways including F-gases (CRREM, 2023). The
-other countries take CRREM v2.05 (CRREM, 2025). CRREM gives North America as CO₂ only, without refrigerant gases. The
-annual intensity is recovered from the sums as I(y) = O(y) − O(y+1) + O(2050)/50.
+completion year; years after 2050 take the 2050 value. Every country takes the CRREM v2.05 pathways (CRREM, 2025):
+greenhouse gases including F-gases, except North America, which CRREM gives as CO₂ only, without refrigerant gases.
+Property types: office, residential multi-family, retail high street (retail), healthcare (health and science),
+leisure and lodging (culture), distribution warehouse warm (industry); education takes office. The annual intensity
+is recovered from the sums as I(y) = O(y) − O(y+1) + O(2050)/50.
 
-**Release v2.1.** Against the published workbook (v2.0.1): office embodied in 2050 is 14.3 kg CO₂e/m², as in SBTi
-Table 6.1 (the workbook repeats 2049, 26.1), carried into every use derived from office; the factors between uses
-above; Education added. The original release is kept in the validation.
+**Update from CRREM V2.** The original tool and its published workbook (Betti et al., 2026) used CRREM V2 (CRREM,
+2023). For the 30 European countries, the sums derived here from CRREM v2.05 equal those of the workbook to within
+0.00005 kg CO₂e/m², so the update changes no European value today. A later CRREM release may; the results would then
+differ from the original tool.
+
+**Release v2.1.** Changes to the embodied values of the published workbook (v2.0.1): office in 2050 is 14.3 kg
+CO₂e/m², as in SBTi Table 6.1 (the workbook repeats 2049, 26.1), and so are the uses derived from office; the factors
+between uses above; Education added. The original release is kept in the validation.
 
 ## Allocated budget (top-down)
 After Woytowicz et al. (2025). Each step is shown in the app and every value is editable.
@@ -113,13 +120,14 @@ and the reduction rate is 43 % a year.
 
 ## Assumptions and limits
 - The budgets are references, not limits in law.
-- The sector pathway budget inherits the allocation choices of CRREM and SBTi, which assume a 2020 global budget of
-  about 500 Gt CO₂; at least half of it has since been emitted. Below this budget a building is not thereby aligned.
-- The allocated budget depends above all on the global budget and the share given to buildings.
-- Embodied values before 2025 are those of the original tool; their origin is unconfirmed.
+- The sector pathway budget follows the allocation choices of CRREM and SBTi, which start from a 2020 global budget of
+  about 500 Gt CO₂; about half of it has since been emitted. A building below this budget may still not be aligned
+  with 1.5 °C.
+- The allocated budget depends mostly on the global budget and on the share given to buildings.
+- Embodied values before 2025 are those of the original tool; their origin is not confirmed.
 - The floor area per person and the rate of new construction are German values for every country without national
   data.
-- North American operational pathways exclude refrigerant gases.
+- North American operational pathways do not include refrigerant gases.
 - The Forster et al. (2026) budgets count only the uncertainty of the climate response to CO₂ (TCRE); non-CO₂
   emissions can move them by about 200 Gt CO₂ either way.
 
@@ -129,8 +137,8 @@ their use in Clima Budget for non-commercial purposes, with attribution. They ar
 licences of the toolbox: see `budget/DATA-NOTICE.md`. The published workbook (Betti et al., 2026) is CC BY 4.0.
 
 ## Validation
-Twenty checks: every cell of the published workbook; the check case of the paper (824.74 kg CO₂e/m²); the reference
-values and a project timeline of carbonbudget.eu; the CRREM v2.05 pathway files; SBTi Table 6.1; invariants; and
+Twenty-one checks: every cell of the published workbook; the check case of the paper (824.74 kg CO₂e/m²); the reference
+values and a project timeline of carbonbudget.eu; the CRREM v2.05 pathway files, from which every operational value is derived; SBTi Table 6.1; invariants; and
 results from the literature (Woytowicz et al., 2025; Talvitie & Kuittinen, 2026). See
 [validation/clima-budget](../../validation/clima-budget/README.md).
 

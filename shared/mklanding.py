@@ -177,7 +177,7 @@ CARDS = [
      ['Hourly ISO 52016-1 room model', 'Checked against EnergyPlus and Radiance', 'Packages that meet every target']),
     ('budget', 'Clima', 'Budget', 'budget/index.html', 'Set the carbon budget of a building',
      'Find how much a new building may emit, from its construction and fifty years of use, to stay in line with 1.5 °C. Enter the country, the year of completion and the floor area of each use. Compare the budget of the sector pathways with a budget allocated by fair share, split it into structure, envelope, services and interiors, and check a project LCA against both.',
-     ['After Betti et al. (2025), carbonbudget.eu', '39 countries, US grid regions, Canadian provinces', 'Budgets per component']),
+     ['After Betti et al. (2025), with CRREM v2.05', '39 countries, US grid regions, Canadian provinces', 'Budgets per component']),
 ]
 FLOW = [('map', 'Map'), ('morph', 'Morph'), ('compare', 'Compare'), ('macro', 'Macro'), ('micro', 'Micro'), ('room', 'Room'), ('budget', 'Budget')]
 svg = lambda k, s: f'<svg width="{s}" height="{s}" viewBox="0 0 64 64" aria-hidden="true">{A.GLYPH[k].replace("4.5", "3")}</svg>'
