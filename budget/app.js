@@ -15,7 +15,8 @@ const PARTS = C.PARTS, LAYERS = ['op', ...PARTS];
 const NAME = { op: 'Operations', structure: 'Structure', envelope: 'Envelope', mep: 'MEP', interiors: 'Interiors' };
 const UCOL = { office: '#4e79a7', residential: '#f28e2b', retail: '#e15759', education: '#76b7b2', science: '#59a14f', health: '#edc948', culture: '#b07aa1', industry: '#9c755f', parking: '#bab0ac' };
 const MNAME = { ceiling: 'Sector pathway budget', fair: 'Allocated budget' }, MSUB = { ceiling: 'bottom-up, after Betti et al. 2025', fair: 'top-down, after Woytowicz et al. 2025' };
-const COL = { op: 'var(--c-op)', structure: 'var(--c-str)', envelope: 'var(--c-env)', mep: 'var(--c-mep)', interiors: 'var(--c-int)' };
+// plain colours, not CSS variables: the exported SVG and PNG stand alone, without the page's style sheet
+const COL = { op: '#7fb6cc', structure: '#d9787a', envelope: '#f4a184', mep: '#f6c3c3', interiors: '#efcf8f' };
 const EXAMPLE = {
   country: 'de', pname: 'Example project', year: 2030, est: '', method: 'ceiling', view: 'comp',
   areas: { residential: 9000, office: 3000, education: 1200, parking: 2500 },
@@ -126,7 +127,7 @@ function bars() {
   ser.forEach((r, i) => {
     const x = L + 2 + i * slot + (slot - bw) / 2, sel = r.year === S.year;
     let b = 0, seg = '';
-    for (const k of layers()) { const v = val(r, k); if (v > 0) seg += `<rect x="${x}" y="${y(b + v)}" width="${bw}" height="${y(b) - y(b + v)}" fill="${color(k)}"/>`; b += v; }
+    for (const k of layers()) { const v = val(r, k); if (v > 0) seg += `<rect data-k="${k}" x="${x}" y="${y(b + v)}" width="${bw}" height="${y(b) - y(b + v)}" fill="${color(k)}"/>`; b += v; }
     g += `<g data-year="${r.year}" style="cursor:pointer" opacity="${sel ? 1 : 0.4}"><rect x="${L + 2 + i * slot}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>${seg}</g>`;
     if (sel) g += `<rect x="${x - 2}" y="${y(r.total) - 2}" width="${bw + 4}" height="${y(0) - y(r.total) + 2}" fill="none" stroke="#18201f" stroke-width="1.5"/><text x="${x + bw / 2}" y="${y(r.total) - 7}" text-anchor="middle" font-size="12" font-weight="700">${f0(r.total)}</text>`;
     if (r.year % 5 === 0 || sel) g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${sel ? '#18201f' : '#5b6663'}" font-weight="${sel ? 700 : 400}">${r.year}</text>`;
@@ -134,31 +135,67 @@ function bars() {
   if (ok(S.est)) g += `<line x1="${L}" x2="${W}" y1="${y(+S.est)}" y2="${y(+S.est)}" stroke="#b2452c" stroke-dasharray="5 4"/><text x="${W - 2}" y="${y(+S.est) - 5}" text-anchor="end" font-size="11" fill="#b2452c">Your estimate ${f0(+S.est)}</text>`;
   svg.innerHTML = g;
 }
+let HK = null; // the part under the pointer, highlighted in the doughnut
 function big() {
   // the selected year as a doughnut: total in the middle, each part labelled with its value and share
   const svg = $('big'); if (!R.res) { svg.innerHTML = ''; return; }
-  const W = svg.clientWidth || 300, H = 360, r = R.series[S.method].find(q => q.year === S.year);
+  const W = svg.clientWidth || 300, r = R.series[S.method].find(q => q.year === S.year);
   const parts = layers().map(k => ({ k, v: val(r, k) })).filter(q => q.v > 0), tot = parts.reduce((s, q) => s + q.v, 0);
-  const cx = W / 2, cy = 128, R0 = Math.min(96, W / 2 - 8), R1 = R0 * 0.62;
+  const cx = W / 2, cy = 128, R0 = Math.min(96, W / 2 - 14), R1 = R0 * 0.62;
+  const hk = parts.some(q => q.k === HK) ? HK : null;
   let g = `<text x="${cx}" y="12" text-anchor="middle" font-size="12" font-weight="600" fill="#18201f">${S.year}, ${MNAME[S.method].toLowerCase()}</text>`;
-  const pt = (a, rr) => [cx + rr * Math.sin(a), cy - rr * Math.cos(a)];
+  const pt = (a, rr, d = [0, 0]) => [cx + d[0] + rr * Math.sin(a), cy + d[1] - rr * Math.cos(a)];
   let a0 = 0;
-  if (parts.length === 1) g += `<circle cx="${cx}" cy="${cy}" r="${(R0 + R1) / 2}" fill="none" stroke="${color(parts[0].k)}" stroke-width="${R0 - R1}"/>`;
-  else for (const q of parts) {
-    const a1 = a0 + 2 * Math.PI * q.v / tot, big = a1 - a0 > Math.PI ? 1 : 0;
-    const [x0, y0] = pt(a0, R0), [x1, y1] = pt(a1, R0), [x2, y2] = pt(a1, R1), [x3, y3] = pt(a0, R1);
-    g += `<path d="M${x0} ${y0}A${R0} ${R0} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${R1} ${R1} 0 ${big} 0 ${x3} ${y3}Z" fill="${color(q.k)}" stroke="#fbfbf9" stroke-width="1.5"/>`;
+  for (const q of parts) {
+    const a1 = a0 + 2 * Math.PI * q.v / tot, on = q.k === hk, op = hk && !on ? 0.35 : 1;
+    const am = (a0 + a1) / 2, d = on && parts.length > 1 ? [6 * Math.sin(am), -6 * Math.cos(am)] : [0, 0], ro = on ? R0 + 3 : R0;
+    if (parts.length === 1) g += `<circle data-k="${q.k}" cx="${cx}" cy="${cy}" r="${(ro + R1) / 2}" fill="none" stroke="${color(q.k)}" stroke-width="${ro - R1}"/>`;
+    else {
+      const big = a1 - a0 > Math.PI ? 1 : 0, [x0, y0] = pt(a0, ro, d), [x1, y1] = pt(a1, ro, d), [x2, y2] = pt(a1, R1, d), [x3, y3] = pt(a0, R1, d);
+      g += `<path data-k="${q.k}" d="M${x0} ${y0}A${ro} ${ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${R1} ${R1} 0 ${big} 0 ${x3} ${y3}Z" fill="${color(q.k)}" opacity="${op}" stroke="#fbfbf9" stroke-width="1.5" style="cursor:default;transition:opacity .15s"/>`;
+    }
     a0 = a1;
   }
-  if (tot > 0) g += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="26" font-weight="600" fill="#18201f">${f0(tot)}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="11" fill="#5b6663">kgCO₂e/m²</text>`;
+  const hq = parts.find(q => q.k === hk);
+  if (hq) g += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="24" font-weight="600" fill="#18201f">${f0(hq.v)}</text><text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" fill="#5b6663">${esc(label(hq.k))}</text><text x="${cx}" y="${cy + 29}" text-anchor="middle" font-size="11" fill="#5b6663">${pct(hq.v / tot)} of ${f0(tot)}</text>`;
+  else if (tot > 0) g += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="26" font-weight="600" fill="#18201f">${f0(tot)}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="11" fill="#5b6663">kgCO₂e/m²</text>`;
   else g += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" fill="#5b6663">No budget left in this year</text>`;
   let y = cy + R0 + 26;
   for (const q of parts.slice().reverse()) {
-    g += `<rect x="8" y="${y - 9}" width="10" height="10" rx="2" fill="${color(q.k)}"/><text x="24" y="${y}" font-size="12" fill="#18201f">${esc(label(q.k))}</text><text x="${W - 46}" y="${y}" text-anchor="end" font-size="12" font-weight="600" fill="#18201f">${f0(q.v)}</text><text x="${W - 4}" y="${y}" text-anchor="end" font-size="12" fill="#5b6663">${pct(q.v / tot)}</text>`;
+    const fw = q.k === hk ? 700 : 400;
+    g += `<g data-k="${q.k}" opacity="${hk && q.k !== hk ? 0.5 : 1}"><rect x="0" y="${y - 13}" width="${W}" height="18" fill="transparent"/><rect x="8" y="${y - 9}" width="10" height="10" rx="2" fill="${color(q.k)}"/><text x="24" y="${y}" font-size="12" font-weight="${fw}" fill="#18201f">${esc(label(q.k))}</text><text x="${W - 46}" y="${y}" text-anchor="end" font-size="12" font-weight="600" fill="#18201f">${f0(q.v)}</text><text x="${W - 4}" y="${y}" text-anchor="end" font-size="12" fill="#5b6663">${pct(q.v / tot)}</text></g>`;
     y += 19;
   }
   svg.innerHTML = g;
 }
+
+// ---- tooltips over the bars and the doughnut ----
+const DESC = {
+  op: 'Operational emissions from energy use (B6.1), summed over the 50 years after completion with emission factors that fall along the CRREM pathway.',
+  structure: 'Foundations, frame, floors and roof structure: upfront embodied emissions, A1 to A5.',
+  envelope: 'Facades, windows, roofing and external doors: upfront embodied emissions, A1 to A5.',
+  mep: 'Building services (heating, cooling, ventilation, electrical, plumbing, lifts): upfront embodied emissions, A1 to A5.',
+  interiors: 'Partitions, finishes, ceilings and fit-out: upfront embodied emissions, A1 to A5.'
+};
+function tipHTML(year, k) {
+  const ser = R.series[S.method], r = ser.find(q => q.year === year); if (!r) return '';
+  const v = val(r, k), tot = r.total, area = R.res.area, other = S.method === 'fair' ? 'ceiling' : 'fair';
+  const ro = R.series[other].find(q => q.year === year), vo = ro ? val(ro, k) : null;
+  let h = `<b>${year} · ${esc(label(k))}</b><br>${f0(v)} kgCO₂e/m² NFA · ${pct(tot ? v / tot : 0)} of ${f0(tot)}<br>${f0(v * area / 1000)} t CO₂e for ${f0(area)} m²`;
+  if (S.view === 'use') {
+    const u = R.res.byUse.find(q => q.use === k);
+    if (u) h += `<br>${f0(u.area)} m², ${pct(u.w)} of the floor area; ${f0(v / u.w)} kgCO₂e/m² for this use alone`;
+  } else h += `<br><span class="tsub">${esc(DESC[k] || '')}</span>`;
+  if (vo != null) h += `<br><span class="tsub">${MNAME[other]}: ${f0(vo)} kgCO₂e/m²</span>`;
+  return h;
+}
+const tip = $('tip');
+function showTip(e, html) { if (!html) return hideTip(); tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+$('bars').addEventListener('mousemove', e => { const s = e.target.closest('[data-k]'), g = e.target.closest('[data-year]'); if (!g) return hideTip(); showTip(e, s ? tipHTML(+g.dataset.year, s.dataset.k) : `<b>${g.dataset.year}</b><br>${f0(R.series[S.method].find(q => q.year === +g.dataset.year)?.total)} kgCO₂e/m² NFA<br><span class="tsub">Click to choose this completion year</span>`); });
+$('bars').addEventListener('mouseleave', hideTip);
+$('big').addEventListener('mousemove', e => { const s = e.target.closest('[data-k]'), k = s ? s.dataset.k : null; if (k !== HK) { HK = k; big(); } if (k) showTip(e, tipHTML(S.year, k)); else hideTip(); });
+$('big').addEventListener('mouseleave', () => { HK = null; big(); hideTip(); });
 const ro = new ResizeObserver(() => { try { bars(); big(); } catch {} }); ro.observe($('bars'));
 
 function basis() {
@@ -204,8 +241,11 @@ function ratioTab() {
 }
 function shareTab() {
   const sh = shares();
-  $('stab').innerHTML = `<thead><tr><th>Use</th>${PARTS.map(k => `<th>${NAME[k]}</th>`).join('')}</tr></thead><tbody>` +
-    D.uses.map(u => u.key).map(u => `<tr><td>${esc(useLabel[u])}</td>${PARTS.map(k => `<td><input data-u="${u}" data-k="${k}" id="s_${u}_${k}" type="number" min="0" max="1" step="0.01" value="${sh[u][k]}"></td>`).join('')}</tr>`).join('') + '</tbody>';
+  const src = D.discipline_sets[S.dset].sources || [];
+  const SRC = [[/^LETI/, 'https://www.designingbuildings.co.uk/w/images/8/80/LETI_Embodied_Carbon_Primer.pdf'], [/^WSP/, 'https://www.bristol.gov.uk/files/documents/7622-even06-evidence-base-for-net-zero-building-policy-embodied-carbon-jan-2022/file'], [/^CLF/, 'https://github.com/Life-Cycle-Lab/wblca-benchmark-v2-data']];
+  const link = t => { const m = SRC.find(([re]) => re.test(t)); return m ? `<a href="${m[1]}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t); };
+  $('stab').innerHTML = `<thead><tr><th>Use</th>${PARTS.map(k => `<th>${NAME[k]}</th>`).join('')}<th style="text-align:left">Sources</th></tr></thead><tbody>` +
+    D.uses.map(u => u.key).map(u => `<tr><td>${esc(useLabel[u])}</td>${PARTS.map(k => `<td><input data-u="${u}" data-k="${k}" id="s_${u}_${k}" type="number" min="0" max="1" step="0.01" value="${sh[u][k]}"></td>`).join('')}<td class="wrap small">${src.filter(r => r.use === u).map(r => link(r.source)).join('; ')}</td></tr>`).join('') + '</tbody>';
 }
 function verTab() {
   if (!V) return;

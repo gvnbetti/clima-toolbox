@@ -72,7 +72,23 @@ After Woytowicz et al. (2025). Each step is shown in the app and every value is 
 The embodied budget is split by shares per use into structure, envelope, building services (MEP) and interiors. The
 default shares combine the split of structure, envelope and interiors per building type in the CLF benchmark data
 (Benke et al., 2025), scaled by a share for services, and averaged with LETI (2020) and WSP (2021) where they cover the
-type. Office: structure 0.52, envelope 0.20, services 0.17, interiors 0.11. The shares are indicative and editable.
+type. The services share is about 15 % of upfront embodied emissions in offices and schools, lower in housing, and
+about 25 % in laboratories and hospitals (Hoxha et al., 2021, among others). The shares are indicative and editable.
+
+| Use | Structure | Envelope | Services | Interiors | Sources |
+|---|---|---|---|---|---|
+| Office | 0.52 | 0.20 | 0.17 | 0.11 | LETI (2020); WSP (2021); CLF v2 with services 15 % |
+| Residential | 0.53 | 0.20 | 0.10 | 0.17 | LETI (2020); WSP (2021), apartments; CLF v2 multifamily with services 13 % |
+| Education | 0.55 | 0.19 | 0.17 | 0.09 | LETI (2020), school; WSP (2021), school; CLF v2 education with services 15 % |
+| Retail | 0.59 | 0.20 | 0.15 | 0.06 | CLF v2, all types, with services 15 % (proxy) |
+| Culture | 0.59 | 0.21 | 0.15 | 0.05 | CLF v2 public assembly with services 15 % |
+| Health | 0.55 | 0.12 | 0.25 | 0.08 | CLF v2 healthcare with services 25 % |
+| Science | 0.52 | 0.15 | 0.25 | 0.08 | CLF v2 laboratory with services 25 %; HOK (2022), laboratory |
+| Industry | 0.61 | 0.30 | 0.08 | 0.01 | CLF v2 warehouse with services 8 % |
+| Parking | 0.81 | 0.12 | 0.05 | 0.02 | CLF v2 parking, with services 5 % and interiors 2 % assumed |
+
+CLF v2: the open data of the CLF Whole Building LCA Benchmark Study v2 (Benke et al., 2025), A1 to A4 without
+services, medians computed per building type.
 
 ## Checking a project LCA
 A1 to A5 are compared with the embodied budget, B6.1 with the operational budget, and the parts with the budgets per
@@ -119,7 +135,7 @@ results from the literature (Woytowicz et al., 2025; Talvitie & Kuittinen, 2026)
 [validation/clima-budget](../../validation/clima-budget/README.md).
 
 ## References
-<!-- refs: betti2025 betti2025data carbonbudget_eu woytowicz2025 forster2026 ipcc2021spm crrem2023 crrem_v205 sbti_embodied owid_co2 clf_wblca2 leti2020 wsp2021 fi2025limits dgnb talvitie2026 -->
+<!-- refs: hoxha2021 betti2025 betti2025data carbonbudget_eu woytowicz2025 forster2026 ipcc2021spm crrem2023 crrem_v205 sbti_embodied owid_co2 clf_wblca2 leti2020 wsp2021 fi2025limits dgnb talvitie2026 -->
 
 Benke, B., et al. (2025). *WBLCA Benchmark Study v2 data* [Data set]. Carbon Leadership Forum, Life Cycle Lab. https://github.com/Life-Cycle-Lab/wblca-benchmark-v2-data
 
@@ -137,9 +153,11 @@ Deutsche Gesellschaft für Nachhaltiges Bauen. (n.d.). *DGNB System*. https://ww
 
 Forster, P. M., Walsh, T., Smith, C., Lamb, W. F., Lamboll, R., Cassou, C., Hauser, M., Hausfather, Z., Lee, J.-Y., Palmer, M. D., von Schuckmann, K., Slangen, A. B. A., Szopa, S., Trewin, B., Yun, J., Gillett, N. P., Jenkins, S., Matthews, H. D., Raghavan, K., . . . Zhai, P. (2026). Indicators of Global Climate Change 2025. *Earth System Science Data, 18*, 3889–3933. https://doi.org/10.5194/essd-18-3889-2026
 
+Hoxha, E., Maierhofer, D., Saade, M. R. M., & Passer, A. (2021). Influence of technical and electrical equipment in life cycle assessments of buildings: Case of a laboratory and research building. *The International Journal of Life Cycle Assessment, 26*(5), 852–863. https://doi.org/10.1007/s11367-021-01919-9
+
 IPCC. (2021). Summary for policymakers. In V. Masson-Delmotte et al. (Eds.), *Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change* (pp. 3–32). Cambridge University Press. https://doi.org/10.1017/9781009157896.001
 
-LETI. (2020). *LETI embodied carbon primer*. London Energy Transformation Initiative.
+LETI. (2020). *LETI embodied carbon primer*. London Energy Transformation Initiative. https://www.designingbuildings.co.uk/w/images/8/80/LETI_Embodied_Carbon_Primer.pdf
 
 Ministry of the Environment, Finland. (2025). *Carbon footprint limit values for common building types* [Annex to the limit-value study]. https://api.hankeikkuna.fi/asiakirjat/d8163236-20a7-40fe-8330-e384d6a78d42/e15d1247-48ec-4edf-9f60-fb7d8d3e09b2/LIITE_20250228124424.PDF
 

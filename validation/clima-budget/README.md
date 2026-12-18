@@ -53,7 +53,7 @@ node verify.js
 | V5a, V5b | countries outside Europe; national floor area data | a budget for every place; national values used |
 
 ## Results
-`results.json` lists every check with its detail. Run on 18 December 2026, release 0.20.2, with all reference files
+`results.json` lists every check with its detail. Run on 18 December 2026, release 0.21.0, with all reference files
 present.
 
 ## Not covered
