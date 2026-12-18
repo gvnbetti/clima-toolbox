@@ -1,8 +1,8 @@
 {
  "run": "2026-12-18",
  "release": "0.21.0",
- "passed": 20,
- "total": 20,
+ "passed": 21,
+ "total": 21,
  "not_run": [],
  "results": [
   {
@@ -40,9 +40,17 @@
   {
    "level": "V1 reproduction",
    "id": "V1f",
-   "desc": "CRREM v2.05 GHG pathways (incl. F-gases) reproduce all 7560 operational sums of the workbook",
+   "desc": "CRREM v2.05 GHG pathways (incl. F-gases) compared with all 7560 operational sums of the published workbook (CRREM V2)",
    "pass": true,
-   "detail": "max abs difference 5.00e-5 kg/m2 (rounding). Mapping confirmed: Retail = Retail High Street (Shopping Center differs by up to 35% in 2025), Culture = Leisure/Lodging, Science and Health = Healthcare, Industry = Distribution Warehouse Warm.",
+   "detail": "max abs difference 5.00e-5 kg/m2: the workbook's sums are those of CRREM v2.05, so the update changes no European value beyond rounding. Mapping: Retail = Retail High Street (Shopping Center differs by up to 35% in 2025), Culture = Leisure/Lodging, Science and Health = Healthcare, Industry = Distribution Warehouse Warm.",
+   "source": "CRREM v2.05 pathways file"
+  },
+  {
+   "level": "V1 reproduction",
+   "id": "V1h",
+   "desc": "The app's operational sums for the European countries are derived from CRREM v2.05 (7560 values)",
+   "pass": true,
+   "detail": "max abs difference 5.00e-6 kg/m2",
    "source": "CRREM v2.05 pathways file"
   },
   {

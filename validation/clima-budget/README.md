@@ -1,18 +1,23 @@
 # Clima Budget: the budget and its sources
 
 **What is checked.** That Clima Budget reproduces the published method and tool it builds on, that its data equal
-their sources, that the budget behaves as a budget must, and that the allocated budget agrees with published results
-of the same method. The checks run on `budget/core.js` and `budget/data/reference.js`, the files the app loads.
+their sources, that the budget falls with a later completion year and adds up across uses and components, and that
+the allocated budget agrees with published results of the same method. Where Clima Budget differs from the original
+tool, the check states the difference. The checks run on `budget/core.js` and `budget/data/reference.js`, the files the app loads.
 
-**Result in short.** 20 of 20 checks pass.
-- Reproduction: all 8,640 cells of the published workbook (Betti et al., 2026) within 1 × 10⁻⁴ kg CO₂e/m²; the check
-  case of the paper, Germany 2025, 20,000 m² office and 5,000 m² parking, 824.739 kg CO₂e/m² (Betti et al., 2025);
+**Result in short.** 21 of 21 checks pass.
+- Reproduction, release v2.0.1: all 8,640 cells of the published workbook (Betti et al., 2026) within
+  1 × 10⁻⁴ kg CO₂e/m²; the check case of the paper, Germany 2025, 20,000 m² office and 5,000 m² parking, 824.739 kg CO₂e/m² (Betti et al., 2025);
   7,687 reference values and the project timeline of carbonbudget.eu (CarbonBudget, n.d.) within 1 × 10⁻⁴.
-- Sources: the CRREM v2.05 pathway files (CRREM, 2025) reproduce all 7,560 operational sums of the European countries
-  and all 18,900 of the countries and regions outside Europe within 5 × 10⁻⁵; release v2.1 equals SBTi Table 6.1
-  (Science Based Targets initiative, 2025) for office, residential and retail in 2025, 2030 and 2050.
+- Sources: the app's operational sums are derived from the CRREM v2.05 pathway files (CRREM, 2025) for all 30
+  European countries (7,560 values) and all 75 countries and regions outside Europe (18,900 values), within
+  5 × 10⁻⁵ kg CO₂e/m².
+- Difference to the original tool: the workbook used CRREM V2; its 7,560 European operational sums equal those of CRREM
+  v2.05 within 5 × 10⁻⁵ kg CO₂e/m², so the update to v2.05 changes no European value. The other differences are the
+  embodied corrections of release v2.1, which equal SBTi Table 6.1 (Science Based Targets initiative, 2025) for
+  office, residential and retail in 2025, 2030 and 2050.
 - Invariants: the budget does not rise with a later completion year (6 rises below 0.07 kg CO₂e/m² in release
-  v2.0.1, from CRREM 2050 intensities slightly above 2049); a mixed project lies between its uses; the budgets per
+  v2.0.1, where CRREM's 2050 intensity is slightly above 2049); a mixed project lies between its uses; the budgets per
   component add up to the embodied budget; the shares sum to one.
 - Literature: the allocation chain with the settings of Woytowicz et al. (2025) gives 6.09 kg CO₂e/m²a for Germany,
   2025 to 2045, against their 6.27 (3 %); Finland's national CO₂ budget at 1.5 °C, 67 %, 54.7 Mt against about 49 Mt
@@ -27,8 +32,8 @@ allocated budget.
 ## Method
 `fetch.py` downloads the workbook from Zenodo (record 18184411, MD5 c5a92976...) and writes its Data table as a tidy
 CSV, and reads the reference values and the paper's check case from the carbonbudget.eu API. The CRREM pathway files
-are licensed individually and are not fetched: to run checks V1f and V1g, put an extract in
-`ref/crrem_v205_selected.csv`. `verify.js` then runs every check and writes `results.json` and
+are licensed individually and are not fetched: to run those checks, put an extract in
+`ref/crrem_v205_selected.csv` (checks V1f, V1g and V1h). `verify.js` then runs every check and writes `results.json` and
 `budget/data/verification.js`, which the app shows in its Verification section. A check whose reference file is
 missing is listed as not run.
 
@@ -45,7 +50,8 @@ node verify.js
 | V1c | carbonbudget.eu reference values, 2020 to 2050 | difference < 0.01, no row missing on our side |
 | V1d | carbonbudget.eu project timeline | difference < 0.01 |
 | V1e | budgets per component add up to embodied | difference < 1 × 10⁻⁹ |
-| V1f, V1g | CRREM v2.05 pathways reproduce the operational sums | difference < 0.001 |
+| V1f | CRREM v2.05 against the workbook's European operational sums (CRREM V2) | difference < 0.001 |
+| V1g, V1h | the app's operational sums, outside Europe and in Europe, against CRREM v2.05 | difference < 0.001 |
 | V2a, V2b | v2.1 against SBTi Table 6.1; the known 2050 error of v2.0.1 | equal to 0.1 |
 | V2c | annual intensities recovered from the sums | sums reproduced to 1 × 10⁻⁶ |
 | V3a to V3c | invariants | as described above |

@@ -66,7 +66,13 @@ if (need('crrem_v205_selected.csv', 'V1f, V1g')) {
     for (let y = 2015; y <= 2050; y++) { max = Math.max(max, Math.abs(oc(a, y) - C.operational(D, 'v2.0.1', c.key, u, y))); n++; }
     if (u === 'retail') { const b = A[`GHG incl F-gases|${code}|RSM`]; maxSM = Math.max(maxSM, Math.abs(oc(b, 2025) / C.operational(D, 'v2.0.1', c.key, u, 2025) - 1)); }
   }
-  check('V1 reproduction', 'V1f', `CRREM v2.05 GHG pathways (incl. F-gases) reproduce all ${n} operational sums of the workbook`, max < 0.001, `max abs difference ${max.toExponential(2)} kg/m2 (rounding). Mapping confirmed: Retail = Retail High Street (Shopping Center differs by up to ${(maxSM * 100).toFixed(0)}% in 2025), Culture = Leisure/Lodging, Science and Health = Healthcare, Industry = Distribution Warehouse Warm.`, 'CRREM v2.05 pathways file');
+  check('V1 reproduction', 'V1f', `CRREM v2.05 GHG pathways (incl. F-gases) compared with all ${n} operational sums of the published workbook (CRREM V2)`, max < 0.001, `max abs difference ${max.toExponential(2)} kg/m2: the workbook's sums are those of CRREM v2.05, so the update changes no European value beyond rounding. Mapping: Retail = Retail High Street (Shopping Center differs by up to ${(maxSM * 100).toFixed(0)}% in 2025), Culture = Leisure/Lodging, Science and Health = Healthcare, Industry = Distribution Warehouse Warm.`, 'CRREM v2.05 pathways file');
+  let m5 = 0, k5 = 0;
+  for (const c of D.countries.filter(q => q.group === 'Europe')) for (const [u, ab] of Object.entries(M)) {
+    const code = CC[c.key] || c.key.toUpperCase(), a = A[`GHG incl F-gases|${code}|${ab}`];
+    for (let y = 2015; y <= 2050; y++) { m5 = Math.max(m5, Math.abs(oc(a, y) - C.operational(D, 'v2.1', c.key, u, y))); k5++; }
+  }
+  check('V1 reproduction', 'V1h', `The app's operational sums for the European countries are derived from CRREM v2.05 (${k5} values)`, m5 < 0.001, `max abs difference ${m5.toExponential(2)} kg/m2`, 'CRREM v2.05 pathways file');
   let m2 = 0, k = 0;
   for (const q of PLACES.filter(q => q.group !== 'Europe')) for (const [u, ab] of Object.entries(D.op_mapping[q.country])) {
     const code = q.region ? D.regions[q.country].find(r => r.key === q.region).code : { au: 'AUS', cn: 'CHI', hk: 'HK', jp: 'JAP', kr: 'KOR', nz: 'NZL', sg: 'SGP' }[q.country];
@@ -97,7 +103,7 @@ for (const [k, set] of Object.entries(D.discipline_sets)) {
 // V2c: annual intensity round trip
 {
   let max = 0;
-  for (const q of PLACES) for (const u of Object.keys(D.operational_v201[opk(q)])) for (let y = 2015; y <= 2050; y++) {
+  for (const q of PLACES) for (const u of Object.keys((D.operational_v205 || {})[opk(q)] || D.operational_v201[opk(q)])) for (let y = 2015; y <= 2050; y++) {
     let s = 0; for (let t = y; t < y + 50; t++) s += C.annualIntensity(D, opk(q), u, t);
     max = Math.max(max, Math.abs(s - C.operational(D, 'v2.1', opk(q), u, y)));
   }

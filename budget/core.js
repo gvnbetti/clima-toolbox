@@ -28,7 +28,7 @@ function embodied(D, rel, use, year, ratios) {
 
 /** 50-year operational sum (B6.1) per m2 for a country, use and completion year. */
 function operational(D, rel, country, use, year, opt = {}) {
-  const c = D.operational_v201[country];
+  const c = (rel !== 'v2.0.1' && D.operational_v205?.[country]) || D.operational_v201[country]; // v2.1: CRREM v2.05 for every country
   if (!c) throw new Error(`Unknown country "${country}"`);
   if (use === 'education') {
     if (rel === 'v2.0.1') throw new Error('Education is not in release v2.0.1');
@@ -42,7 +42,7 @@ function operational(D, rel, country, use, year, opt = {}) {
 function annualIntensity(D, country, use, t, opt = {}) {
   const u = use === 'education' ? 'office' : use;
   const k = use === 'education' ? (opt.eduOpRatio ?? D.releases['v2.1'].education_op_ratio) : 1;
-  const oc = D.operational_v201[country][u];
+  const oc = (D.operational_v205?.[country] || D.operational_v201[country])[u];
   const last = oc[Y1 - Y0] / N;
   if (t >= Y1) return last * k;
   const y = Math.max(t, Y0);

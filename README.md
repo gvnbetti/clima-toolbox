@@ -10,7 +10,7 @@ Seven browser tools for climate analysis, design guidance and carbon budgets at 
 | Macro Clima | Climate analysis of a weather file: comfort, solar, wind, future climate, urban heat island | `macro/` | Claude artifact (multi-file) |
 | Micro Clima | Site and street-scale climate: outdoor comfort, shading, heat island, future climate | `micro/` | Claude artifact (single file) |
 | Room Clima | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` | Claude artifact, v16 |
-| Clima Budget | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after Betti et al. (2025), allocated (fair-share) budget, budgets per component, LCA check | `budget/` | GitHub Pages |
+| Clima Budget | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after the method of Betti et al. (2025) with CRREM v2.05, allocated (fair-share) budget, budgets per component, LCA check | `budget/` | GitHub Pages |
 
 Live: https://gvnbetti.github.io/clima-toolbox/ (the apps compute in the browser; your files and inputs are not sent to us).
 
@@ -94,7 +94,7 @@ Micro and Room Clima from Macro Clima's folder.
 
 ## Clima Budget data
 
-The operational values in `budget/data/reference.js` derive from the CRREM pathways (Carbon Risk Real Estate Monitor,
+The operational values in `budget/data/reference.js` derive from the CRREM v2.05 pathways (Carbon Risk Real Estate Monitor,
 www.crrem.org) and are used with CRREM's permission for non-commercial use, with attribution. They are not covered by
 the MIT and CC BY licences above: see `budget/DATA-NOTICE.md`. The data file is written by `budget/mkdata.py` from the
 build of the source repository; `validation/clima-budget/` checks it.

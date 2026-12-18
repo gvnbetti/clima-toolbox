@@ -138,7 +138,7 @@ footer.notice { font-size: 12px; color: var(--mute); max-width: 110ch; margin-to
     <button class="btn" id="guideBtn" style="margin-left:auto">Guide</button>
     <a class="draft" style="margin-left:0" href="https://gvnbetti.github.io/clima-toolbox/methods/budget.html" target="_blank" rel="noopener" title="How the budget is calculated and checked">Beta · method and validation</a>
   </header>
-  <p class="lineage">Builds on the method of <a href="https://doi.org/10.5334/bc.664" target="_blank" rel="noopener">Betti et al. (2025)</a> and its public tool, <a href="https://www.carbonbudget.eu" target="_blank" rel="noopener">carbonbudget.eu</a>, developed further by its first author. It adds a budget allocated by fair share, countries outside Europe, and indicative budgets per component (structure, envelope, services, interiors), so that a partial life cycle assessment, of the structure alone for example, has a reference.</p>
+  <p class="lineage">Extends the method of <a href="https://doi.org/10.5334/bc.664" target="_blank" rel="noopener">Betti et al. (2025)</a> and its public tool, <a href="https://www.carbonbudget.eu" target="_blank" rel="noopener">carbonbudget.eu</a>, developed further by its first author, with operational values from CRREM v2.05. It adds a budget allocated by fair share, countries outside Europe, and indicative budgets per component (structure, envelope, services, interiors), so that a partial life cycle assessment, of the structure alone for example, has a reference.</p>
   <div class="grid">
     <aside class="side">
       <label for="pname">Project</label><input id="pname" type="text">
@@ -181,21 +181,21 @@ footer.notice { font-size: 12px; color: var(--mute); max-width: 110ch; margin-to
         <label for="dset">Share set</label><select id="dset" style="max-width:28em"></select>
         <div class="scroll"><table id="stab"></table></div><button type="button" class="plain" id="sreset">Reset shares</button></details>
       <details><summary>Embodied factors between uses<button class="info" data-gl="ratios" aria-label="About this, in the guide">?</button></summary>
-        <p class="small">Reference: <b>Office = 1.00</b> (SBTi office curve). Residential and Retail follow their own SBTi curves; their factor in the selected year is shown for comparison. Every other use takes the office curve times its factor, the median of independent sources. The original tool used DGNB class ratios.</p>
+        <p class="small">Reference: <b>Office = 1.00</b> (SBTi office curve). Residential and Retail follow their own SBTi curves; their factor in the selected year is shown for comparison. Every other use takes the office curve times its factor, the median of the ratios found in independent sources. The original tool used DGNB class ratios.</p>
         <div class="scroll"><table id="rtab"></table></div><button type="button" class="plain" id="rreset">Reset ratios</button></details>
       <details><summary id="vsum">Verification</summary><div class="scroll"><table id="vtab"></table></div><p class="small">Scripts and full report: <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/clima-budget">validation/clima-budget</a>.</p></details>
       <details><summary>Sources<button class="info" data-gl="sources" aria-label="About this, in the guide">?</button></summary><ul id="prov"></ul></details>
-      <footer class="notice">Operational pathways: Carbon Risk Real Estate Monitor (CRREM), <a href="https://www.crrem.org" target="_blank" rel="noopener">www.crrem.org</a>, used with permission for non-commercial use. The values derived from them are not covered by the toolbox's MIT and CC BY licences: see <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/budget/DATA-NOTICE.md">the data notice</a>. Embodied pathways: SBTi Buildings. Country data: Our World in Data.</footer>
+      <footer class="notice">Operational pathways: Carbon Risk Real Estate Monitor (CRREM) v2.05, <a href="https://www.crrem.org" target="_blank" rel="noopener">www.crrem.org</a>, used with permission for non-commercial use. The values derived from them are not covered by the toolbox's MIT and CC BY licences: see <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/budget/DATA-NOTICE.md">the data notice</a>. Embodied pathways: SBTi Buildings. Country data: Our World in Data.</footer>
     </main>
   </div>
 </div>
 <div id="tip" role="tooltip"></div>
 <div id="scrim" hidden></div>
 <aside id="guide" aria-label="Guide" aria-hidden="true"></aside>
-<script src="guide.js?v=202612180000"></script>
-<script src="core.js?v=202612180000"></script>
-<script src="data/reference.js?v=202612180000"></script>
-<script src="data/verification.js?v=202612180000"></script>
-<script src="app.js?v=202612181700"></script>
+<script src="guide.js?v=202612181900"></script>
+<script src="core.js?v=202612181900"></script>
+<script src="data/reference.js?v=202612181900"></script>
+<script src="data/verification.js?v=202612181900"></script>
+<script src="app.js?v=202612181900"></script>
 </body>
 </html>
