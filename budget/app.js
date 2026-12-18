@@ -108,7 +108,7 @@ function figs() {
   const { res, fs } = R; const on = S.method;
   const t = (k, r) => `<div class="${on === k ? 'on' : ''}">${MNAME[k]}, ${MSUB[k]}<b>${r ? f0(r.perM2.total) : 'n/a'}</b>kgCO₂e/m² · ${r ? f0(r.absolute_t.total) + ' t' : ''}${k === 'fair' ? `<i class="tp">${tp()}</i>` : ''}</div>`;
   $('figs').innerHTML = res ? t('ceiling', res) + t('fair', fs) : '<div>Enter a floor area to see the budget.</div>';
-  $('m_tp').textContent = tp(); $('m_ceiling').setAttribute('aria-pressed', on === 'ceiling'); $('m_fair').setAttribute('aria-pressed', on === 'fair');
+  $('m_ceiling').setAttribute('aria-pressed', on === 'ceiling'); $('m_fair').setAttribute('aria-pressed', on === 'fair');
   $('v_comp').setAttribute('aria-pressed', S.view !== 'use'); $('v_use').setAttribute('aria-pressed', S.view === 'use');
   const keys = layers();
   $('legend').innerHTML = keys.map(k => `<span><i style="background:${color(k)}"></i>${esc(label(k))}</span>`).join('') + '<span>Click a bar to choose the completion year.</span>';
