@@ -1,5 +1,6 @@
 # APA 7 entries, keyed; used to write docs/references.md and each page's reference list
 B = {
+"hoxha2021": "Hoxha, E., Maierhofer, D., Saade, M. R. M., & Passer, A. (2021). Influence of technical and electrical equipment in life cycle assessments of buildings: Case of a laboratory and research building. *The International Journal of Life Cycle Assessment, 26*(5), 852–863. https://doi.org/10.1007/s11367-021-01919-9",
 "betti2025": "Betti, G., Spaar, I., Bachmann, D., Jerosch-Herold, A., Kühner, E., Yang, R., Avhad, K., & Sinning, S. (2025). A framework for 1.5°C-aligned GHG budgets in architecture. *Buildings & Cities, 6*(1), 996–1009. https://doi.org/10.5334/bc.664",
 "betti2025data": "Betti, G., Spaar, I., Bachmann, D., Jerosch-Herold, A., Kühner, E., Yang, R., Avhad, K., & Sinning, S. (2026). *1.5°C-aligned CO₂ budgeting tool for buildings* (Version 2.0.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.18184411",
 "woytowicz2025": "Woytowicz, J., Stöckle, L., Präger, L., & Lang, W. (2025). Determination of a dynamic top-down greenhouse gas budget for buildings in Germany. *IOP Conference Series: Earth and Environmental Science, 1554*, 012121. https://doi.org/10.1088/1755-1315/1554/1/012121",
@@ -11,7 +12,7 @@ B = {
 "sbti2026": "Science Based Targets initiative. (2026). *Buildings sector explanatory document* (Version 1.2). https://files.sciencebasedtargets.org/production/files/SBTi-Buildings-Sector-Explanatory-Document.pdf",
 "owid_co2": "Our World in Data. (2025). *CO₂ and greenhouse gas emissions* [Data set]. https://github.com/owid/co2-data",
 "clf_wblca2": "Benke, B., et al. (2025). *WBLCA Benchmark Study v2 data* [Data set]. Carbon Leadership Forum, Life Cycle Lab. https://github.com/Life-Cycle-Lab/wblca-benchmark-v2-data",
-"leti2020": "LETI. (2020). *LETI embodied carbon primer*. London Energy Transformation Initiative.",
+"leti2020": "LETI. (2020). *LETI embodied carbon primer*. London Energy Transformation Initiative. https://www.designingbuildings.co.uk/w/images/8/80/LETI_Embodied_Carbon_Primer.pdf",
 "wsp2021": "WSP. (2021). *Embodied carbon evidence base for net zero building policy* [Report for the West of England councils]. https://www.bristol.gov.uk/files/documents/7622-even06-evidence-base-for-net-zero-building-policy-embodied-carbon-jan-2022/file",
 "fi2025limits": "Ministry of the Environment, Finland. (2025). *Carbon footprint limit values for common building types* [Annex to the limit-value study]. https://api.hankeikkuna.fi/asiakirjat/d8163236-20a7-40fe-8330-e384d6a78d42/e15d1247-48ec-4edf-9f60-fb7d8d3e09b2/LIITE_20250228124424.PDF",
 "talvitie2026": "Talvitie, I., & Kuittinen, M. (2026). *Reduction Roadmap Finland 1.0: Background report*. Aalto University. https://www.aalto.fi/sites/default/files/2026-11/Background-report-for-Reduction-Roadmap-Finland-2026_0.pdf",

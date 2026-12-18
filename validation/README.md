@@ -4,7 +4,7 @@ Every model in the apps is checked against an established tool, an open referenc
 an exact solution. Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
-**Release.** The results hold for release 0.20.2 (0.18.0 to 0.20.1 changed only how Room Clima presents, filters, compares, exports and documents its results, not its models; 0.20.2 corrected the single-wall shading in Micro Clima, which changes only the single-wall cases of the SOLWEIG comparison, rerun). Each report says when its study was run and, where it was run on
+**Release.** The results hold for release 0.21.0 (0.21.0 added Clima Budget and changed no existing model; 0.18.0 to 0.20.1 changed only how Room Clima presents, filters, compares, exports and documents its results, not its models; 0.20.2 corrected the single-wall shading in Micro Clima, which changes only the single-wall cases of the SOLWEIG comparison, rerun). Each report says when its study was run and, where it was run on
 an earlier release, that the code it checks has not changed since.
 
 | Model | Used by | Reference | Result | Folder |
@@ -81,7 +81,7 @@ build Room Clima first (`python3 room/build.py`).
 All results were produced on 20 November 2026 and, for the studies affected by the shared core, again on 21 November
 2026, with the code at the commit that adds them. The thermal studies were rerun later on 21 November 2026 with
 EnergyPlus 25.2, the standard as written without the sky treatment of EnergyPlus, each change tested on its own, and
-the held-out climates added. The run-time study (`performance/`) was run on 28 November 2026 on release 0.13.2. The future-climate, Clima Morph, Clima Compare and urban heat island checks were rerun on 30 November 2026 on release 0.17.0. The Clima Budget checks were run on 18 December 2026 on release 0.20.2. Earlier runs, on earlier versions, are kept in `history/` folders where they were
+the held-out climates added. The run-time study (`performance/`) was run on 28 November 2026 on release 0.13.2. The future-climate, Clima Morph, Clima Compare and urban heat island checks were rerun on 30 November 2026 on release 0.17.0. The Clima Budget checks were run on 18 December 2026 on release 0.21.0. Earlier runs, on earlier versions, are kept in `history/` folders where they were
 published.
 
 ## References
