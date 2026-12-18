@@ -37,8 +37,13 @@ const useLabel = Object.fromEntries(D.uses.map(u => [u.key, u.label]));
 let S;
 try { S = { ...structuredClone(EXAMPLE), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { S = structuredClone(EXAMPLE); }
 for (const [k, v] of Object.entries(S.alloc || {})) if (v === D.allocation.defaults[k]) delete S.alloc[k]; // older versions stored every default
+S.method = 'ceiling'; S.view = 'comp'; // the page always opens on the sector pathway budget, by component
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const alloc = () => Object.fromEntries(Object.entries(S.alloc || {}).filter(([, v]) => ok(v) || (typeof v === 'string' && v)));
+// the choices that set the allocated budget, shown wherever it is named
+const tp = () => { const A = { ...D.allocation.defaults, ...alloc() }; return `+${A.temp}°C; ${A.prob}% probability; ${A.principle === 'blend' ? `Blend, ${Math.round(+A.blend * 100)}% per capita` : PRINC[A.principle] || A.principle}`; };
+const PRINC = { pc: 'Equal per capita', gf: 'Grandfathering' };
+const mname = k => k === 'fair' ? `${MNAME.fair} (${tp()})` : MNAME[k];
 const shares = () => { const b = structuredClone(D.discipline_sets[S.dset].shares); if (S.shares?.set === S.dset) Object.assign(b, S.shares.v); return b; };
 const regs = () => D.regions?.[S.country] || null;
 const region = () => { const r = regs(); return r ? (r.find(q => q.key === S.region) ? S.region : r[0].key) : undefined; };
@@ -101,9 +106,9 @@ function compute() {
 
 function figs() {
   const { res, fs } = R; const on = S.method;
-  const t = (k, r) => `<div class="${on === k ? 'on' : ''}">${MNAME[k]}, ${MSUB[k]}<b>${r ? f0(r.perM2.total) : 'n/a'}</b>kgCO₂e/m² · ${r ? f0(r.absolute_t.total) + ' t' : ''}</div>`;
+  const t = (k, r) => `<div class="${on === k ? 'on' : ''}">${MNAME[k]}, ${MSUB[k]}<b>${r ? f0(r.perM2.total) : 'n/a'}</b>kgCO₂e/m² · ${r ? f0(r.absolute_t.total) + ' t' : ''}${k === 'fair' ? `<i class="tp">${tp()}</i>` : ''}</div>`;
   $('figs').innerHTML = res ? t('ceiling', res) + t('fair', fs) : '<div>Enter a floor area to see the budget.</div>';
-  $('m_ceiling').setAttribute('aria-pressed', on === 'ceiling'); $('m_fair').setAttribute('aria-pressed', on === 'fair');
+  $('m_tp').textContent = tp(); $('m_ceiling').setAttribute('aria-pressed', on === 'ceiling'); $('m_fair').setAttribute('aria-pressed', on === 'fair');
   $('v_comp').setAttribute('aria-pressed', S.view !== 'use'); $('v_use').setAttribute('aria-pressed', S.view === 'use');
   const keys = layers();
   $('legend').innerHTML = keys.map(k => `<span><i style="background:${color(k)}"></i>${esc(label(k))}</span>`).join('') + '<span>Click a bar to choose the completion year.</span>';
@@ -143,7 +148,7 @@ function big() {
   const parts = layers().map(k => ({ k, v: val(r, k) })).filter(q => q.v > 0), tot = parts.reduce((s, q) => s + q.v, 0);
   const cx = W / 2, cy = 128, R0 = Math.min(96, W / 2 - 14), R1 = R0 * 0.62;
   const hk = parts.some(q => q.k === HK) ? HK : null;
-  let g = `<text x="${cx}" y="12" text-anchor="middle" font-size="12" font-weight="600" fill="#18201f">${S.year}, ${MNAME[S.method].toLowerCase()}</text>`;
+  let g = `<text x="${cx}" y="12" text-anchor="middle" font-size="12" font-weight="600" fill="#18201f">${S.year}, ${MNAME[S.method].toLowerCase()}</text>` + (S.method === 'fair' ? `<text x="${cx}" y="26" text-anchor="middle" font-size="11" fill="#18201f">${tp()}</text>` : '');
   const pt = (a, rr, d = [0, 0]) => [cx + d[0] + rr * Math.sin(a), cy + d[1] - rr * Math.cos(a)];
   let a0 = 0;
   for (const q of parts) {
@@ -181,12 +186,12 @@ function tipHTML(year, k) {
   const ser = R.series[S.method], r = ser.find(q => q.year === year); if (!r) return '';
   const v = val(r, k), tot = r.total, area = R.res.area, other = S.method === 'fair' ? 'ceiling' : 'fair';
   const ro = R.series[other].find(q => q.year === year), vo = ro ? val(ro, k) : null;
-  let h = `<b>${year} · ${esc(label(k))}</b><br>${f0(v)} kgCO₂e/m² NFA · ${pct(tot ? v / tot : 0)} of ${f0(tot)}<br>${f0(v * area / 1000)} t CO₂e for ${f0(area)} m²`;
+  let h = `<b>${year} · ${esc(label(k))}</b>${S.method === 'fair' ? `<br><span class="tsub">${mname('fair')}</span>` : ''}<br>${f0(v)} kgCO₂e/m² NFA · ${pct(tot ? v / tot : 0)} of ${f0(tot)}<br>${f0(v * area / 1000)} t CO₂e for ${f0(area)} m²`;
   if (S.view === 'use') {
     const u = R.res.byUse.find(q => q.use === k);
     if (u) h += `<br>${f0(u.area)} m², ${pct(u.w)} of the floor area; ${f0(v / u.w)} kgCO₂e/m² for this use alone`;
   } else h += `<br><span class="tsub">${esc(DESC[k] || '')}</span>`;
-  if (vo != null) h += `<br><span class="tsub">${MNAME[other]}: ${f0(vo)} kgCO₂e/m²</span>`;
+  if (vo != null) h += `<br><span class="tsub">${mname(other)}: ${f0(vo)} kgCO₂e/m²</span>`;
   return h;
 }
 const tip = $('tip');
@@ -328,7 +333,7 @@ function composeSVG() {
   const ff = getComputedStyle(document.body).fontFamily.replace(/"/g, "'");
   const figs = (S.method === 'fair' ? R.fs : R.res);
   let leg = keys.map((k, i) => { const x = pad + (i % perRow) * 170, y = top + H + 14 + 20 * Math.floor(i / perRow); return `<rect x="${x}" y="${y}" width="12" height="12" fill="${color(k)}"/><text x="${x + 18}" y="${y + 10}" font-size="12">${esc(label(k))}</text>`; }).join('');
-  const title = `${esc(S.pname || 'Project')}, ${esc(place())}: ${MNAME[S.method]} (${MSUB[S.method]})`;
+  const title = `${esc(S.pname || 'Project')}, ${esc(place())}: ${MNAME[S.method]} (${MSUB[S.method]}${S.method === 'fair' ? '; ' + tp() : ''})`;
   const sub = figs ? `Completion ${S.year}: ${f0(figs.perM2.total)} kgCO₂e/m² NFA over 50 years, ${f0(figs.absolute_t.total)} t CO₂e` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${TH}" viewBox="0 0 ${W} ${TH}" font-family="${ff}" fill="#18201f"><rect width="100%" height="100%" fill="#fff"/>` +
     `<text x="${pad}" y="22" font-size="15" font-weight="700">${title}</text><text x="${pad}" y="42" font-size="12">${sub}</text>` +
