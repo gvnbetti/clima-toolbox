@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clima Budget: how the budget is calculated · Clima Toolbox</title>
+<meta name="description" content="How Clima Toolbox works: background, principles, models, assumptions and limits.">
+<link rel="icon" href="../shared/icons/toolbox.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root { --bg: #f1f2ef; --panel: #fbfbf9; --ink: #18201f; --mute: #5b6663; --line: #d6dad5; --accent: #23614f;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-data: "IBM Plex Mono", ui-monospace, monospace }
+
+* { box-sizing: border-box }
+.ref { padding-left: 2em; text-indent: -2em; font-size: 14px }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-body) }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 48px max(20px, env(safe-area-inset-left, 0px)) 64px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px }
+nav.toc { font-size: 14px; position: sticky; top: 16px; align-self: start }
+nav.toc b { display: block; font: 600 12px var(--f-data); color: var(--mute); margin: 0 0 10px }
+nav.toc a { display: block; color: var(--mute); text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid var(--line) }
+nav.toc a:hover { color: var(--ink) } nav.toc a[aria-current] { color: var(--ink); border-left-color: var(--accent); font-weight: 600 }
+article { max-width: 780px }
+h1 { font-size: 38px; font-weight: 300; letter-spacing: -.01em; line-height: 1.15; margin: 0 0 28px }
+h2 { font: 500 20px/1.3 var(--f-body); color: var(--ink); margin: 40px 0 12px }
+h3 { font-size: 17px; margin: 28px 0 8px }
+p { margin: 0 0 14px } a { color: var(--accent) } code { font: 13px var(--f-data); overflow-wrap: anywhere } pre { overflow-x: auto; font-size: 13px }
+ul, ol { margin: 0 0 14px; padding-left: 22px } li { margin: 0 0 6px } li > ul { margin: 6px 0 0 }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; background: var(--panel); border: 1px solid var(--line); margin: 0 0 18px }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-top: 1px solid var(--line) }
+thead th { font: 600 12px var(--f-data); color: var(--mute); border-top: 0 }
+.tw { overflow-x: auto }
+.next { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; display: flex; justify-content: space-between; gap: 16px }
+.next a { text-decoration: none }
+.src { font: 12px var(--f-data); color: var(--mute) } .src a { color: inherit }
+@media (max-width: 820px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 32px } nav.toc { position: static }
+  nav.toc a { display: inline-block; border: 1px solid var(--line); border-radius: 14px; padding: 3px 10px; margin: 0 4px 6px 0 }
+  nav.toc a[aria-current] { border-color: var(--accent) } h1 { font-size: 30px } .tw table { min-width: 620px } td code { overflow-wrap: normal } }
+</style>
+</head>
+<body><!-- clima-studio-bar --><style>
+:root{color-scheme:light}
+.csb{--csb-bg:#fbfbf9;--csb-ink:#18201f;--csb-mute:#5b6663;--csb-line:#d6dad5;--csb-on:#e6e9e4;display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;
+ padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:var(--csb-bg);color:var(--csb-ink);border-bottom:1px solid var(--csb-line);
+ font:500 13px/1.2 "IBM Plex Sans",system-ui,-apple-system,sans-serif;position:relative;z-index:50}
+
+.csb a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:7px;border-radius:5px}
+.csb svg{flex:none;display:block}
+.tbver{font:500 12px var(--f-data,ui-monospace,monospace);color:#5b6663;margin-left:8px;vertical-align:middle;letter-spacing:0}
+.csb-ver{font:500 10.5px var(--f-data,ui-monospace,monospace);color:var(--csb-mute);margin-left:-10px}
+.csb-home{font-size:15px;padding:3px 4px}.csb-home b{font-weight:600}.csb-home span{font-weight:300}
+.csb-apps{display:flex;gap:2px;flex-wrap:wrap}
+.csb-apps a{padding:5px 9px;color:var(--csb-mute)}.csb-apps a:hover{color:var(--csb-ink);background:var(--csb-on)}
+.csb-apps a[aria-current]{color:var(--csb-ink);background:var(--csb-on);font-weight:600}
+.csb-right{margin-left:auto;display:flex;gap:2px 14px;flex-wrap:wrap}
+.csb-right a{color:var(--csb-mute);font-size:12px;padding:5px 2px}.csb-right a:hover,.csb-right a[aria-current]{color:var(--csb-ink)}.csb-right a[aria-current]{font-weight:600}
+@media (max-width:720px){.csb-apps a span,.csb .csb-src{display:none}.csb-apps a{padding:5px 7px}.csb-right{gap:10px}}
+</style><nav class="csb" aria-label="Clima Toolbox apps"><a class="csb-home" href="https://gvnbetti.github.io/clima-toolbox/"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 44H60M8 44A24 24 0 0 1 56 44M15 44A17 17 0 0 1 49 44M22 44A10 10 0 0 1 42 44" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="23.22" r="5" fill="#d9762b"/></svg><b>Clima</b><span>Toolbox</span></a><span class="csb-ver" title="Clima Toolbox release">0.20.2 beta</span><span class="csb-apps"><a href="https://gvnbetti.github.io/clima-toolbox/map/index.html" title="Clima Map: Find a weather file"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M32 58C29 53 24 48 24 43A8 8 0 0 1 40 43C40 48 35 53 32 58Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Map</span></a><a href="https://gvnbetti.github.io/clima-toolbox/morph/index.html" title="Clima Morph: Export a future or urban weather file"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M6 56H58M32 50V40M25 46L32 39L39 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Morph</span></a><a href="https://gvnbetti.github.io/clima-toolbox/compare/index.html" title="Clima Compare: Compare two weather files"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M12 56H52M24 56V45M40 56V39" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Compare</span></a><a href="https://gvnbetti.github.io/clima-toolbox/macro/index.html" title="Macro Clima: Read the climate"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M4 34H60M14 43H50M24 52H40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Macro Clima</span></a><a href="https://gvnbetti.github.io/clima-toolbox/micro/index.html" title="Micro Clima: Outdoor comfort"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M6 56H58M24 48V56M42 49V56" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="41" r="7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="45" r="3" fill="currentColor"/></svg><span>Micro Clima</span></a><a href="https://gvnbetti.github.io/clima-toolbox/room/build/index.html" title="Room Clima: Room and facade"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M50 43V38H14V56H50V51" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Room Clima</span></a><a href="https://gvnbetti.github.io/clima-toolbox/budget/index.html" title="Clima Budget: Carbon budget of a building"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><circle cx="32" cy="48" r="10" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 38V48H42" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Budget</span></a></span><span class="csb-right"><a href="https://gvnbetti.github.io/clima-toolbox/methods.html" aria-current=page>Methods</a><a href="https://gvnbetti.github.io/clima-toolbox/validation.html">Validation</a><a class="csb-src" href="https://github.com/gvnbetti/clima-toolbox">Source</a><a href="https://gvnbetti.github.io/clima-toolbox/about.html">About</a><a href="https://gvnbetti.github.io/clima-toolbox/impressum.html">Impressum</a></span></nav><script>(function(){if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://gvnbetti.github.io/clima-toolbox/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="wrap"><nav class="toc" aria-label="Method pages"><b>Methods</b><a href="../methods.html">Overview</a><a href="../methods/map.html">Clima Map</a><a href="../methods/morph.html">Clima Morph</a><a href="../methods/compare.html">Clima Compare</a><a href="../methods/macro.html">Macro Clima</a><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/micro.html">Micro Clima</a><a href="../methods/room.html">Room Clima</a><a href="../methods/room-carbon.html">Room Clima: carbon</a><a href="../methods/budget.html" aria-current=page>Clima Budget</a></nav>
+<article><h1>Clima Budget: how the budget is calculated</h1>
+<h2>What it is for</h2>
+<p>Clima Budget gives the greenhouse gas budget of a new building at the brief stage: how much it may emit per m² of net
+floor area (NFA), over its construction and fifty years of use, to stay in line with limiting warming to 1.5 °C. The
+inputs are the country (or region), the completion year and the floor area of each use. The result is a reference for
+design decisions and for reading a life cycle assessment (LCA), not a limit in law.</p>
+<p>The app continues the method of Betti et al. (2025) and its public tool, carbonbudget.eu (CarbonBudget, n.d.),
+developed further by the paper's first author. It adds:</p>
+<ul>
+<li>a second, <strong>allocated</strong> budget, derived top-down from the remaining global carbon budget;</li>
+<li>countries outside Europe: Australia, Canada (by province), China, Hong Kong, Japan, New Zealand, Singapore, South
+  Korea and the United States (by grid region and climate zone);</li>
+<li>a corrected data release (v2.1) and a ninth use, Education;</li>
+<li>indicative <strong>budgets per component</strong> (structure, envelope, services, interiors), so that a partial LCA, of the
+  structure alone for example, has a reference;</li>
+<li>a like-for-like check of a project LCA against both budgets.</li>
+</ul>
+<p>Code: <code>budget/core.js</code> (pure functions, shared by the page and the validation). Data: <code>budget/data/reference.js</code>,
+written by <code>budget/mkdata.py</code> from the build script of the source repository.</p>
+<h2>Scope</h2>
+<p>Embodied: upfront emissions, life cycle modules A1 to A5. Operational: B6.1, energy use, with emission factors that
+fall over time (dynamic), summed over the 50 years after completion. Replacement (B4) and end of life (C1 to C4) are
+outside the budget. The SBTi embodied values are defined per m² of gross floor area; like the original tool, Clima
+Budget applies them per m² of net floor area.</p>
+<h2>Sector pathway budget (bottom-up)</h2>
+<p align="center">B(y) = Σ<sub>u</sub> w<sub>u</sub> · ( E<sub>u</sub>(y) + O<sub>u,c</sub>(y) )</p>
+
+<p>for completion year y, uses u with area shares w<sub>u</sub>, and country or region c.</p>
+<p><strong>Embodied, E.</strong> The 1.5 °C upfront embodied pathways of SBTi for office, residential and retail (Science Based Targets
+initiative, 2025, Table 6.1). Every other use takes the office pathway times a factor: the median, over independent
+sources, of the ratio of that use to office within each source (SBTi; the Finnish limit-value study, Ministry of the
+Environment, Finland, 2025; the CLF benchmark data, Benke et al., 2025; DGNB). Taking ratios within a source cancels
+its scope, area basis and country. The factors (Education 1.02, Science 1.20, Health 1.07, Culture 1.05, Industry
+0.75, Parking 0.75) are editable; the original tool used DGNB class ratios.</p>
+<p><strong>Operational, O.</strong> The sum over 50 years of the annual CRREM 1.5 °C intensity of the use's property type, from the
+completion year; years after 2050 take the 2050 value. For the 30 European countries the sums are those of the
+published workbook (Betti et al., 2026), from CRREM V2 greenhouse gas pathways including F-gases (CRREM, 2023). The
+other countries take CRREM v2.05 (CRREM, 2025). CRREM gives North America as CO₂ only, without refrigerant gases. The
+annual intensity is recovered from the sums as I(y) = O(y) − O(y+1) + O(2050)/50.</p>
+<p><strong>Release v2.1.</strong> Against the published workbook (v2.0.1): office embodied in 2050 is 14.3 kg CO₂e/m², as in SBTi
+Table 6.1 (the workbook repeats 2049, 26.1), carried into every use derived from office; the factors between uses
+above; Education added. The original release is kept in the validation.</p>
+<h2>Allocated budget (top-down)</h2>
+<p>After Woytowicz et al. (2025). Each step is shown in the app and every value is editable.</p>
+<ol>
+<li><strong>Global budget.</strong> Default: 1.5 °C with 50 % probability, 130 Gt CO₂ from the start of 2026 (Forster et al., 2026,
+   Table 8; 80 Gt at 67 %, 30 Gt at 83 %; 500 Gt for 1.7 °C and 1,050 Gt for 2.0 °C at 50 %). Alternatives: IPCC AR6 (IPCC, 2021, Table SPM.2) minus about 250 Gt emitted from 2020 to 2025, for 1.5, 1.7 or
+   2.0 °C, or a custom value.</li>
+<li><strong>Country share.</strong> Equal per capita (default, population 2025), grandfathering by consumption CO₂ (2024), or a blend
+   (Our World in Data, 2025).</li>
+<li><strong>CO₂ to greenhouse gas.</strong> Divided by the country's ratio of CO₂ to total greenhouse gas emissions.</li>
+<li><strong>Buildings.</strong> 30 % of the national budget (consumption based, Germany; Woytowicz et al., 2025).</li>
+<li><strong>Pathway.</strong> The building budget is spent from today's building emissions with the same reduction rate every year,
+   from 2026.</li>
+<li><strong>Embodied and operational.</strong> The embodied share of building emissions rises from 25 % (2025) to 50 % (2050); 80 %
+   of embodied emissions are due to new construction.</li>
+<li><strong>Per m².</strong> Operational: the annual budget over the floor area of the stock (109 m² per person, growing 0.8 % a
+   year; national values where available), summed over 50 years. Embodied: the annual budget for new construction
+   over the floor area built that year (0.9 % of the stock).</li>
+<li><strong>Between uses.</strong> Embodied follows the factors of the sector pathway budget; operational follows the CRREM intensity
+   of each use relative to the mix of the stock.</li>
+</ol>
+<h2>Budgets per component</h2>
+<p>The embodied budget is split by shares per use into structure, envelope, building services (MEP) and interiors. The
+default shares combine the split of structure, envelope and interiors per building type in the CLF benchmark data
+(Benke et al., 2025), scaled by a share for services, and averaged with LETI (2020) and WSP (2021) where they cover the
+type. Office: structure 0.52, envelope 0.20, services 0.17, interiors 0.11. The shares are indicative and editable.</p>
+<h2>Checking a project LCA</h2>
+<p>A1 to A5 are compared with the embodied budget, B6.1 with the operational budget, and the parts with the budgets per
+component; values per m² of gross floor area are converted with the ratio of gross to net floor area. A static B6.1
+(today's factor over 50 years) is turned into a dynamic one by the ratio of the 50-year CRREM sum of the project's uses
+to 50 times their intensity in the completion year; for a German office completed in 2025 the static value is 5.8
+times the dynamic one. B4 and C are listed and not counted.</p>
+<h2>Worked example</h2>
+<p>Office, Germany, completion 2030, release v2.1.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Sector pathway</th>
+<th>Allocated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embodied A1 to A5</td>
+<td>410.0</td>
+<td>63.9</td>
+</tr>
+<tr>
+<td>Operational B6.1, 50 years</td>
+<td>172.3</td>
+<td>4.2</td>
+</tr>
+<tr>
+<td>Total, kg CO₂e/m² NFA</td>
+<td>582.3</td>
+<td>68.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sector pathway, per component: structure 213.2, envelope 82.0, services 69.7, interiors 45.1. Allocated chain: 130 Gt
+CO₂ × 1.02 % (Germany's share of world population) / 0.94 (CO₂ share of greenhouse gas) = 1,408 Mt CO₂e; buildings
+30 % = 422 Mt CO₂e, against 240 Mt CO₂e emitted by buildings today, so the budget lasts 1.8 years at the present rate
+and the reduction rate is 43 % a year.</p>
+<h2>Assumptions and limits</h2>
+<ul>
+<li>The budgets are references, not limits in law.</li>
+<li>The sector pathway budget inherits the allocation choices of CRREM and SBTi, which assume a 2020 global budget of
+  about 500 Gt CO₂; at least half of it has since been emitted. Below this budget a building is not thereby aligned.</li>
+<li>The allocated budget depends above all on the global budget and the share given to buildings.</li>
+<li>Embodied values before 2025 are those of the original tool; their origin is unconfirmed.</li>
+<li>The floor area per person and the rate of new construction are German values for every country without national
+  data.</li>
+<li>North American operational pathways exclude refrigerant gases.</li>
+<li>The Forster et al. (2026) budgets count only the uncertainty of the climate response to CO₂ (TCRE); non-CO₂
+  emissions can move them by about 200 Gt CO₂ either way.</li>
+</ul>
+<h2>Data and licence</h2>
+<p>The operational values derive from the CRREM pathways (Carbon Risk Real Estate Monitor, www.crrem.org). CRREM permits
+their use in Clima Budget for non-commercial purposes, with attribution. They are not covered by the MIT and CC BY
+licences of the toolbox: see <code>budget/DATA-NOTICE.md</code>. The published workbook (Betti et al., 2026) is CC BY 4.0.</p>
+<h2>Validation</h2>
+<p>Twenty checks: every cell of the published workbook; the check case of the paper (824.74 kg CO₂e/m²); the reference
+values and a project timeline of carbonbudget.eu; the CRREM v2.05 pathway files; SBTi Table 6.1; invariants; and
+results from the literature (Woytowicz et al., 2025; Talvitie &amp; Kuittinen, 2026). See
+<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/clima-budget/README.md">validation/clima-budget</a>.</p>
+<h2>References</h2>
+<!-- refs: betti2025 betti2025data carbonbudget_eu woytowicz2025 forster2026 ipcc2021spm crrem2023 crrem_v205 sbti_embodied owid_co2 clf_wblca2 leti2020 wsp2021 fi2025limits dgnb talvitie2026 -->
+
+<p class="ref">Benke, B., et al. (2025). <em>WBLCA Benchmark Study v2 data</em> [Data set]. Carbon Leadership Forum, Life Cycle Lab. <a href="https://github.com/Life-Cycle-Lab/wblca-benchmark-v2-data">https://github.com/Life-Cycle-Lab/wblca-benchmark-v2-data</a></p>
+<p class="ref">Betti, G., Spaar, I., Bachmann, D., Jerosch-Herold, A., Kühner, E., Yang, R., Avhad, K., &amp; Sinning, S. (2025). A framework for 1.5°C-aligned GHG budgets in architecture. <em>Buildings &amp; Cities, 6</em>(1), 996–1009. <a href="https://doi.org/10.5334/bc.664">https://doi.org/10.5334/bc.664</a></p>
+<p class="ref">Betti, G., Spaar, I., Bachmann, D., Jerosch-Herold, A., Kühner, E., Yang, R., Avhad, K., &amp; Sinning, S. (2026). <em>1.5°C-aligned CO₂ budgeting tool for buildings</em> (Version 2.0.1) [Data set]. Zenodo. <a href="https://doi.org/10.5281/zenodo.18184411">https://doi.org/10.5281/zenodo.18184411</a></p>
+<p class="ref">CarbonBudget. (n.d.). <em>CarbonBudget: A data-driven tool for 1.5° aligned buildings</em> [Web application]. <a href="https://www.carbonbudget.eu">https://www.carbonbudget.eu</a></p>
+<p class="ref">CRREM. (2023). <em>CRREM 1.5°C decarbonization pathways, global and national: Downscaling documentation, update V2</em>. Carbon Risk Real Estate Monitor. <a href="https://www.crrem.org">https://www.crrem.org</a></p>
+<p class="ref">CRREM. (2025). <em>CRREM pathways</em> (Version 2.05) [Data set]. Carbon Risk Real Estate Monitor. <a href="https://www.crrem.org">https://www.crrem.org</a></p>
+<p class="ref">Deutsche Gesellschaft für Nachhaltiges Bauen. (n.d.). <em>DGNB System</em>. <a href="https://www.dgnb-system.de">https://www.dgnb-system.de</a></p>
+<p class="ref">Forster, P. M., Walsh, T., Smith, C., Lamb, W. F., Lamboll, R., Cassou, C., Hauser, M., Hausfather, Z., Lee, J.-Y., Palmer, M. D., von Schuckmann, K., Slangen, A. B. A., Szopa, S., Trewin, B., Yun, J., Gillett, N. P., Jenkins, S., Matthews, H. D., Raghavan, K., . . . Zhai, P. (2026). Indicators of Global Climate Change 2025. <em>Earth System Science Data, 18</em>, 3889–3933. <a href="https://doi.org/10.5194/essd-18-3889-2026">https://doi.org/10.5194/essd-18-3889-2026</a></p>
+<p class="ref">IPCC. (2021). Summary for policymakers. In V. Masson-Delmotte et al. (Eds.), <em>Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em> (pp. 3–32). Cambridge University Press. <a href="https://doi.org/10.1017/9781009157896.001">https://doi.org/10.1017/9781009157896.001</a></p>
+<p class="ref">LETI. (2020). <em>LETI embodied carbon primer</em>. London Energy Transformation Initiative.</p>
+<p class="ref">Ministry of the Environment, Finland. (2025). <em>Carbon footprint limit values for common building types</em> [Annex to the limit-value study]. <a href="https://api.hankeikkuna.fi/asiakirjat/d8163236-20a7-40fe-8330-e384d6a78d42/e15d1247-48ec-4edf-9f60-fb7d8d3e09b2/LIITE_20250228124424.PDF">https://api.hankeikkuna.fi/asiakirjat/d8163236-20a7-40fe-8330-e384d6a78d42/e15d1247-48ec-4edf-9f60-fb7d8d3e09b2/LIITE_20250228124424.PDF</a></p>
+<p class="ref">Our World in Data. (2025). <em>CO₂ and greenhouse gas emissions</em> [Data set]. <a href="https://github.com/owid/co2-data">https://github.com/owid/co2-data</a></p>
+<p class="ref">Science Based Targets initiative. (2025). <em>Embodied carbon pathway development description</em> [Draft, prepared with Ramboll]. <a href="https://files.sciencebasedtargets.org/production/files/DRAFT_SBTi_Embodied-carbon-pathway-development-description.pdf">https://files.sciencebasedtargets.org/production/files/DRAFT_SBTi_Embodied-carbon-pathway-development-description.pdf</a></p>
+<p class="ref">Talvitie, I., &amp; Kuittinen, M. (2026). <em>Reduction Roadmap Finland 1.0: Background report</em>. Aalto University. <a href="https://www.aalto.fi/sites/default/files/2026-11/Background-report-for-Reduction-Roadmap-Finland-2026_0.pdf">https://www.aalto.fi/sites/default/files/2026-11/Background-report-for-Reduction-Roadmap-Finland-2026_0.pdf</a></p>
+<p class="ref">Woytowicz, J., Stöckle, L., Präger, L., &amp; Lang, W. (2025). Determination of a dynamic top-down greenhouse gas budget for buildings in Germany. <em>IOP Conference Series: Earth and Environmental Science, 1554</em>, 012121. <a href="https://doi.org/10.1088/1755-1315/1554/1/012121">https://doi.org/10.1088/1755-1315/1554/1/012121</a></p>
+<p class="ref">WSP. (2021). <em>Embodied carbon evidence base for net zero building policy</em> [Report for the West of England councils]. <a href="https://www.bristol.gov.uk/files/documents/7622-even06-evidence-base-for-net-zero-building-policy-embodied-carbon-jan-2022/file">https://www.bristol.gov.uk/files/documents/7622-even06-evidence-base-for-net-zero-building-policy-embodied-carbon-jan-2022/file</a></p>
+<p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/clima-budget.md">docs/methods/clima-budget.md</a></p>
+<div class="next"><a href="../methods/room-carbon.html">← Room Clima: carbon</a><a href="../validation.html">Validation →</a></div></article></div>
+</body>
+</html>

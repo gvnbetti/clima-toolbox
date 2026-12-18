@@ -1,6 +1,6 @@
 # Clima Toolbox (clima-toolbox)
 
-Six browser tools for climate analysis and design guidance at the early stage of architectural projects.
+Seven browser tools for climate analysis, design guidance and carbon budgets at the early stage of architectural projects.
 
 | App | What it does | Folder | Published as |
 | --- | --- | --- | --- |
@@ -10,6 +10,7 @@ Six browser tools for climate analysis and design guidance at the early stage of
 | Macro Clima | Climate analysis of a weather file: comfort, solar, wind, future climate, urban heat island | `macro/` | Claude artifact (multi-file) |
 | Micro Clima | Site and street-scale climate: outdoor comfort, shading, heat island, future climate | `micro/` | Claude artifact (single file) |
 | Room Clima | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` | Claude artifact, v16 |
+| Clima Budget | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after Betti et al. (2025), allocated (fair-share) budget, budgets per component, LCA check | `budget/` | GitHub Pages |
 
 Live: https://gvnbetti.github.io/clima-toolbox/ (the apps compute in the browser; your files and inputs are not sent to us).
 
@@ -27,6 +28,8 @@ compare/      Clima Compare (index.html, app.js, guide.js); loads Macro Clima's 
               shared/climamods.js, so every figure is Macro Clima's
 macro/        Macro Clima source (index.html, app.js, core.js, sections.js, future.js, regions.js)
 micro/        Micro Clima v8 (single built file)
+budget/       Clima Budget (index.html, app.js, guide.js, core.js: the calculation; data/reference.js written by mkdata.py,
+              data/verification.js written by validation/clima-budget/verify.js; DATA-NOTICE.md)
 room/         Room Clima v16
   src/          register.js (every constant with source and status), core.js (engine), shell.html, page.html,
                 wxdata.line (bundled weather)
@@ -44,7 +47,7 @@ shared/       climamods.js: the calculation core shared by Macro, Micro and Room
               mkmethods.py: writes methods.html and methods/*.html from docs/methods/*.md;
               bib.py: every reference, in APA style; mkrefs.py: writes the reference list of each method and
               validation page from the keys in its "<!-- refs: ... -->" line (run before mkmethods/mkvalidation);
-              fonts/ (IBM Plex, OFL), icons/ (the six logos)
+              fonts/ (IBM Plex, OFL), icons/ (the seven logos)
 docs/         methods/: what each app computes, with its models, assumptions and sources
 validation/   verification and validation of every model, by model: reports, scripts and results
               (thermal, daylight, climate reading, future climate, urban heat island, outdoor comfort, Clima Morph's file,
@@ -63,7 +66,7 @@ python3 tests/pw/p2.py build          # browser run, Mannheim south office (need
 
 ## Versions
 
-One release number covers the whole toolbox: the six apps, the shared calculation core and the validation. It is in
+One release number covers the whole toolbox: the seven apps, the shared calculation core and the validation. It is in
 `VERSION`, shown in the bar and in each app's header (written there by `shared/addbar.py`), in `CITATION.cff`, and
 each release is a git tag (`v0.9.0`). 0.x releases are betas; 1.0.0 will be the first finished release. The minor
 number goes up with new features, the last with fixes. The earlier histories (Room Clima v1 to v17, Micro Clima v1 to
@@ -88,6 +91,13 @@ cd room && python3 build.py                            # into Room Clima
 ```
 Do not edit the generated file. The future-climate data (`macro/future.js`, `macro/regions.js`) are also read by
 Micro and Room Clima from Macro Clima's folder.
+
+## Clima Budget data
+
+The operational values in `budget/data/reference.js` derive from the CRREM pathways (Carbon Risk Real Estate Monitor,
+www.crrem.org) and are used with CRREM's permission for non-commercial use, with attribution. They are not covered by
+the MIT and CC BY licences above: see `budget/DATA-NOTICE.md`. The data file is written by `budget/mkdata.py` from the
+build of the source repository; `validation/clima-budget/` checks it.
 
 ## Not in this repository
 

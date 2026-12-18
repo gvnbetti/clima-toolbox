@@ -33,7 +33,7 @@ mathematics runs underneath these apps, and we try to be as transparent about it
 the methods and validation pages. Some assumptions are self-evident; others are there for expert users to question and
 challenge. All the tools are free to use and free to inspect, in the hope that others will help us make them better.
 
-## The six apps
+## The seven apps
 
 **Clima Map** finds the most appropriate weather file for a given location.
 
@@ -51,6 +51,10 @@ materials, wind protection and enclosure.
 
 **Room Clima** explores the relationship between a room and its facade, testing windows, glazing, shading, thermal mass
 and ventilation, and their effects on energy use, comfort, daylight and carbon.
+
+**Clima Budget** sets the greenhouse gas budget of a new building from its first brief: the budget of the sector
+pathways, a budget allocated by fair share, and the part of each that falls to structure, envelope, services and
+interiors.
 
 ## Principles
 
@@ -100,6 +104,7 @@ inspected.
 | [Micro Clima](micro-clima.md) | ground and wall heat balance, radiant exchange, trees and canopies, enclosures, UTCI |
 | [Room Clima](room-clima.md) | hourly room model, ventilation, blinds, comfort, daylight, scores, scenarios |
 | [Room Clima: carbon](room-clima-carbon.md) | whole-life carbon of the design options |
+| [Clima Budget](clima-budget.md) | greenhouse gas budget of a new building: sector pathway and allocated budgets, budgets per component, LCA check |
 
 Each page has the same parts: what the app is for, how it works, assumptions, limits, and its validation.
 
