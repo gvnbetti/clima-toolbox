@@ -40,8 +40,9 @@ for (const [k, v] of Object.entries(S.alloc || {})) if (v === D.allocation.defau
 S.method = 'ceiling'; S.view = 'comp'; // the page always opens on the sector pathway budget, by component
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const alloc = () => Object.fromEntries(Object.entries(S.alloc || {}).filter(([, v]) => ok(v) || (typeof v === 'string' && v)));
-// the two choices that set the allocated budget, shown wherever it is named
-const tp = () => { const A = { ...D.allocation.defaults, ...alloc() }; return `+${A.temp}°C; ${A.prob}% probability`; };
+// the choices that set the allocated budget, shown wherever it is named
+const tp = () => { const A = { ...D.allocation.defaults, ...alloc() }; return `+${A.temp}°C; ${A.prob}% probability; ${A.principle === 'blend' ? `Blend, ${Math.round(+A.blend * 100)}% per capita` : PRINC[A.principle] || A.principle}`; };
+const PRINC = { pc: 'Equal per capita', gf: 'Grandfathering' };
 const mname = k => k === 'fair' ? `${MNAME.fair} (${tp()})` : MNAME[k];
 const shares = () => { const b = structuredClone(D.discipline_sets[S.dset].shares); if (S.shares?.set === S.dset) Object.assign(b, S.shares.v); return b; };
 const regs = () => D.regions?.[S.country] || null;
