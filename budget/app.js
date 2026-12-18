@@ -26,7 +26,7 @@ const LCA_ROWS = [['l_area', 'Area basis', [['NFA', 'per m² NFA'], ['GFA', 'per
   ['l_a1a3', 'A1 to A3'], ['l_a4', 'A4'], ['l_a5', 'A5'], ['l_b61', 'B6.1'], ['l_b4', 'B4 (outside budget scope)'], ['l_c', 'C1 to C4 (outside budget scope)'],
   ['l_structure', 'Structure, A1 to A5 (optional)'], ['l_envelope', 'Envelope, A1 to A5 (optional)'], ['l_mep', 'MEP, A1 to A5 (optional)'], ['l_interiors', 'Interiors, A1 to A5 (optional)']];
 const P_ROWS = [['temp', 'Temperature limit', [['1.5', '1.5°C'], ['1.7', '1.7°C'], ['2.0', '2.0°C']]], ['prob', 'Probability', [['83', '83%'], ['67', '67%'], ['50', '50%']]],
-  ['source', 'Global budget source', [['ar6', 'IPCC AR6 minus 250 Gt emitted 2020 to 2025'], ['forster2026', 'Forster et al. 2026, from 2026 (1.5°C only)'], ['custom', 'Custom']]], ['rcb_custom', 'Custom budget from 2026, Gt CO₂'],
+  ['source', 'Global budget source', [['ar6', 'IPCC AR6 minus 250 Gt emitted 2020 to 2025'], ['forster2026', 'Forster et al. 2026, Table 8, from 2026'], ['custom', 'Custom']]], ['rcb_custom', 'Custom budget from 2026, Gt CO₂'],
   ['principle', 'Country share', [['pc', 'Equal per capita'], ['gf', 'Grandfathering (consumption CO₂)'], ['blend', 'Blend of the two']]], ['blend', 'Blend weight on per capita (0 to 1)'],
   ['sector', 'Buildings share of national emissions'],
   ['stock_m2_cap', 'Building stock, m² per person'], ['newbuild', 'New construction, share of stock per year'], ['theta0', 'Embodied share of building emissions, 2025'], ['theta2050', 'Embodied share of building emissions, 2050'], ['phi_new', 'Share of embodied for new build (rest renovation)']];

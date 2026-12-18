@@ -51,8 +51,8 @@ above; Education added. The original release is kept in the validation.
 ## Allocated budget (top-down)
 After Woytowicz et al. (2025). Each step is shown in the app and every value is editable.
 
-1. **Global budget.** Default: 1.5 °C with 50 % probability, 130 Gt CO₂ from the start of 2026 (Forster et al., 2026).
-   Alternatives: IPCC AR6 (IPCC, 2021, Table SPM.2) minus about 250 Gt emitted from 2020 to 2025, for 1.5, 1.7 or
+1. **Global budget.** Default: 1.5 °C with 50 % probability, 130 Gt CO₂ from the start of 2026 (Forster et al., 2026,
+   Table 8; 80 Gt at 67 %, 30 Gt at 83 %; 500 Gt for 1.7 °C and 1,050 Gt for 2.0 °C at 50 %). Alternatives: IPCC AR6 (IPCC, 2021, Table SPM.2) minus about 250 Gt emitted from 2020 to 2025, for 1.5, 1.7 or
    2.0 °C, or a custom value.
 2. **Country share.** Equal per capita (default, population 2025), grandfathering by consumption CO₂ (2024), or a blend
    (Our World in Data, 2025).
@@ -104,8 +104,8 @@ and the reduction rate is 43 % a year.
 - The floor area per person and the rate of new construction are German values for every country without national
   data.
 - North American operational pathways exclude refrigerant gases.
-- The figures of Forster et al. (2026) are used as cited in the literature and are to be confirmed against Table 8 of
-  the paper.
+- The Forster et al. (2026) budgets count only the uncertainty of the climate response to CO₂ (TCRE); non-CO₂
+  emissions can move them by about 200 Gt CO₂ either way.
 
 ## Data and licence
 The operational values derive from the CRREM pathways (Carbon Risk Real Estate Monitor, www.crrem.org). CRREM permits
@@ -135,7 +135,7 @@ CRREM. (2025). *CRREM pathways* (Version 2.05) [Data set]. Carbon Risk Real Esta
 
 Deutsche Gesellschaft für Nachhaltiges Bauen. (n.d.). *DGNB System*. https://www.dgnb-system.de
 
-Forster, P. M., et al. (2026). Indicators of Global Climate Change 2025. *Earth System Science Data, 18*, 3889–3933. https://doi.org/10.5194/essd-18-3889-2026
+Forster, P. M., Walsh, T., Smith, C., Lamb, W. F., Lamboll, R., Cassou, C., Hauser, M., Hausfather, Z., Lee, J.-Y., Palmer, M. D., von Schuckmann, K., Slangen, A. B. A., Szopa, S., Trewin, B., Yun, J., Gillett, N. P., Jenkins, S., Matthews, H. D., Raghavan, K., . . . Zhai, P. (2026). Indicators of Global Climate Change 2025. *Earth System Science Data, 18*, 3889–3933. https://doi.org/10.5194/essd-18-3889-2026
 
 IPCC. (2021). Summary for policymakers. In V. Masson-Delmotte et al. (Eds.), *Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change* (pp. 3–32). Cambridge University Press. https://doi.org/10.1017/9781009157896.001
 

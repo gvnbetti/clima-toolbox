@@ -54,9 +54,8 @@ hour by hour.
   which spreads the sun over sky patches. EN 17037 levels, sDA, ASE and the lighting estimate are not compared.
 - Window airflow follows EN 16798-7 in every climate, one current standard throughout, with wind left out on purpose;
   it is an assumption of the method and is not compared with another airflow model.
-- Clima Budget: the global budgets of Forster et al. (2026), the default of the allocated budget, are used as cited and
-  are still to be checked against Table 8 of the paper. The CRREM pathway files are licensed individually, so checks
-  V1f and V1g run only where a copy is at hand.
+- Clima Budget: the CRREM pathway files are licensed individually, so checks V1f and V1g run only where a copy is at
+  hand.
 
 Verification checks that the code computes the model it claims to. Validation compares the model with another
 established model. Neither compares the tools with measured buildings or outdoor spaces; that is beyond the scope of

@@ -57,8 +57,6 @@ node verify.js
 present.
 
 ## Not covered
-- The Forster et al. (2026) budgets (130 Gt at 50 %, 80 Gt at 67 %, from 2026) are used as cited; they are still to be
-  checked against Table 8 of the paper.
 - No independent source was found for the embodied budget of parking, or for the budgets per component of health,
   science and industry beyond the CLF data.
 
@@ -73,7 +71,7 @@ CarbonBudget. (n.d.). *CarbonBudget: A data-driven tool for 1.5° aligned buildi
 
 CRREM. (2025). *CRREM pathways* (Version 2.05) [Data set]. Carbon Risk Real Estate Monitor. https://www.crrem.org
 
-Forster, P. M., et al. (2026). Indicators of Global Climate Change 2025. *Earth System Science Data, 18*, 3889–3933. https://doi.org/10.5194/essd-18-3889-2026
+Forster, P. M., Walsh, T., Smith, C., Lamb, W. F., Lamboll, R., Cassou, C., Hauser, M., Hausfather, Z., Lee, J.-Y., Palmer, M. D., von Schuckmann, K., Slangen, A. B. A., Szopa, S., Trewin, B., Yun, J., Gillett, N. P., Jenkins, S., Matthews, H. D., Raghavan, K., . . . Zhai, P. (2026). Indicators of Global Climate Change 2025. *Earth System Science Data, 18*, 3889–3933. https://doi.org/10.5194/essd-18-3889-2026
 
 Science Based Targets initiative. (2025). *Embodied carbon pathway development description* [Draft, prepared with Ramboll]. https://files.sciencebasedtargets.org/production/files/DRAFT_SBTi_Embodied-carbon-pathway-development-description.pdf
 
