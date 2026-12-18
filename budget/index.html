@@ -61,8 +61,7 @@ section.part { background: var(--panel); border: 1px solid var(--line); border-r
 .figs div { font-size: 12px; color: var(--mute); max-width: 260px }
 .figs b { display: block; font: 600 30px/1.15 var(--f-disp); color: var(--mute) }
 .figs .on b { color: var(--ink) }
-.figs i.tp { display: block; font-style: normal; font-size: 12px; color: var(--ink); margin-top: 2px }
-.mtp { font-size: 11px; opacity: .8 }
+.figs i.tp { display: block; font-style: normal }
 .charts { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; margin-top: 18px; align-items: start }
 @media (max-width: 620px) { .charts { grid-template-columns: minmax(0, 1fr) } }
 .charts svg { display: block; width: 100%; user-select: none }
@@ -160,7 +159,7 @@ footer.notice { font-size: 12px; color: var(--mute); max-width: 110ch; margin-to
     <main>
       <section class="part">
         <div class="top2">
-          <div style="display:flex;flex-wrap:wrap;gap:8px"><div class="seg" role="group" aria-label="Method"><button type="button" id="m_ceiling" aria-pressed="true">Sector pathway budget</button><button type="button" id="m_fair" aria-pressed="false">Allocated budget <span id="m_tp" class="mtp"></span></button></div><div class="seg" role="group" aria-label="Bar split"><button type="button" id="v_comp" aria-pressed="true">By component</button><button type="button" id="v_use" aria-pressed="false">By use</button></div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><div class="seg" role="group" aria-label="Method"><button type="button" id="m_ceiling" aria-pressed="true">Sector pathway budget</button><button type="button" id="m_fair" aria-pressed="false">Allocated budget</button></div><div class="seg" role="group" aria-label="Bar split"><button type="button" id="v_comp" aria-pressed="true">By component</button><button type="button" id="v_use" aria-pressed="false">By use</button></div></div>
           <div class="figs" id="figs"></div><button class="info" data-gl="two" aria-label="About the two budgets, in the guide">?</button>
         </div>
         <div class="charts">
@@ -194,10 +193,10 @@ footer.notice { font-size: 12px; color: var(--mute); max-width: 110ch; margin-to
 <div id="tip" role="tooltip"></div>
 <div id="scrim" hidden></div>
 <aside id="guide" aria-label="Guide" aria-hidden="true"></aside>
-<script src="guide.js?v=202612181945"></script>
-<script src="core.js?v=202612181945"></script>
-<script src="data/reference.js?v=202612181945"></script>
-<script src="data/verification.js?v=202612181945"></script>
-<script src="app.js?v=202612181945"></script>
+<script src="guide.js?v=202612182015"></script>
+<script src="core.js?v=202612182015"></script>
+<script src="data/reference.js?v=202612182015"></script>
+<script src="data/verification.js?v=202612182015"></script>
+<script src="app.js?v=202612182015"></script>
 </body>
 </html>
