@@ -11,7 +11,7 @@ PAGES = [('README.md', 'methods.html', 'Overview'), ('clima-map.md', 'methods/ma
          ('clima-morph.md', 'methods/morph.html', 'Clima Morph'), ('clima-compare.md', 'methods/compare.html', 'Clima Compare'),
          ('macro-clima.md', 'methods/macro.html', 'Macro Clima'), ('climate-scenarios.md', 'methods/climate.html', 'Future and urban climate'),
          ('micro-clima.md', 'methods/micro.html', 'Micro Clima'), ('room-clima.md', 'methods/room.html', 'Room Clima'),
-         ('room-clima-carbon.md', 'methods/room-carbon.html', 'Room Clima: carbon')]
+         ('room-clima-carbon.md', 'methods/room-carbon.html', 'Room Clima: carbon'), ('clima-budget.md', 'methods/budget.html', 'Clima Budget')]
 SITE = {md: out for md, out, _ in PAGES}
 
 CSS = '''<style>

@@ -1,6 +1,6 @@
 """Writes the landing page (index.html at the repository root) for Clima Toolbox.
-The six previews are drawn from real data in the repository: the station catalogue (Clima Map), Berlin morphed by Clima Morph
-itself, the Berlin and Cairo weather files (Clima Compare), the Berlin weather file (Macro Clima), the Rome weather file (Micro Clima) and the sun angles of Mannheim (Room Clima) (morph/preview.json, written by node morph/mkpreview.js).
+The seven previews are drawn from real data in the repository: the station catalogue (Clima Map), Berlin morphed by Clima Morph
+itself, the Berlin and Cairo weather files (Clima Compare), the Berlin weather file (Macro Clima), the Rome weather file (Micro Clima) and the sun angles of Mannheim (Room Clima) and a German office (Clima Budget) (morph/preview.json and budget/preview.json, written by node morph/mkpreview.js and node budget/mkpreview.js).
 Usage: python3 shared/mklanding.py   (from the repository root)"""
 import json, base64, gzip, math, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -132,12 +132,29 @@ def prev_compare():
     return (f'<g class="t">{g}{leg}<text x="{W - 14}" y="13" text-anchor="end">Monthly mean air temperature · °C</text></g><path d="{gap}" fill="{CB}" opacity=".14"/>'
             f'<path d="{la}" fill="none" stroke="{CA}" stroke-width="2"/><path d="{lb}" fill="none" stroke="{CB}" stroke-width="2"/>')
 
+# ---------------------------------------------------------------- Clima Budget: German office, budget by completion year (budget/preview.json, node budget/mkpreview.js)
+def prev_budget():
+    d = json.loads((ROOT / 'budget/preview.json').read_text())
+    LAY = [('op', '#7fb6cc', 'Operations'), ('structure', '#d9787a', 'Structure'), ('envelope', '#f4a184', 'Envelope'), ('mep', '#f6c3c3', 'MEP'), ('interiors', '#efcf8f', 'Interiors')]
+    V1 = 900; x0, y0 = 40, 22; cw = (W - x0 - 14) / len(d); Y = lambda v: y0 + (V1 - v) / V1 * (H - 62)
+    g = ''.join(f'<line x1="{x0}" x2="{W - 14}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}" stroke-width="1"/><text x="{x0 - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{v}</text>' for v in (0, 300, 600, 900))
+    for i, r in enumerate(d):
+        x, b = x0 + i * cw + cw * .14, 0
+        for k, c, _ in LAY:
+            g += f'<rect x="{x:.1f}" y="{Y(b + r[k]):.1f}" width="{cw * .72:.1f}" height="{Y(b) - Y(b + r[k]):.1f}" fill="{c}"/>'; b += r[k]
+        if r['year'] % 5 == 0: g += f'<text x="{x + cw * .36:.1f}" y="{H - 24}" text-anchor="middle">{r["year"]}</text>'
+    al = 'M' + ' L'.join(f'{x0 + (i + .5) * cw:.1f} {Y(r["allocated"]):.1f}' for i, r in enumerate(d))
+    leg = ''.join(f'<rect x="{x0 + j * 86}" y="{H - 15}" width="9" height="9" fill="{c}"/><text x="{x0 + 14 + j * 86}" y="{H - 7}">{n}</text>' for j, (_, c, n) in enumerate(LAY))
+    return (f'<g class="t">{g}{leg}<text x="{W - 14}" y="13" text-anchor="end">Office, Germany · kg CO₂e/m² by completion year</text></g>'
+            f'<path d="{al}" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="5 4"/><line x1="{W - 140}" x2="{W - 116}" y1="31" y2="31" stroke="{INK}" stroke-width="2" stroke-dasharray="5 4"/><text class="t" x="{W - 14}" y="35" text-anchor="end">allocated budget</text>')
+
 svgwrap = lambda inner, label: f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{label}" class="pv">{inner}</svg>'
 mp, nmap = prev_map()
 PREV = {'map': svgwrap(mp, 'Weather stations of the world, coloured by climate group'), 'macro': svgwrap(prev_macro(), 'Berlin daily temperature through the year'),
         'micro': svgwrap(prev_micro(), 'Rome air temperature by month and hour'), 'room': svgwrap(prev_room(), 'A room in section with summer and winter sun'),
         'morph': svgwrap(prev_morph(), 'Berlin monthly temperature as recorded and morphed to +2 °C in an urban neighbourhood'),
-        'compare': svgwrap(prev_compare(), 'Monthly mean temperature of Berlin and Cairo, with the difference')}
+        'compare': svgwrap(prev_compare(), 'Monthly mean temperature of Berlin and Cairo, with the difference'),
+        'budget': svgwrap(prev_budget(), 'Carbon budget of a German office by completion year, by component, with the allocated budget')}
 
 CARDS = [
     ('map', 'Clima', 'Map', 'map/index.html', 'Find the right weather file',
@@ -158,8 +175,11 @@ CARDS = [
     ('room', 'Room', 'Clima', 'room/build/index.html', 'Optimise rooms and facades',
      'Explore how window sizes, glazing, shading, ventilation, thermal mass and more affect indoor performance. Automatically compare design options against daylight, overheating, energy use and whole-life carbon, including assessment according to several comfort standards.',
      ['Hourly ISO 52016-1 room model', 'Checked against EnergyPlus and Radiance', 'Packages that meet every target']),
+    ('budget', 'Clima', 'Budget', 'budget/index.html', 'Set the carbon budget of a building',
+     'Find how much a new building may emit, from its construction and fifty years of use, to stay in line with 1.5 °C. Enter the country, the year of completion and the floor area of each use. Compare the budget of the sector pathways with a budget allocated by fair share, split it into structure, envelope, services and interiors, and check a project LCA against both.',
+     ['After Betti et al. (2025), carbonbudget.eu', '39 countries, US grid regions, Canadian provinces', 'Budgets per component']),
 ]
-FLOW = [('map', 'Map'), ('morph', 'Morph'), ('compare', 'Compare'), ('macro', 'Macro'), ('micro', 'Micro'), ('room', 'Room')]
+FLOW = [('map', 'Map'), ('morph', 'Morph'), ('compare', 'Compare'), ('macro', 'Macro'), ('micro', 'Micro'), ('room', 'Room'), ('budget', 'Budget')]
 svg = lambda k, s: f'<svg width="{s}" height="{s}" viewBox="0 0 64 64" aria-hidden="true">{A.GLYPH[k].replace("4.5", "3")}</svg>'
 
 cards = ''.join(f'''
@@ -181,7 +201,7 @@ page = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Clima Toolbox: open climate tools for early design</title>
-<meta name="description" content="Six browser tools that carry one weather file from the map to the window and beyond: Clima Map, Clima Morph, Clima Compare, Macro Clima, Micro Clima and Room Clima.">
+<meta name="description" content="Seven browser tools that carry one weather file from the map to the window and beyond, and set the carbon budget of the building: Clima Map, Clima Morph, Clima Compare, Macro Clima, Micro Clima, Room Clima and Clima Budget.">
 <link rel="icon" href="shared/icons/toolbox.svg" type="image/svg+xml">
 <link rel="stylesheet" href="shared/fonts/fonts.css">
 <style>
@@ -236,14 +256,14 @@ footer {{ padding: 22px 0 48px; font-size: 13px; color: var(--mute) }}
     <p class="sub">Bringing climate into architectural design</p>
   </div>
   <div class="lede"><p>Clima Toolbox is a collection of free, open-source tools for exploring the relationship between climate, place and architecture, developed by <a href="https://www.linkedin.com/in/gbetti/" rel="noopener">Giovanni Betti</a>.</p>
-  <p>Start by finding a weather file for your location. Understand the climate and explore future and urban climate scenarios, and set it beside a climate you know. Analyse outdoor comfort and test different configurations. Then move indoors to explore how room dimensions, facade design and building configurations influence energy, thermal comfort and daylight. When the work moves on to other simulation tools, take the future and urban climate with you in the weather file itself.</p>
+  <p>Start by finding a weather file for your location. Understand the climate and explore future and urban climate scenarios, and set it beside a climate you know. Analyse outdoor comfort and test different configurations. Then move indoors to explore how room dimensions, facade design and building configurations influence energy, thermal comfort and daylight. When the work moves on to other simulation tools, take the future and urban climate with you in the weather file itself. And set the carbon budget the building has to meet, from its first brief.</p>
   <p>All tools run directly in your browser.</p></div>
 </header>
 <main class="wrap">
-  <nav class="flow" aria-label="The six apps">{flow}</nav>
+  <nav class="flow" aria-label="The seven apps">{flow}</nav>
   <div class="cards">{cards}</div>
   <section class="facts">
-    <div><h3>Checked</h3><p>Every model is checked against an established tool: the room model against EnergyPlus and ASHRAE Standard 140, daylight against Radiance, outdoor comfort against Ladybug, and the climate calculations against pvlib, pythermalcomfort and the IPCC Atlas data. See the <a href="validation.html">validation page</a> for the results and their limits.</p></div>
+    <div><h3>Checked</h3><p>Every model is checked against an established tool: the room model against EnergyPlus and ASHRAE Standard 140, daylight against Radiance, outdoor comfort against Ladybug, the climate calculations against pvlib, pythermalcomfort and the IPCC Atlas data, and the carbon budget against its published workbook and carbonbudget.eu. See the <a href="validation.html">validation page</a> for the results and their limits.</p></div>
     <div><h3>Weather</h3><p>Typical-year files from Climate.OneBuilding.org (Lawrie and Crawley) and the EnergyPlus collection. Future climate from the IPCC AR6 Atlas. Your own EPW files work in every app and never leave your computer.</p></div>
     <div><h3>Open</h3><p>Code under the MIT licence, notes and validation under CC BY 4.0. Source, history and citation on <a href="https://github.com/gvnbetti/clima-toolbox">GitHub</a>.</p></div>
   </section>

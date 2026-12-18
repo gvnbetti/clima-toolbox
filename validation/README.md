@@ -20,6 +20,7 @@ an earlier release, that the code it checks has not changed since.
 | Exported weather file | Clima Morph | the shared core's hourly values read back; EnergyPlus 24.2 (U.S. Department of Energy, 2024); Ladybug (Sadeghipour Roudsari & Pak, 2013) | file within its rounding (0.05 °C, 0.5 %, 0.5 W/m²) in every hour; unchanged fields byte for byte; EnergyPlus and Ladybug read all 12 files | `clima-morph/` |
 | Two files side by side: alignment, differences, reading | Clima Compare | Macro Clima itself; exact checks (self comparison, swap, a southern twin of Berlin); the shared sun position | 123 figures equal Macro Clima's within 0.005; every difference zero against itself and reversed on swap; the sun's height centres on solar noon within 0.002 h; the season shift lines up the twin in every hour | `clima-compare/` |
 | Outdoor comfort | Micro Clima | pvlib, pythermalcomfort, exact solutions; Ladybug Tools (Sadeghipour Roudsari & Pak, 2013); SOLWEIG (Lindberg et al., 2008) | UTCI identical, SolarCal within 0.06 K; sun within 0.02°; ranking of 70 designs 0.97 against Ladybug given Micro Clima's own sky view, shade and surface temperatures (same best design in 6 of 12 cases, the others within 0.3 points); against SOLWEIG, computing geometry and surfaces itself, hourly UTCI 0.99 K RMS on average and design ranking 0.96 over 96 cases, after correcting a single-wall shading error it found (0.20.2) | `outdoor-comfort/` |
+| Greenhouse gas budget of a building: sector pathway and allocated budgets | Clima Budget | the published workbook (Betti et al., 2026) and paper (Betti et al., 2025); carbonbudget.eu (CarbonBudget, n.d.); CRREM v2.05 pathways (CRREM, 2025); SBTi Table 6.1 (Science Based Targets initiative, 2025); Woytowicz et al. (2025); Talvitie and Kuittinen (2026) | 20 of 20 checks: all 8,640 workbook cells and the paper's check case (824.74) within 0.0001; 7,687 carbonbudget.eu values within 0.0001; all CRREM operational sums within 0.00005; allocated budget for Germany within 3 % of Woytowicz et al. | `clima-budget/` |
 
 ## Shared calculation core
 Since 21 November 2026 Macro, Micro and Room Clima (and, from 27 November 2026, Clima Morph) compute sun position, sun on surfaces (Perez et al., 1990), psychrometrics,
@@ -53,6 +54,9 @@ hour by hour.
   which spreads the sun over sky patches. EN 17037 levels, sDA, ASE and the lighting estimate are not compared.
 - Window airflow follows EN 16798-7 in every climate, one current standard throughout, with wind left out on purpose;
   it is an assumption of the method and is not compared with another airflow model.
+- Clima Budget: the global budgets of Forster et al. (2026), the default of the allocated budget, are used as cited and
+  are still to be checked against Table 8 of the paper. The CRREM pathway files are licensed individually, so checks
+  V1f and V1g run only where a copy is at hand.
 
 Verification checks that the code computes the model it claims to. Validation compares the model with another
 established model. Neither compares the tools with measured buildings or outdoor spaces; that is beyond the scope of
@@ -78,19 +82,27 @@ build Room Clima first (`python3 room/build.py`).
 All results were produced on 20 November 2026 and, for the studies affected by the shared core, again on 21 November
 2026, with the code at the commit that adds them. The thermal studies were rerun later on 21 November 2026 with
 EnergyPlus 25.2, the standard as written without the sky treatment of EnergyPlus, each change tested on its own, and
-the held-out climates added. The run-time study (`performance/`) was run on 28 November 2026 on release 0.13.2. The future-climate, Clima Morph, Clima Compare and urban heat island checks were rerun on 30 November 2026 on release 0.17.0. Earlier runs, on earlier versions, are kept in `history/` folders where they were
+the held-out climates added. The run-time study (`performance/`) was run on 28 November 2026 on release 0.13.2. The future-climate, Clima Morph, Clima Compare and urban heat island checks were rerun on 30 November 2026 on release 0.17.0. The Clima Budget checks were run on 18 December 2026 on release 0.20.2. Earlier runs, on earlier versions, are kept in `history/` folders where they were
 published.
 
 ## References
-<!-- refs: ashrae140 crawley2001 usdoe2025 pyenergyplus ward1994 holmgren2018 meyer2019 tartarini2020 iturbide2021 iturbide2020 mccarty belcher2005 theeuwes2017 roudsari2013 perez1990 clark1978 usdoe2024 pyradiance lindberg2008 -->
+<!-- refs: ashrae140 crawley2001 usdoe2025 pyenergyplus ward1994 holmgren2018 meyer2019 tartarini2020 iturbide2021 iturbide2020 mccarty belcher2005 theeuwes2017 roudsari2013 perez1990 clark1978 usdoe2024 pyradiance lindberg2008 betti2025 betti2025data carbonbudget_eu crrem_v205 sbti_embodied woytowicz2025 talvitie2026 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
 Belcher, S. E., Hacker, J. N., & Powell, D. S. (2005). Constructing design weather data for future climates. *Building Services Engineering Research and Technology, 26*(1), 49–61. https://doi.org/10.1191/0143624405bt112oa
 
+Betti, G., Spaar, I., Bachmann, D., Jerosch-Herold, A., Kühner, E., Yang, R., Avhad, K., & Sinning, S. (2025). A framework for 1.5°C-aligned GHG budgets in architecture. *Buildings & Cities, 6*(1), 996–1009. https://doi.org/10.5334/bc.664
+
+Betti, G., Spaar, I., Bachmann, D., Jerosch-Herold, A., Kühner, E., Yang, R., Avhad, K., & Sinning, S. (2026). *1.5°C-aligned CO₂ budgeting tool for buildings* (Version 2.0.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.18184411
+
+CarbonBudget. (n.d.). *CarbonBudget: A data-driven tool for 1.5° aligned buildings* [Web application]. https://www.carbonbudget.eu
+
 Clark, G., & Allen, C. P. (1978). The estimation of atmospheric radiation for clear and cloudy skies. In *Proceedings of the 2nd National Passive Solar Conference* (pp. 675–678). AS/ISES.
 
 Crawley, D. B., Lawrie, L. K., Winkelmann, F. C., Buhl, W. F., Huang, Y. J., Pedersen, C. O., Strand, R. K., Liesen, R. J., Fisher, D. E., Witte, M. J., & Glazer, J. (2001). EnergyPlus: Creating a new-generation building energy simulation program. *Energy and Buildings, 33*(4), 319–331. https://doi.org/10.1016/S0378-7788(00)00114-6
+
+CRREM. (2025). *CRREM pathways* (Version 2.05) [Data set]. Carbon Risk Real Estate Monitor. https://www.crrem.org
 
 Holmgren, W. F., Hansen, C. W., & Mikofski, M. A. (2018). pvlib python: A python package for modeling solar energy systems. *Journal of Open Source Software, 3*(29), 884. https://doi.org/10.21105/joss.00884
 
@@ -110,6 +122,10 @@ Perez, R., Ineichen, P., Seals, R., Michalsky, J., & Stewart, R. (1990). Modelin
 
 Sadeghipour Roudsari, M., & Pak, M. (2013). Ladybug: A parametric environmental plugin for Grasshopper to help designers create an environmentally-conscious design. In *Proceedings of BS2013: 13th Conference of the International Building Performance Simulation Association*, Chambéry, France. IBPSA.
 
+Science Based Targets initiative. (2025). *Embodied carbon pathway development description* [Draft, prepared with Ramboll]. https://files.sciencebasedtargets.org/production/files/DRAFT_SBTi_Embodied-carbon-pathway-development-description.pdf
+
+Talvitie, I., & Kuittinen, M. (2026). *Reduction Roadmap Finland 1.0: Background report*. Aalto University. https://www.aalto.fi/sites/default/files/2026-11/Background-report-for-Reduction-Roadmap-Finland-2026_0.pdf
+
 Tartarini, F., & Schiavon, S. (2020). pythermalcomfort: A Python package for thermal comfort research. *SoftwareX, 12*, 100578. https://doi.org/10.1016/j.softx.2020.100578
 
 Theeuwes, N. E., Steeneveld, G. J., Ronda, R. J., & Holtslag, A. A. M. (2017). A diagnostic equation for the daily maximum urban heat island effect for cities in northwestern Europe. *International Journal of Climatology, 37*(1), 443–454. https://doi.org/10.1002/joc.4717
@@ -121,3 +137,5 @@ U.S. Department of Energy. (2025). *EnergyPlus version 25.2 documentation: Engin
 Wang, T. (n.d.). *pyenergyplus_lbnl: Standalone Python package of the EnergyPlus API* (Version 25.2.0) [Computer software]. Lawrence Berkeley National Laboratory. https://github.com/taoning/pyenergyplus
 
 Ward, G. J. (1994). The RADIANCE lighting simulation and rendering system. In *Proceedings of the 21st Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '94)* (pp. 459–472). ACM. https://doi.org/10.1145/192161.192286
+
+Woytowicz, J., Stöckle, L., Präger, L., & Lang, W. (2025). Determination of a dynamic top-down greenhouse gas budget for buildings in Germany. *IOP Conference Series: Earth and Environmental Science, 1554*, 012121. https://doi.org/10.1088/1755-1315/1554/1/012121

@@ -1,7 +1,7 @@
-"""Inserts (or replaces) the Clima Toolbox bar at the top of an app page: the umbrella mark, the six apps, and links to
+"""Inserts (or replaces) the Clima Toolbox bar at the top of an app page: the umbrella mark, the seven apps, and links to
 methods, validation, source, about and impressum. The block sits between two marker comments right after <body>, so running this again replaces it.
 Links are absolute, so the bar also works where an app runs as a Claude artifact.
-Usage: python3 addbar.py <app id: map|macro|micro|room|morph> <html file> [...more pairs]"""
+Usage: python3 addbar.py <app id: map|morph|compare|macro|micro|room|budget> <html file> [...more pairs]"""
 import sys, re, pathlib
 VERSION = (pathlib.Path(__file__).resolve().parent.parent / 'VERSION').read_text().strip()   # Clima Toolbox release, one for all apps
 VLAB = VERSION + (' beta' if VERSION.startswith('0.') else '')
@@ -18,10 +18,11 @@ GLYPH = {
     'room': ARC + f'<path d="M50 43V38H14V56H50V51" {S}/>',
     'morph': ARC + f'<path d="M6 56H58M32 50V40M25 46L32 39L39 46" {S}/>',
     'compare': ARC + f'<path d="M12 56H52M24 56V45M40 56V39" {S}/>',
+    'budget': ARC + f'<circle cx="32" cy="48" r="10" {S}/><path d="M32 38V48H42" {S}/>',
 }
 APPS = [('map', 'Clima Map', 'map/index.html', 'Find a weather file'), ('morph', 'Clima Morph', 'morph/index.html', 'Export a future or urban weather file'),
         ('compare', 'Clima Compare', 'compare/index.html', 'Compare two weather files'), ('macro', 'Macro Clima', 'macro/index.html', 'Read the climate'), ('micro', 'Micro Clima', 'micro/index.html', 'Outdoor comfort'),
-        ('room', 'Room Clima', 'room/build/index.html', 'Room and facade')]
+        ('room', 'Room Clima', 'room/build/index.html', 'Room and facade'), ('budget', 'Clima Budget', 'budget/index.html', 'Carbon budget of a building')]
 svg = lambda k, s: f'<svg width="{s}" height="{s}" viewBox="0 0 64 64" aria-hidden="true">{GLYPH[k]}</svg>'
 
 CSS = '''<style>

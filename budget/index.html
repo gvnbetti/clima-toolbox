@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clima Budget</title>
+<meta name="description" content="The greenhouse gas budget of a new building, from country, completion year and floor area per use: a sector pathway budget after Betti et al. (2025) and a fair-share budget, split into indicative budgets per trade.">
+<link rel="icon" href="../shared/icons/budget.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+/* The instrument shared with the other Clima Toolbox apps: settings column at left, the reading at right.
+   Ground limestone grey, ink blue-black, fir-green accent. Budget components keep the colours of the original tool. */
+:root {
+  color-scheme: light;
+  --bg: #f1f2ef; --panel: #fbfbf9; --ink: #18201f; --mute: #5b6663; --line: #d6dad5; --soft: #e6e9e4;
+  --accent: #23614f; --accent-soft: #d5e6df; --warm: #b2452c; --red: #b2452c;
+  --c-op: #7fb6cc; --c-str: #d9787a; --c-env: #f4a184; --c-mep: #f6c3c3; --c-int: #efcf8f;
+  --f-disp: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-data: "IBM Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box }
+main *, aside.side * { min-width: 0 }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); overflow-x: clip }
+.wrap { max-width: 1400px; margin: 0 auto; padding-block: 20px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 6px }
+h1 { font: 600 26px/1.1 var(--f-disp); letter-spacing: .01em; margin: 0 }
+.tag { color: var(--mute); font-size: 13px }
+.draft { font: 400 12px/1 var(--f-data); color: var(--mute); text-decoration: underline dotted; text-underline-offset: 3px; margin-left: auto } .draft:hover { color: var(--ink) }
+.lineage { color: var(--mute); font-size: 13px; max-width: 110ch; margin: 0 0 14px }
+.lineage a { color: inherit }
+.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr) } }
+aside.side { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px }
+@media (max-width: 900px) { aside.side { position: static; max-height: none; overflow: visible } }
+label, .lab { display: block; font: 500 12px/1.2 var(--f-data); color: var(--mute); margin: 14px 0 5px }
+aside.side > label:first-child { margin-top: 0 }
+input, select { font: 14px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; min-height: 34px; width: 100% }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.yr { display: grid; grid-template-columns: minmax(0, 1fr) 5.5em; gap: 8px; align-items: center }
+input[type=range] { padding: 0; min-height: 28px; accent-color: var(--accent); border: 0; background: none }
+.use { display: grid; grid-template-columns: minmax(0, 1fr) 7.5em 28px; gap: 6px; align-items: center; margin: 6px 0 }
+.use input { text-align: right; padding: 5px 8px; font-family: var(--f-data) }
+.combo { position: relative }
+#clist { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; max-height: min(360px, 60vh); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; margin: 2px 0 0; padding: 4px 0; list-style: none; box-shadow: 0 4px 18px rgba(0,0,0,.12) }
+#clist li { padding: 7px 12px; cursor: pointer; font-size: 14px }
+#clist li.g { font: 500 11px var(--f-data); color: var(--mute); cursor: default; padding: 8px 12px 2px }
+#clist li.on { background: var(--accent-soft) }
+#clist li.cur { font-weight: 600 }
+.x { border: 0; background: none; color: var(--mute); font-size: 18px; cursor: pointer; min-height: 28px; padding: 0; width: auto }
+.sum { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; font-size: 13px; color: var(--mute) }
+.sum span:last-child { font-family: var(--f-data) }
+.small { font-size: 12px; color: var(--mute); line-height: 1.45 }
+main { min-width: 0 }
+section.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px 20px; margin-bottom: 18px }
+.top2 { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between }
+.seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line); border-radius: 4px; overflow: hidden }
+.seg button { font: 13px var(--f-body); color: var(--ink); border: 0; background: transparent; padding: 7px 12px; cursor: pointer }
+.seg button + button { border-left: 1px solid var(--line) }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); font-weight: 600 }
+.figs { display: flex; gap: 28px; flex-wrap: wrap }
+.figs div { font-size: 12px; color: var(--mute); max-width: 260px }
+.figs b { display: block; font: 600 30px/1.15 var(--f-disp); color: var(--mute) }
+.figs .on b { color: var(--ink) }
+.charts { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; margin-top: 18px; align-items: start }
+@media (max-width: 620px) { .charts { grid-template-columns: minmax(0, 1fr) } }
+.charts svg { display: block; width: 100%; user-select: none }
+.charts svg text { font-family: var(--f-body) }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--mute); margin-top: 8px }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
+.export { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 2px }
+.export button, button.plain { font: 12px var(--f-body); border: 1px solid var(--line); border-radius: 4px; background: var(--bg); padding: 4px 9px; cursor: pointer; color: var(--ink); width: auto }
+.export button:hover, button.plain:hover { border-color: var(--accent) }
+button.plain { margin: 8px 6px 0 0 }
+.basis { font-size: 13px; color: var(--mute); max-width: 95ch; margin: 14px 0 0 }
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 18px; margin-bottom: 10px }
+summary { cursor: pointer; font: 600 16px/1.3 var(--f-disp) }
+details[open] summary { margin-bottom: 8px }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: 13px; margin: 8px 0 }
+th, td { padding: 4px 9px; border-bottom: 1px solid var(--soft); text-align: right; white-space: nowrap; font-family: var(--f-data) }
+th { font: 500 12px var(--f-data); color: var(--mute) }
+th:first-child, td:first-child { text-align: left; font-family: var(--f-body) }
+td input { width: 6.5em; min-height: 28px; font: 13px var(--f-data); padding: 3px 6px; text-align: right }
+td select { min-height: 28px; font-size: 13px; padding: 3px 6px; width: auto }
+td.wrap { white-space: normal; min-width: 16em; max-width: 38em; text-align: left; font-family: var(--f-body) }
+.pass { color: var(--accent); font-weight: 600 } .fail { color: var(--warm); font-weight: 600 }
+ul { padding-left: 18px } li { margin: 3px 0 }
+a { color: var(--accent) }
+#scrim { position: fixed; inset: 0; background: rgba(10, 14, 13, .28); z-index: 40 }
+#guide { position: fixed; top: 0; right: 0; bottom: 0; width: min(680px, 94vw); background: var(--panel); border-left: 1px solid var(--line); z-index: 41; transform: translateX(102%); transition: transform .3s cubic-bezier(.22,1,.36,1); display: flex; flex-direction: column; box-shadow: -8px 0 24px rgba(0,0,0,.08) }
+#guide.open { transform: none }
+#guide .ghead { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line) }
+#guide .ghead h2 { font: 600 22px var(--f-disp); margin: 0 }
+#guide .gbody { overflow-y: auto; padding: 8px 20px 40px; position: relative }
+#guide .gtoc { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0 14px; border-bottom: 1px solid var(--soft); font-size: 13px }
+#guide .gtoc a { color: var(--accent); text-decoration: none }
+#guide .gch { font: 600 18px var(--f-disp); margin: 22px 0 6px; padding-top: 6px; border-top: 1px solid var(--line) }
+#guide h4 { font: 600 15px var(--f-disp); margin: 14px 0 2px }
+#guide .gsub { color: var(--mute); font-size: 13px }
+#guide .gcard { padding: 4px 8px; margin: 0 -8px; border-radius: 4px; transition: background .3s cubic-bezier(.22,1,.36,1) }
+#guide .gcard.flash, #guide section.flash { background: var(--accent-soft, #d5e6df) }
+#guide .glab { font: 500 12px var(--f-data); color: var(--mute); margin-right: 4px }
+#guide p, #guide li, #guide dd { line-height: 1.55 }
+#guide dt { font-weight: 600; margin-top: 8px } #guide dd { margin: 0 0 0 0 }
+#guide .link, .link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; font-size: 13px }
+.btn { font: 14px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; cursor: pointer; width: auto }
+.btn:hover { border-color: var(--accent) }
+.btn.small { font-size: 12px; padding: 3px 7px }
+.info { font: 600 11px var(--f-data); width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--mute); cursor: pointer; padding: 0; margin-left: 6px; vertical-align: 1px }
+#guide table { font-size: 12.5px }
+footer.notice { font-size: 12px; color: var(--mute); max-width: 110ch; margin-top: 18px }
+</style>
+</head>
+<body><!-- clima-studio-bar --><style>
+:root{color-scheme:light}
+.csb{--csb-bg:#fbfbf9;--csb-ink:#18201f;--csb-mute:#5b6663;--csb-line:#d6dad5;--csb-on:#e6e9e4;display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;
+ padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:var(--csb-bg);color:var(--csb-ink);border-bottom:1px solid var(--csb-line);
+ font:500 13px/1.2 "IBM Plex Sans",system-ui,-apple-system,sans-serif;position:relative;z-index:50}
+
+.csb a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:7px;border-radius:5px}
+.csb svg{flex:none;display:block}
+.tbver{font:500 12px var(--f-data,ui-monospace,monospace);color:#5b6663;margin-left:8px;vertical-align:middle;letter-spacing:0}
+.csb-ver{font:500 10.5px var(--f-data,ui-monospace,monospace);color:var(--csb-mute);margin-left:-10px}
+.csb-home{font-size:15px;padding:3px 4px}.csb-home b{font-weight:600}.csb-home span{font-weight:300}
+.csb-apps{display:flex;gap:2px;flex-wrap:wrap}
+.csb-apps a{padding:5px 9px;color:var(--csb-mute)}.csb-apps a:hover{color:var(--csb-ink);background:var(--csb-on)}
+.csb-apps a[aria-current]{color:var(--csb-ink);background:var(--csb-on);font-weight:600}
+.csb-right{margin-left:auto;display:flex;gap:2px 14px;flex-wrap:wrap}
+.csb-right a{color:var(--csb-mute);font-size:12px;padding:5px 2px}.csb-right a:hover,.csb-right a[aria-current]{color:var(--csb-ink)}.csb-right a[aria-current]{font-weight:600}
+@media (max-width:720px){.csb-apps a span,.csb .csb-src{display:none}.csb-apps a{padding:5px 7px}.csb-right{gap:10px}}
+</style><nav class="csb" aria-label="Clima Toolbox apps"><a class="csb-home" href="https://gvnbetti.github.io/clima-toolbox/"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 44H60M8 44A24 24 0 0 1 56 44M15 44A17 17 0 0 1 49 44M22 44A10 10 0 0 1 42 44" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="23.22" r="5" fill="#d9762b"/></svg><b>Clima</b><span>Toolbox</span></a><span class="csb-ver" title="Clima Toolbox release">0.20.2 beta</span><span class="csb-apps"><a href="https://gvnbetti.github.io/clima-toolbox/map/index.html" title="Clima Map: Find a weather file"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M32 58C29 53 24 48 24 43A8 8 0 0 1 40 43C40 48 35 53 32 58Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Map</span></a><a href="https://gvnbetti.github.io/clima-toolbox/morph/index.html" title="Clima Morph: Export a future or urban weather file"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M6 56H58M32 50V40M25 46L32 39L39 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Morph</span></a><a href="https://gvnbetti.github.io/clima-toolbox/compare/index.html" title="Clima Compare: Compare two weather files"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M12 56H52M24 56V45M40 56V39" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Compare</span></a><a href="https://gvnbetti.github.io/clima-toolbox/macro/index.html" title="Macro Clima: Read the climate"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M4 34H60M14 43H50M24 52H40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Macro Clima</span></a><a href="https://gvnbetti.github.io/clima-toolbox/micro/index.html" title="Micro Clima: Outdoor comfort"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M6 56H58M24 48V56M42 49V56" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="41" r="7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="45" r="3" fill="currentColor"/></svg><span>Micro Clima</span></a><a href="https://gvnbetti.github.io/clima-toolbox/room/build/index.html" title="Room Clima: Room and facade"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M50 43V38H14V56H50V51" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Room Clima</span></a><a href="https://gvnbetti.github.io/clima-toolbox/budget/index.html" title="Clima Budget: Carbon budget of a building" aria-current=page><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><circle cx="32" cy="48" r="10" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 38V48H42" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Budget</span></a></span><span class="csb-right"><a href="https://gvnbetti.github.io/clima-toolbox/methods.html">Methods</a><a href="https://gvnbetti.github.io/clima-toolbox/validation.html">Validation</a><a class="csb-src" href="https://github.com/gvnbetti/clima-toolbox">Source</a><a href="https://gvnbetti.github.io/clima-toolbox/about.html">About</a><a href="https://gvnbetti.github.io/clima-toolbox/impressum.html">Impressum</a></span></nav><script>(function(){if(!/(^|\.)github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://gvnbetti.github.io/clima-toolbox/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="wrap">
+  <header class="top">
+    <h1>Clima Budget <span class="tbver">0.20.2 beta</span></h1>
+    <span class="tag">The greenhouse gas budget of a new building</span>
+    <button class="btn" id="guideBtn" style="margin-left:auto">Guide</button>
+    <a class="draft" style="margin-left:0" href="https://gvnbetti.github.io/clima-toolbox/methods/budget.html" target="_blank" rel="noopener" title="How the budget is calculated and checked">Beta · method and validation</a>
+  </header>
+  <p class="lineage">Builds on the method of <a href="https://doi.org/10.5334/bc.664" target="_blank" rel="noopener">Betti et al. (2025)</a> and its public tool, <a href="https://www.carbonbudget.eu" target="_blank" rel="noopener">carbonbudget.eu</a>, developed further by its first author. It adds a budget allocated by fair share, countries outside Europe, and indicative budgets per component (structure, envelope, services, interiors), so that a partial life cycle assessment, of the structure alone for example, has a reference.</p>
+  <div class="grid">
+    <aside class="side">
+      <label for="pname">Project</label><input id="pname" type="text">
+      <label for="country">Country<button class="info" data-gl="country" aria-label="About the country, in the guide">?</button></label><div class="combo"><input id="country" type="text" role="combobox" aria-expanded="false" aria-controls="clist" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Type to search"><ul id="clist" role="listbox" aria-label="Countries" hidden></ul></div>
+      <div id="regwrap" hidden><label for="region" id="reglab">Region</label><select id="region"></select></div>
+      <p class="small" id="cnote" style="margin:6px 0 0"></p>
+      <label for="year">Completion year<button class="info" data-gl="year" aria-label="About the completion year, in the guide">?</button></label>
+      <div class="yr"><input id="yrange" type="range" min="2026" max="2050" step="1" aria-label="Completion year slider"><input id="year" type="number" min="2026" max="2050" step="1"></div>
+      <label>Net floor area per use, m² NFA<button class="info" data-gl="area" aria-label="About floor area, in the guide">?</button></label>
+      <div id="uses"></div>
+      <select id="adduse" aria-label="Add a use"></select>
+      <div class="sum"><span>Total</span><span id="atot"></span></div>
+      <label for="est">Your LCA estimate, kg CO₂e/m² (optional)</label><input id="est" type="number" step="any">
+      <p class="small">Example project, for illustration. Inputs stay in this browser.</p>
+      <button type="button" class="plain" id="reset">Load example</button>
+    </aside>
+    <main>
+      <section class="part">
+        <div class="top2">
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><div class="seg" role="group" aria-label="Method"><button type="button" id="m_ceiling" aria-pressed="true">Sector pathway budget</button><button type="button" id="m_fair" aria-pressed="false">Allocated budget</button></div><div class="seg" role="group" aria-label="Bar split"><button type="button" id="v_comp" aria-pressed="true">By component</button><button type="button" id="v_use" aria-pressed="false">By use</button></div></div>
+          <div class="figs" id="figs"></div><button class="info" data-gl="two" aria-label="About the two budgets, in the guide">?</button>
+        </div>
+        <div class="charts">
+          <div><svg id="bars" height="360" role="img" aria-label="Budget per completion year"></svg></div>
+          <div><svg id="big" height="360" role="img" aria-label="Budget in the selected year"></svg></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="export" role="group" aria-label="Export"><span class="small">Export:</span><button type="button" id="x_png">Charts as PNG</button><button type="button" id="x_svg">Charts as SVG</button><button type="button" id="x_csv">Values as CSV</button></div>
+        <p class="basis" id="basis"></p>
+      </section>
+      <details><summary>Budget per use<button class="info" data-gl="uses" aria-label="About this, in the guide">?</button></summary><div class="scroll"><table id="usetab"></table></div></details>
+      <details><summary>Allocated budget settings<button class="info" data-gl="fair" aria-label="About this, in the guide">?</button></summary>
+        <div class="scroll"><table id="ptab"></table></div>
+        <div class="scroll"><table id="chain"></table></div>
+        <button type="button" class="plain" id="areset">Reset to defaults</button>
+        <ul class="small" id="anotes"></ul></details>
+      <details><summary>Check a project LCA<button class="info" data-gl="lca" aria-label="About this, in the guide">?</button></summary>
+        <div class="scroll"><table id="ltab"></table></div><div class="scroll"><table id="lres"></table></div><div class="small" id="lnotes"></div></details>
+      <details><summary>Budgets per trade<button class="info" data-gl="trades" aria-label="About this, in the guide">?</button></summary>
+        <label for="dset">Share set</label><select id="dset" style="max-width:28em"></select>
+        <div class="scroll"><table id="stab"></table></div><button type="button" class="plain" id="sreset">Reset shares</button></details>
+      <details><summary>Embodied factors between uses<button class="info" data-gl="ratios" aria-label="About this, in the guide">?</button></summary>
+        <p class="small">Reference: <b>Office = 1.00</b> (SBTi office curve). Residential and Retail follow their own SBTi curves; their factor in the selected year is shown for comparison. Every other use takes the office curve times its factor, the median of independent sources. The original tool used DGNB class ratios.</p>
+        <div class="scroll"><table id="rtab"></table></div><button type="button" class="plain" id="rreset">Reset ratios</button></details>
+      <details><summary id="vsum">Verification</summary><div class="scroll"><table id="vtab"></table></div><p class="small">Scripts and full report: <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/clima-budget">validation/clima-budget</a>.</p></details>
+      <details><summary>Sources<button class="info" data-gl="sources" aria-label="About this, in the guide">?</button></summary><ul id="prov"></ul></details>
+      <footer class="notice">Operational pathways: Carbon Risk Real Estate Monitor (CRREM), <a href="https://www.crrem.org" target="_blank" rel="noopener">www.crrem.org</a>, used with permission for non-commercial use. The values derived from them are not covered by the toolbox's MIT and CC BY licences: see <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/budget/DATA-NOTICE.md">the data notice</a>. Embodied pathways: SBTi Buildings. Country data: Our World in Data.</footer>
+    </main>
+  </div>
+</div>
+<div id="scrim" hidden></div>
+<aside id="guide" aria-label="Guide" aria-hidden="true"></aside>
+<script src="guide.js?v=202612180000"></script>
+<script src="core.js?v=202612180000"></script>
+<script src="data/reference.js?v=202612180000"></script>
+<script src="data/verification.js?v=202612180000"></script>
+<script src="app.js?v=202612180000"></script>
+</body>
+</html>
