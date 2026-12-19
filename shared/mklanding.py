@@ -135,7 +135,7 @@ def prev_compare():
 # ---------------------------------------------------------------- Clima Budget: German office, budget by completion year (budget/preview.json, node budget/mkpreview.js)
 def prev_budget():
     d = json.loads((ROOT / 'budget/preview.json').read_text())
-    LAY = [('op', '#7fb6cc', 'Operations'), ('structure', '#d9787a', 'Structure'), ('envelope', '#f4a184', 'Envelope'), ('mep', '#f6c3c3', 'MEP'), ('interiors', '#efcf8f', 'Interiors')]
+    LAY = [('op', '#3f6f9a', 'Operations'), ('structure', '#b2452c', 'Structure'), ('envelope', '#eb6834', 'Envelope'), ('mep', '#e87ba4', 'MEP'), ('interiors', '#eda100', 'Interiors')]
     V1 = 900; x0, y0 = 40, 22; cw = (W - x0 - 14) / len(d); Y = lambda v: y0 + (V1 - v) / V1 * (H - 62)
     g = ''.join(f'<line x1="{x0}" x2="{W - 14}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}" stroke-width="1"/><text x="{x0 - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{v}</text>' for v in (0, 300, 600, 900))
     for i, r in enumerate(d):
