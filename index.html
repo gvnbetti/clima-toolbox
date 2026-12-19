@@ -22,10 +22,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(-
 .lede { grid-column: 1 / -1; max-width: 760px; font-size: 18px; margin: 8px 0 0 }
 .lede p { margin: 0 0 12px }
 @media (max-width: 640px) { .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 16px } .hero .mark svg { width: 84px; height: 84px } }
-.flow { display: flex; align-items: center; gap: 0; margin: 12px auto 48px; flex-wrap: wrap; max-width: 940px }
+.flow { display: flex; align-items: center; gap: 0; margin: 12px auto 48px; flex-wrap: wrap; max-width: 1080px }
 .step { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 15px var(--f-disp); padding: 6px 4px }
 .step:hover span { color: var(--accent) }
-.arr { flex: 1; min-width: 28px; height: 1px; background: var(--line); margin: 0 14px; position: relative }
+.arr { flex: 1; min-width: 20px; height: 1px; background: var(--line); margin: 0 10px; position: relative }
 .arr::after { content: ""; position: absolute; right: -1px; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--line); border-right: 0 }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 940px; margin: 0 auto }
 @media (max-width: 860px) { .cards { grid-template-columns: 1fr } }
@@ -76,7 +76,8 @@ footer { padding: 22px 0 48px; font-size: 13px; color: var(--mute) }
     <p class="sub">Bringing climate into architectural design</p>
   </div>
   <div class="lede"><p>Clima Toolbox is a collection of free, open-source tools for exploring the relationship between climate, place and architecture, developed by <a href="https://www.linkedin.com/in/gbetti/" rel="noopener">Giovanni Betti</a>.</p>
-  <p>Start by finding a weather file for your location. Understand the climate and explore future and urban climate scenarios, and set it beside a climate you know. Analyse outdoor comfort and test different configurations. Then move indoors to explore how room dimensions, facade design and building configurations influence energy, thermal comfort and daylight. When the work moves on to other simulation tools, take the future and urban climate with you in the weather file itself. And set the carbon budget the building has to meet, from its first brief.</p>
+  <p>Start by finding a weather file for your location. Understand the climate, explore future and urban climate scenarios, and set it beside a climate you know. Analyse outdoor comfort and test different configurations. Then move indoors to explore how room dimensions, facade design and building configurations influence energy, thermal comfort and daylight. When the work moves on to other simulation tools, take the future and urban climate with you in the weather file itself.</p>
+  <p>The climate shapes the building, and the building shapes the climate. From the first brief, set the greenhouse gas budget a new building has to stay within over its construction and fifty years of use, and check the design against it.</p>
   <p>All tools run directly in your browser.</p></div>
 </header>
 <main class="wrap">
@@ -154,7 +155,7 @@ footer { padding: 22px 0 48px; font-size: 13px; color: var(--mute) }
   </article></div>
   <section class="facts">
     <div><h3>Checked</h3><p>Every model is checked against an established tool: the room model against EnergyPlus and ASHRAE Standard 140, daylight against Radiance, outdoor comfort against Ladybug, the climate calculations against pvlib, pythermalcomfort and the IPCC Atlas data, and the carbon budget against its published workbook and carbonbudget.eu. See the <a href="validation.html">validation page</a> for the results and their limits.</p></div>
-    <div><h3>Weather</h3><p>Typical-year files from Climate.OneBuilding.org (Lawrie and Crawley) and the EnergyPlus collection. Future climate from the IPCC AR6 Atlas. Your own EPW files work in every app and never leave your computer.</p></div>
+    <div><h3>Data</h3><p>Typical-year weather files from Climate.OneBuilding.org (Lawrie and Crawley) and the EnergyPlus collection. Future climate from the IPCC AR6 Atlas. Operational carbon pathways from CRREM v2.05, used with permission; embodied carbon pathways from SBTi Buildings. Your own EPW files work in every app and never leave your computer.</p></div>
     <div><h3>Open</h3><p>Code under the MIT licence, notes and validation under CC BY 4.0. Source, history and citation on <a href="https://github.com/gvnbetti/clima-toolbox">GitHub</a>.</p></div>
   </section>
   <footer><a href="about.html">About</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a><br>Giovanni Betti, Berlin. The apps are drafts in active development; check results that matter against a detailed simulation. Visits are counted without cookies.</footer>
