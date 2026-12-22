@@ -11,6 +11,7 @@ an earlier release, that the code it checks has not changed since.
 |---|---|---|---|---|
 | Hourly room model (EN ISO 52016-1 with five changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 4.8 %, cooling 12.7 % from the reference median | `thermal/` |
 | Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 held-out climates | hourly RMSE 0.50 K and 0.55 K, bias about −0.3 K; degree-hours above 26 °C −6 to −8 % (mild climates −14 to −34 %); same ranking (0.99), same best design in 69 of 72 and 95 of 96 groups, regret at most 1 % of the spread | `thermal/` |
+| Search for the best design | Room Clima | simulation of all 7,614 to 20,574 designs of six facades with the app's own engine | the best design found in 42 of 42 combinations of facade and priority, from 4 to 12 % of the designs; 330 of 345 designs on the trade-off front | `search/` |
 | Cooling in Room Clima's rooms: need, design load, capacity class | Room Clima | EnergyPlus 25.2 with ideal loads, 432 rooms in 6 climates, the app's hourly operation | need −3 % over all rooms; design load without bias, standard deviation 3.7 W/m²; the same class in 411 of 432 rooms (95 %), never off by more than one | `thermal/cooling/` |
 | Daylight with and without blinds | Room Clima | Radiance (Ward, 1994), 6 rooms × 6 climates | useful daylight within 3.0 points in all 108 cases; mean +1.0 (no blind), −0.3 (interior), −1.1 (exterior) | `daylight/` |
 | Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 36 ms against 1.40 s (38×; 17× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.66 s against 12.4 s (19×; 7× against Radiance at the app's sky resolution); a default run, 18,595 room-years and 200 daylight variants, 11.4 min against about 9 h | `performance/` |
@@ -43,8 +44,9 @@ hour by hour.
   the five changes take over EnergyPlus sub-models, so part of the agreement with EnergyPlus comes by construction.
 - Overheating in Room Clima is optimistic by about 0.3 K (0.45 K until release 0.21). In mild climates, where degree-hours are few, this
   is 14 to 34 % of the total (Mannheim −14 %), which matters for the DIN 4108-2 check: a result just under the limit is a close call.
-- The room study compares six widely different designs per group. Agreement among the near-optimal designs the app's
-  search chooses between is not tested.
+- The order of near-optimal designs is not confirmed in mild climates. Of the app's ten best designs in each of three Mannheim cases, all meet every
+  target in the app, but only 2 of 30 in EnergyPlus under the app's hourly operation. That test exaggerates the difference, since EnergyPlus cannot react to a warmer
+  room; a test with its own control is open (`thermal/near-optimal/`). In hot climates the order agrees.
 - Cooling in Room Clima's rooms is compared for the sensible need, the design load and the class. The removal of moisture, the seasonal
   efficiencies and the chilled-ceiling rule are not compared with a reference.
 - Micro Clima's surface heat balance, shading geometry and wind factors are not checked against an independent model.

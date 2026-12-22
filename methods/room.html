@@ -331,8 +331,11 @@ recommended option in at least two design measures, allowing users to explore me
 minor variations.</p>
 <p><strong>Search strategy.</strong> The design space is searched using pruning to eliminate combinations that cannot meet the
 requirements. A subsequent local search identifies the lowest-carbon design among those meeting all targets.</p>
-<p>During development, this search strategy was compared with a full enumeration of the available options. That
-benchmark is not yet included in the repository.</p>
+<p>The search was compared with the simulation of every design for six facades in four climates. It found the best design for each of seven
+priority settings, while simulating 4 to 12 % of the designs: see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/search">search</a>.</p>
+<p><strong>Close designs.</strong> The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates. Read them as
+equivalent and let other reasons decide, such as cost, carbon or appearance. In hot climates EnergyPlus puts the ten best designs in much the same order.
+In Mannheim it does not; the test there is not conclusive yet: see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">near-optimal designs</a>.</p>
 <h2>Scenarios</h2>
 <p>The recommended design and its alternative packages are tested under two additional conditions.</p>
 <p><strong>Future climate.</strong> The designs are evaluated under +2 °C global warming, or +3 °C when the original run already uses
