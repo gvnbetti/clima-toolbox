@@ -20,7 +20,8 @@ SETS = {'calibration': 'room_types', 'holdout': 'room_types_holdout'}
 NAMES = {'mannheim': 'Mannheim', 'bologna': 'Bologna', 'san_francisco': 'San Francisco', 'phoenix': 'Phoenix', 'dubai': 'Dubai', 'ho_chi_minh_city': 'Ho Chi Minh City',
          'miami': 'Miami', 'tampa': 'Tampa', 'new_delhi': 'New Delhi', 'denver': 'Denver', 'chicago': 'Chicago', 'montreal': 'Montreal', 'vancouver': 'Vancouver', 'yellowknife': 'Yellowknife'}
 VARIANTS = {'written': 'EN ISO 52016-1 as written', 'wind': '+ (1) wind-driven exterior convection', 'angle': '+ (2) angle-dependent glazing transmission',
-            'opaque': '+ (3) transmitted sun on opaque surfaces only', 'sky': '+ (4) sky long-wave over the root of the sky view', 'room': 'Room Clima settings (1 to 4)'}
+            'opaque': '+ (3) transmitted sun on opaque surfaces only', 'sky': '+ (4) sky long-wave over the root of the sky view', 'recess': '+ (5) sky view of the window reduced by reveal and shading',
+            'four': 'Changes 1 to 4 (Room Clima until release 0.21)', 'room': 'Room Clima settings (1 to 5)'}
 
 
 def load(R):
@@ -109,7 +110,7 @@ for s, sub in SETS.items():
     # engine variants, same operation as EnergyPlus
     if all(len(x['var']) == len(VARIANTS) for x in rows):
         out(''); out('### Each change to EN ISO 52016-1 on these rooms'); out('')
-        out('Each variant of the engine runs the same rooms with the same hourly operation that EnergyPlus receives (`replay.js`). With all four changes, the replay reproduces the app\'s own run within 0.1 K hourly RMSE in every room; the small rest comes from the run-up (1 January repeated until settled), which the app runs under its own control.'); out('')
+        out('Each variant of the engine runs the same rooms with the same hourly operation that EnergyPlus receives (`replay.js`). With all five changes, the replay reproduces the app\'s own run within 0.1 K hourly RMSE in every room; the small rest comes from the run-up (1 January repeated until settled), which the app runs under its own control.'); out('')
         out('| Engine | Hourly RMSE (K) | Bias (K) | Degree-hours > 26 °C | Heating need | Rank correlation, overheating | Same least-overheating design | Mean regret (K·h) |')
         out('|---|---|---|---|---|---|---|---|')
         K2 = sum(x['kh_ep'] for x in rows); Q2 = sum(x['qh_ep'] for x in rows)

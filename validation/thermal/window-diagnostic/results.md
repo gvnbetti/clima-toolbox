@@ -19,11 +19,11 @@ Kept: share of the sun transmitted through the glass that EnergyPlus absorbs on 
 
 Degree-hours above 26 °C, deviation from EnergyPlus; mean bias of the hourly air temperature in brackets.
 
-| Window | as written | + (1) wind | + (2) angle | + (3) sun on opaque | + (4) sky | all four |
+| Window | as written | + (1) wind | + (2) angle | + (3) sun on opaque | + (4) sky | all five |
 |---|---|---|---|---|---|---|
 | Flush, as Standard 140 | +6.2 % (+0.40 K) | +17.8 % (+1.25 K) | -3.4 % (-0.28 K) | +8.4 % (+0.60 K) | +7.7 % (+0.57 K) | +12.5 % (+1.05 K) |
-| 0.3 m outer reveal | -2.5 % (-0.29 K) | +9.2 % (+0.43 K) | -7.0 % (-0.53 K) | -0.7 % (-0.14 K) | -0.8 % (-0.12 K) | +9.7 % (+0.66 K) |
+| 0.3 m outer reveal | -2.5 % (-0.29 K) | +9.2 % (+0.43 K) | -7.0 % (-0.53 K) | -0.7 % (-0.14 K) | -0.8 % (-0.12 K) | +10.6 % (+0.74 K) |
 | 30 % frame | -3.0 % (-0.39 K) | +8.7 % (+0.30 K) | -11.2 % (-0.86 K) | -1.3 % (-0.25 K) | -1.3 % (-0.22 K) | +4.9 % (+0.27 K) |
-| Reveal and frame, as Room Clima | -12.7 % (-0.94 K) | -0.9 % (-0.37 K) | -15.5 % (-1.06 K) | -11.4 % (-0.84 K) | -10.8 % (-0.77 K) | +1.2 % (-0.06 K) |
+| Reveal and frame, as Room Clima | -12.7 % (-0.94 K) | -0.9 % (-0.37 K) | -15.5 % (-1.06 K) | -11.4 % (-0.84 K) | -10.8 % (-0.77 K) | +2.4 % (+0.05 K) |
 | One window instead of two | +1.5 % (-0.01 K) | +15.6 % (+0.74 K) | -6.2 % (-0.40 K) | +2.3 % (+0.05 K) | +3.2 % (+0.15 K) | +11.6 % (+0.68 K) |
-| Reveal and frame, frame absorbs no sun | -6.0 % (-0.44 K) | +6.6 % (+0.13 K) | -9.0 % (-0.56 K) | -4.7 % (-0.35 K) | -4.0 % (-0.28 K) | +8.9 % (+0.44 K) |
+| Reveal and frame, frame absorbs no sun | -6.0 % (-0.44 K) | +6.6 % (+0.13 K) | -9.0 % (-0.56 K) | -4.7 % (-0.35 K) | -4.0 % (-0.28 K) | +10.2 % (+0.55 K) |

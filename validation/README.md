@@ -4,13 +4,14 @@ Every model in the apps is checked against an established tool, an open referenc
 an exact solution. Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
-**Release.** The results hold for release 0.21.0 (0.21.0 added Clima Budget and changed no existing model; 0.18.0 to 0.20.1 changed only how Room Clima presents, filters, compares, exports and documents its results, not its models; 0.20.2 corrected the single-wall shading in Micro Clima, which changes only the single-wall cases of the SOLWEIG comparison, rerun). Each report says when its study was run and, where it was run on
+**Release.** The results hold for release 0.22.0, which changed the heat island's daily profile, the German comfort band in Macro Clima, the ventilation zones, the sky cover fallback and the sky view of windows in Room Clima; the studies these touch were rerun, except outdoor comfort (Ladybug, SOLWEIG), blind control and run time. Before: release 0.21.0 (0.21.0 added Clima Budget and changed no existing model; 0.18.0 to 0.20.1 changed only how Room Clima presents, filters, compares, exports and documents its results, not its models; 0.20.2 corrected the single-wall shading in Micro Clima, which changes only the single-wall cases of the SOLWEIG comparison, rerun). Each report says when its study was run and, where it was run on
 an earlier release, that the code it checks has not changed since.
 
 | Model | Used by | Reference | Result | Folder |
 |---|---|---|---|---|
-| Hourly room model (EN ISO 52016-1 with four changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 4.8 %, cooling 12.7 % from the reference median | `thermal/` |
-| Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 held-out climates | hourly RMSE 0.59 K and 0.65 K, bias about −0.45 K; degree-hours above 26 °C −8 to −10 % (mild climates −16 to −40 %); same ranking (0.98 and 0.99), same best design in 66 of 72 and 95 of 96 groups, regret at most 4 % of the spread | `thermal/` |
+| Hourly room model (EN ISO 52016-1 with five changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 4.8 %, cooling 12.7 % from the reference median | `thermal/` |
+| Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 held-out climates | hourly RMSE 0.50 K and 0.55 K, bias about −0.3 K; degree-hours above 26 °C −6 to −8 % (mild climates −14 to −34 %); same ranking (0.99), same best design in 69 of 72 and 95 of 96 groups, regret at most 1 % of the spread | `thermal/` |
+| Cooling in Room Clima's rooms: need, design load, capacity class | Room Clima | EnergyPlus 25.2 with ideal loads, 432 rooms in 6 climates, the app's hourly operation | need −3 % over all rooms; design load without bias, standard deviation 3.7 W/m²; the same class in 411 of 432 rooms (95 %), never off by more than one | `thermal/cooling/` |
 | Daylight with and without blinds | Room Clima | Radiance (Ward, 1994), 6 rooms × 6 climates | useful daylight within 3.0 points in all 108 cases; mean +1.0 (no blind), −0.3 (interior), −1.1 (exterior) | `daylight/` |
 | Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 36 ms against 1.40 s (38×; 17× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.66 s against 12.4 s (19×; 7× against Radiance at the app's sky resolution); a default run, 18,595 room-years and 200 daylight variants, 11.4 min against about 9 h | `performance/` |
 | Blind control rule (a choice of method) | Room Clima | eight rules on the same rooms with the app's own engine, 6 climates × 8 facades | default from 0.16.0 (room air > 23 °C, thresholds by facade below DIN 4108-2): overheating 71 to 104 % of the earlier comfort-driven rule, north 50 to 100 %; daylight 0.6 to 12 points higher | `blinds/` |
@@ -38,14 +39,14 @@ hour by hour.
   blending of the monthly change between mid-month points; kept as a property of the method (decision of 27 November
   2026).
 - Room Clima's hourly model is set for its own rooms: in the Standard 140 test box it reaches 32 of 44 ranges and
-  overestimates cooling by 12.7 %. In its rooms the settings hold in eight climates not used to choose them. Three of
-  the four changes take over EnergyPlus sub-models, so part of the agreement with EnergyPlus comes by construction.
-- Overheating in Room Clima is optimistic by about 0.45 K. In mild climates, where degree-hours are few, this is 16 to
-  40 % of the total (Mannheim −21 %), which matters for the DIN 4108-2 check.
+  overestimates cooling by 12.7 %. In its rooms the settings hold in eight climates not used to choose them. Four of
+  the five changes take over EnergyPlus sub-models, so part of the agreement with EnergyPlus comes by construction.
+- Overheating in Room Clima is optimistic by about 0.3 K (0.45 K until release 0.21). In mild climates, where degree-hours are few, this
+  is 14 to 34 % of the total (Mannheim −14 %), which matters for the DIN 4108-2 check: a result just under the limit is a close call.
 - The room study compares six widely different designs per group. Agreement among the near-optimal designs the app's
   search chooses between is not tested.
-- Cooling in Room Clima's rooms (capacity classes, peak loads, radiant cooling) is not compared with a reference; only
-  the Standard 140 box tests cooling.
+- Cooling in Room Clima's rooms is compared for the sensible need, the design load and the class. The removal of moisture, the seasonal
+  efficiencies and the chilled-ceiling rule are not compared with a reference.
 - Micro Clima's surface heat balance, shading geometry and wind factors are not checked against an independent model.
 - Not yet checked independently: the Givoni-Milne strategy zones of Macro Clima, except the humidity limit for
   ventilation and fans, read from Givoni (1992). The German national annex comfort band is the same in every app, but its
@@ -79,8 +80,9 @@ Then follow "How to rerun" in each folder. `lib/app.js` loads the built Room Cli
 build Room Clima first (`python3 room/build.py`).
 
 ## Runs
-All results were produced on 20 November 2026 and, for the studies affected by the shared core, again on 21 November
-2026, with the code at the commit that adds them. The thermal studies were rerun later on 21 November 2026 with
+The results were produced between 20 November and 22 December 2026, with the code at the commit that adds them. The studies affected by the
+shared core were run again on 21 November 2026. Room Clima's room and cooling studies, the window diagnostic, the urban heat island, the
+checks of the shared core, Clima Morph and Clima Compare were run on 22 December 2026 for release 0.22.0. The thermal studies were rerun later on 21 November 2026 with
 EnergyPlus 25.2, the standard as written without the sky treatment of EnergyPlus, each change tested on its own, and
 the held-out climates added. The run-time study (`performance/`) was run on 28 November 2026 on release 0.13.2. The future-climate, Clima Morph, Clima Compare and urban heat island checks were rerun on 30 November 2026 on release 0.17.0. The Clima Budget checks were run on 18 December 2026 on release 0.21.0. Earlier runs, on earlier versions, are kept in `history/` folders where they were
 published.

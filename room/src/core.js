@@ -755,7 +755,10 @@
     const extIdx = Int32Array.from(els.map((x) => x.base)), areaE = Float64Array.from(els.map((x) => x.area));
     // long-wave exchange with the sky: the part of the sky view near the horizon radiates at about air temperature;
     // EnergyPlus (Walton) counts sqrt(Fsky) of the sky view as cold sky. ISO 52016-1 counts all of it (opt.skySplit false).
-    const skyF = Float64Array.from(els.map((x) => x.bc === "outdoor" ? x.area * x.Fsky * (opt.skySplit === false ? 1 : Math.sqrt(x.Fsky)) * opt.hre : 0));
+    // A recessed window sees less of the sky: the reveal, overhang and fins in front of it are at about air temperature. The share
+    // left is the one used for diffuse sunlight (shade.js), as EnergyPlus does; opt.skyShade false counts the open sky.
+    const skyOpen = (x) => (x.isWin && x.e.geo && opt.skyShade !== false ? Math.min(1, recess(wx, x.e).sky) : 1);
+    const skyF = Float64Array.from(els.map((x) => x.bc === "outdoor" ? x.area * x.Fsky * skyOpen(x) * (opt.skySplit === false ? 1 : Math.sqrt(x.Fsky)) * opt.hre : 0));
     const solF = Float64Array.from(els.map((x) => x.area * (x.e.aSol || 0)));
     function heRow(b) { if (!heTab[b]) heTab[b] = Float64Array.from(els.map((x) => x.area * heOf(x, b))); return heTab[b]; }
     const RING = 16, ring = Array.from({ length: RING }, () => new Float64Array(N)); let rk = 0;
@@ -1129,11 +1132,12 @@
     fin05: { label: "Side fins 0.5 m", fins: { depth: 0.5 } },
     box05: { label: "Frame 0.5 m", overhang: { depth: 0.5, ext: 0 }, fins: { depth: 0.5 } },
   };
-  // Room Clima's four changes to EN ISO 52016-1, set here and in the call to Geo.Iso52016 below: wind-driven exterior
+  // Room Clima's five changes to EN ISO 52016-1, set here and in the call to Geo.Iso52016 below: wind-driven exterior
 // convection (wind), angle-dependent glazing transmission (fw: "angle"), transmitted sun on opaque surfaces only
 // (solOnWindows: false, chosen after the EnergyPlus check of the room types, 24 October 2026), and sky long-wave exchange
-// over the square root of the sky view factor (skySplit, as EnergyPlus). validation/thermal/ tests each one.
-const ENGINE = { solOnWindows: false, skySplit: true };
+// over the square root of the sky view factor (skySplit, as EnergyPlus), with the sky view of a window reduced by its reveal and
+// outdoor shading (skyShade, as EnergyPlus; 22 December 2026, #16). validation/thermal/ tests each one.
+const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   const WALL = { depth: 0.35, glass: 0.25 }; // default; glass 10 cm behind the inner face. Override per run with ctx.wall
   const SHADE_LEVELS = { dwelling: ["none", "interior", "exterior"], office: ["none", "interior", "exterior"], school: ["none", "interior", "exterior"] };
   const W_COIL = 0.0093; // kg/kg: saturation at 13 °C, the coil leaving temperature of the cooling air
