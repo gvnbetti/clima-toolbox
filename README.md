@@ -9,7 +9,7 @@ Seven browser tools for climate analysis, design guidance and carbon budgets at 
 | [Clima Compare](https://climatoolbox.org/compare/) | Two weather files side by side: two places, two periods of one place, or a place today against a warming level; every figure computed by Macro Clima's code, with a written reading of what carries over | `compare/` |
 | [Macro Clima](https://climatoolbox.org/macro/) | Climate analysis of a weather file: comfort, solar, wind, future climate, urban heat island | `macro/` |
 | [Micro Clima](https://climatoolbox.org/micro/) | Site and street-scale climate: outdoor comfort, shading, heat island, future climate | `micro/` |
-| [Room Clima](https://climatoolbox.org/room/build/) | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` |
+| [Room Clima](https://climatoolbox.org/room/) | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` |
 | [Clima Budget](https://climatoolbox.org/budget/) | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after the method of Betti et al. (2025) with CRREM v2.05, allocated (fair-share) budget, budgets per component, LCA check | `budget/` |
 
 All seven apps are published at https://climatoolbox.org/ as static web pages. They compute in the browser; your files and
@@ -35,6 +35,7 @@ room/         Room Clima
   src/          register.js (every constant with source and status), core.js (engine), shell.html, page.html,
                 wxdata.line (bundled weather)
   build.py      assembles build/index.html and build/worker.js
+  index.html    short address: climatoolbox.org/room/ opens build/
   build/        built app as published
   edits/        scripted edits used to make each phase (history of changes)
   tests/        Node harness (h16.js) and checks; pw/ browser tests (Playwright, headless Chrome)
