@@ -43,9 +43,9 @@
     const dni = fill(raw(14, 9999), "dni", "Direct normal radiation"), dhi = fill(raw(15, 9999), "dhi", "Diffuse horizontal radiation");
     const pr = raw(9, 999999), p = Float64Array.from(pr.map((x) => isNaN(x) ? p0 : x)), ws = Float64Array.from(raw(21, 999).map((x) => isNaN(x) ? 0 : x));
     if (pr.some(isNaN)) gaps.p = { label: "Pressure (set from elevation)", hours: pr.filter(isNaN).length };
-    const irr = raw(12, 9999), sky = raw(23, 99), nIr = irr.filter(isNaN).length;
-    const ir = Float64Array.from(irr.map((x, i) => (isNaN(x) ? CM.skyIR(t[i], td[i], sky[i]) : x))); // Clark-Allen from the shared core, as every app
-    if (nIr) gaps.ir = { label: "Long-wave sky radiation (computed from dew point and sky cover)", hours: nIr };
+    const irr = raw(12, 9999), SC = { hir: irr, osc: raw(23, 99), tsc: raw(22, 99) }, nIr = irr.filter(isNaN).length;
+    const ir = Float64Array.from(irr.map((x, i) => (isNaN(x) ? CM.skyIR(t[i], td[i], CM.skyCover(SC, i)) : x))); // Clark-Allen from the shared core, as every app
+    if (nIr) gaps.ir = { label: `Long-wave sky radiation (estimated from ${CM.skyCoverSource(SC)})`, hours: nIr };
     const cc = h[3] || "", rhr = raw(8, 999), comments = L.slice(0, 8).filter((l) => /^COMMENTS/i.test(l));
     const rh = Float64Array.from(rhr.map((x, i) => isNaN(x) ? 100 * CM.pws(Math.min(td[i], t[i])) / CM.pws(t[i]) : x));
     return { name: h[1] || fname, cc, koppen: "", source: "Uploaded: " + fname, file: fname, comments, rh, region: null, regionGiven: null, gaps,

@@ -85,13 +85,18 @@ temperature. Vapour pressure is held constant.
 ### Assumptions
 **Which day a value belongs to.** Theeuwes et al. (2017) define the heat island per day, but not over a calendar day. Daily solar radiation (S) is the mean over the calendar day, from 00:00 to 24:00. The diurnal temperature range (DTR) and the mean wind speed (U) are taken over the 24 hours from 08:00 to 07:00 the next morning, as in the original study. The resulting UHI<sub>max</sub> applies to the same window: the day's sun builds the heat island, and it is released in the evening and night that follow. The first hours of the file, before 08:00 on 1 January, take the value of 31 December. Global radiation is rebuilt from the file's direct normal and diffuse radiation. Wind below 0.5 m/s is set to 0.5 m/s, to keep the equation finite in calm conditions.
 
-**Daily temperature profile.** The original equation gives only the daily maximum. Observed urban heat islands are strongest at night and weak by day, because the city stores heat during the day and releases it after sunset (Oke, 1982). The apps follow this pattern with their own profile. With the sun below the horizon, the full value applies. During daylight it decreases with the sun's altitude:
+**Daily temperature profile.** The equation gives only the highest value of the day. The hours follow the profile that Koopmans et al. (2020) made for this equation, for the national heat maps of the Netherlands. The heat island is near zero 4 hours after sunrise, grows through the afternoon, reaches its maximum 4 hours after sunset and fades through the night.
 
-<p align="center">UHI(h) = UHI<sub>max</sub> × (1 − 0.85 × √(sin α<sub>h</sub> / sin α<sub>max</sub>))</p>
+Their supplement lists hourly factors for seven combinations of sunrise and sunset between April and September. When time is counted as the share of the rise and of the decay, all seven fall on one curve, within 0.01 on average. The apps use this curve. The rise lasts as long as the day and the decay as long as the night, so the profile adapts to every latitude and season. Day length is held between 4 and 20 hours, which covers polar day and night. A day's maximum applies from its own minimum to the minimum of the next day. The slight dip below zero after sunrise never takes the air below its dew point.
 
-where α<sub>h</sub> is the sun's altitude at the middle of hour h and α<sub>max</sub> is the highest altitude that day. At solar noon 15% of the maximum remains. The square root lets the heat island fall quickly after sunrise and recover late in the afternoon. On days when the sun stays very low, sin α<sub>max</sub> is held at no less than 0.05. The profile, its 15% midday floor and its shape are assumptions made for the apps. They are not taken from the original paper and have not been fitted to measurements.
+| Share of the time | 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Rise, from 4 h after sunrise to 4 h after sunset | −0.02 | 0 | 0.04 | 0.07 | 0.14 | 0.26 | 0.44 | 0.69 | 0.90 | 0.97 | 1 |
+| Decay, from 4 h after sunset to 4 h after the next sunrise | 1 | 0.91 | 0.78 | 0.68 | 0.59 | 0.50 | 0.32 | 0.10 | 0.04 | −0.01 | −0.02 |
 
-**What changes in the weather data.** The hourly heat island is added to the air temperature. Vapour pressure is held, so dew point and humidity ratio stay as recorded and relative humidity falls, limited to between 1% and 100%. Sky longwave radiation, solar radiation and wind are not changed: the file's sky radiation describes the atmosphere above the station, while the model gives only the air near the ground. Where the file has no sky radiation, every app estimates it from dew point and cloud cover (Clark & Allen, 1978) with the air temperature before the heat island is added.
+The factors describe calm, clear summer days in the Netherlands. On cloudy or windy days the maximum itself is smaller, but the timing may differ. Until release 0.21.0 the apps held the full maximum all night, which made the annual mean heat island about a third too high compared with this profile.
+
+**What changes in the weather data.** The hourly heat island is added to the air temperature. Vapour pressure is held, so dew point and humidity ratio stay as recorded and relative humidity falls, limited to between 1% and 100%. Sky longwave radiation, solar radiation and wind are not changed: the file's sky radiation describes the atmosphere above the station, while the model gives only the air near the ground. Where the file has no sky radiation, every app estimates it from dew point and cloud cover (Clark & Allen, 1978) with the air temperature before the heat island is added. Cloud cover is taken from the opaque sky cover; where that is missing, from the total sky cover; where both are missing, half cover is assumed. The app says which one it used.
 
 **Neighbourhood presets.** Three representative urban conditions are available, defined by their sky view factor and
 vegetation fraction:
@@ -122,7 +127,7 @@ The urban heat island calculation is checked against an independent implementati
 published by Theeuwes et al. (2017): see [urban heat island](../../validation/urban-heat-island/).
 
 ## References
-<!-- refs: gutierrez2021 iturbide2021 iturbide2020 eyring2016 belcher2005 clark1978 theeuwes2017 oke1982 mccarty -->
+<!-- refs: gutierrez2021 iturbide2021 iturbide2020 eyring2016 belcher2005 clark1978 theeuwes2017 koopmans2020 mccarty -->
 
 Belcher, S. E., Hacker, J. N., & Powell, D. S. (2005). Constructing design weather data for future climates. *Building Services Engineering Research and Technology, 26*(1), 49–61. https://doi.org/10.1191/0143624405bt112oa
 
@@ -136,8 +141,8 @@ Iturbide, M., Fernández, J., Gutiérrez, J. M., Bedia, J., Cimadevilla, E., Dí
 
 Iturbide, M., Gutiérrez, J. M., Alves, L. M., Bedia, J., Cerezo-Mota, R., Cimadevilla, E., Cofiño, A. S., Di Luca, A., Faria, S. H., Gorodetskaya, I. V., Hauser, M., Herrera, S., Hennessy, K., Hewitt, H. T., Jones, R. G., Krakovska, S., Manzanas, R., Martínez-Castro, D., Narisma, G. T., … Vera, C. S. (2020). An update of IPCC climate reference regions for subcontinental analysis of climate model data: Definition and aggregated datasets. *Earth System Science Data, 12*(4), 2959–2970. https://doi.org/10.5194/essd-12-2959-2020
 
-McCarty, J. (n.d.). *pyepwmorph* (Version 3.6.1) [Computer software]. https://github.com/justinfmccarty/pyepwmorph
+Koopmans, S., Heusinkveld, B. G., & Steeneveld, G. J. (2020). A standardized Physical Equivalent Temperature urban heat map at 1-m spatial resolution to facilitate climate stress tests in the Netherlands. *Building and Environment, 181*, 106984. https://doi.org/10.1016/j.buildenv.2020.106984
 
-Oke, T. R. (1982). The energetic basis of the urban heat island. *Quarterly Journal of the Royal Meteorological Society, 108*(455), 1–24. https://doi.org/10.1002/qj.49710845502
+McCarty, J. (n.d.). *pyepwmorph* (Version 3.6.1) [Computer software]. https://github.com/justinfmccarty/pyepwmorph
 
 Theeuwes, N. E., Steeneveld, G. J., Ronda, R. J., & Holtslag, A. A. M. (2017). A diagnostic equation for the daily maximum urban heat island effect for cities in northwestern Europe. *International Journal of Climatology, 37*(1), 443–454. https://doi.org/10.1002/joc.4717

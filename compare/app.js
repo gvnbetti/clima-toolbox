@@ -457,7 +457,7 @@
     const za = F.A.X.zones.hours, zb = F.B.X.zones.hours;
     const rows = C.CC_KEYS.map(([k, l]) => [l, za[k], zb[k], "h", 0]);
     const fam = (k) => { const x = S.CC_FAMILY[k]; return x >= 0 ? S.FAMILIES[x][2] : "#5b6663"; };
-    const html = `<div style="overflow-x:auto"><table class="t cmp"><tr><th>Zone</th><th class="r ca">A, h</th><th class="r cb">B, h</th><th class="r">B − A, h</th><th class="r ca">A, share</th><th class="r cb">B, share</th></tr>${C.CC_KEYS.map(([k, l]) => `<tr><td><span class="swatch" style="background:${fam(k)}"></span> ${esc(l)}</td><td class="r">${fmt(za[k])}</td><td class="r">${fmt(zb[k])}</td><td class="r d">${sg(zb[k] - za[k], 0)}</td><td class="r">${fmt(100 * za[k] / N, 1)} %</td><td class="r">${fmt(100 * zb[k] / N, 1)} %</td></tr>`).join("")}</table></div><p class="note">Hours of the year in which each strategy could keep indoor conditions comfortable on its own, with the criteria of Climate Consultant 6 as in Macro Clima. Zones overlap, so their hours do not add up.</p>`;
+    const html = `<div style="overflow-x:auto"><table class="t cmp"><tr><th>Zone</th><th class="r ca">A, h</th><th class="r cb">B, h</th><th class="r">B − A, h</th><th class="r ca">A, share</th><th class="r cb">B, share</th></tr>${C.CC_KEYS.map(([k, l]) => `<tr><td><span class="swatch" style="background:${fam(k)}"></span> ${esc(l)}</td><td class="r">${fmt(za[k])}</td><td class="r">${fmt(zb[k])}</td><td class="r d">${sg(zb[k] - za[k], 0)}</td><td class="r">${fmt(100 * za[k] / N, 1)} %</td><td class="r">${fmt(100 * zb[k] / N, 1)} %</td></tr>`).join("")}</table></div><p class="note">Hours of the year in which each strategy could keep indoor conditions comfortable on its own, with the criteria of Macro Clima. Zones overlap, so their hours do not add up.</p>`;
     return { html, csv: () => csvTable(rows) };
   }
   function adaptCard() {
@@ -612,6 +612,7 @@
     const meta = f.W.meta;
     $("info" + k).innerHTML = `<b>${esc(f.label)}</b><br>${esc(f.name)}<br>${fmt(Math.abs(meta.lat), 2)}° ${meta.lat >= 0 ? "N" : "S"}, ${fmt(Math.abs(meta.lon), 2)}° ${meta.lon >= 0 ? "E" : "W"}; ${f.years.known ? `years ${f.years.from} to ${f.years.to}` : "years not stated"}`;
     const notes = [];
+    if (f.X && f.X.irMissing > N / 2) notes.push(`No sky infrared in the file; estimated from ${f.X.irSource}.`);
     if (f.mi) notes.push(`<span class="warmtxt">${esc(f.mi.note)}</span>`);
     if (f.fut) { const a = f.fut.dT.reduce((x, v) => x + v, 0) / 12; notes.push(`IPCC region ${esc(Mods.regName(f.fut.region))} (${f.fut.region.id}): ${fmt(a, 1)} K on average, ${fmt(Math.min(...f.fut.dT), 1)} to ${fmt(Math.max(...f.fut.dT), 1)} K by month.`); if (!f.years.known) notes.push(`<span class="warmtxt">The file does not state its years; they are taken to centre on 2010.</span>`); }
     if (f.uhi) { notes.push(`Heat island ${fmt(f.uhi.nightMean, 1)} K on average with the sun down, up to ${fmt(f.uhi.max, 1)} K.`); if (!Mods.isNWEurope(meta.lat, meta.lon)) notes.push(`<span class="warmtxt">Calibrated on cities in north-western Europe; indicative here.</span>`); if (!Mods.AIRPORT.test(`${f.name} ${meta.city}`)) notes.push(`<span class="warmtxt">This station's name does not mark it as an airport. If it stands in a built-up area, its data already hold part of the heat island.</span>`); }

@@ -38,12 +38,17 @@ Future climate and urban heat island have their own folders.
 ```
 python3 weather/fetch.py
 cd climate-reading && node dump.js && python3 verify.py      # pip install pvlib pythermalcomfort psychrolib
+node core_checks.js                                     # needs no other tool
 ```
 
 ## Earlier record
 `history/report_7nov2026.md` records the first verification of 7 November 2026. It covered more parts (PMV, MRT with
 sky exchange, degree days, comfort bands, extremes, sky classes, driving rain, wind roses, the EPW reader, the
 interface) and a comparison of methods with CBE Clima (Betti et al., 2024). Its scripts are not in this repository.
+
+`core_checks.js` (22 December 2026) confirms that Macro Clima, Clima Compare and Room Clima give the same German annex band in every
+hour, that the ventilation zones keep to their humidity limits, and that the sky radiation falls back to opaque cloud cover, total cloud
+cover and half cover in this order.
 
 **Run.** 29 November 2026, release 0.15.0; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0.
 

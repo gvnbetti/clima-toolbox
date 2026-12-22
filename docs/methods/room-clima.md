@@ -56,7 +56,7 @@ international comfort standards as well as the specific requirements of German b
 |---|---|---|
 | EN 16798-1 adaptive (CEN, 2019) | t = 0.33 t<sub>rm</sub> + 18.8, categories I to III, using an exponential running mean with alpha 0.8. | Secondary |
 | ASHRAE 55 adaptive (ASHRAE, 2020b; de Dear & Brager, 1998) | t = 0.31 t<sub>pma</sub> + 17.8, with 80% and 90% acceptability, using a seven-day prevailing mean. | Secondary |
-| DIN EN 16798-1/NA, Germany (DIN, 2021) | 22 to 26 °C, with a slope of 0.25 between outdoor temperatures of 16 and 32 °C and category-dependent tolerance. | Secondary |
+| DIN EN 16798-1/NA, Germany (DIN, 2021) | 22 to 26 °C, with a slope of 0.25 between hourly mean outdoor temperatures of 16 and 32 °C and category-dependent tolerance. | Secondary |
 | Cooled rooms | Fixed upper comfort limits based on EN 16798-1 design values, with ASHRAE 55 limits following an app-specific modelling decision. | Secondary and assumption |
 
 Overheating is measured as degree-hours above the applicable comfort band during occupied hours. Up to 5% of occupied

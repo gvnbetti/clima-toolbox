@@ -22,6 +22,7 @@ parts += block(core, r'^  /\* -+ SolarCal', r'^  // the original pythermalcomfor
 parts += block(core, r'^  /\* -+ longwave exchange', r'^  /\* -+ UTCI', False)                   # sky longwave
 parts += block(core, r'^  /\* -+ UTCI', r'^  const UTCI_CLASSES', False)                          # UTCI
 parts += block(core, r'^  const UTCI_CLASSES', r'\]\];')
+parts += block(core, r'^  // German annex', r'^  const naComfort')                             # comfort temperature, German annex
 parts += block(core, r'^  /\* ---------- future climate', r'^  const isNWEurope')             # morph and heat island
 appParts = []
 appParts += block(app, r'^  const FUT_LEVELS =', r'^  const regName =')
@@ -34,7 +35,7 @@ assert 'regionOf(W.meta.lat, W.meta.lon, regions)' in src_app
 h = hashlib.sha256((src_core + src_app).encode()).hexdigest()[:12]
 js = f'''/* Clima Toolbox calculation core, shared by Macro Clima, Micro Clima and Room Clima.
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
-   sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017) and future climate (IPCC AR6 Atlas).
+   sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017, Koopmans et al. 2020) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
    do not edit it here: change Macro Clima and regenerate. Source fingerprint {h}.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
@@ -61,7 +62,7 @@ js = f'''/* Clima Toolbox calculation core, shared by Macro Clima, Micro Clima a
     const S0 = solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = urbanHeatIsland(W, S0, opt.uhi.svf, opt.uhi.fveg);
     return {{ W: Object.assign({{}}, W, {{ dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }}), uhi: u, fut }};
   }}
-  const api = {{ FINGERPRINT: "{h}", prepWeather, futureDelta, morphWeather, urbanHeatIsland, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES }};
+  const api = {{ FINGERPRINT: "{h}", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES }};
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 }})(typeof window !== "undefined" ? window : globalThis);

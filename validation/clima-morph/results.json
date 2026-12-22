@@ -94,25 +94,25 @@
      "file": "DEU_BE_Berlin-Tegel.AP.103820_TMYx_urban.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.049994468688964844,
+      "dbt": 0.0499977171421051,
       "dpt": 0,
-      "rh": 0.49994862650655136,
+      "rh": 0.4999950727161817,
       "hir": 0
      },
      "dptHeldMax": 0,
      "uhi": {
-      "mean": 1.47,
-      "nightMean": 2.06,
-      "max": 6.424
+      "mean": 0.952,
+      "nightMean": 1.533,
+      "max": 6.387
      }
     },
     "fut3_dense": {
      "file": "DEU_BE_Berlin-Tegel.AP.103820_TMYx_+3C_dense.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04998271009570132,
+      "dbt": 0.04999813342485382,
       "dpt": 0.049994275995628,
-      "rh": 0.49998693091348656,
+      "rh": 0.4998987342000021,
       "hir": 0.4997656908433896
      },
      "monthly": [
@@ -192,9 +192,9 @@
      "monthlyMaxDiff": 0.103,
      "annualChange": 2.406,
      "uhi": {
-      "mean": 1.837,
-      "nightMean": 2.575,
-      "max": 8.032
+      "mean": 1.189,
+      "nightMean": 1.917,
+      "max": 7.986
      }
     }
    }
@@ -293,25 +293,25 @@
      "file": "EGY_QH_Cairo.Intl.AP.623660_TMYx_urban.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04999804496765137,
+      "dbt": 0.04999569058418274,
       "dpt": 0,
-      "rh": 0.49997681970152286,
+      "rh": 0.4999534482039394,
       "hir": 0
      },
      "dptHeldMax": 0,
      "uhi": {
-      "mean": 2.219,
-      "nightMean": 3.27,
-      "max": 5.573
+      "mean": 1.39,
+      "nightMean": 2.368,
+      "max": 5.543
      }
     },
     "fut3_dense": {
      "file": "EGY_QH_Cairo.Intl.AP.623660_TMYx_+3C_dense.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04999771487126736,
+      "dbt": 0.0499958563945313,
       "dpt": 0.04999521847924626,
-      "rh": 0.4999925994281469,
+      "rh": 0.4999698428562027,
       "hir": 0.4999328920636117
      },
      "monthly": [
@@ -391,9 +391,9 @@
      "monthlyMaxDiff": 0.044,
      "annualChange": 2.247,
      "uhi": {
-      "mean": 2.773,
-      "nightMean": 4.087,
-      "max": 6.964
+      "mean": 1.738,
+      "nightMean": 2.96,
+      "max": 6.927
      }
     }
    }
@@ -492,25 +492,25 @@
      "file": "SGP_SG_Singapore-Changi.Intl.AP.486980_Custom_urban.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.0499977171421051,
+      "dbt": 0.04998089373111725,
       "dpt": 0,
-      "rh": 0.4999734045560871,
+      "rh": 0.4999902859930785,
       "hir": 0
      },
      "dptHeldMax": 0,
      "uhi": {
-      "mean": 1.586,
-      "nightMean": 2.356,
-      "max": 3.837
+      "mean": 0.989,
+      "nightMean": 1.706,
+      "max": 3.783
      }
     },
     "fut3_dense": {
      "file": "SGP_SG_Singapore-Changi.Intl.AP.486980_Custom_+3C_dense.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.050000784764520745,
+      "dbt": 0.04999402427673516,
       "dpt": 0.049997208347079436,
-      "rh": 0.4998884817508511,
+      "rh": 0.4999993584681732,
       "hir": 0.4999599564518462
      },
      "monthly": [
@@ -590,9 +590,9 @@
      "monthlyMaxDiff": 0.013,
      "annualChange": 1.8,
      "uhi": {
-      "mean": 1.983,
-      "nightMean": 2.946,
-      "max": 4.796
+      "mean": 1.236,
+      "nightMean": 2.133,
+      "max": 4.728
      }
     }
    }
@@ -691,25 +691,25 @@
      "file": "RUS_MOS_Moscow-Bibirevo.276120_TMYx_urban.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04998517036437988,
+      "dbt": 0.04999320209026337,
       "dpt": 0,
-      "rh": 0.4999202798917963,
+      "rh": 0.4998028205930467,
       "hir": 0
      },
      "dptHeldMax": 0,
      "uhi": {
-      "mean": 1.456,
-      "nightMean": 1.97,
-      "max": 6.327
+      "mean": 0.96,
+      "nightMean": 1.489,
+      "max": 6.283
      }
     },
     "fut3_dense": {
      "file": "RUS_MOS_Moscow-Bibirevo.276120_TMYx_+3C_dense.epw",
      "errors": [],
      "maxDiff": {
-      "dbt": 0.04999623664480701,
+      "dbt": 0.04999504111731623,
       "dpt": 0.049977954741327935,
-      "rh": 0.49998064039442625,
+      "rh": 0.49985853322242235,
       "hir": 0.4999854252395153
      },
      "monthly": [
@@ -789,9 +789,9 @@
      "monthlyMaxDiff": 0.092,
      "annualChange": 2.321,
      "uhi": {
-      "mean": 1.82,
-      "nightMean": 2.463,
-      "max": 7.913
+      "mean": 1.199,
+      "nightMean": 1.862,
+      "max": 7.858
      }
     }
    }
