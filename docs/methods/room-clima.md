@@ -201,8 +201,12 @@ minor variations.
 **Search strategy.** The design space is searched using pruning to eliminate combinations that cannot meet the
 requirements. A subsequent local search identifies the lowest-carbon design among those meeting all targets.
 
-During development, this search strategy was compared with a full enumeration of the available options. That
-benchmark is not yet included in the repository.
+The search was compared with the simulation of every design for six facades in four climates. It found the best design for each of seven
+priority settings, while simulating 4 to 12 % of the designs: see [search](../../validation/search/).
+
+**Close designs.** The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates. Read them as
+equivalent and let other reasons decide, such as cost, carbon or appearance. In hot climates EnergyPlus puts the ten best designs in much the same order.
+In Mannheim it does not; the test there is not conclusive yet: see [near-optimal designs](../../validation/thermal/near-optimal/).
 
 ## Scenarios
 The recommended design and its alternative packages are tested under two additional conditions.

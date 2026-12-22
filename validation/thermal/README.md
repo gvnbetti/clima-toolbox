@@ -229,11 +229,17 @@ EnergyPlus, under the same hourly operation. The app's cooling need is 3 % lower
 with a standard deviation of 3.7 W/m², and 411 of 432 rooms (95 %) fall in the same capacity class; none is off by more than one.
 Method, results and limits: `cooling/README.md`.
 
+## Study 4: the ten best designs (`near-optimal/`)
+
+The app's search chooses among thousands of designs, whose best candidates are close. This study runs the ten best designs of each case of the
+search benchmark (`../search/`) in EnergyPlus. In hot climates the order agrees (rank correlation 0.8). In Mannheim it does not, and most designs miss the
+comfort target in EnergyPlus by hours just above the band. Part of this comes from the method: EnergyPlus gets the app's windows and blinds and cannot react to a
+warmer room. The question stays open until EnergyPlus runs with the app's control rules: `near-optimal/README.md`.
+
 ## Limits
 - Model against model: no measured room. Outside Denver the reference is one programme, EnergyPlus.
 - The calibration and held-out sets share rooms and designs; they differ in climate only.
-- The six designs of a group differ widely, so naming the same best design is an easy test. The app's search chooses
-  among thousands of designs, whose best candidates are close; agreement among those is tested next (issue #15).
+- The six designs of a group differ widely, so naming the same best design is an easy test. Study 4 tests designs that are close.
 - Changes 1, 2, 4 and 5 take over EnergyPlus's own sub-models (DOE-2 exterior convection, its glazing angle curve, Walton's
   sky exchange, the sky view behind obstructions). Part of the agreement with EnergyPlus therefore comes by construction. The independent check is
   Standard 140 (Study 1): there the changed model is better on heating (4.8 % against 17.2 %) but worse on cooling
