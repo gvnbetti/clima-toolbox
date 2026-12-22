@@ -2,7 +2,7 @@
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
    sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017, Koopmans et al. 2020) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
-   do not edit it here: change Macro Clima and regenerate. Source fingerprint 66ba8337de7b.
+   do not edit it here: change Macro Clima and regenerate. Source fingerprint a331e0cb07fb.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
 (function (root) {
   "use strict";
@@ -149,6 +149,8 @@
     let o = 0, t = 0, z = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999)) { if (W.osc && isFinite(W.osc[i])) o++; else if (W.tsc && isFinite(W.tsc[i])) t++; else z++; }
     return !(o + t + z) ? "" : z >= o && z >= t ? "dew point and an assumed half cloud cover, since the file has no cloud data" : t > o ? "dew point and total cloud cover" : "dew point and opaque cloud cover";
   }
+  const skyGuessHours = (W) => { let n = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999) && !isFinite(skyCover(W, i))) n++; return n; }; // neither infrared nor cloud data
+  const skyWarning = (h) => (h ? `Sky infrared radiation and sky cover are missing in ${h === N ? "this weather file" : h.toLocaleString("en-GB") + " hours of this weather file"}. Half cover is assumed there, so the sky temperature is a guess.` : "");
   const clearSkyEmissivity = (tdp) => 0.787 + 0.764 * Math.log((tdp + 273.15) / 273);
   function skyIR(tdb, tdp, osc) {
     const n = isFinite(osc) ? Math.max(0, Math.min(10, osc)) : 5;
@@ -334,7 +336,7 @@
     const S0 = solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = urbanHeatIsland(W, S0, opt.uhi.svf, opt.uhi.fveg);
     return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }), uhi: u, fut };
   }
-  const api = { FINGERPRINT: "66ba8337de7b", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
+  const api = { FINGERPRINT: "a331e0cb07fb", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

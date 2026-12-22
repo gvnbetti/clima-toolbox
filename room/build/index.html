@@ -512,6 +512,11 @@ svg.cmpc { width: 100%; max-width: 760px; height: auto; display: block } .cdh > 
       <details class="ev" id="methdet"><summary>Method and limits <span class="small">links to the method and validation pages, parameter register, version notes</span></summary>
       <section class="method"><h2>Method and limits</h2>
       <p>How Room Clima works, its assumptions and limits are described on the <a href="https://climatoolbox.org/methods/room.html" target="_blank" rel="noopener">method page</a>, with whole-life carbon on <a href="https://climatoolbox.org/methods/room-carbon.html" target="_blank" rel="noopener">its own page</a>. The checks against ASHRAE Standard 140, EnergyPlus and Radiance are on the <a href="https://climatoolbox.org/validation.html" target="_blank" rel="noopener">validation page</a>. Below: every value the app uses, with its source.</p>
+      <h3>Weather: urban heat island and missing sky data</h3>
+      <p>The daily maximum of the heat island comes from Theeuwes et al. (2017). The hours follow the published profile of Koopmans et al. (2020): near zero 4 hours after sunrise, highest 4 hours after sunset. The curve is a table of eleven points for the rise and eleven for the decay, with straight lines between them, stretched to the length of each day and night. The profile was made for summer in the Netherlands; elsewhere and in winter it is an extrapolation.</p>
+      <p>Where a weather file has no sky infrared radiation, it is estimated from the dew point and the cloud cover (Clark and Allen 1978). Cloud cover is taken in this order: opaque sky cover, then total sky cover, then a guess of 50 %. With the guess, a warning appears wherever the sky temperature matters. In Room Clima it matters for the heat that walls, windows and roofs lose to the sky.</p>
+      <h3>German comfort band</h3>
+      <p>The German annex (DIN EN 16798-1/NA) follows the outdoor temperature of the hour, not a running mean: 22 °C up to 16 °C outdoors, 26 °C from 32 °C, and 18 + 0.25 × outdoor temperature between them, ± 1, 2 or 3 K for categories I to III. All results use this hourly band, and the adaptive diagram plots each hour against its own outdoor temperature. Macro Clima and Clima Compare use the same formula.</p>
       <h3>Light transmittance of the glass</h3>
       <p>The daylight model simulates one glass only, with a light transmittance (τ<sub>v</sub>) of 0.70 at normal incidence. For each glazing option, every hourly illuminance at every sensor point is multiplied by τ<sub>v</sub> ÷ 0.70, and the daylight readings (useful daylight, EN 17037 levels, sDA, ASE) are then computed from these scaled hourly values. τ<sub>v</sub> is not an input of its own: it follows from the glazing (double or triple) and the g value chosen.</p>
       <div class="tw"><table class="regt" id="tvtable" style="min-width:0;width:auto"></table></div>
@@ -578,7 +583,7 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
    sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017, Koopmans et al. 2020) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
-   do not edit it here: change Macro Clima and regenerate. Source fingerprint 66ba8337de7b.
+   do not edit it here: change Macro Clima and regenerate. Source fingerprint a331e0cb07fb.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
 (function (root) {
   "use strict";
@@ -725,6 +730,8 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
     let o = 0, t = 0, z = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999)) { if (W.osc && isFinite(W.osc[i])) o++; else if (W.tsc && isFinite(W.tsc[i])) t++; else z++; }
     return !(o + t + z) ? "" : z >= o && z >= t ? "dew point and an assumed half cloud cover, since the file has no cloud data" : t > o ? "dew point and total cloud cover" : "dew point and opaque cloud cover";
   }
+  const skyGuessHours = (W) => { let n = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999) && !isFinite(skyCover(W, i))) n++; return n; }; // neither infrared nor cloud data
+  const skyWarning = (h) => (h ? `Sky infrared radiation and sky cover are missing in ${h === N ? "this weather file" : h.toLocaleString("en-GB") + " hours of this weather file"}. Half cover is assumed there, so the sky temperature is a guess.` : "");
   const clearSkyEmissivity = (tdp) => 0.787 + 0.764 * Math.log((tdp + 273.15) / 273);
   function skyIR(tdb, tdp, osc) {
     const n = isFinite(osc) ? Math.max(0, Math.min(10, osc)) : 5;
@@ -910,7 +917,7 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
     const S0 = solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = urbanHeatIsland(W, S0, opt.uhi.svf, opt.uhi.fveg);
     return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }), uhi: u, fut };
   }
-  const api = { FINGERPRINT: "66ba8337de7b", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
+  const api = { FINGERPRINT: "a331e0cb07fb", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -2970,7 +2977,7 @@ const ENGINE = { solOnWindows: false, skySplit: true };
     if (nIr) gaps.ir = { label: `Long-wave sky radiation (estimated from ${CM.skyCoverSource(SC)})`, hours: nIr };
     const cc = h[3] || "", rhr = raw(8, 999), comments = L.slice(0, 8).filter((l) => /^COMMENTS/i.test(l));
     const rh = Float64Array.from(rhr.map((x, i) => isNaN(x) ? 100 * CM.pws(Math.min(td[i], t[i])) / CM.pws(t[i]) : x));
-    return { name: h[1] || fname, cc, koppen: "", source: "Uploaded: " + fname, file: fname, comments, rh, region: null, regionGiven: null, gaps,
+    return { name: h[1] || fname, cc, koppen: "", source: "Uploaded: " + fname, file: fname, comments, rh, region: null, regionGiven: null, gaps, skyGuess: nIr ? CM.skyGuessHours(SC) : 0,
       lat: +h[6], lon: +h[7], tz: +h[8], elev, t, td, p, ir, dni, dhi, ws, albedo: 0.2 };
   }
   /* v16: weather modifiers shared with Macro Clima and Micro Clima (climamods.js, copied from Macro Clima): future climate
@@ -3491,6 +3498,7 @@ self.onmessage=(e)=>{const m=e.data;
   const facCount = () => st.types.reduce((n, sc) => n + facList(sc).filter((a) => st.fac[sc][a] && st.fac[sc][a].done).length, 0);
   function notesHtml() {
     const n = [];
+    if (st.wx && st.wx.skyGuess) n.push(`<span class="warmtxt">${CM.skyWarning(st.wx.skyGuess)}</span> It affects the heat that walls, windows and above all roofs lose to the sky.`);
     if (MODELS[st.model].adaptive) n.push("Comfort is read from the heated run without cooling. In heated hours " + MODELS[st.model].label.replace(" adaptive", "") + " is outside the scope of its adaptive model; results are shown for comparison.");
     if (st.model === "din") n.push("DIN 4108-2 results follow the method of the standard and are indicative: the weather file is not checked as the reference year of region " + st.region + ", and the engine is not checked against the standard's requirements for simulation programs.");
     if ((st.model === "din" || st.model === "na") && st.wx && !inGermany(st.wx)) n.push("The DIN 4108-2 regions and the German annex are defined for Germany. For this location the region is set only from the warmest month of the weather file, and the result shows how the room would be judged under German rules.");
@@ -4167,19 +4175,19 @@ self.onmessage=(e)=>{const m=e.data;
     [0, 6, 12, 18, 24].forEach((h) => g.fillText(String(h).padStart(2, "0"), L - 4, T + Math.min(23.5, h) * ch));
     g.textAlign = "center"; ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"].forEach((m, k) => g.fillText(m, L + (k * 30.4 + 15) * cw, Hd - 7));
   }
-  // operative temperature against the running mean of outdoor temperature, occupied hours
+  // operative temperature against outdoor temperature, occupied hours: the running mean, for the German annex the hour itself
   function adaptive(cv, sim, bd) {
     const occ = st.ctx.occ, BN = st.ctx.BN, Wd = cv.parentElement.clientWidth || 320, Hd = 400, dpr = window.devicePixelRatio || 1, L = 48, B = 34, T = 8, R = 8;
     cv.width = Wd * dpr; cv.height = Hd * dpr; cv.style.width = Wd + "px"; cv.style.height = Hd + "px";
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const rm = st.model === "ash" ? BN.rmA : BN.rmEN;
+    const na = st.model === "na", rm = st.model === "ash" ? BN.rmA : BN.rmEN, te = (i) => (na ? st.ctx.wx.t[i] : rm[(i / 24) | 0]);
     let x0 = 0, x1 = 30, y0 = 14, y1 = 36;
-    for (let i = 0; i < 8760; i++) if (occ[i]) { const r = rm[(i / 24) | 0]; x0 = Math.min(x0, Math.floor(r)); x1 = Math.max(x1, Math.ceil(r)); y0 = Math.min(y0, Math.floor(sim.top[i])); y1 = Math.max(y1, Math.ceil(sim.top[i])); }
+    for (let i = 0; i < 8760; i++) if (occ[i]) { const r = te(i); x0 = Math.min(x0, Math.floor(r)); x1 = Math.max(x1, Math.ceil(r)); y0 = Math.min(y0, Math.floor(sim.top[i])); y1 = Math.max(y1, Math.ceil(sim.top[i])); }
     const X = (v) => L + (Wd - L - R) * (v - x0) / (x1 - x0), Y = (v) => T + (Hd - T - B) * (1 - (v - y0) / (y1 - y0));
     g.strokeStyle = cssVar("--soft"); g.fillStyle = cssVar("--mute"); g.font = "12px " + cssVar("--f-data");
     for (let v = Math.ceil(y0 / 5) * 5; v <= y1; v += 5) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(Wd - R, Y(v)); g.stroke(); g.textAlign = "right"; g.fillText(v, L - 4, Y(v) + 3); }
     for (let v = Math.ceil(x0 / 5) * 5; v <= x1; v += 5) { g.textAlign = "center"; g.fillText(v, X(v), Hd - 20); }
-    // band as a function of the running mean
+    // band as a function of that outdoor temperature
     const lim = (r) => {
       const cl = (x, a, b) => Math.min(b, Math.max(a, x));
       if (st.model === "en") { const [up, dn] = C.EN_BAND[st.cat.en]; return [0.33 * cl(r, 15, 30) + 18.8 - dn, 0.33 * cl(r, 10, 30) + 18.8 + up]; }
@@ -4192,11 +4200,11 @@ self.onmessage=(e)=>{const m=e.data;
     for (let k = steps; k >= 0; k--) { const r = x0 + (x1 - x0) * k / steps, [lo] = lim(r); g.lineTo(X(r), Y(lo == null ? y0 : lo)); }
     g.fill(); g.globalAlpha = 1;
     const warm = cssVar("--warm"), cool = cssVar("--cool"), ink = cssVar("--out");
-    for (let i = 0; i < 8760; i++) { if (!occ[i]) continue; const r = rm[(i / 24) | 0], x = sim.top[i], hi = bd.hi[i], lo = bd.lo ? bd.lo[i] : -99;
+    for (let i = 0; i < 8760; i++) { if (!occ[i]) continue; const r = te(i), x = sim.top[i], hi = bd.hi[i], lo = bd.lo ? bd.lo[i] : -99;
       g.fillStyle = x > hi ? warm : x < lo ? cool : ink; g.globalAlpha = x > hi || x < lo ? 0.55 : 0.18; g.fillRect(X(r) - 1, Y(x) - 1, 2, 2); }
     g.globalAlpha = 1; g.fillStyle = cssVar("--mute"); g.textAlign = "center";
     g.save(); g.translate(12, T + (Hd - T - B) / 2); g.rotate(-Math.PI / 2); g.fillText("Operative temperature, °C", 0, 0); g.restore();
-    g.fillText(st.model === "ash" ? "Prevailing mean outdoor temperature, °C" : "Running mean outdoor temperature, °C", L + (Wd - L) / 2, Hd - 4);
+    g.fillText(st.model === "ash" ? "Prevailing mean outdoor temperature, °C" : na ? "Hourly outdoor temperature, °C" : "Running mean outdoor temperature, °C", L + (Wd - L) / 2, Hd - 4);
   }
   // DIN 4108-2: the counted hours sorted from warmest; the area above the reference line is the degree-hour figure
   function duration(cv, sim) {
@@ -4302,7 +4310,7 @@ self.onmessage=(e)=>{const m=e.data;
       <div class="runbar"><span class="lab">Charts show</span><div class="seg" id="runSeg"><button type="button" data-v="heat" aria-pressed="${run === "heat"}">Without cooling</button><button type="button" data-v="cool" aria-pressed="${run === "cool"}">Cooled to ${coolTxt()}</button></div>
         <span class="small">${run === "cool" ? `Cooling holds the operative temperature at ${coolTxt()} in occupied hours; it gives the energy figure. Outside occupied hours it is off. The comfort score is read from the run without cooling, which shows how well the room works on its own.` : "No cooling: this run gives the comfort score (passive comfort). Switch to see the room cooled; that run gives the energy figure when cooling is part of the operation."}${(st.model === "en" || st.model === "ash") && run === "cool" ? ` A cooled room is held at the fixed limit of ${MODELS[st.model].label.replace(" adaptive", "")}; hours above the adaptive band can remain where its upper edge is lower.` : ""}</span></div>
       <div class="dstack">
-        <div class="dfull"><div><h3>${st.model === "din" ? "DIN 4108-2: hours above the reference temperature" : `Adaptive diagram, occupied hours, ${RUNW}`}</h3><div class="cv"><canvas id="adapt" aria-label="Operative temperature against running mean outdoor temperature"></canvas></div><span class="xbtn"><button type="button" class="ghost xb" data-x="cv:adapt|png">PNG</button></span></div></div>
+        <div class="dfull"><div><h3>${st.model === "din" ? "DIN 4108-2: hours above the reference temperature" : `Adaptive diagram, occupied hours, ${RUNW}`}</h3><div class="cv"><canvas id="adapt" aria-label="Operative temperature against outdoor temperature"></canvas></div><span class="xbtn"><button type="button" class="ghost xb" data-x="cv:adapt|png">PNG</button></span></div></div>
         <div class="dfull"><div class="tohead"><h3>Hottest week, ${RUNW}</h3><span class="xbtn"><button type="button" class="ghost xb" data-x="week|svg">SVG</button><button type="button" class="ghost xb" data-x="week|png">PNG</button></span></div>${weekSvg(sim, bd)}
           <p class="legend"><span class="k top"></span>Operative temperature, °C <span class="k out"></span>Outdoor air, °C <span class="k unk"></span>Unoccupied hours (no cooling) ${bd.lo ? `<span class="k band"></span>${MODELS[st.model].label} band` : `<span class="k refl"></span>DIN reference ${C.DIN_REF[st.region]} °C`}</p></div>
         <div class="dfull"><h3>Every hour of the year, ${RUNW}</h3><div class="cv"><canvas id="carpet" aria-label="Operative temperature against the band, every hour"></canvas></div><span class="xbtn"><button type="button" class="ghost xb" data-x="cv:carpet|png">PNG</button></span>
@@ -4369,7 +4377,7 @@ self.onmessage=(e)=>{const m=e.data;
   function wxInfo() {
     const w = st.wx, g = w.gaps ? Object.values(w.gaps) : [];
     $("wxinfo").textContent = `${w.source}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C`
-      + (g.length ? `. Filled gaps: ${g.map((x) => `${x.label.toLowerCase()} ${x.hours} h`).join("; ")}.` : "");
+      + (w.skyGuess ? ". " + CM.skyWarning(w.skyGuess).replace(/\.$/, "") : "") + (g.length ? `. Filled gaps: ${g.map((x) => `${x.label.toLowerCase()} ${x.hours} h`).join("; ")}.` : "");
   }
   function segs(id, key, after) {
     document.querySelectorAll(`#${id} button`).forEach((b) => { b.setAttribute("aria-pressed", b.dataset.v === String(st[key])); b.onclick = () => { st[key] = b.dataset.v; segs(id, key, after); after(); }; });
@@ -4720,7 +4728,12 @@ self.onmessage=(e)=>{const m=e.data;
   const snapIn = () => { const o = {}; SL_IN.forEach((k) => { if (k in st) o[k] = st[k]; }); return slCopy(o); };
   const release = () => { const e = document.querySelector(".csb-ver"); return e ? e.textContent.replace(/\s*beta\s*$/i, "").trim() : ""; };
   const slBusy = () => st.running || queue.length > 0 || workers.some((w) => !w.idle);
-  function slButtons() { const b = $("savres"); if (b && b.textContent === "Save results") b.disabled = !st.fac || slBusy(); const q = $("ptsave"); if (q && b) q.disabled = b.disabled; }
+  // saving opens 3 s after the last calculation: between the search and its follow-ups the workers stand idle for a moment while the
+  // page still shows a preliminary recommendation
+  let slLast = 0, slTimer = 0;
+  function slButtons() { const b = $("savres"), busy = slBusy(); if (busy) slLast = performance.now(); const wait = !busy && slLast > 0 && performance.now() - slLast < 3000;
+    clearTimeout(slTimer); if (wait || busy) slTimer = setTimeout(slButtons, 500);
+    if (b && b.textContent === "Save results") b.disabled = !st.fac || busy || wait; const q = $("ptsave"); if (q && b) q.disabled = b.disabled; }
   async function saveResults() {
     const pick = {}; for (const k in st) if (!SL_SKIP.has(k)) pick[k] = st[k];
     const changed = st.stale && st.runIn; if (changed) Object.assign(pick, st.runIn);
@@ -5693,7 +5706,7 @@ self.onmessage=(e)=>{const m=e.data;
     renderAll(); await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   }
   async function makeReport() {
-    const btn = $("ptrep"); if (!st.fac || slBusy()) { setStatus("The report can be made once the run has finished."); return; }
+    const btn = $("ptrep"); if (!st.fac || $("savres").disabled) { setStatus("The report can be made once the run has finished."); return; }
     const keep = { view: st.view, wi: st.wi, swMode: st.swMode, locks: JSON.parse(JSON.stringify(st.locks || {})), act: Object.assign({}, st.act), sel: st.sel, lk: st._lastKey, y: window.scrollY };
     const toUrl = (b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
     const tot = st.types.reduce((k, sc) => k + facList(sc).reduce((m, a) => m + 1 + statesOf(sc, a).length, 0), 0), pages = []; let n = 0;

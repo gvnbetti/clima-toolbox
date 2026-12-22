@@ -164,7 +164,9 @@ count up to a humidity ratio of 17 g/kg, and up to 19 g/kg where every month ave
 figure 4 of Givoni (1992), which shows the comfort zone of ventilated buildings at about 2 m/s. He gives the higher limit for
 people in hot-developing countries who live in unconditioned buildings and are used to heat; the app decides by climate instead,
 with Köppen's limit for tropical climates. This rule is a choice of the app. The other zones keep the still-air limit of 12 g/kg. All three
-values can be edited. The temperature limit stays 3 K (fans 2.5 K) above the comfort zone, while Givoni allows up to 30 °C, or 32 °C
+values can be edited. With elevated air speeds even more humid air can be comfortable: in the climate chamber tests of Zhai et al.
+(2015), 1.2 m/s was enough at 30 °C and 80 % relative humidity, about 22 g/kg. The app keeps the limits of Givoni on purpose, since
+the chart rebuilds his. The temperature limit stays 3 K (fans 2.5 K) above the comfort zone, while Givoni allows up to 30 °C, or 32 °C
 for the second group, so the hours are on the low side.</p>
 <p><strong>German adaptive comfort.</strong> The band of the national annex (DIN EN 16798-1/NA; DIN, 2021) follows the hourly mean outdoor
 temperature, as its section NA.4.1 states, and not a running mean. The comfort temperature is 22 °C up to 16 °C outdoors, 26 °C from
@@ -184,7 +186,7 @@ Schiavon, 2020).</p>
 climate extremes, sky classifications, rain, wind and the EPW file reader. The verification results are documented in
 the <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/climate-reading">validation records</a>.</p>
 <h2>References</h2>
-<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 dinNA amev2023 holmgren2018 reda2004 meyer2019 tartarini2020 -->
+<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 dinNA amev2023 zhai2015 holmgren2018 reda2004 meyer2019 tartarini2020 -->
 
 <p class="ref">AMEV. (2023). <em>Planung, Ausführung und Betrieb von raumlufttechnischen Anlagen in öffentlichen Gebäuden (RLT-Anlagenbau 2023)</em>. Arbeitskreis Maschinen- und Elektrotechnik staatlicher und kommunaler Verwaltungen. <a href="https://www.amev-online.de">https://www.amev-online.de</a></p>
 <p class="ref">Arens, E., Hoyt, T., Zhou, X., Huang, L., Zhang, H., &amp; Schiavon, S. (2015). Modeling the comfort effects of short-wave solar radiation indoors. <em>Building and Environment, 88</em>, 3–9. <a href="https://doi.org/10.1016/j.buildenv.2014.09.004">https://doi.org/10.1016/j.buildenv.2014.09.004</a></p>
@@ -212,6 +214,7 @@ the <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/clim
 <p class="ref">Tartarini, F., &amp; Schiavon, S. (2020). pythermalcomfort: A Python package for thermal comfort research. <em>SoftwareX, 12</em>, 100578. <a href="https://doi.org/10.1016/j.softx.2020.100578">https://doi.org/10.1016/j.softx.2020.100578</a></p>
 <p class="ref">U.S. Department of Energy. (2024). <em>EnergyPlus version 24.2 documentation: Engineering reference; Auxiliary programs</em>. <a href="https://energyplus.net/documentation">https://energyplus.net/documentation</a></p>
 <p class="ref">VDI. (2007). <em>VDI 4710 Blatt 2: Meteorologische Daten in der technischen Gebäudeausrüstung: Gradtage</em> [Withdrawn]. Verein Deutscher Ingenieure.</p>
+<p class="ref">Zhai, Y., Zhang, Y., Zhang, H., Pasut, W., Arens, E., &amp; Meng, Q. (2015). Human comfort and perceived air quality in warm and humid environments with ceiling fans. <em>Building and Environment, 90</em>, 178–185.</p>
 <p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/macro-clima.md">docs/methods/macro-clima.md</a></p>
 <div class="next"><a href="../methods/compare.html">← Clima Compare</a><a href="../methods/climate.html">Future and urban climate →</a></div></article></div>
 </body>

@@ -56,7 +56,9 @@ count up to a humidity ratio of 17 g/kg, and up to 19 g/kg where every month ave
 figure 4 of Givoni (1992), which shows the comfort zone of ventilated buildings at about 2 m/s. He gives the higher limit for
 people in hot-developing countries who live in unconditioned buildings and are used to heat; the app decides by climate instead,
 with Köppen's limit for tropical climates. This rule is a choice of the app. The other zones keep the still-air limit of 12 g/kg. All three
-values can be edited. The temperature limit stays 3 K (fans 2.5 K) above the comfort zone, while Givoni allows up to 30 °C, or 32 °C
+values can be edited. With elevated air speeds even more humid air can be comfortable: in the climate chamber tests of Zhai et al.
+(2015), 1.2 m/s was enough at 30 °C and 80 % relative humidity, about 22 g/kg. The app keeps the limits of Givoni on purpose, since
+the chart rebuilds his. The temperature limit stays 3 K (fans 2.5 K) above the comfort zone, while Givoni allows up to 30 °C, or 32 °C
 for the second group, so the hours are on the low side.
 
 **German adaptive comfort.** The band of the national annex (DIN EN 16798-1/NA; DIN, 2021) follows the hourly mean outdoor
@@ -81,7 +83,7 @@ climate extremes, sky classifications, rain, wind and the EPW file reader. The v
 the [validation records](../../validation/climate-reading/).
 
 ## References
-<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 dinNA amev2023 holmgren2018 reda2004 meyer2019 tartarini2020 -->
+<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 dinNA amev2023 zhai2015 holmgren2018 reda2004 meyer2019 tartarini2020 -->
 
 AMEV. (2023). *Planung, Ausführung und Betrieb von raumlufttechnischen Anlagen in öffentlichen Gebäuden (RLT-Anlagenbau 2023)*. Arbeitskreis Maschinen- und Elektrotechnik staatlicher und kommunaler Verwaltungen. https://www.amev-online.de
 
@@ -134,3 +136,5 @@ Tartarini, F., & Schiavon, S. (2020). pythermalcomfort: A Python package for the
 U.S. Department of Energy. (2024). *EnergyPlus version 24.2 documentation: Engineering reference; Auxiliary programs*. https://energyplus.net/documentation
 
 VDI. (2007). *VDI 4710 Blatt 2: Meteorologische Daten in der technischen Gebäudeausrüstung: Gradtage* [Withdrawn]. Verein Deutscher Ingenieure.
+
+Zhai, Y., Zhang, Y., Zhang, H., Pasut, W., Arens, E., & Meng, Q. (2015). Human comfort and perceived air quality in warm and humid environments with ceiling fans. *Building and Environment, 90*, 178–185.
