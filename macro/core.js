@@ -631,6 +631,19 @@
     }
     return { uhi, dbt, rh, factor: fac, mean: sum / n, nightMean: nn ? sn / nn : 0, max: mx, dayMax: uday };
   }
+  /* Changes Clima Morph has already written into a file, read from the note in its COMMENTS lines (morph/epwout.js). Every app
+     uses this to avoid applying the same change twice. null for any other file. A marked file whose settings cannot be read
+     counts as changed in both ways. */
+  function morphedInfo(comments) {
+    const t = (comments || []).join(" ");
+    if (!/Morphed by Clima Morph/i.test(t)) return null;
+    const f = t.match(/Future climate: ([\d.]+) C global warming/i), u = t.match(/Urban heat island after Theeuwes[^:]*: sky view factor ([\d.]+); vegetation fraction ([\d.]+)/i);
+    const fut = !!f || !u, heat = !!u || !f, what = [];
+    if (fut) what.push(f ? `+${+f[1]} °C of global warming` : "a future climate");
+    if (heat) what.push(u ? `an urban heat island (sky view factor ${u[1]}, vegetation fraction ${u[2]})` : "an urban heat island");
+    return { fut, heat, level: f ? +f[1] : null, svf: u ? +u[1] : null, fveg: u ? +u[2] : null,
+      note: `Clima Morph has already changed this file: ${what.join(" and ")}. ${fut && heat ? "Both are" : "This is"} in the data and not applied again. For another setting, load the original file.` };
+  }
   const isNWEurope = (lat, lon) => lat >= 45 && lat <= 62 && lon >= -11 && lon <= 20;
   /* ---------- PV potential: PVWatts v5 chain, fixed assumptions ----------
      plane of array: Perez 1990 as above; incidence angle: Martin & Ruiz (a_r 0.16), beam and diffuse (IEC 61853-3);
@@ -776,6 +789,6 @@
     return X;
   }
 
-  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
+  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Clima = api;
 })(this);

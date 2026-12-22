@@ -85,6 +85,7 @@ select:focus-visible, button:focus-visible, input:focus-visible, tr:focus-visibl
 .seg button { border: 0; border-radius: 0; cursor: pointer; background: transparent; padding: 7px 4px }
 .seg button + button { border-left: 1px solid var(--line) }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); font-weight: 600 }
+.seg button:disabled { opacity: .45; cursor: not-allowed }
 .drop { border: 1px dashed var(--line); border-radius: 4px; padding: 8px; font-size: 12.5px; color: var(--mute); text-align: center }
 .drop.over { border-color: var(--accent); color: var(--accent) }
 .drop label { color: var(--accent); cursor: pointer; text-decoration: underline }

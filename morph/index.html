@@ -43,6 +43,7 @@ select { width: 100% }
 .seg button { font: 12px var(--f-body); color: var(--ink); border: 0; background: transparent; padding: 6px 4px; cursor: pointer }
 .seg button + button { border-left: 1px solid var(--line) }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); font-weight: 600 }
+.seg button:disabled { opacity: .45; cursor: not-allowed }
 .row { display: flex; gap: 6px; align-items: center }
 .row label { flex: 1; font-size: 12px; color: var(--mute) }
 .row input[type=range] { width: 110px } .row output { font: 12px var(--f-data); width: 34px; text-align: right }
@@ -168,13 +169,13 @@ svg text { font-family: var(--f-body); fill: var(--mute); font-size: 10px }
 <div id="scrim" hidden></div>
 <aside id="guide" aria-label="Guide" aria-hidden="true"></aside>
 <script src="../macro/vendor/fflate-0.8.2/index.js?v=202611271600"></script>
-<script src="../macro/core.js?v=202611300900"></script>
+<script src="../macro/core.js?v=202612221730"></script>
 <script src="../macro/kit.js?v=202611271700"></script>
 <script src="../macro/future.js?v=202611300900"></script>
 <script src="../macro/regions.js?v=202611271600"></script>
-<script src="../shared/climamods.js?v=202611300900"></script>
-<script src="epwout.js?v=202612221650"></script>
-<script src="guide.js?v=202612221650"></script>
-<script src="app.js?v=202611300900"></script>
+<script src="../shared/climamods.js?v=202612221730"></script>
+<script src="epwout.js?v=202612221730"></script>
+<script src="guide.js?v=202612221730"></script>
+<script src="app.js?v=202612221730"></script>
 </body>
 </html>

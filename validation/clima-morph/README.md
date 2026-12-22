@@ -12,6 +12,8 @@ Ladybug read it.
   file's rounding in every hour: 0.05 °C dry bulb and dew point, 0.5 % relative humidity, 0.5 W/m² sky infrared.
 - Future climate holds relative humidity exactly; the heat island holds dew point exactly. No dew point lies above
   the dry bulb. All other fields are unchanged.
+- The note in COMMENTS 2 names the release, the method for each field and the address. A file that carries it is
+  recognised, and the same change is not applied to it again.
 - EnergyPlus 24.2 runs a full year on all 12 morphed files without severe errors and without new warnings about the
   weather file; Ladybug reads all 12 with 8,760 hours.
 - A month's mean change differs from its IPCC Atlas value by up to 0.10 K. The whole difference comes from the linear
@@ -84,6 +86,8 @@ Run on 27 November 2026 with Node.js 22, EnergyPlus 24.2.0 (build 94a887817b) an
 
 **Run.** 30 November 2026, release 0.17.0 (`check.js`, and Ladybug reading all 12 files). The EnergyPlus format check
 was run on 27 November 2026 and not repeated: the file writing is unchanged, only the values of the sky infrared field.
+
+`check.js` was repeated on 22 December 2026 with the check of the note added; the hourly values are the same.
 
 ## References
 <!-- refs: belcher2005 theeuwes2017 clark1978 usdoe2024 roudsari2013 -->
