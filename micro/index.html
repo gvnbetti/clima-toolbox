@@ -52,6 +52,7 @@ select:focus-visible, button:focus-visible, input:focus-visible, tr:focus-visibl
 .seg button { border: 0; border-radius: 0; cursor: pointer; background: transparent; padding: 7px 4px }
 .seg button + button { border-left: 1px solid var(--line) }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); font-weight: 600 }
+.seg button:disabled { opacity: .45; cursor: not-allowed }
 .drop { border: 1px dashed var(--line); border-radius: 4px; padding: 8px; font-size: 12.5px; color: var(--mute); text-align: center }
 .drop.over { border-color: var(--accent); color: var(--accent) }
 .drop label { color: var(--accent); cursor: pointer; text-decoration: underline }
@@ -319,7 +320,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
    sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
-   do not edit it here: change Macro Clima and regenerate. Source fingerprint 4b55438982a5.
+   do not edit it here: change Macro Clima and regenerate. Source fingerprint e8f253aa909c.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
 (function (root) {
   "use strict";
@@ -589,6 +590,19 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
     }
     return { uhi, dbt, rh, factor: fac, mean: sum / n, nightMean: nn ? sn / nn : 0, max: mx, dayMax: uday };
   }
+  /* Changes Clima Morph has already written into a file, read from the note in its COMMENTS lines (morph/epwout.js). Every app
+     uses this to avoid applying the same change twice. null for any other file. A marked file whose settings cannot be read
+     counts as changed in both ways. */
+  function morphedInfo(comments) {
+    const t = (comments || []).join(" ");
+    if (!/Morphed by Clima Morph/i.test(t)) return null;
+    const f = t.match(/Future climate: ([\d.]+) C global warming/i), u = t.match(/Urban heat island after Theeuwes[^:]*: sky view factor ([\d.]+); vegetation fraction ([\d.]+)/i);
+    const fut = !!f || !u, heat = !!u || !f, what = [];
+    if (fut) what.push(f ? `+${+f[1]} °C of global warming` : "a future climate");
+    if (heat) what.push(u ? `an urban heat island (sky view factor ${u[1]}, vegetation fraction ${u[2]})` : "an urban heat island");
+    return { fut, heat, level: f ? +f[1] : null, svf: u ? +u[1] : null, fveg: u ? +u[2] : null,
+      note: `Clima Morph has already changed this file: ${what.join(" and ")}. ${fut && heat ? "Both are" : "This is"} in the data and not applied again. For another setting, load the original file.` };
+  }
   const isNWEurope = (lat, lon) => lat >= 45 && lat <= 62 && lon >= -11 && lon <= 20;
   /* ---------- from Macro Clima app.js ---------- */
   const FUT_LEVELS = [[1.5, "+1.5 °C", "around 2030"], [2, "+2 °C", "around 2050"], [3, "+3 °C", "around 2080 to 2100"]];
@@ -615,7 +629,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
     const S0 = solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = urbanHeatIsland(W, S0, opt.uhi.svf, opt.uhi.fveg);
     return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }), uhi: u, fut };
   }
-  const api = { FINGERPRINT: "4b55438982a5", prepWeather, futureDelta, morphWeather, urbanHeatIsland, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
+  const api = { FINGERPRINT: "e8f253aa909c", prepWeather, futureDelta, morphWeather, urbanHeatIsland, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -1404,17 +1418,23 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
   // ------------------------------------------------------------ controls
   function fillWx() { $("wx").innerHTML = st.wxList.map((w, i) => `<option value="${i}">${esc(w.name)}${w.koppen ? " (" + w.koppen + ")" : ""}</option>`).join(""); $("wx").value = st.wxIdx; }
   function wxInfo() { const w = st.wxList[st.wxIdx]; $("wxinfo").textContent = `${w.source || ""}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C`; }
-  function selectWx(i) { st.wxIdx = i; $("wx").value = i; wxInfo(); setStale(); }
+  const morphed = () => window.ClimaMods.morphedInfo(st.wxList[st.wxIdx].comments); // what Clima Morph already wrote into the file
+  function selectWx(i) {
+    st.wxIdx = i; $("wx").value = i; const mi = morphed(); // already in the file: not applied again
+    if (mi && mi.fut) st.level = 0; if (mi && mi.heat) Object.assign(st.ctx, { svf: 1, fveg: 1 });
+    wxInfo(); setStale();
+  }
   function segs(id, get, set) {
     document.querySelectorAll(`#${id} button`).forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === get())); b.onclick = () => { set(b.dataset.v); segs(id, get, set); }; });
   }
   const PRESETS = { open: { svf: 1, fveg: 1, canopy: 0 }, suburban: { svf: 0.8, fveg: 0.35, canopy: 20 }, urban: { svf: 0.6, fveg: 0.2, canopy: 10 }, dense: { svf: 0.4, fveg: 0.1, canopy: 5 } };
   const uhiFactor = () => Math.max(0, 2 - st.ctx.svf - st.ctx.fveg);
   function ctxUI() {
-    const f = uhiFactor();
+    const f = uhiFactor(), mi = morphed(), heat = !!(mi && mi.heat);
     st.preset = Object.keys(PRESETS).find((k) => PRESETS[k].svf === st.ctx.svf && PRESETS[k].fveg === st.ctx.fveg && PRESETS[k].canopy === st.ctx.canopy) || "";
-    document.querySelectorAll("#ctxSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === st.preset)));
-    $("ctxhint").textContent = f === 0 ? "Open country: air temperature as measured at the weather station, no heat island. Lower the sky view factor or vegetation to move toward the city." : `Heat island factor ${f.toFixed(2)} (2 − sky view factor − vegetation fraction): the station's air temperature is raised accordingly.`;
+    document.querySelectorAll("#ctxSeg button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === st.preset)); b.disabled = heat && b.dataset.v !== "open"; });
+    $("svf").disabled = heat; $("fveg").disabled = heat;
+    $("ctxhint").textContent = heat ? mi.note : f === 0 ? "Open country: air temperature as measured at the weather station, no heat island. Lower the sky view factor or vegetation to move toward the city." : `Heat island factor ${f.toFixed(2)} (2 − sky view factor − vegetation fraction): the station's air temperature is raised accordingly.`;
     $("svf").value = st.ctx.svf; $("svfo").value = st.ctx.svf.toFixed(2);
     $("fveg").value = st.ctx.fveg; $("fvego").value = st.ctx.fveg.toFixed(2);
     $("canopy").value = st.ctx.canopy; $("canopyo").value = st.ctx.canopy + "%";
@@ -1470,8 +1490,10 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
     return { w: Object.assign({}, w, { t: m.dbt, td: m.dpt, ir: m.hir }), fut: Object.assign(d, { region: reg, years: yrs, shift }) };
   }
   function futUI() {
-    document.querySelectorAll("#futSeg button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === (st.level || 0))));
+    document.querySelectorAll("#futSeg button").forEach((b) => { b.setAttribute("aria-pressed", String(+b.dataset.v === (st.level || 0))); b.disabled = !!(st.wxList && morphed() && morphed().fut) && b.dataset.v !== "0"; });
     const w = st.wxList && st.wxList[st.wxIdx];
+    const mi = w && morphed();
+    if (mi && mi.fut) { $("futhint").textContent = mi.note; return; }
     if (!st.level || !w) { $("futhint").textContent = "The weather file as recorded."; return; }
     const f = futureOf(w).fut;
     $("futhint").textContent = f ? `${f.region.name}: annual mean +${f.shift.toFixed(1)} K (models 10–90 %: +${(f.lo.reduce((a, b) => a + b, 0) / 12).toFixed(1)} to +${(f.hi.reduce((a, b) => a + b, 0) / 12).toFixed(1)} K), measured from the file's years (${f.years.known ? "middle " + f.years.year : "unknown, 2010 assumed"}).`

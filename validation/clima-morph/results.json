@@ -797,5 +797,16 @@
    }
   }
  },
- "pass": true
+ "pass": true,
+ "note": {
+  "release": true,
+  "pageShowsRelease": true,
+  "noReleaseRefused": true,
+  "skyInfrared": true,
+  "unmarkedFile": true,
+  "recognised": true,
+  "olderNoteRecognised": true,
+  "twiceRefused": true,
+  "otherChangeAllowed": true
+ }
 }

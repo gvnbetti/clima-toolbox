@@ -24,7 +24,8 @@
     $("loaderr").hidden = true;
     let W;
     try { W = C.parseEPW(text, name); } catch (e) { showErr(e.message); return; }
-    const t0 = performance.now();
+    const t0 = performance.now(), mi = C.morphedInfo(W.meta.comments); // already in the file: not applied again
+    if (mi && mi.fut) st.fut = 0; if (mi && mi.heat) st.uhi.on = false;
     files[0] = { W0: W, name, label };
     const P = prepWeather(W), X = C.processWeather(P.W, { params: st.cc });
     files[0].W = P.W; files[0].X = X;
@@ -67,8 +68,9 @@
     if (anchor && document.getElementById(anchor.id)) window.scrollBy(0, document.getElementById(anchor.id).getBoundingClientRect().top - off);
   }
   function futSync() {
-    for (const b of document.querySelectorAll("#futSeg button")) b.setAttribute("aria-pressed", +b.dataset.v === st.fut);
+    for (const b of document.querySelectorAll("#futSeg button")) { b.setAttribute("aria-pressed", +b.dataset.v === st.fut); b.disabled = !!(ctx && ctx.mi && ctx.mi.fut) && b.dataset.v !== "0"; }
     if (!ctx) return;
+    if (ctx.mi && ctx.mi.fut) { $("futnote").innerHTML = K.U.text(`<span class="warmtxt">${esc(ctx.mi.note)}</span>`); return; }
     const reg = futRegion(ctx.W0), mid = futMid(ctx.W0), notes = [];
     if (reg) notes.push(`IPCC region: ${esc(regName(reg))} (${reg.id}). Change measured from the file's years${mid.known ? ` (${mid.from}-${mid.to})` : ""}.`);
     if (!mid.known) notes.push(`<span class="warmtxt">The file does not state its years; they are taken to centre on 2010.</span>`);
@@ -77,8 +79,10 @@
   }
   function uhiSync() {
     const on = st.uhi.on; for (const b of document.querySelectorAll("#uhiSeg button")) b.setAttribute("aria-pressed", on ? b.dataset.v === (Object.keys(UHI_PRESETS).find((k) => UHI_PRESETS[k].svf === st.uhi.svf && UHI_PRESETS[k].fveg === st.uhi.fveg) || "") : b.dataset.v === "off");
+    for (const b of document.querySelectorAll("#uhiSeg button")) b.disabled = !!(ctx && ctx.mi && ctx.mi.heat) && b.dataset.v !== "off";
     $("uhibox").hidden = !on; $("svf").value = st.uhi.svf; $("svfo").textContent = st.uhi.svf.toFixed(2); $("fveg").value = st.uhi.fveg; $("fvego").textContent = st.uhi.fveg.toFixed(2);
     if (!ctx) return;
+    if (ctx.mi && ctx.mi.heat) { $("uhinote").innerHTML = ctx.mi.fut ? "" : K.U.text(`<span class="warmtxt">${esc(ctx.mi.note)}</span>`); return; }
     const notes = []; if (on && ctx.uhi) notes.push(`Heat island factor ${ctx.uhi.factor.toFixed(2)} (2 − sky view factor − vegetation fraction). Estimated heat island: ${fmt(ctx.uhi.nightMean, 1)} K on average with the sun down, up to ${fmt(ctx.uhi.max, 1)} K.`);
     if (on && !C.isNWEurope(ctx.W.meta.lat, ctx.W.meta.lon)) notes.push(`<span class="warmtxt">The model was calibrated on cities in north-western Europe. For this location the estimate is indicative.</span>`);
     if (on && !airportLike()) notes.push(`<span class="warmtxt">This station's name does not mark it as an airport. If it stands in a built-up area, its data already hold part of the heat island, and this estimate adds it again.</span>`);
@@ -91,7 +95,7 @@
     const fromFile = [m.city.replace(/[_.]+/g, " ").replace(/\s+/g, " ").trim(), m.country].filter(Boolean).join(", ");
     const siteName = label || (site && !/[_]/.test(site.title) ? site.title : fromFile || (site ? site.title.replace(/_/g, " ") : name));
     const period = (name.match(/TMYx\.?(\d{4}-\d{4})/i) || [])[1] || (site && site.period ? site.period.replace(/^TMYx\s*/, "") : "") || ((m.comments.join(" ").match(/Period of Record\s*=?\s*([0-9]{4}\s*-\s*[0-9]{4})/i) || [])[1] || "");
-    const c = { W, X, st, siteName, site, koppen: site ? site.kg : null, period: period ? `the years ${period}` : "", name };
+    const c = { W, X, st, mi: C.morphedInfo(m.comments), siteName, site, koppen: site ? site.kg : null, period: period ? `the years ${period}` : "", name };
     c.R = S.summarise(W, X, Object.assign({}, st, { siteTitle: site ? site.title : "" }));
     if (!st.gtzTouched) { st.gtz = c.R.isDE; $("gtz").checked = c.R.isDE; }
     if (!st.admTouched) { st.adm = S.defaultAdaptive(m.country); }
@@ -363,6 +367,7 @@
   function futAll() {
     if (ctx._futAll) return ctx._futAll;
     const W0 = ctx.W0, reg = futRegion(W0), out = { reg, mid: futMid(W0), levels: {} };
+    if (ctx.mi && ctx.mi.fut) { ctx._futAll = out; return out; } // the file is already a future climate: no warming on top
     if (!reg || !window.CLIMA_FUTURE.gwl["2.0"].dT[reg.id] || !window.CLIMA_FUTURE.gwl["2.0"].dT[reg.id][0] || window.CLIMA_FUTURE.gwl["2.0"].dT[reg.id][0][0] == null) { ctx._futAll = out; return out; }
     out.present = futStats(prepWeather(W0, 0).W);
     for (const [L] of FUT_LEVELS) { const P = prepWeather(W0, L); out.levels[L] = { d: P.fut, stats: futStats(P.W) }; }
@@ -381,7 +386,7 @@
     return { mean: sum / N, warmMax: Math.max(...mmax.map((v, m) => v / mcnt[m])), hotDays: dmax.filter((v) => v >= 30).length, trop: dmin.filter((v) => v >= 20).length, frost: dmin.filter((v) => v < 0).length,
       hdd: dmean.reduce((x, v) => x + Math.max(0, st.hdd - v), 0), cdd: dmean.reduce((x, v) => x + Math.max(0, v - st.cdd), 0), hot26, dp18, utciHot, prec };
   }
-  const futNone = () => `<p class="note">This location lies outside the regions with model data, or in an ocean region without land values.</p>`;
+  const futNone = () => ctx.mi && ctx.mi.fut ? `<p class="note">Not shown: this file already holds a future climate.</p>` : `<p class="note">This location lies outside the regions with model data, or in an ocean region without land values.</p>`;
   function futTCard() {
     const A = futAll(); if (!A.present) return { html: futNone() };
     const ser = FUT_LEVELS.map(([L, lab, yr]) => ({ name: `${lab}, ${yr}`, color: FUT_COL[L], width: 2, vals: A.levels[L].d.dT }));
@@ -424,6 +429,7 @@
   }
   S.readings.future = function () {
     const n = S.n, A = futAll(), F = window.CLIMA_FUTURE, out = [];
+    if (!A.present && ctx.mi && ctx.mi.fut) return [K.U.text(esc(ctx.mi.note)) + " The comparison of present and future needs the original file."];
     if (!A.present) return ["No model data for this location: it lies outside the IPCC land regions."];
     const r = A.reg.id, g2 = F.gwl["2.0"].reg[r], g3 = F.gwl["3.0"].reg[r], q = g2.ann[0] / 2, ql = F.gwl["2.0"].reg.world.ann[0] / 2;
     const rel = q > 1.1 ? "faster than" : q < 0.9 ? "more slowly than" : "about as fast as";

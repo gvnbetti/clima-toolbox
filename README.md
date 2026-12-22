@@ -62,6 +62,7 @@ python3 build.py                      # writes build/index.html and build/worker
 node tests/smoke.js                   # engine smoke test
 node tests/modcheck.js                # shared modifiers against Macro Clima
 python3 tests/pw/p2.py build          # browser run, Mannheim south office (needs Playwright and Chrome)
+python3 tests/names_test.py           # names in a user's files are never run as markup (needs Playwright)
 ```
 
 ## Versions

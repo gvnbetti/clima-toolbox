@@ -5,6 +5,7 @@
    3 format: header lines, row count, 35 fields per row, dew point not above dry bulb, unchanged fields byte for byte.
    4 physics: future only holds relative humidity; heat island only holds dew point.
    5 monthly means: morphed minus source against the Atlas value of each month.
+   6 the note in COMMENTS 2 is complete, and a change already in a file is not applied again.
    Writes results.json and the morphed files used by the EnergyPlus and Ladybug checks. */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -64,6 +65,30 @@ for (const fn of FILES) {
     if (r.uhi) c.uhi = { mean: +r.uhi.mean.toFixed(3), nightMean: +r.uhi.nightMean.toFixed(3), max: +r.uhi.max.toFixed(3) };
     console.log(fn, cs.id, c.errors.length ? "errors " + c.errors.length : "ok", JSON.stringify(c.maxDiff), c.monthlyMaxDiff != null ? "monthly max diff " + c.monthlyMaxDiff : "");
   }
+}
+/* 6 the note in COMMENTS 2: release, sky infrared method, address; and no change applied twice. */
+{
+  const fn = FILES[0], text = fs.readFileSync(`${ROOT}/macro/data/epw/${fn}.txt`, "latin1");
+  const U = { svf: 0.4, fveg: 0.1, key: "dense" }, go = (t, level, uhi) => X.morph(t, fn, { level, uhi, version: VER }, deps);
+  const info = (t) => Mods.morphedInfo(C.parseEPW(t, fn).meta.comments), refused = (f) => { try { f(); return false; } catch (e) { return /already changed/.test(e.message); } };
+  const both = go(text, 2, U), fut = go(text, 2, null), heat = go(text, 0, U), i = info(both.text);
+  const page = fs.readFileSync(ROOT + "/morph/index.html", "utf8"), app = fs.readFileSync(ROOT + "/morph/app.js", "utf8");
+  // a note as written before this check existed (release 0.21.0: no version, older wording)
+  const old = "Morphed by Clima Morph (Clima Toolbox  - gvnbetti.github.io/clima-toolbox/morph). Future climate: 2 C global warming since 1850-1900; IPCC AR6 region WCE; sky infrared scaled with air temperature. Urban heat island after Theeuwes et al. (2017): sky view factor 0.40; vegetation fraction 0.10; mean 1.84 K.";
+  const oi = Mods.morphedInfo([old]);
+  const t = (res.note = {
+    release: both.provenance.includes(`Clima Toolbox ${VER} - climatoolbox.org/morph`),
+    pageShowsRelease: page.includes('class="csb-ver"') && page.includes(`>${VER}<`) && app.includes('querySelector(".csb-ver")'),
+    noReleaseRefused: (() => { try { X.morph(text, fn, { level: 2, uhi: null, version: "" }, deps); return false; } catch (e) { return true; } })(),
+    skyInfrared: /clear-sky emissivity \(Clark and Allen 1978\)/.test(fut.provenance) && !/Clark/.test(heat.provenance),
+    unmarkedFile: info(text) === null,
+    recognised: i.fut && i.heat && i.level === 2 && i.svf === 0.4 && i.fveg === 0.1,
+    olderNoteRecognised: oi.fut && oi.heat && oi.level === 2 && oi.svf === 0.4,
+    twiceRefused: refused(() => go(both.text, 2, null)) && refused(() => go(both.text, 0, U)) && refused(() => go(fut.text, 3, null)) && refused(() => go(heat.text, 0, U)),
+    otherChangeAllowed: (() => { const a = info(go(fut.text, 0, U).text), b = info(go(heat.text, 2, null).text); return a.fut && a.heat && b.fut && b.heat; })(),
+  });
+  for (const k in t) if (!t[k]) fail(`note: ${k}`);
+  console.log("note", JSON.stringify(t));
 }
 fs.writeFileSync(path.join(__dirname, "results.json"), JSON.stringify(res, null, 1));
 console.log(res.pass ? "ALL PASS" : "SOME CHECKS FAILED");

@@ -71,7 +71,9 @@
   const modLabel = (m) => { m = m || st.mods; const p = []; if (m.level) p.push(CM.futLab(m.level)); if (m.uhi) { const k = Object.keys(CM.UHI_PRESETS).find((x) => CM.UHI_PRESETS[x].svf === m.uhi.svf && CM.UHI_PRESETS[x].fveg === m.uhi.fveg); p.push(`${k || "custom"} heat island (sky view factor ${m.uhi.svf.toFixed(2)}, vegetation ${m.uhi.fveg.toFixed(2)})`); } return p.join("; "); };
   /* v16 phase 3: the climate scenario (register scen.climate): +2 °C, or +3 °C when the run is at +2 °C, none at +3 °C;
      the heat island of the run kept */
-  const scenLevel = () => { const L = st.mods.level || 0, s = Register.val("scen.climate"); return L < s ? s : L < 3 ? 3 : null; };
+  // changes Clima Morph has already written into the file: not applied again, and no warmer check on top of a future file
+  const morphed = () => CM.morphedInfo(st.wx.comments);
+  const scenLevel = () => { const mi = morphed(); if (mi && mi.fut) return null; const L = st.mods.level || 0, s = Register.val("scen.climate"); return L < s ? s : L < 3 ? 3 : null; };
   function forEngineAt(L) { const keep = st.mods.level; st.mods.level = L; st.modCache = null; try { return forEngine(st.wx); } finally { st.mods.level = keep; st.modCache = null; } }
   const forEngine = (w) => { const m = modWeather(w); return { name: w.name, lat: w.lat, lon: w.lon, tz: w.tz, t: m.t, td: m.td, p: w.p, ir: m.ir, dni: w.dni, dhi: w.dhi, ws: w.ws, albedo: 0.2 }; };
 
@@ -1404,7 +1406,7 @@ self.onmessage=(e)=>{const m=e.data;
 
   // ------------------------------------------------------------ controls
   function fillControls() {
-    $("wx").innerHTML = st.wxList.map((w, i) => `<option value="${i}">${w.name}${w.koppen ? " (" + w.koppen + ")" : ""}</option>`).join("");
+    $("wx").innerHTML = st.wxList.map((w, i) => `<option value="${i}">${esc(w.name)}${w.koppen ? " (" + esc(w.koppen) + ")" : ""}</option>`).join("");
     $("wx").value = st.wxIdx;
     $("model").innerHTML = Object.keys(MODELS).map((k) => `<option value="${k}">${MODELS[k].label}</option>`).join("");
     $("model").value = st.model; fillCat(); fillRoom(); if ($("strat") && typeof fillStrategies === "function") try { fillStrategies(); } catch (e) { } if ($("modelloc") && $("dlSeg")) try { syncReading(); } catch (e) { }
@@ -1511,12 +1513,14 @@ self.onmessage=(e)=>{const m=e.data;
     b.hidden = !l; if (l) b.textContent = `Modified weather: ${l}. Every result on this page, the DIN 4108-2 check included, uses it.`;
   }
   function modsSync() {
-    for (const b of document.querySelectorAll("#futSeg button")) b.setAttribute("aria-pressed", String(+b.dataset.v === st.mods.level));
+    const mi = morphed(); if (mi && mi.fut) st.mods.level = 0; if (mi && mi.heat) st.mods.uhi = null;
+    for (const b of document.querySelectorAll("#futSeg button")) { b.setAttribute("aria-pressed", String(+b.dataset.v === st.mods.level)); b.disabled = !!(mi && mi.fut) && b.dataset.v !== "0"; }
     const pk = st.mods.uhi ? (Object.keys(CM.UHI_PRESETS).find((k) => CM.UHI_PRESETS[k].svf === st.mods.uhi.svf && CM.UHI_PRESETS[k].fveg === st.mods.uhi.fveg) || "") : "off";
-    for (const b of document.querySelectorAll("#uhiSeg button")) b.setAttribute("aria-pressed", String(b.dataset.v === pk));
+    for (const b of document.querySelectorAll("#uhiSeg button")) { b.setAttribute("aria-pressed", String(b.dataset.v === pk)); b.disabled = !!(mi && mi.heat) && b.dataset.v !== "off"; }
     const u = st.mods.uhi || st.uhiLast; $("uhibox").hidden = !st.mods.uhi; $("svf").value = u.svf; $("svfo").textContent = u.svf.toFixed(2); $("fveg").value = u.fveg; $("fvego").textContent = u.fveg.toFixed(2);
     const w = st.wx, reg = CM.futRegion({ meta: { lat: w.lat, lon: w.lon } }, window.CLIMA_REGIONS), yr = fileYearsOf(w), fn = [];
-    if (reg) fn.push(`IPCC region: ${esc(CM.regName(reg))} (${reg.id}). Change measured from the file's years${yr.known ? ` (${yr.from}-${yr.to})` : ""}.`);
+    if (mi) fn.push(`<span class="warmtxt">${esc(mi.note)}${mi.fut ? " The check at a warmer climate is left out." : ""}</span>`);
+    if (reg && !(mi && mi.fut)) fn.push(`IPCC region: ${esc(CM.regName(reg))} (${reg.id}). Change measured from the file's years${yr.known ? ` (${yr.from}-${yr.to})` : ""}.`);
     if (!yr.known) fn.push(`<span class="warmtxt">The file does not state its years; they are taken to centre on 2010.</span>`);
     const m = modsOn() ? modWeather(w) : null;
     if (st.mods.level && m && m.fut) { const a = m.fut.dT.reduce((x, v) => x + v, 0) / 12; fn.push(`Applied: ${fmt(Math.round(a * 10) / 10)} K on average over the year, ${fmt(Math.round(Math.min(...m.fut.dT) * 10) / 10)} to ${fmt(Math.round(Math.max(...m.fut.dT) * 10) / 10)} K by month.`); }
@@ -1821,12 +1825,19 @@ self.onmessage=(e)=>{const m=e.data;
     }
     return f.text();
   }
+  // names used as keys and in attributes: only the app's own room types and plain ids
+  function slValid(s) {
+    const known = (k) => S.SCENARIOS.includes(k), id = (x) => /^[\w-]{1,40}$/.test(String(x));
+    return Object.keys(s.fac).every(known) && (s.types || []).every(known) && (s.ori || []).every((a) => Number.isInteger(a))
+      && Object.values(s.states || {}).every((L) => Array.isArray(L) && L.every((x) => x && id(x.id)));
+  }
   async function loadResults(f) {
     const err = $("loaderr"); err.textContent = "";
     if (slBusy() && !(await askInline("A calculation is running. Stop it and load the file?"))) return;
     let doc;
-    try { doc = JSON.parse(await readResults(f), slRevive); } catch (e) { err.textContent = "The file could not be read: " + e.message; return; }
-    if (!doc || doc.app !== "Room Clima" || !doc.st || !doc.weather || !doc.st.fac) { err.textContent = "This is not a Room Clima results file."; return; }
+    // text in a results file is shown on the page: no markup in it, whoever wrote the file
+    try { doc = JSON.parse((await readResults(f)).replace(/\\u003c/gi, "<").replace(/<(?=[a-z\/!?])/gi, "‹"), slRevive); } catch (e) { err.textContent = "The file could not be read: " + e.message; return; }
+    if (!doc || doc.app !== "Room Clima" || !doc.st || !doc.weather || !doc.st.fac || !slValid(doc.st)) { err.textContent = "This is not a Room Clima results file."; return; }
     stopWorkers(); st.gen++; const gen = st.gen;
     // the weather: a file already in the list is reused, otherwise the saved one is added
     const W = doc.weather, same = (w) => w.name === W.name && w.t && W.t && w.t.length === W.t.length && [0, 1000, 4000, 8000].every((i) => w.t[i] === W.t[i]);
@@ -1996,7 +2007,7 @@ self.onmessage=(e)=>{const m=e.data;
   const setPreset = (k) => { const x = PRESETS.find((q) => q[0] === k); st.w = normW(x[2]); st.prio = k === "carbon" ? "carbon" : null; st.wManual = true; st.wAuto = false; st._lastKey = null; }; // 0.20.0: the facade's active state is applied again
   const normW = (w) => { const s = w[0] + w[1] + w[2]; return w.map((x) => x / s); };
   const sameW = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 0.01);
-  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   // ---- units
   const DLU = { UDI: "useful daylight, % of floor and hours, blinds as operated", S: "useful daylight, % of floor and working hours", UDA: "useful daylight area, % of floor", LEED: "LEED sDA, % of floor, reduced for ASE", EN: "EN 17037 rating" };
   const ENW = ["none", "minimum", "medium", "high"];

@@ -43,6 +43,10 @@ without commas, since some programs split comment lines at commas. The file name
 In a leap-year file, the 24 hours of 29 February take the hourly changes of 28 February, since the core works on 365
 days. Files with more than one record per hour are not supported.
 
+A file that Clima Morph has already changed is recognised by the note in its COMMENTS 2 line, in every app of the toolbox.
+A change that is in the file is not applied again. The other change can still be added; for another setting of the same
+change, the original file is needed.
+
 ## Limits
 The limits of the two modifiers apply to the file: the sequence of weather is that of the recorded years, so future heat
 waves are not made longer or stronger; the heat island is a neighbourhood average calibrated in north-western Europe;

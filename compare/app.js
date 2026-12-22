@@ -67,11 +67,13 @@
     const s = src[k]; if (!s) { F[k] = null; return; }
     const t0 = performance.now();
     const W0 = C.parseEPW(s.text, s.name), m = st.mods[k], years = Mods.fileYears(s.name, W0.meta.comments);
+    const mi = Mods.morphedInfo(W0.meta.comments); // already in the file: not applied again
+    if (mi && mi.fut) m.level = 0; if (mi && mi.heat) m.ctx = "off";
     const P = Mods.prepWeather(W0, { level: m.level, uhi: m.ctx === "off" ? null : { svf: m.svf, fveg: m.fveg }, year: years.year, future: window.CLIMA_FUTURE, regions: window.CLIMA_REGIONS });
     const X = C.processWeather(P.W, { params: st.cc }), site = matchSite(P.W, s.name), meta = P.W.meta;
     const fromFile = [meta.city.replace(/[_.]+/g, " ").replace(/\s+/g, " ").trim(), meta.country].filter(Boolean).join(", ");
     const label = s.nice || fromFile || (site ? site.title.replace(/_/g, " ") : s.name);
-    const f = { k, name: s.name, W0, W: P.W, X, fut: P.fut, uhi: P.uhi, years, site, label, kg: site ? site.kg : null };
+    const f = { k, name: s.name, W0, W: P.W, X, fut: P.fut, uhi: P.uhi, mi, years, site, label, kg: site ? site.kg : null };
     f.R = S.summarise(P.W, X, Object.assign({}, st, { siteTitle: site ? site.title : "" }));
     f.off = solarOffsets(meta); f.cache = new Map();
     F[k] = f;
@@ -602,14 +604,15 @@
   /* ---------------- settings: side panels, hash ---------------- */
   function sideNotes(k) {
     const f = F[k], m = st.mods[k];
-    for (const b of document.querySelectorAll(`[data-fut="${k}"] button`)) b.setAttribute("aria-pressed", +b.dataset.v === m.level);
-    for (const b of document.querySelectorAll(`[data-uhi="${k}"] button`)) b.setAttribute("aria-pressed", b.dataset.v === m.ctx);
+    for (const b of document.querySelectorAll(`[data-fut="${k}"] button`)) { b.setAttribute("aria-pressed", +b.dataset.v === m.level); b.disabled = !!(f && f.mi && f.mi.fut) && b.dataset.v !== "0"; }
+    for (const b of document.querySelectorAll(`[data-uhi="${k}"] button`)) { b.setAttribute("aria-pressed", b.dataset.v === m.ctx); b.disabled = !!(f && f.mi && f.mi.heat) && b.dataset.v !== "off"; }
     document.querySelector(`[data-uhibox="${k}"]`).hidden = m.ctx === "off";
     $("svf" + k).value = m.svf; $("svfo" + k).textContent = m.svf.toFixed(2); $("fveg" + k).value = m.fveg; $("fvego" + k).textContent = m.fveg.toFixed(2);
     if (!f) { $("info" + k).textContent = ""; $("mod" + k).innerHTML = ""; return; }
     const meta = f.W.meta;
     $("info" + k).innerHTML = `<b>${esc(f.label)}</b><br>${esc(f.name)}<br>${fmt(Math.abs(meta.lat), 2)}° ${meta.lat >= 0 ? "N" : "S"}, ${fmt(Math.abs(meta.lon), 2)}° ${meta.lon >= 0 ? "E" : "W"}; ${f.years.known ? `years ${f.years.from} to ${f.years.to}` : "years not stated"}`;
     const notes = [];
+    if (f.mi) notes.push(`<span class="warmtxt">${esc(f.mi.note)}</span>`);
     if (f.fut) { const a = f.fut.dT.reduce((x, v) => x + v, 0) / 12; notes.push(`IPCC region ${esc(Mods.regName(f.fut.region))} (${f.fut.region.id}): ${fmt(a, 1)} K on average, ${fmt(Math.min(...f.fut.dT), 1)} to ${fmt(Math.max(...f.fut.dT), 1)} K by month.`); if (!f.years.known) notes.push(`<span class="warmtxt">The file does not state its years; they are taken to centre on 2010.</span>`); }
     if (f.uhi) { notes.push(`Heat island ${fmt(f.uhi.nightMean, 1)} K on average with the sun down, up to ${fmt(f.uhi.max, 1)} K.`); if (!Mods.isNWEurope(meta.lat, meta.lon)) notes.push(`<span class="warmtxt">Calibrated on cities in north-western Europe; indicative here.</span>`); if (!Mods.AIRPORT.test(`${f.name} ${meta.city}`)) notes.push(`<span class="warmtxt">This station's name does not mark it as an airport. If it stands in a built-up area, its data already hold part of the heat island.</span>`); }
     $("mod" + k).innerHTML = notes.map((x) => `<span>${x}</span>`).join("");

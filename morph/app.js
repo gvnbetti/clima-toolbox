@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const C = window.Clima, Mods = window.ClimaMods, X = window.ClimaMorph, K = window.K;
-  const VERSION = (document.querySelector(".tbver") || {}).textContent || "";
+  const VERSION = ((document.querySelector(".csb-ver") || {}).textContent || "").trim(); // the release shown in the toolbox bar
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const SAMPLES = [ // the files bundled with Macro Clima
@@ -51,12 +51,13 @@
     const r = await fetch("../macro/data/epw/" + url); setSource(await r.text(), url.replace(/\.txt$/, ""));
   }
   function setSource(text, name) {
-    try { C.parseEPW(text, name); } catch (e) { showErr(e.message); $("wxinfo").textContent = ""; return; }
-    src = { text, name }; run();
+    let W; try { W = C.parseEPW(text, name); } catch (e) { showErr(e.message); $("wxinfo").textContent = ""; return; }
+    src = { text, name, mi: Mods.morphedInfo(W.meta.comments) }; run();
   }
 
   /* ---------------- run ---------------- */
   function run() {
+    if (src && src.mi) { if (src.mi.fut) st.level = 0; if (src.mi.heat) st.ctx = "off"; } // already in the file
     syncControls(); writeHash();
     if (!src) return;
     try {
@@ -67,7 +68,7 @@
   }
   function notes() {
     const m = R.W0.meta, t = R.W0.dbt; let a = 0; for (let i = 0; i < t.length; i++) a += t[i];
-    $("wxinfo").innerHTML = `<b>${esc(src.name)}</b><br>${esc([m.city, m.country].filter(Boolean).join(", "))}; ${m.lat.toFixed(2)}°, ${m.lon.toFixed(2)}°; mean ${(a / t.length).toFixed(1)} °C`;
+    $("wxinfo").innerHTML = `<b>${esc(src.name)}</b><br>${esc([m.city, m.country].filter(Boolean).join(", "))}; ${m.lat.toFixed(2)}°, ${m.lon.toFixed(2)}°; mean ${(a / t.length).toFixed(1)} °C` + (src.mi ? `<br><span class="warmtxt">${esc(src.mi.note)}</span>` : "");
     const fn = [];
     if (R.region) fn.push(`IPCC region: ${esc(Mods.regName(R.region))} (${R.region.id}). Change measured from the file's years${R.years.known ? ` (${R.years.from} to ${R.years.to})` : ""}.`);
     if (!R.years.known) fn.push(`<span class="warmtxt">The file does not state its years; they are taken to centre on 2010.</span>`);
@@ -83,11 +84,11 @@
     }
     $("uhinote").innerHTML = un.map((x) => `<span>${x}</span>`).join("");
     $("dlBtn").disabled = !R.changed;
-    $("dlnote").innerHTML = R.changed ? `File name: <code>${esc(R.fileName)}</code>` : "Choose a future climate, an urban context or both. As recorded and present, the file would not change.";
+    $("dlnote").innerHTML = R.changed ? `File name: <code>${esc(R.fileName)}</code>` : src.mi && src.mi.fut && src.mi.heat ? "This file is already morphed; there is nothing to add." : "Choose a future climate, an urban context or both. As recorded and present, the file would not change.";
   }
   function syncControls() {
-    for (const b of document.querySelectorAll("#futSeg button")) b.setAttribute("aria-pressed", +b.dataset.v === st.level);
-    for (const b of document.querySelectorAll("#uhiSeg button")) b.setAttribute("aria-pressed", b.dataset.v === st.ctx);
+    for (const b of document.querySelectorAll("#futSeg button")) { b.setAttribute("aria-pressed", +b.dataset.v === st.level); b.disabled = !!(src && src.mi && src.mi.fut) && b.dataset.v !== "0"; }
+    for (const b of document.querySelectorAll("#uhiSeg button")) { b.setAttribute("aria-pressed", b.dataset.v === st.ctx); b.disabled = !!(src && src.mi && src.mi.heat) && b.dataset.v !== "off"; }
     $("uhibox").hidden = st.ctx === "off";
     $("svf").value = st.svf; $("svfo").textContent = st.svf.toFixed(2); $("fveg").value = st.fveg; $("fvego").textContent = st.fveg.toFixed(2);
     if (!src) { $("dlBtn").disabled = true; }
@@ -98,6 +99,7 @@
   const annual = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length; };
   function render() {
     const W0 = R.W0, W = R.W, main = $("main");
+    if (!R.changed && src.mi && src.mi.fut && src.mi.heat) { main.innerHTML = `<section class="part"><h2>Already morphed</h2><div class="reading"><p>${esc(src.mi.note)}</p></div></section>`; return; }
     if (!R.changed) { main.innerHTML = `<section class="part"><h2>Nothing changes yet</h2><div class="reading"><p>The file is loaded. Choose a level of future warming, an urban context or both on the left; the changes appear here and the morphed file can be downloaded.</p></div></section>` + fileSection(); return; }
     const dT = annual(W.dbt) - annual(W0.dbt), dF = R.fut ? R.dAnn : 0, dU = R.uhi ? R.uhi.mean : 0;
     const tiles = [[sg(dT), "K", "Air temperature, change over the year"]];
