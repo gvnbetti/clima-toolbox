@@ -198,6 +198,17 @@ Overview names the facades where another option would score higher, and by how m
 recommended option in at least two design measures, allowing users to explore meaningful alternatives rather than
 minor variations.
 
+**Wall insulation.** Three levels are searched, in every climate:
+
+| Level | Wall | Roof (rooms beneath the roof) | Basis |
+|---|--:|--:|---|
+| Legal level, new building in Germany | 0.28 W/m²K | 0.20 W/m²K | GModG (until July 2026 GEG), Annex 1: reference building. For non-residential buildings Annex 3 also sets 0.28 as the highest mean of the opaque parts (rooms heated to 19 °C or more). |
+| In between | 0.21 W/m²K | 0.17 W/m²K | middle of the two |
+| Passive House | 0.15 W/m²K | 0.15 W/m²K | Passive House Institute, limit for opaque parts in the cool temperate climate |
+
+For homes, 0.28 is not a limit for each wall: the law limits the building as a whole. Until release 0.22.0 the levels were 0.24, 0.15 and 0.10
+(roofs 0.20, 0.12 and 0.08). The insulation thickness for the embodied carbon is 12, 16 and 23 cm, from 0.035 W/mK × (1/U − 0.17 m²K/W).
+
 **Search strategy.** The design space is searched using pruning to eliminate combinations that cannot meet the
 requirements. A subsequent local search identifies the lowest-carbon design among those meeting all targets.
 

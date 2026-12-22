@@ -27,6 +27,11 @@ airing (3) and night airing (2), without those that miss the daylight minimum of
 2. `bench.js` runs that search and then simulates every design twice (heated; heated and cooled) with the same engine.
 3. `analyse.py` ranks all designs by the app's rule, rewritten from its definition, and looks for the best one among those the search simulated.
 
+## Wall U-values of release 0.23.0
+The six cases use the wall U-values offered until release 0.22.0 (0.24, 0.15 and 0.10 W/m²K). With those of release 0.23.0 (0.28, 0.21 and 0.15) the case
+Mannheim, dwelling, west was repeated: the search simulated 873 of 7,614 designs and found the best design for all seven priority settings, all 63 designs on the
+trade-off front and the least-carbon design. The other five were not repeated.
+
 ## Limits
 - The search is compared with the app's own engine, so this says nothing about the accuracy of the engine: see `../thermal/`.
 - One facade at a time. The combination of facades into a building with one glazing, insulation and mass is not tested.
