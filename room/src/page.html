@@ -2688,7 +2688,7 @@ self.onmessage=(e)=>{const m=e.data;
     const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
   }
   const safeName = (t) => t.replace(/[^A-Za-z0-9 +._-]/g, "").replace(/\s+/g, "_").replace(/\+/g, "").replace(/_+/g, "_").slice(0, 120);
-  const srcLine = () => `Room Clima v16 · ${st.wx.name}${st.modsRun && modLabel(st.modsRun) ? " (" + modLabel(st.modsRun) + ")" : ""} · ${S.USE[st.use] ? st.use : ""} · ${new Date().toISOString().slice(0, 10)}`;
+  const srcLine = () => `Room Clima, Clima Toolbox ${release()} · ${st.wx.name}${st.modsRun && modLabel(st.modsRun) ? " (" + modLabel(st.modsRun) + ")" : ""} · ${S.USE[st.use] ? st.use : ""} · ${new Date().toISOString().slice(0, 10)}`;
   // a standalone SVG: computed styles inlined, white background, title and source line
   function standaloneSvg(svg, title, outW) {
     const vb = (svg.getAttribute("viewBox") || `0 0 ${svg.clientWidth} ${svg.clientHeight}`).split(/\s+/).map(Number), [vx, vy, vw, vh] = vb;
