@@ -12,7 +12,7 @@ Seven browser tools for climate analysis, design guidance and carbon budgets at 
 | Room Clima | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` | Claude artifact, v16 |
 | Clima Budget | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after the method of Betti et al. (2025) with CRREM v2.05, allocated (fair-share) budget, budgets per component, LCA check | `budget/` | GitHub Pages |
 
-Live: https://gvnbetti.github.io/clima-toolbox/ (the apps compute in the browser; your files and inputs are not sent to us).
+Live: https://climatoolbox.org/ (the apps compute in the browser; your files and inputs are not sent to us).
 
 Code under the MIT licence (`LICENSE`); documentation, notes and validation results under CC BY 4.0
 (`LICENSE-docs.md`). To cite, see `CITATION.cff`.

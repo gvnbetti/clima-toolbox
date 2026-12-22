@@ -336,7 +336,7 @@ function composeSVG() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${TH}" viewBox="0 0 ${W} ${TH}" font-family="${ff}" fill="#18201f"><rect width="100%" height="100%" fill="#fff"/>` +
     `<text x="${pad}" y="22" font-size="15" font-weight="700">${title}</text><text x="${pad}" y="42" font-size="12">${sub}</text>` +
     `<g transform="translate(${pad},${top})">${b.innerHTML}</g><g transform="translate(${pad + wb + gap},${top})">${g.innerHTML}</g>` +
-    `<text x="${pad}" y="${TH - 10}" font-size="10" fill="#666">Upfront embodied A1 to A5 plus operational B6.1, kg CO₂e per m² NFA, 50-year reference period. Data: CRREM (www.crrem.org), SBTi Buildings, OWID. Clima Budget, gvnbetti.github.io/clima-toolbox.</text></svg>`;
+    `<text x="${pad}" y="${TH - 10}" font-size="10" fill="#666">Upfront embodied A1 to A5 plus operational B6.1, kg CO₂e per m² NFA, 50-year reference period. Data: CRREM (www.crrem.org), SBTi Buildings, OWID. Clima Budget, climatoolbox.org.</text></svg>`;
 }
 $('x_svg').addEventListener('click', () => download(new Blob([composeSVG()], { type: 'image/svg+xml' }), fname('svg')));
 $('x_png').addEventListener('click', () => {
