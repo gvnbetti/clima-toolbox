@@ -290,6 +290,13 @@
   const SIGMA = 5.6697e-8;
   // sky temperature from the file's horizontal infrared radiation; where that is missing, from dew point and opaque sky cover (Clark and Allen, as EnergyPlus)
   // Clark and Allen (1978), as EnergyPlus: clear-sky emissivity from the dew point, times a factor for opaque sky cover (tenths)
+  // cloud cover for that estimate: opaque sky cover, else total sky cover (thin cloud then counts in full, so the sky can come out
+  // slightly warmer), else half cover
+  const skyCover = (W, i) => (W.osc && isFinite(W.osc[i]) ? W.osc[i] : W.tsc && isFinite(W.tsc[i]) ? W.tsc[i] : NaN);
+  function skyCoverSource(W) { // what the hours without infrared data are estimated from
+    let o = 0, t = 0, z = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999)) { if (W.osc && isFinite(W.osc[i])) o++; else if (W.tsc && isFinite(W.tsc[i])) t++; else z++; }
+    return !(o + t + z) ? "" : z >= o && z >= t ? "dew point and an assumed half cloud cover, since the file has no cloud data" : t > o ? "dew point and total cloud cover" : "dew point and opaque cloud cover";
+  }
   const clearSkyEmissivity = (tdp) => 0.787 + 0.764 * Math.log((tdp + 273.15) / 273);
   function skyIR(tdb, tdp, osc) {
     const n = isFinite(osc) ? Math.max(0, Math.min(10, osc)) : 5;
@@ -354,7 +361,7 @@
     return ts * (mw - hl1 - hl2 - hl3 - hl4 - hl5 - hl6);
   }
 
-  /* ---------------- adaptive comfort (EN 16798-1, ASHRAE 55, DIN EN 16798-1/NA) as in Room Design Guide ---------------- */
+  /* ---------------- adaptive comfort (EN 16798-1, ASHRAE 55, DIN EN 16798-1/NA), as Room Clima ---------------- */
   function dailyStats(a) {
     const mean = new Float32Array(365), min = new Float32Array(365), max = new Float32Array(365);
     for (let d = 0; d < 365; d++) { let s = 0, lo = Infinity, hi = -Infinity; for (let h = 0; h < 24; h++) { const v = a[d * 24 + h]; s += v; if (v < lo) lo = v; if (v > hi) hi = v; } mean[d] = s / 24; min[d] = lo; max[d] = hi; }
@@ -367,17 +374,17 @@
   }
   function prevailingMean(dm, n) { const days = n || 7, out = new Float32Array(365); for (let k = 0; k < 365; k++) { let s = 0; for (let j = 1; j <= days; j++) s += dm[(k - j + 730) % 365]; out[k] = s / days; } return out; }
   const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  // German annex (DIN EN 16798-1/NA, NA.4.1 and figure NA.2): comfort temperature against the HOURLY mean outdoor air temperature, not a running mean
+  const naComfort = (te) => (te <= 16 ? 22 : te >= 32 ? 26 : 18 + 0.25 * te);
   function adaptiveBands(dm) {
     const rmEN = runningMeanEN(dm, 0.8), rmA = prevailingMean(dm, 7);
     const en = { lo: new Float32Array(365), hi: new Float32Array(365), valid: new Uint8Array(365) };
     const ash = { lo: new Float32Array(365), hi: new Float32Array(365), valid: new Uint8Array(365) };
-    const na = { lo: new Float32Array(365), hi: new Float32Array(365), valid: new Uint8Array(365) };
     for (let d = 0; d < 365; d++) {
       const r = rmEN[d]; en.hi[d] = 0.33 * clamp(r, 10, 30) + 18.8 + 3; en.lo[d] = 0.33 * clamp(r, 15, 30) + 18.8 - 4; en.valid[d] = r >= 10 && r <= 30 ? 1 : 0; // category II
       const cm = 0.31 * clamp(rmA[d], 10, 33.5) + 17.8; ash.hi[d] = cm + 3.5; ash.lo[d] = cm - 3.5; ash.valid[d] = rmA[d] >= 10 && rmA[d] <= 33.5 ? 1 : 0; // 80 % acceptability
-      const nc = r <= 16 ? 22 : r >= 32 ? 26 : 18 + 0.25 * r; na.hi[d] = nc + 2; na.lo[d] = nc - 2; na.valid[d] = 1; // category II
     }
-    return { rmEN, rmA, en, ash, na };
+    return { rmEN, rmA, en, ash };
   }
 
   /* ---------------- degree days ---------------- */
@@ -474,6 +481,9 @@
     evap2: { wbMax: 22.0, tMax: 43.0 },
     natVent: { dT: 3.0, rhMax: 90 },
     fan: { dT: 2.5, rhMax: 90 },
+    // humidity limits with air movement: Givoni 1992, figure 4 (about 2 m/s): 17 g/kg, and 19 g/kg for people used to heat. He draws the second
+    // for "hot-developing countries"; here it applies where every month averages at least tWarm (Köppen's limit for tropical climates)
+    airMove: { wMax: 0.017, wMaxWarm: 0.019, tWarm: 18 },
     internal: { balance: 12.8 },
     solarLow: { irrMin: 157, hours: 3, dT: 6.0 },
     solarHigh: { irrMin: 157, hours: 12, dT: 9.0 },
@@ -502,7 +512,8 @@
     const grid = comfortCurves(P);
     const S = {}; for (const [k] of CC_KEYS) S[k] = new Uint8Array(N);
     const south = X.surf && X.surf[W.meta.lat >= 0 ? "S" : "N"] ? X.surf[W.meta.lat >= 0 ? "S" : "N"].hourly : null;
-    const ds = X.daily;
+    const ds = X.daily, mon = new Float64Array(12); for (let i = 0; i < N; i++) mon[T.month[i] - 1] += W.dbt[i] / 24;
+    const warm = Math.min(...mon.map((x, m) => x / MDAYS[m])) >= P.airMove.tWarm, wVent = warm ? P.airMove.wMaxWarm : P.airMove.wMax;
     for (let i = 0; i < N; i++) {
       const t = W.dbt[i], w = X.w[i], rh = W.rh[i], wb = X.twb[i], d = (i / 24) | 0;
       const cv = curveAt(grid, w);
@@ -518,9 +529,11 @@
         if (t >= lo - P.solarLow.dT && avg(P.solarLow.hours) >= P.solarLow.irrMin) S.solarLow[i] = 1;
         if (t >= lo - P.solarHigh.dT && avg(P.solarHigh.hours) >= P.solarHigh.irrMin) S.solarHigh[i] = 1;
       }
-      if (t > hi && wOK) {
+      if (t > hi && w <= wVent) {
         if (t <= hi + P.fan.dT && rh <= P.fan.rhMax) S.fan[i] = 1;
         if (t <= hi + P.natVent.dT && rh <= P.natVent.rhMax) S.natVent[i] = 1;
+      }
+      if (t > hi && wOK) {
         if (t <= hi + P.mass.dT && ds.mean[d] <= hi) S.mass[i] = 1;
         if (t <= hi + P.massNight.dT && ds.min[d] <= hi - P.massNight.nightBelow) S.massNight[i] = 1;
         if (wb <= P.evap.wbMax && t <= P.evap.tMax) S.evap[i] = 1;
@@ -532,7 +545,7 @@
       if (!anyPassive) { if (t <= (lo + hi) / 2) S.heat[i] = 1; else S.cool[i] = 1; }
     }
     const hours = {}; for (const [k] of CC_KEYS) { let c = 0; for (let i = 0; i < N; i++) c += S[k][i]; hours[k] = c; }
-    return { S, hours, grid, params: P };
+    return { S, hours, grid, params: P, wVent, warm };
   }
   function strategyCover(Z, keys) { const out = new Uint8Array(N); let n = 0; for (let i = 0; i < N; i++) { for (const k of keys) if (Z.S[k][i]) { out[i] = 1; break; } n += out[i]; } return { mask: out, hours: n }; }
 
@@ -599,18 +612,28 @@
   }
   // the heat island leaves the sky radiation as recorded; hours the file lacks are estimated (Clark-Allen) from the air before
   // the heat island is added, as Micro Clima and Room Clima do, so the warmer urban air does not raise the sky radiation
-  const skyIRFilled = (W) => Float64Array.from(W.hir, (x, i) => (x > 0 && x < 9999 ? x : skyIR(W.dbt[i], W.dpt[i], W.osc ? W.osc[i] : NaN)));
+  const skyIRFilled = (W) => Float64Array.from(W.hir, (x, i) => (x > 0 && x < 9999 ? x : skyIR(W.dbt[i], W.dpt[i], skyCover(W, i))));
   /* ---------- urban heat island (same model and code path as Micro Clima) ----------
      Theeuwes et al. 2017: UHImax = (2 - SVF - Fveg) * (S * DTR^3 / U)^(1/4); S = daily mean global radiation / (rho cp) [K m/s],
      DTR = station daily temperature range [K], U = daily mean 10 m wind [m/s] (at least 0.5). S over 01:00 to 00:00; DTR and U over
-     08:00 to 07:00 the next day (Table 2); the value applies to that 08:00 to 07:00 window. Diurnal profile (assumption, as in Micro Clima):
-     full value with the sun down, falling to 15 % of it at the daily sun peak, with the square root of sin(altitude) / sin(peak altitude).
+     08:00 to 07:00 the next day (Table 2). Daily profile: Koopmans et al. 2020 (supplement, tables S.3 and S.4), made for this equation:
+     lowest (about zero) 4 h after sunrise, highest 4 h after sunset. Their hourly factors for seven day lengths fall on one curve when
+     time is counted as the share of the rise (as long as the day) and of the decay (as long as the night); UHI_RISE and UHI_DECAY hold
+     that curve in tenths (validation/urban-heat-island/profile.py). A day's maximum applies from its own minimum to the next day's,
+     so the change of day falls where the heat island is near zero.
      Vapour pressure is held, so dew point and humidity ratio stay as recorded and relative humidity is recomputed. Calibrated on
      14 cities in north-western Europe, for SVF 0.2 to 0.9 and Fveg up to 0.4. Global radiation is rebuilt from DNI and DHI, as Micro Clima does. */
-  const UHI_NOON = 0.85;
+  const UHI_RISE = [-0.02, 0, 0.04, 0.07, 0.14, 0.26, 0.44, 0.69, 0.9, 0.97, 1], UHI_DECAY = [1, 0.91, 0.78, 0.68, 0.59, 0.5, 0.32, 0.1, 0.04, -0.01, -0.02];
+  // sunrise and sunset of a day, in hours of the year on the scale of the hourly sun altitudes; day length held to 4 to 20 h (polar day and night)
+  function sunTimes(alt, d) {
+    const at = (i) => alt[((i % N) + N) % N]; let k = d * 24;
+    for (let h = 1; h < 24; h++) if (alt[d * 24 + h] > alt[k]) k = d * 24 + h;
+    const cross = (dir) => { for (let h = 0; h < 13; h++) { const a = at(k + dir * h), b = at(k + dir * (h + 1)); if (a > 0 && b <= 0) return h + a / (a - b); } return at(k) > 0 ? 12 : 0; };
+    const r = cross(-1), q = cross(1), mid = k + (q - r) / 2, half = Math.max(2, Math.min(10, (r + q) / 2)); return { rise: mid - half, set: mid + half };
+  }
   function urbanHeatIsland(W, S, svf, fveg) {
-    const n = N, uhi = new Float32Array(n), dbt = new Float64Array(n), rh = new Float64Array(n), ghi = new Float64Array(n), elMaxDay = new Float64Array(365);
-    for (let i = 0; i < n; i++) { const el = S.alt[i]; ghi[i] = Math.max(0, W.dhi[i]) + (el > 0 ? Math.max(0, W.dni[i]) * Math.sin(el * D2R) : 0); const d = Math.floor(i / 24); if (el > elMaxDay[d]) elMaxDay[d] = el; }
+    const n = N, uhi = new Float32Array(n), dbt = new Float64Array(n), rh = new Float64Array(n), ghi = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const el = S.alt[i]; ghi[i] = Math.max(0, W.dhi[i]) + (el > 0 ? Math.max(0, W.dni[i]) * Math.sin(el * D2R) : 0); }
     const fac = Math.max(0, 2 - svf - fveg), uday = new Float64Array(365);
     for (let d = 0; d < 365; d++) {
       let sg = 0, u = 0, tmax = -99, tmin = 99;
@@ -619,12 +642,16 @@
       const Sk = (sg / 24) / (1.2 * 1005), U = Math.max(0.5, u / 24), dtr = Math.max(0, tmax - tmin);
       uday[d] = fac * Math.pow(Sk * dtr * dtr * dtr / U, 0.25);
     }
+    const curve = (c, x) => { const k = Math.max(0, Math.min(9, Math.floor(x * 10))), f = x * 10 - k; return c[k] + (c[k + 1] - c[k]) * f; };
+    const sun = Array.from({ length: 365 }, (_, d) => sunTimes(S.alt, d));
+    for (let d = 0; d < 365; d++) {
+      const lo = sun[d].rise + 4, hi = sun[d].set + 4, nx = d < 364 ? sun[d + 1].rise + 4 : sun[0].rise + 4 + n;
+      for (let i = Math.ceil(lo); i < nx; i++) uhi[i % n] = uday[d] * (i <= hi ? curve(UHI_RISE, (i - lo) / (hi - lo)) : curve(UHI_DECAY, (i - hi) / (nx - hi)));
+    }
     let sum = 0, sn = 0, nn = 0, mx = 0;
     for (let i = 0; i < n; i++) {
-      let d = Math.floor((i - 8) / 24); if (d < 0) d = 364;
-      const el = S.alt[i], dm = elMaxDay[Math.floor(i / 24)];
-      const f = el <= 0 ? 1 : 1 - UHI_NOON * Math.sqrt(Math.sin(el * D2R) / Math.max(0.05, Math.sin(dm * D2R)));
-      uhi[i] = uday[d] * f; sum += uhi[i]; if (el <= 0) { sn += uhi[i]; nn++; } if (uhi[i] > mx) mx = uhi[i];
+      if (uhi[i] < 0) uhi[i] = Math.max(uhi[i], Math.min(0, W.dpt[i] - W.dbt[i])); // the small dip after sunrise does not take the air below its dew point
+      sum += uhi[i]; if (S.alt[i] <= 0) { sn += uhi[i]; nn++; } if (uhi[i] > mx) mx = uhi[i];
       dbt[i] = W.dbt[i] + uhi[i];
       const e = pws(Math.min(W.dpt[i], W.dbt[i]));
       rh[i] = Math.max(1, Math.min(100, 100 * e / pws(dbt[i])));
@@ -772,11 +799,11 @@
       dmrt[i] = day ? Math.min(70, solarCalDeltaMrt(a, W.dni[i], W.dhi[i], W.ghi[i], { rFloor: albedo(i) })) : 0;
       dmrtShade[i] = day ? Math.min(70, solarCalDeltaMrt(a, 0, W.dhi[i], W.ghi[i], { rFloor: albedo(i) })) : 0;
       if (!(W.hir[i] > 0 && W.hir[i] < 9999)) irMissing++;
-      tsky[i] = skyTemperature(W.hir[i], W.dbt[i], W.dpt[i], W.osc[i]); dlw[i] = longwaveDeltaMrt(tsky[i], W.dbt[i]);
+      tsky[i] = skyTemperature(W.hir[i], W.dbt[i], W.dpt[i], skyCover(W, i)); dlw[i] = longwaveDeltaMrt(tsky[i], W.dbt[i]);
       mrt[i] = W.dbt[i] + dmrt[i] + dlw[i]; mrtShade[i] = W.dbt[i] + dmrtShade[i] + dlw[i];
       dmrtCBE[i] = a > 0 ? Math.min(70, solarCalDeltaMrtCBE(a, W.dni[i])) : 0;
     }
-    X.dmrt = dmrt; X.dmrtShade = dmrtShade; X.dlw = dlw; X.tsky = tsky; X.mrt = mrt; X.mrtShade = mrtShade; X.dmrtCBE = dmrtCBE; X.irMissing = irMissing;
+    X.dmrt = dmrt; X.dmrtShade = dmrtShade; X.dlw = dlw; X.tsky = tsky; X.mrt = mrt; X.mrtShade = mrtShade; X.dmrtCBE = dmrtCBE; X.irMissing = irMissing; X.irSource = irMissing ? skyCoverSource(W) : "";
     const sw = new Float32Array(N), sn = new Float32Array(N), hw = new Float32Array(N), hn = new Float32Array(N);
     let held = 0;
     for (let i = 0; i < N; i++) { const t = W.dbt[i], rh = W.rh[i], v = W.ws[i] <= 0.5 ? 0.6 : Math.min(16.9, W.ws[i]); const a1 = utciLimited(t, mrt[i], v, rh), a2 = utciLimited(t, mrt[i], 0.5, rh), a3 = utciLimited(t, mrtShade[i], v, rh), a4 = utciLimited(t, mrtShade[i], 0.5, rh); sw[i] = a1.u; sn[i] = a2.u; hw[i] = a3.u; hn[i] = a4.u; if (a1.fl || a2.fl || a3.fl || a4.fl) held++; }
@@ -789,6 +816,6 @@
     return X;
   }
 
-  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
+  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, skyCover, skyCoverSource, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, naComfort, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Clima = api;
 })(this);

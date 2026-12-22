@@ -32,7 +32,7 @@
     // one line, no commas: some EPW readers split COMMENTS lines at commas
     const p = [`Morphed by Clima Morph (Clima Toolbox ${o.version} - climatoolbox.org/morph).`];
     if (o.fut) p.push(`Future climate: ${o.level} C global warming since 1850-1900; IPCC AR6 region ${o.region}; change measured from the file years ${o.years}; mean change ${o.dAnn} K (monthly ${o.dMin} to ${o.dMax} K); dew point from held relative humidity; sky infrared scaled with air temperature and clear-sky emissivity (Clark and Allen 1978); precipitation scaled by the regional monthly change.`);
-    if (o.uhi) p.push(`Urban heat island after Theeuwes et al. (2017): sky view factor ${o.svf}; vegetation fraction ${o.fveg}; mean ${o.uhiMean} K and up to ${o.uhiMax} K; dew point held and relative humidity recomputed.`);
+    if (o.uhi) p.push(`Urban heat island after Theeuwes et al. (2017): sky view factor ${o.svf}; vegetation fraction ${o.fveg}; mean ${o.uhiMean} K and up to ${o.uhiMax} K; hourly profile after Koopmans et al. (2020); dew point held and relative humidity recomputed.`);
     const changed = ["dry bulb temperature"];
     if (o.fut) changed.push("dew point", "horizontal infrared", "precipitation", `ground temperatures (+${o.dAnn} K)`);
     if (o.uhi) changed.push("relative humidity");

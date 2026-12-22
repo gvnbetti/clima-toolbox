@@ -51,8 +51,21 @@ climatic conditions but do not cover every climate type, notably subarctic and e
 **Passive strategy zones.** The Givoni-Milne zones are a reconstruction of published criteria. Their results have not
 yet been checked against Climate Consultant (Milne, n.d.), which is one of the established tools using this approach.
 
-**German adaptive comfort.** The national annex comfort band (DIN EN 16798-1/NA; DIN, 2021) follows the formula implemented in
-Room Clima. There is currently no open reference implementation available for direct comparison.
+**Humidity limit for ventilation and fans.** Moving air makes more humid air acceptable. Natural and fan-forced ventilation
+count up to a humidity ratio of 17 g/kg, and up to 19 g/kg where every month averages at least 18 °C. Both limits are read from
+figure 4 of Givoni (1992), which shows the comfort zone of ventilated buildings at about 2 m/s. He gives the higher limit for
+people in hot-developing countries who live in unconditioned buildings and are used to heat; the app decides by climate instead,
+with Köppen's limit for tropical climates. This rule is a choice of the app. The other zones keep the still-air limit of 12 g/kg. All three
+values can be edited. The temperature limit stays 3 K (fans 2.5 K) above the comfort zone, while Givoni allows up to 30 °C, or 32 °C
+for the second group, so the hours are on the low side.
+
+**German adaptive comfort.** The band of the national annex (DIN EN 16798-1/NA; DIN, 2021) follows the hourly mean outdoor
+temperature, as its section NA.4.1 states, and not a running mean. The comfort temperature is 22 °C up to 16 °C outdoors, 26 °C from
+32 °C, and 18 + 0.25 × outdoor temperature between them, ± 2 K for category II. The text used is the draft of June 2021, since
+withdrawn; the current guide of the German public building administrations gives the same formula and the same hourly mean
+(AMEV, 2023). Macro Clima, Clima Compare and Room Clima use the same formula. In the chart of daily temperatures the band is
+drawn at each day's mean; the hours inside, above and below it are counted hour by hour. There is no open reference
+implementation for comparison.
 
 ## Validation
 The climate calculations have been checked against established reference implementations.
@@ -68,7 +81,9 @@ climate extremes, sky classifications, rain, wind and the EPW file reader. The v
 the [validation records](../../validation/climate-reading/).
 
 ## References
-<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 dinNA holmgren2018 reda2004 meyer2019 tartarini2020 -->
+<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 dinNA amev2023 holmgren2018 reda2004 meyer2019 tartarini2020 -->
+
+AMEV. (2023). *Planung, Ausführung und Betrieb von raumlufttechnischen Anlagen in öffentlichen Gebäuden (RLT-Anlagenbau 2023)*. Arbeitskreis Maschinen- und Elektrotechnik staatlicher und kommunaler Verwaltungen. https://www.amev-online.de
 
 Arens, E., Hoyt, T., Zhou, X., Huang, L., Zhang, H., & Schiavon, S. (2015). Modeling the comfort effects of short-wave solar radiation indoors. *Building and Environment, 88*, 3–9. https://doi.org/10.1016/j.buildenv.2014.09.004
 

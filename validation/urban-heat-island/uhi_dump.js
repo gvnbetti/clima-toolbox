@@ -16,7 +16,7 @@ for (const f of files) {
     const a = C.urbanHeatIsland(W, S, svf, fveg), b = M.urbanHeatIsland(W, M.solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), svf, fveg);
     const c = MC.prepare(wx, { urban: true, svf, fveg, canopy: 0 });
     const id = `${f.replace('.epw', '')}_${k}`;
-    fs.writeFileSync(path.join(OUT, id + '.json'), JSON.stringify({ file: f, svf, fveg, alt: Array.from(S.alt, (x) => +x.toFixed(4)), dbt: Array.from(W.dbt), dni: Array.from(W.dni), dhi: Array.from(W.dhi), ws: Array.from(W.ws),
+    fs.writeFileSync(path.join(OUT, id + '.json'), JSON.stringify({ file: f, svf, fveg, alt: Array.from(S.alt, (x) => +x.toFixed(4)), dbt: Array.from(W.dbt), dpt: Array.from(W.dpt), dni: Array.from(W.dni), dhi: Array.from(W.dhi), ws: Array.from(W.ws),
       macro: Array.from(a.uhi, (x) => +x.toFixed(5)), room: Array.from(b.uhi, (x) => +x.toFixed(5)), micro: Array.from(c.uhi, (x) => +x.toFixed(5)), dayMax: Array.from(a.dayMax, (x) => +x.toFixed(5)) }));
     idx.push(id);
   }

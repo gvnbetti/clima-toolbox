@@ -110,8 +110,8 @@
       humid: (wk, cv) => (wk < P.humid.wMin ? [cv.lo, cv.hi] : null),
       internal: (wk, cv) => [P.internal.balance, cv.lo],
       solarLow: (wk, cv) => [cv.lo - P.solarLow.dT, cv.lo], solarHigh: (wk, cv) => [cv.lo - P.solarHigh.dT, cv.lo],
-      fan: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, Math.min(cv.hi + P.fan.dT, tForRh(P.fan.rhMax, wk) > cv.hi ? cv.hi + P.fan.dT : cv.hi)] : null),
-      natVent: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, cv.hi + P.natVent.dT] : null),
+      fan: (wk, cv) => (wk <= Z.wVent ? [cv.hi, Math.min(cv.hi + P.fan.dT, tForRh(P.fan.rhMax, wk) > cv.hi ? cv.hi + P.fan.dT : cv.hi)] : null),
+      natVent: (wk, cv) => (wk <= Z.wVent ? [cv.hi, cv.hi + P.natVent.dT] : null),
       mass: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, cv.hi + P.mass.dT] : null), massNight: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, cv.hi + P.massNight.dT] : null),
       evap: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, Math.min(P.evap.tMax, tForWb(P.evap.wbMax, wk))] : null), evap2: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, Math.min(P.evap2.tMax, tForWb(P.evap2.wbMax, wk))] : null),
       shade: () => [P.shade.tMin, 45], windProt: () => [-15, P.windProt.tMax]
@@ -143,11 +143,13 @@
     const rmEN = X.adaptive.rmEN, rmA = X.adaptive.rmA, lo = new Float32Array(365), hi = new Float32Array(365), inR = new Uint8Array(365);
     for (let d = 0; d < 365; d++) {
       if (key.startsWith("en")) { const r = rmEN[d], k = { en1: [2, 3], en2: [3, 4], en3: [4, 5] }[key]; hi[d] = 0.33 * Math.min(30, Math.max(10, r)) + 18.8 + k[0]; lo[d] = 0.33 * Math.min(30, Math.max(15, r)) + 18.8 - k[1]; inR[d] = r >= 10 && r <= 30 ? 1 : 0; }
-      else if (key === "na") { const r = rmEN[d], nc = r <= 16 ? 22 : r >= 32 ? 26 : 18 + 0.25 * r; hi[d] = nc + 2; lo[d] = nc - 2; inR[d] = 1; }
+      else if (key === "na") { const nc = C.naComfort(X.daily.mean[d]); hi[d] = nc + 2; lo[d] = nc - 2; inR[d] = 1; } // drawn at the day's mean; counted hour by hour (S.bandAt)
       else { const r = rmA[d], cm = 0.31 * Math.min(33.5, Math.max(10, r)) + 17.8, k = key === "ash90" ? 2.5 : 3.5; hi[d] = cm + k; lo[d] = cm - k; inR[d] = r >= 10 && r <= 33.5 ? 1 : 0; }
     }
-    return { lo, hi, inR, label: S.ADAPT_LABEL[key], rm: key.startsWith("ash") ? rmA : rmEN, rmName: key.startsWith("ash") ? "prevailing mean outdoor temperature (7 days)" : "running mean outdoor temperature" };
+    return { lo, hi, inR, label: S.ADAPT_LABEL[key], rm: key === "na" ? X.daily.mean : key.startsWith("ash") ? rmA : rmEN, rmName: key === "na" ? "daily mean outdoor temperature" : key.startsWith("ash") ? "prevailing mean outdoor temperature (7 days)" : "running mean outdoor temperature" };
   };
+  // limits for one hour: the German annex follows the outdoor temperature of the hour, the other models the day's running mean
+  S.bandAt = function (b, key, i, t) { if (key === "na") { const c = C.naComfort(t); return [c - 2, c + 2]; } const d = (i / 24) | 0; return [b.lo[d], b.hi[d]]; };
 
   /* ---------------- reference climates ---------------- */
   S.refs = function (ctx) {
@@ -199,7 +201,7 @@
     R.swingMonthly = new Array(12).fill(0).map((_, mo) => R.mMax[mo] - R.mMin[mo]);
     // adaptive: share of hours where outdoor air lies inside the band
     R.adapt = {};
-    for (const [key] of S.ADAPT) { const b = S.adaptiveBand(X, key); let ins = 0, above = 0, below = 0, outDays = 0; for (let d = 0; d < 365; d++) if (!b.inR[d]) outDays++; for (let i = 0; i < N; i++) { const d = (i / 24) | 0, t = W.dbt[i]; if (t > b.hi[d]) above++; else if (t < b.lo[d]) below++; else ins++; } R.adapt[key] = { ins, above, below, outDays }; }
+    for (const [key] of S.ADAPT) { const b = S.adaptiveBand(X, key); let ins = 0, above = 0, below = 0, outDays = 0; for (let d = 0; d < 365; d++) if (!b.inR[d]) outDays++; for (let i = 0; i < N; i++) { const t = W.dbt[i], [lo, hi] = S.bandAt(b, key, i, t); if (t > hi) above++; else if (t < lo) below++; else ins++; } R.adapt[key] = { ins, above, below, outDays }; }
     // sun
     let up = 0, sun = 0; for (let i = 0; i < N; i++) { if (X.alt[i] > 0) up++; if (W.dni[i] > 120) sun++; } R.sunUp = up; R.sunshine = sun;
     const skyM = Array.from({ length: 12 }, () => [0, 0, 0]); const sky = [0, 0, 0]; for (let i = 0; i < N; i++) { const c = C.skyClass(X.eps[i]); if (c < 0 || !(W.ghi[i] > 0)) continue; sky[c]++; skyM[C.T.month[i] - 1][c]++; } R.sky = sky; R.skyM = skyM;
@@ -390,7 +392,7 @@
     const o = R.overcastMrt;
     if (o.hours) out.push(`On the ${n(fmt(o.hours) + " daytime hours", "c-dmrt")} with more than 80 % diffuse radiation, sunlight adds ${n(fmt(o.now, 1) + " K", "c-dmrt")} to the mean radiant temperature in the open on average. CBE Clima gives ${n(fmt(o.cbe, 1) + " K", "c-dmrt")} for the same hours because it took diffuse radiation as 0.2 × direct normal rather than the measured value.`);
     const lw = ctx.X.dlw; let sn = 0, cn = 0, mn = 0; for (let i = 0; i < N; i++) if (ctx.X.alt[i] <= 0) { sn += lw[i]; cn++; if (lw[i] < mn) mn = lw[i]; }
-    out.push(`The colder sky takes ${n(fmt(-sn / cn, 1) + " K", "c-dlw")} off the mean radiant temperature at night on average, up to ${n(fmt(-mn, 1) + " K", "c-dlw")} on the clearest nights.${ctx.X.irMissing > N / 2 ? " The file has no sky infrared radiation; it was estimated from dew point and cloud cover." : ""}${ctx.X.utciHeld ? ` In ${ctx.X.utciHeld} hours the conditions lie outside the UTCI polynomial's range; they are counted with the inputs held at its edge.` : ""}`);
+    out.push(`The colder sky takes ${n(fmt(-sn / cn, 1) + " K", "c-dlw")} off the mean radiant temperature at night on average, up to ${n(fmt(-mn, 1) + " K", "c-dlw")} on the clearest nights.${ctx.X.irMissing > N / 2 ? ` The file has no sky infrared radiation; it was estimated from ${ctx.X.irSource}.` : ""}${ctx.X.utciHeld ? ` In ${ctx.X.utciHeld} hours the conditions lie outside the UTCI polynomial's range; they are counted with the inputs held at its edge.` : ""}`);
     return out;
   };
   S.readings.quality = function (ctx) {

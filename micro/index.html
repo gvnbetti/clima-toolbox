@@ -318,9 +318,9 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
 /* <clima-core> */
 /* Clima Toolbox calculation core, shared by Macro Clima, Micro Clima and Room Clima.
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
-   sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017) and future climate (IPCC AR6 Atlas).
+   sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017, Koopmans et al. 2020) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
-   do not edit it here: change Macro Clima and regenerate. Source fingerprint e8f253aa909c.
+   do not edit it here: change Macro Clima and regenerate. Source fingerprint 66ba8337de7b.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
 (function (root) {
   "use strict";
@@ -460,6 +460,13 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
   const SIGMA = 5.6697e-8;
   // sky temperature from the file's horizontal infrared radiation; where that is missing, from dew point and opaque sky cover (Clark and Allen, as EnergyPlus)
   // Clark and Allen (1978), as EnergyPlus: clear-sky emissivity from the dew point, times a factor for opaque sky cover (tenths)
+  // cloud cover for that estimate: opaque sky cover, else total sky cover (thin cloud then counts in full, so the sky can come out
+  // slightly warmer), else half cover
+  const skyCover = (W, i) => (W.osc && isFinite(W.osc[i]) ? W.osc[i] : W.tsc && isFinite(W.tsc[i]) ? W.tsc[i] : NaN);
+  function skyCoverSource(W) { // what the hours without infrared data are estimated from
+    let o = 0, t = 0, z = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999)) { if (W.osc && isFinite(W.osc[i])) o++; else if (W.tsc && isFinite(W.tsc[i])) t++; else z++; }
+    return !(o + t + z) ? "" : z >= o && z >= t ? "dew point and an assumed half cloud cover, since the file has no cloud data" : t > o ? "dew point and total cloud cover" : "dew point and opaque cloud cover";
+  }
   const clearSkyEmissivity = (tdp) => 0.787 + 0.764 * Math.log((tdp + 273.15) / 273);
   function skyIR(tdb, tdp, osc) {
     const n = isFinite(osc) ? Math.max(0, Math.min(10, osc)) : 5;
@@ -502,6 +509,8 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
   const UTCI_CLASSES = [
     [-Infinity, -40, "extreme cold stress"], [-40, -27, "very strong cold stress"], [-27, -13, "strong cold stress"], [-13, 0, "moderate cold stress"],
     [0, 9, "slight cold stress"], [9, 26, "no thermal stress"], [26, 32, "moderate heat stress"], [32, 38, "strong heat stress"], [38, 46, "very strong heat stress"], [46, Infinity, "extreme heat stress"]];
+  // German annex (DIN EN 16798-1/NA, NA.4.1 and figure NA.2): comfort temperature against the HOURLY mean outdoor air temperature, not a running mean
+  const naComfort = (te) => (te <= 16 ? 22 : te >= 32 ? 26 : 18 + 0.25 * te);
   /* ---------- future climate: morphing to a global warming level ----------
      Regional monthly change of mean temperature and precipitation from CMIP6 (IPCC AR6 Atlas regional means), at a global warming
      level, measured from the file's own years: change(level, from 1995-2014) minus change(file mid-year, from 1995-2014).
@@ -558,18 +567,28 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
   }
   // the heat island leaves the sky radiation as recorded; hours the file lacks are estimated (Clark-Allen) from the air before
   // the heat island is added, as Micro Clima and Room Clima do, so the warmer urban air does not raise the sky radiation
-  const skyIRFilled = (W) => Float64Array.from(W.hir, (x, i) => (x > 0 && x < 9999 ? x : skyIR(W.dbt[i], W.dpt[i], W.osc ? W.osc[i] : NaN)));
+  const skyIRFilled = (W) => Float64Array.from(W.hir, (x, i) => (x > 0 && x < 9999 ? x : skyIR(W.dbt[i], W.dpt[i], skyCover(W, i))));
   /* ---------- urban heat island (same model and code path as Micro Clima) ----------
      Theeuwes et al. 2017: UHImax = (2 - SVF - Fveg) * (S * DTR^3 / U)^(1/4); S = daily mean global radiation / (rho cp) [K m/s],
      DTR = station daily temperature range [K], U = daily mean 10 m wind [m/s] (at least 0.5). S over 01:00 to 00:00; DTR and U over
-     08:00 to 07:00 the next day (Table 2); the value applies to that 08:00 to 07:00 window. Diurnal profile (assumption, as in Micro Clima):
-     full value with the sun down, falling to 15 % of it at the daily sun peak, with the square root of sin(altitude) / sin(peak altitude).
+     08:00 to 07:00 the next day (Table 2). Daily profile: Koopmans et al. 2020 (supplement, tables S.3 and S.4), made for this equation:
+     lowest (about zero) 4 h after sunrise, highest 4 h after sunset. Their hourly factors for seven day lengths fall on one curve when
+     time is counted as the share of the rise (as long as the day) and of the decay (as long as the night); UHI_RISE and UHI_DECAY hold
+     that curve in tenths (validation/urban-heat-island/profile.py). A day's maximum applies from its own minimum to the next day's,
+     so the change of day falls where the heat island is near zero.
      Vapour pressure is held, so dew point and humidity ratio stay as recorded and relative humidity is recomputed. Calibrated on
      14 cities in north-western Europe, for SVF 0.2 to 0.9 and Fveg up to 0.4. Global radiation is rebuilt from DNI and DHI, as Micro Clima does. */
-  const UHI_NOON = 0.85;
+  const UHI_RISE = [-0.02, 0, 0.04, 0.07, 0.14, 0.26, 0.44, 0.69, 0.9, 0.97, 1], UHI_DECAY = [1, 0.91, 0.78, 0.68, 0.59, 0.5, 0.32, 0.1, 0.04, -0.01, -0.02];
+  // sunrise and sunset of a day, in hours of the year on the scale of the hourly sun altitudes; day length held to 4 to 20 h (polar day and night)
+  function sunTimes(alt, d) {
+    const at = (i) => alt[((i % N) + N) % N]; let k = d * 24;
+    for (let h = 1; h < 24; h++) if (alt[d * 24 + h] > alt[k]) k = d * 24 + h;
+    const cross = (dir) => { for (let h = 0; h < 13; h++) { const a = at(k + dir * h), b = at(k + dir * (h + 1)); if (a > 0 && b <= 0) return h + a / (a - b); } return at(k) > 0 ? 12 : 0; };
+    const r = cross(-1), q = cross(1), mid = k + (q - r) / 2, half = Math.max(2, Math.min(10, (r + q) / 2)); return { rise: mid - half, set: mid + half };
+  }
   function urbanHeatIsland(W, S, svf, fveg) {
-    const n = N, uhi = new Float32Array(n), dbt = new Float64Array(n), rh = new Float64Array(n), ghi = new Float64Array(n), elMaxDay = new Float64Array(365);
-    for (let i = 0; i < n; i++) { const el = S.alt[i]; ghi[i] = Math.max(0, W.dhi[i]) + (el > 0 ? Math.max(0, W.dni[i]) * Math.sin(el * D2R) : 0); const d = Math.floor(i / 24); if (el > elMaxDay[d]) elMaxDay[d] = el; }
+    const n = N, uhi = new Float32Array(n), dbt = new Float64Array(n), rh = new Float64Array(n), ghi = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const el = S.alt[i]; ghi[i] = Math.max(0, W.dhi[i]) + (el > 0 ? Math.max(0, W.dni[i]) * Math.sin(el * D2R) : 0); }
     const fac = Math.max(0, 2 - svf - fveg), uday = new Float64Array(365);
     for (let d = 0; d < 365; d++) {
       let sg = 0, u = 0, tmax = -99, tmin = 99;
@@ -578,12 +597,16 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
       const Sk = (sg / 24) / (1.2 * 1005), U = Math.max(0.5, u / 24), dtr = Math.max(0, tmax - tmin);
       uday[d] = fac * Math.pow(Sk * dtr * dtr * dtr / U, 0.25);
     }
+    const curve = (c, x) => { const k = Math.max(0, Math.min(9, Math.floor(x * 10))), f = x * 10 - k; return c[k] + (c[k + 1] - c[k]) * f; };
+    const sun = Array.from({ length: 365 }, (_, d) => sunTimes(S.alt, d));
+    for (let d = 0; d < 365; d++) {
+      const lo = sun[d].rise + 4, hi = sun[d].set + 4, nx = d < 364 ? sun[d + 1].rise + 4 : sun[0].rise + 4 + n;
+      for (let i = Math.ceil(lo); i < nx; i++) uhi[i % n] = uday[d] * (i <= hi ? curve(UHI_RISE, (i - lo) / (hi - lo)) : curve(UHI_DECAY, (i - hi) / (nx - hi)));
+    }
     let sum = 0, sn = 0, nn = 0, mx = 0;
     for (let i = 0; i < n; i++) {
-      let d = Math.floor((i - 8) / 24); if (d < 0) d = 364;
-      const el = S.alt[i], dm = elMaxDay[Math.floor(i / 24)];
-      const f = el <= 0 ? 1 : 1 - UHI_NOON * Math.sqrt(Math.sin(el * D2R) / Math.max(0.05, Math.sin(dm * D2R)));
-      uhi[i] = uday[d] * f; sum += uhi[i]; if (el <= 0) { sn += uhi[i]; nn++; } if (uhi[i] > mx) mx = uhi[i];
+      if (uhi[i] < 0) uhi[i] = Math.max(uhi[i], Math.min(0, W.dpt[i] - W.dbt[i])); // the small dip after sunrise does not take the air below its dew point
+      sum += uhi[i]; if (S.alt[i] <= 0) { sn += uhi[i]; nn++; } if (uhi[i] > mx) mx = uhi[i];
       dbt[i] = W.dbt[i] + uhi[i];
       const e = pws(Math.min(W.dpt[i], W.dbt[i]));
       rh[i] = Math.max(1, Math.min(100, 100 * e / pws(dbt[i])));
@@ -629,7 +652,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
     const S0 = solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = urbanHeatIsland(W, S0, opt.uhi.svf, opt.uhi.fveg);
     return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }), uhi: u, fut };
   }
-  const api = { FINGERPRINT: "e8f253aa909c", prepWeather, futureDelta, morphWeather, urbanHeatIsland, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
+  const api = { FINGERPRINT: "66ba8337de7b", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -738,12 +761,12 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
   // ------------------------------------------------------------------ neighbourhood climate
   // Theeuwes et al. 2017: UHImax = (2 - SVF - Fveg) * (S * DTR^3 / U)^(1/4), S = daily mean global radiation / (rho cp) [K m/s],
   // DTR = rural daily temperature range [K], U = daily mean 10 m wind [m/s]. S over 01:00 to 00:00; DTR and U over 08:00 to 07:00 next day (Table 2). Valid for 0.2 < SVF < 0.9, Fveg < 0.4.
-  // Diurnal profile (assumption, documented): full value at night, falling to 15% of it at the daily sun peak.
+  // Daily profile: Koopmans et al. 2020 (shared core).
   // Daytime canopy cooling (placeholder magnitude): zero below 40% neighbourhood canopy, rising linearly to CAP_CANOPY at 80%,
   // daytime and leaf-on only (after Ziter et al. 2019).
   const CAP_CANOPY = 2.0;
   // tunable model constants (sensitivity study; defaults are the published values)
-  const PAR = { uhiNoon: 0.85, capCanopy: CAP_CANOPY, canAbs: 0.15, hcHeight: 0.7, canopyLo: 25, canopyHi: 45 };
+  const PAR = { capCanopy: CAP_CANOPY, canAbs: 0.15, hcHeight: 0.7, canopyLo: 25, canopyHi: 45 };
   function neighbourhood(c, ctx) {
     const n = 8760, uhi = new Float32Array(n), dcool = new Float32Array(n), ta = new Float32Array(n), rh = new Float32Array(n);
     const info = { urban: !!(ctx && ctx.urban), uhiMean: 0, uhiNightMean: 0, uhiMax: 0, canopyOn: false, coolMax: 0 };
@@ -780,10 +803,10 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
       // sky longwave: the file's infrared radiation where present; otherwise Clark and Allen from dew point and opaque sky
       // cover (5 tenths where the file has none), as EnergyPlus. Shared core, as Macro Clima.
       if (!(wx.ir[i] > 0 && wx.ir[i] < 9999)) irMissing++;
-      const ts = CM.skyTemperature(wx.ir[i], wx.t[i], wx.td[i], wx.osc ? wx.osc[i] : NaN) + K0;
+      const ts = CM.skyTemperature(wx.ir[i], wx.t[i], wx.td[i], CM.skyCover(wx, i)) + K0;
       lsky[i] = 0.95 * CM.SIGMA * ts * ts * ts * ts;
     }
-    const c = { name: wx.name, lat: wx.lat, lon: wx.lon, el: sp.el, az: sp.az, t: wx.t, td: wx.td, dni: wx.dni, dhi: wx.dhi, ws: wx.ws, ghi, lsky, irEstimated: irMissing > n / 2, dniNight: 0 };
+    const c = { name: wx.name, lat: wx.lat, lon: wx.lon, el: sp.el, az: sp.az, t: wx.t, td: wx.td, dni: wx.dni, dhi: wx.dhi, ws: wx.ws, ghi, lsky, irEstimated: irMissing > n / 2 ? CM.skyCoverSource({ hir: wx.ir, osc: wx.osc, tsc: wx.tsc }) : "", dniNight: 0 };
     for (let i = 0; i < 8760; i++) if (sp.el[i] <= 0 && wx.dni[i] > 0) c.dniNight++; // reported to the user; beam is ignored below the horizon
     const nb = neighbourhood(c, ctx);
     c.ta = nb.ta; c.rh = nb.rh; c.uhi = nb.uhi; c.dcool = nb.dcool; c.nbInfo = nb.info;
@@ -1220,7 +1243,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
       y: "An outdoor space built now will be used in a warmer climate. Heat stress hours grow faster than the mean temperature.",
       a: "Levels, not years: when a level is reached depends on emissions, the regional change at a level much less. The day-night swing and the sequence of the weather stay as recorded, so future heat waves are underestimated. Same code as the other Clima Toolbox apps (shared calculation core).", src: ["iturbide", "belcher"] },
     uhi: { t: "Urban heat island", h: "The weather station's air temperature is raised by a diagnostic heat island model calibrated for northwestern Europe, according to the neighbourhood's sky view factor and vegetation. Open country gives no change.",
-      w: "Theeuwes et al. (2017): the daily maximum heat island equals (2 − SVF − Fveg) × (S × DTR³ / U)^¼, with S the daily mean solar radiation, DTR the daily temperature range at the station and U the daily mean wind. SVF and Fveg are the neighbourhood's sky view factor and vegetation fraction. The daily maximum is applied in full at night and falls to 15% at the daily sun peak (assumed profile). Relative humidity is recalculated at constant vapour pressure.",
+      w: "Theeuwes et al. (2017): the daily maximum heat island equals (2 − SVF − Fveg) × (S × DTR³ / U)^¼, with S the daily mean solar radiation, DTR the daily temperature range at the station and U the daily mean wind. SVF and Fveg are the neighbourhood's sky view factor and vegetation fraction. It follows the daily profile of Koopmans et al. (2020): lowest, near zero, 4 hours after sunrise and highest 4 hours after sunset. Relative humidity is recalculated at constant vapour pressure.",
       y: "Weather files are usually measured at airports outside the city. In a dense neighbourhood, nights are warmer, which matters for evening use and for heat stress.",
       a: "There is no rural or urban switch: with a sky view factor of 1 and a vegetation fraction of 1 the factor (2 − SVF − Fveg) is zero, which is the station's own open condition. The presets (open country, suburban, urban, dense) set the three sliders in one click; their values are placeholders. Calibrated on 14 cities in northwestern Europe, for sky view factors 0.2 to 0.9 and vegetation fractions up to 0.4; outside either range it still runs, with a notice. As in the paper, S is averaged from 01:00 to midnight, the temperature range and wind from 08:00 to 07:00 the next day. The diurnal profile is an assumption.", src: ["theeuwes"] },
     canopy: { t: "Daytime canopy cooling", h: "Trees across the neighbourhood cool the daytime air, but only when canopy covers at least 40% of the surrounding block.",
@@ -1288,7 +1311,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
     const t = col(6, 99.9, 15);
     const td = Float64Array.from(rows.map((r, i) => { const x = +r[7]; return !isFinite(x) || x >= 99.9 ? t[i] - 5 : x; }));
     return { name: h[1] || fname, file: fname, comments: L.slice(1, 8), cc: h[3] || "", koppen: "", source: "Uploaded: " + fname, lat: +h[6], lon: +h[7], tz: +h[8], elev: +h[9] || 0,
-      t, td, rh: col(8, 999, NaN), ir: col(12, 9999, 0), dni: col(14, 9999, 0), dhi: col(15, 9999, 0), ws: col(21, 999, 0), osc: col(23, 99, NaN) }; // field 24, opaque sky cover, as Macro and Room Clima
+      t, td, rh: col(8, 999, NaN), ir: col(12, 9999, 0), dni: col(14, 9999, 0), dhi: col(15, 9999, 0), ws: col(21, 999, 0), osc: col(23, 99, NaN), tsc: col(22, 99, NaN) }; // cloud cover, for hours without sky infrared
   }
   function useText(text, fname, out) {
     try { const w = parseEPW(text, fname); st.wxList.push(w); fillWx(); selectWx(st.wxList.length - 1); out.textContent = ""; }
@@ -1566,7 +1589,7 @@ self.onmessage = (m) => { const d = m.data;
     const faces = MC.wallFacesFor(vals.e);
     const list = []; vals.s.forEach((s) => vals.g.forEach((g) => vals.w.forEach((wi) => vals.e.forEach((e) => list.push({ s, g, w: wi, e })))));
     const fw = futureOf(w), wm = fw.w;
-    const scen = [], key = new Map(), wxMsg = { name: w.name, lat: w.lat, lon: w.lon, tz: w.tz, t: wm.t, td: wm.td, ir: wm.ir, osc: w.osc, dni: w.dni, dhi: w.dhi, ws: w.ws };
+    const scen = [], key = new Map(), wxMsg = { name: w.name, lat: w.lat, lon: w.lon, tz: w.tz, t: wm.t, td: wm.td, ir: wm.ir, osc: w.osc, tsc: w.tsc, dni: w.dni, dhi: w.dhi, ws: w.ws };
     const c = MC.prepare(wxMsg, ctx);
     let done = 0; const t0 = performance.now();
     const status = () => { $("bar").style.width = (100 * done / list.length).toFixed(1) + "%"; $("status").textContent = `Simulating ${done} of ${list.length} scenarios, 8,760 hours each`; };
@@ -1636,7 +1659,7 @@ self.onmessage = (m) => { const d = m.data;
       if (R.ctx.svf < 0.2 || R.ctx.svf > 0.9 || R.ctx.fveg > 0.4) n.push(["warm", `The heat island model was fitted for sky view factors between 0.2 and 0.9 and vegetation fractions up to 0.4. Sky view factor ${R.ctx.svf.toFixed(2)} and vegetation ${R.ctx.fveg.toFixed(2)} lie outside that range, so the heat island is extrapolated.`]);
     }
     if (c.dniNight > 24) n.push(["warm", `This weather file reports direct sun in ${N0(c.dniNight)} hours when the sun is below the horizon, which points to a time shift or a fault in the file. These values are ignored. Check the file's source if daytime results look shifted.`]);
-    if (c.irEstimated) n.push(["warm", "This weather file has no usable sky infrared data for most hours. Sky longwave radiation is estimated from dew point and cloud cover (Clark and Allen, as Macro Clima and EnergyPlus), which makes night-time and shaded values less certain."]);
+    if (c.irEstimated) n.push(["warm", `This weather file has no usable sky infrared data for most hours. Sky longwave radiation is estimated from ${c.irEstimated} (Clark and Allen, as Macro Clima and EnergyPlus), which makes night-time and shaded values less certain.`]);
     if (R.flags) n.push(["info", `${N0(R.flags)} scenario-hours fell outside the range of the UTCI polynomial and were held at its limits. ${qm("utci", "UTCI")}`]);
     n.push(["info", `Wind shelter, wind in enclosures and the moisture of permeable paving and gravel are placeholders; other values are sourced or derived. How the app was checked: ${qm("verify", "verification")}`]);
     $("notes").innerHTML = n.map(([k, t]) => `<p class="${k === "info" ? "info" : ""}">${t}</p>`).join("");
