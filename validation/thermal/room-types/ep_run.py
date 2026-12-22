@@ -11,7 +11,7 @@ from paths import WORK, EPLUS as EP, WX, EP_VERSION
 R = os.path.join(WORK, 'room_types_holdout' if os.environ.get('SET') == 'holdout' else 'room_types')   # SET=holdout: the held-out climates
 CASES = json.load(open(f'{R}/cases.json'))
 RSI, RSE = 0.13, 0.04
-def idf(c, heat, d):
+def idf(c, heat, d, cool=False):  # cool: ideal cooling to the hourly limit in column 5 of sched.csv (cooling and near-optimal studies)
     W, D, H = c['dims']; rot = math.radians(c['az'] - 180); cr, sr = math.cos(rot), math.sin(rot)
     P = lambda p: f"{p[0]*cr + p[1]*sr:.4f},{-p[0]*sr + p[1]*cr:.4f},{p[2]:.4f}"
     def rect(o, u, Lu, v, Lv):
@@ -84,7 +84,7 @@ def idf(c, heat, d):
     A("ElectricEquipment,Gains,Z1,S_gain,Watts/Area,,1,,0,0,0,General;")  # 100% convective (DIN 4108-2, v16)
     A("ZoneVentilation:DesignFlowRate,Vent,Z1,S_ach,AirChanges/Hour,,,,1,Natural,0,1,1,0,0,0,-100,,100,,-100,,-100,,100,,40;")
     if heat:
-        A(f"Schedule:Constant,HeatSP,Any,{c['tHeat']};"); A("Schedule:Constant,CoolSP,Any,99;"); A("Schedule:Constant,CtlType,Any,4;")
+        A(f"Schedule:Constant,HeatSP,Any,{c['tHeat']};"); A(f"Schedule:File,CoolSP,Any,{d}/sched.csv,5,0,8760,Comma,No,60;" if cool else "Schedule:Constant,CoolSP,Any,99;"); A("Schedule:Constant,CtlType,Any,4;")
         A("ThermostatSetpoint:DualSetpoint,DualSP,HeatSP,CoolSP;")
         A("ZoneControl:Thermostat,Tstat,Z1,CtlType,ThermostatSetpoint:DualSetpoint,DualSP;")
         A("ZoneControl:Thermostat:OperativeTemperature,Tstat,Constant,0.5;")
@@ -93,6 +93,7 @@ def idf(c, heat, d):
         A("ZoneHVAC:EquipmentList,EqList,SequentialLoad,ZoneHVAC:IdealLoadsAirSystem,Ideal,1,1,,;")
     A("Output:Variable,Z1,Zone Operative Temperature,Hourly;")
     if heat: A("Output:Variable,Ideal,Zone Ideal Loads Zone Sensible Heating Energy,Hourly;")
+    if cool: A("Output:Variable,Ideal,Zone Ideal Loads Zone Sensible Cooling Energy,Hourly;")
     A("OutputControl:Files,Yes,No,No,No,No,No,Yes,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No;")
     return "\n".join(L) + "\n"
 def run(args):

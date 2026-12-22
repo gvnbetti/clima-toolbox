@@ -2,7 +2,7 @@
 - the share of the sun transmitted through the windows that EnergyPlus absorbs on opaque inside surfaces;
 - the sun through the glass relative to the flush windows, in EnergyPlus and in the app, over the year and in
   June to August (all 14 climates lie in the northern hemisphere);
-- the app engine against EnergyPlus, as written, with each change alone and with all four: degree-hours above
+- the app engine against EnergyPlus, as written, with each change alone and with all five: degree-hours above
   26 degC and the bias of the hourly air temperature.
 Writes results.md and summary.json next to this script."""
 import json, os, sys, numpy as np
@@ -12,7 +12,7 @@ from paths import WORK
 import climates
 from diag_cases import GEOMS, BASES
 D = os.path.join(WORK, "window_diag"); C = json.load(open(os.path.join(D, "cases.json")))
-VARS = {"written": "as written", "wind": "+ (1) wind", "angle": "+ (2) angle", "opaque": "+ (3) sun on opaque", "sky": "+ (4) sky", "room": "all four"}
+VARS = {"written": "as written", "wind": "+ (1) wind", "angle": "+ (2) angle", "opaque": "+ (3) sun on opaque", "sky": "+ (4) sky", "room": "all five"}
 LAB = {"flush": "Flush, as Standard 140", "reveal": "0.3 m outer reveal", "frame": "30 % frame", "recess": "Reveal and frame, as Room Clima",
        "single": "One window instead of two", "recess_dark0": "Reveal and frame, frame absorbs no sun"}
 ld = lambda *p: json.load(open(os.path.join(D, *p)))

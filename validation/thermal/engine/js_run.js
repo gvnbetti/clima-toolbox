@@ -7,14 +7,14 @@
 const fs = require('fs'), path = require('path'), { WORK, WX } = require('../../lib/paths.js'), H = require('../../lib/app.js'), G = H.G;
 const D = path.join(WORK, 'thermal_engine'), SPEC = JSON.parse(fs.readFileSync(path.join(D, 'cases.json'))), CASES = SPEC.cases;
 const CLIMATES = JSON.parse(require('child_process').execSync(`python3 -c "import json,climates;print(json.dumps(climates.CLIMATES))"`, { cwd: __dirname }));
-const WRITTEN = { skySplit: false, fw: 0.9 };                     // EN ISO 52016-1 as written: fixed 20 W/m2K exterior convection, constant 0.9 on g, sun on all inner surfaces, full sky view
+const WRITTEN = { skySplit: false, skyShade: false, fw: 0.9 };                     // EN ISO 52016-1 as written: fixed 20 W/m2K exterior convection, constant 0.9 on g, sun on all inner surfaces, full sky view
 const VARIANTS = {
   written: WRITTEN,
   wind: Object.assign({}, WRITTEN, { wind: { terrain: 'station' } }),
   angle: Object.assign({}, WRITTEN, { fw: 'angle' }),
   opaque: Object.assign({}, WRITTEN, { solOnWindows: false }),
   sky: Object.assign({}, WRITTEN, { skySplit: true }),
-  room: { wind: { terrain: 'station' }, fw: 'angle', solOnWindows: false, skySplit: true },   // as Sweep.simulate in room/src/core.js
+  room: { wind: { terrain: 'station' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: true },   // as Sweep.simulate in room/src/core.js
 };
 // Window of the standard (two panes of 3 mm clear glass, 12 mm air): U and SHGC from EnergyPlus's own window calculation
 const WIN = { U: 2.74, g: 0.760 };

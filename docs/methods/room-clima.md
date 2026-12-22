@@ -38,7 +38,7 @@ transfer through the building elements, ventilation and heating or cooling syste
 | Sun position | NOAA solar calculator at the middle of each hour, from the calculation core shared with Macro and Micro Clima. Used by the thermal and the daylight model alike. | NOAA Global Monitoring Laboratory (n.d.); Meeus (1998); shared core; validation/climate-reading/ |
 | Solar radiation on the facade | Perez 1990 transposition model, with ground albedo of 0.2. | Perez et al. (1990); shared core with Macro Clima; validation/climate-reading/ |
 | Shading | Hourly calculation of the sunlit fraction of the glazing, accounting for overhangs, fins, frames and window reveals. Uses the same geometry as the daylight model. | Geometric calculation; validation/thermal/room-types/ |
-| Room settings | Four changes to EN ISO 52016-1: exterior convective heat transfer based on station wind using the DOE-2 correlation; glazing transmission adjusted for angle of incidence; transmitted solar radiation distributed over opaque internal surfaces only; long-wave exchange with the sky over the square root of the sky view factor, as in EnergyPlus. | U.S. Department of Energy (2024); Walton (1983); modelling decisions; validation/thermal/README.md |
+| Room settings | Five changes to EN ISO 52016-1: exterior convective heat transfer based on station wind using the DOE-2 correlation; glazing transmission adjusted for angle of incidence; transmitted solar radiation distributed over opaque internal surfaces only; long-wave exchange with the sky over the square root of the sky view factor, as in EnergyPlus; the sky view of a window reduced by its reveal, overhang and fins, as in EnergyPlus. | U.S. Department of Energy (2024); Walton (1983); modelling decisions; validation/thermal/README.md |
 | Internal gains and schedules | DIN 4108-2, clause 8.4.2: 100 Wh/m² per day for residential spaces and 144 Wh/m² per day for non-residential spaces. | DIN 4108-2 (DIN, 2013) |
 | Heating and cooling | Ideal heating and cooling. Delivered energy for heating uses the heat pump efficiency set in the inputs. Cooling energy and moisture removal are counted only in rooms that need cooling, that is, where the room without cooling fails DIN 4108-2 or is above the comfort band for more than the allowed share of occupied hours; the cooled run of a room that needs no cooling is used for its loads only. Cooling is classed by the design cooling load, the peak exceeded in 1% of the occupied cooling hours: no cooling, up to 30, up to 50, up to 100 and above 100 W/m² of floor, typically a cooled slab (water about 18 °C), a chilled ceiling (16 °C), chilled beams or fan coils, and air conditioning. Each class has its own seasonal efficiency for cooling and moisture removal (COP 6, 5, 4 and 3), since warmer chilled water raises chiller efficiency and allows free cooling, and its own dew-point limit for moisture removal (17 °C, 15 °C, otherwise 12 g/kg). The values are assumptions in the register. | Levine et al. (2007); Jiang (n.d.); register: cool.class |
 | Ventilation through windows | Hourly airflow calculated using the EN 16798-7 single-sided ventilation method, based on effective opening area, sash height and indoor-outdoor temperature difference. Wind is not credited because site-specific wind conditions are unknown at concept stage. The method is therefore deliberately conservative. The openable area is a standard sash of 0.6 × 1.5 m for a facade 2.7 m wide, scaled by the facade width (1.35 m² for a 4.05 m room), or the window itself where it is smaller; the opening height is 1.5 m, or the window height where lower. The same sash serves tilt windows (17% of it free at 10°) and fully opened windows, by day and at night. It does not grow with the window, since a large glazed facade is subdivided and only part of it opens. | EN 16798-7 (CEN, 2017) |
@@ -240,9 +240,15 @@ stage.
 Delivered energy and associated operational carbon are calculated from the corresponding system efficiencies.
 
 ## Limits
+**Heat radiated to the sky.** Until release 0.21 every window radiated to half the sky, as if it lay flush in an open wall. Windows
+behind a reveal, an overhang or fins see less of it. They lost too much heat and the rooms came out too cool. From release 0.22.0 the sky
+view is reduced by the same share as diffuse sunlight. In 1,008 rooms this removed a third of the difference from EnergyPlus.
+
 **Thermal model accuracy.** The settings of the hourly model were chosen on Room Clima's own rooms in the six bundled
 climates and tested again in eight climates not used for that choice. In those rooms, hourly results agree with
-EnergyPlus within 0.69 K and 0.75 K (RMSE), about 0.5 K on the cool side, and the two rank designs alike. In the ASHRAE
+EnergyPlus within 0.50 K and 0.55 K (RMSE), about 0.3 K on the cool side, and the two rank designs alike. Overheating is
+therefore somewhat optimistic, most of all in mild climates (Mannheim −14 % degree-hours above 26 °C). A DIN 4108-2 result just under
+the limit is a close call. In the ASHRAE
 Standard 140 test box, the model falls within 32 of the 44 reported ranges and overestimates cooling by 12.7 %.
 
 **Blinds.** Venetian blinds are represented as a diffusing optical layer in the daylight calculation. The
@@ -264,6 +270,7 @@ The calculation modules have been checked against established simulation tools, 
 |---|---|
 | Thermal engine | ASHRAE Standard 140 and EnergyPlus, across 14 climates; the standard as written and each change on its own. [validation/thermal/engine/](../../validation/thermal/engine/) |
 | Room configurations | Comparison with EnergyPlus: 432 rooms in the six climates where the settings were chosen, 576 in eight held-out climates. [validation/thermal/room-types/](../../validation/thermal/room-types/) |
+| Cooling | Need, design load and capacity class against EnergyPlus, 432 rooms: need −3 %, same class in 95 % of rooms. [validation/thermal/cooling/](../../validation/thermal/cooling/) |
 | Daylight and blinds | Comparison with Radiance. [validation/daylight/](../../validation/daylight/) |
 | Glass light transmittance | Scaling from one glass against each glass simulated with its own τv, 180 cases. [validation/daylight/glass_scaling/](../../validation/daylight/glass_scaling/) |
 | Future climate and urban heat island | Reference climate data and independent model implementations. [validation/future-climate/](../../validation/future-climate/), [validation/urban-heat-island/](../../validation/urban-heat-island/) |
