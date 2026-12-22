@@ -297,6 +297,8 @@
     let o = 0, t = 0, z = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999)) { if (W.osc && isFinite(W.osc[i])) o++; else if (W.tsc && isFinite(W.tsc[i])) t++; else z++; }
     return !(o + t + z) ? "" : z >= o && z >= t ? "dew point and an assumed half cloud cover, since the file has no cloud data" : t > o ? "dew point and total cloud cover" : "dew point and opaque cloud cover";
   }
+  const skyGuessHours = (W) => { let n = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999) && !isFinite(skyCover(W, i))) n++; return n; }; // neither infrared nor cloud data
+  const skyWarning = (h) => (h ? `Sky infrared radiation and sky cover are missing in ${h === N ? "this weather file" : h.toLocaleString("en-GB") + " hours of this weather file"}. Half cover is assumed there, so the sky temperature is a guess.` : "");
   const clearSkyEmissivity = (tdp) => 0.787 + 0.764 * Math.log((tdp + 273.15) / 273);
   function skyIR(tdb, tdp, osc) {
     const n = isFinite(osc) ? Math.max(0, Math.min(10, osc)) : 5;
@@ -803,7 +805,7 @@
       mrt[i] = W.dbt[i] + dmrt[i] + dlw[i]; mrtShade[i] = W.dbt[i] + dmrtShade[i] + dlw[i];
       dmrtCBE[i] = a > 0 ? Math.min(70, solarCalDeltaMrtCBE(a, W.dni[i])) : 0;
     }
-    X.dmrt = dmrt; X.dmrtShade = dmrtShade; X.dlw = dlw; X.tsky = tsky; X.mrt = mrt; X.mrtShade = mrtShade; X.dmrtCBE = dmrtCBE; X.irMissing = irMissing; X.irSource = irMissing ? skyCoverSource(W) : "";
+    X.dmrt = dmrt; X.dmrtShade = dmrtShade; X.dlw = dlw; X.tsky = tsky; X.mrt = mrt; X.mrtShade = mrtShade; X.dmrtCBE = dmrtCBE; X.irMissing = irMissing; X.irSource = irMissing ? skyCoverSource(W) : ""; X.skyGuess = irMissing ? skyGuessHours(W) : 0;
     const sw = new Float32Array(N), sn = new Float32Array(N), hw = new Float32Array(N), hn = new Float32Array(N);
     let held = 0;
     for (let i = 0; i < N; i++) { const t = W.dbt[i], rh = W.rh[i], v = W.ws[i] <= 0.5 ? 0.6 : Math.min(16.9, W.ws[i]); const a1 = utciLimited(t, mrt[i], v, rh), a2 = utciLimited(t, mrt[i], 0.5, rh), a3 = utciLimited(t, mrtShade[i], v, rh), a4 = utciLimited(t, mrtShade[i], 0.5, rh); sw[i] = a1.u; sn[i] = a2.u; hw[i] = a3.u; hn[i] = a4.u; if (a1.fl || a2.fl || a3.fl || a4.fl) held++; }
@@ -816,6 +818,6 @@
     return X;
   }
 
-  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, skyCover, skyCoverSource, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, naComfort, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
+  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, skyCover, skyCoverSource, skyGuessHours, skyWarning, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, naComfort, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Clima = api;
 })(this);

@@ -320,7 +320,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
    sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017, Koopmans et al. 2020) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
-   do not edit it here: change Macro Clima and regenerate. Source fingerprint 66ba8337de7b.
+   do not edit it here: change Macro Clima and regenerate. Source fingerprint a331e0cb07fb.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
 (function (root) {
   "use strict";
@@ -467,6 +467,8 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
     let o = 0, t = 0, z = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999)) { if (W.osc && isFinite(W.osc[i])) o++; else if (W.tsc && isFinite(W.tsc[i])) t++; else z++; }
     return !(o + t + z) ? "" : z >= o && z >= t ? "dew point and an assumed half cloud cover, since the file has no cloud data" : t > o ? "dew point and total cloud cover" : "dew point and opaque cloud cover";
   }
+  const skyGuessHours = (W) => { let n = 0; for (let i = 0; i < N; i++) if (!(W.hir[i] > 0 && W.hir[i] < 9999) && !isFinite(skyCover(W, i))) n++; return n; }; // neither infrared nor cloud data
+  const skyWarning = (h) => (h ? `Sky infrared radiation and sky cover are missing in ${h === N ? "this weather file" : h.toLocaleString("en-GB") + " hours of this weather file"}. Half cover is assumed there, so the sky temperature is a guess.` : "");
   const clearSkyEmissivity = (tdp) => 0.787 + 0.764 * Math.log((tdp + 273.15) / 273);
   function skyIR(tdb, tdp, osc) {
     const n = isFinite(osc) ? Math.max(0, Math.min(10, osc)) : 5;
@@ -652,7 +654,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
     const S0 = solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = urbanHeatIsland(W, S0, opt.uhi.svf, opt.uhi.fveg);
     return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }), uhi: u, fut };
   }
-  const api = { FINGERPRINT: "66ba8337de7b", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
+  const api = { FINGERPRINT: "a331e0cb07fb", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -806,7 +808,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
       const ts = CM.skyTemperature(wx.ir[i], wx.t[i], wx.td[i], CM.skyCover(wx, i)) + K0;
       lsky[i] = 0.95 * CM.SIGMA * ts * ts * ts * ts;
     }
-    const c = { name: wx.name, lat: wx.lat, lon: wx.lon, el: sp.el, az: sp.az, t: wx.t, td: wx.td, dni: wx.dni, dhi: wx.dhi, ws: wx.ws, ghi, lsky, irEstimated: irMissing > n / 2 ? CM.skyCoverSource({ hir: wx.ir, osc: wx.osc, tsc: wx.tsc }) : "", dniNight: 0 };
+    const c = { name: wx.name, lat: wx.lat, lon: wx.lon, el: sp.el, az: sp.az, t: wx.t, td: wx.td, dni: wx.dni, dhi: wx.dhi, ws: wx.ws, ghi, lsky, irEstimated: irMissing > n / 2 ? CM.skyCoverSource({ hir: wx.ir, osc: wx.osc, tsc: wx.tsc }) : "", skyGuess: irMissing ? CM.skyGuessHours({ hir: wx.ir, osc: wx.osc, tsc: wx.tsc }) : 0, dniNight: 0 };
     for (let i = 0; i < 8760; i++) if (sp.el[i] <= 0 && wx.dni[i] > 0) c.dniNight++; // reported to the user; beam is ignored below the horizon
     const nb = neighbourhood(c, ctx);
     c.ta = nb.ta; c.rh = nb.rh; c.uhi = nb.uhi; c.dcool = nb.dcool; c.nbInfo = nb.info;
@@ -1207,7 +1209,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
       y: "People sitting still produce less heat and feel cool conditions as colder than UTCI suggests. An activity-adjusted UTCI exists (Bröde et al. 2016) and may be added later in the same stress classes.",
       a: "Café, seating, garden and outdoor work use seated radiation; schoolyard, square and route use standing. Both are computed in every run.", src: ["ashrae", "brode16"] },
     mrt: { t: "Mean radiant temperature", h: "The uniform temperature of a surrounding enclosure that would exchange the same radiation with a person as the real surroundings. Here: longwave from sky, canopy, walls and ground, plus the sun absorbed by the body.",
-      w: "Tmrt has two parts. Longwave: the body sees the upper hemisphere (open sky, the underside of any canopy, walls) and the lower hemisphere (the ground), half each, as in SolarCal's own treatment. Sky radiation comes from the weather file's infrared field; the canopy underside is taken at air temperature for trees and warmer in the sun for built shades; walls and ground come from their simulated surface temperatures, including the share of longwave the ground reflects. Shortwave: the sun absorbed by the body, from SolarCal, added as an increase of Tmrt.",
+      w: "Tmrt has two parts. Longwave: the body sees the upper hemisphere (open sky, the underside of any canopy, walls) and the lower hemisphere (the ground), half each, as in SolarCal's own treatment. Sky radiation comes from the weather file's infrared field. Where a file has none, it is estimated from the dew point and the cloud cover (Clark and Allen 1978). Cloud cover is taken in this order: opaque sky cover, then total sky cover, then a guess of 50 %. With the guess, a warning appears wherever the sky temperature matters. In the model, the canopy underside is taken at air temperature for trees and warmer in the sun for built shades; walls and ground come from their simulated surface temperatures, including the share of longwave the ground reflects. Shortwave: the sun absorbed by the body, from SolarCal, added as an increase of Tmrt.",
       y: "In the sun, Tmrt is often 20 to 40 K above air temperature, and it is the driver that outdoor design changes most: shade, ground surface and enclosure all act through it.",
       a: "Calculated for every hour and scenario, for a standing and a seated person.", src: ["ashrae"] },
     solarcal: { t: "Sun on the body (SolarCal)", h: "ASHRAE 55's SolarCal, as in pythermalcomfort's solar gain function, adapted to outdoors with the weather file's diffuse light and the simulated ground reflection.",
@@ -1243,7 +1245,7 @@ table.meas td.num small { color: var(--mute); font: 11px var(--f-data) }
       y: "An outdoor space built now will be used in a warmer climate. Heat stress hours grow faster than the mean temperature.",
       a: "Levels, not years: when a level is reached depends on emissions, the regional change at a level much less. The day-night swing and the sequence of the weather stay as recorded, so future heat waves are underestimated. Same code as the other Clima Toolbox apps (shared calculation core).", src: ["iturbide", "belcher"] },
     uhi: { t: "Urban heat island", h: "The weather station's air temperature is raised by a diagnostic heat island model calibrated for northwestern Europe, according to the neighbourhood's sky view factor and vegetation. Open country gives no change.",
-      w: "Theeuwes et al. (2017): the daily maximum heat island equals (2 − SVF − Fveg) × (S × DTR³ / U)^¼, with S the daily mean solar radiation, DTR the daily temperature range at the station and U the daily mean wind. SVF and Fveg are the neighbourhood's sky view factor and vegetation fraction. It follows the daily profile of Koopmans et al. (2020): lowest, near zero, 4 hours after sunrise and highest 4 hours after sunset. Relative humidity is recalculated at constant vapour pressure.",
+      w: "Theeuwes et al. (2017): the daily maximum heat island equals (2 − SVF − Fveg) × (S × DTR³ / U)^¼, with S the daily mean solar radiation, DTR the daily temperature range at the station and U the daily mean wind. SVF and Fveg are the neighbourhood's sky view factor and vegetation fraction. The equation gives only the highest value of the day. The hours follow the published profile of Koopmans et al. (2020): near zero 4 hours after sunrise, highest 4 hours after sunset. The curve is a table of eleven points for the rise and eleven for the decay, with straight lines between them, stretched to the length of each day and night. The profile was made for summer in the Netherlands; elsewhere and in winter it is an extrapolation. Relative humidity is recalculated at constant vapour pressure.",
       y: "Weather files are usually measured at airports outside the city. In a dense neighbourhood, nights are warmer, which matters for evening use and for heat stress.",
       a: "There is no rural or urban switch: with a sky view factor of 1 and a vegetation fraction of 1 the factor (2 − SVF − Fveg) is zero, which is the station's own open condition. The presets (open country, suburban, urban, dense) set the three sliders in one click; their values are placeholders. Calibrated on 14 cities in northwestern Europe, for sky view factors 0.2 to 0.9 and vegetation fractions up to 0.4; outside either range it still runs, with a notice. As in the paper, S is averaged from 01:00 to midnight, the temperature range and wind from 08:00 to 07:00 the next day. The diurnal profile is an assumption.", src: ["theeuwes"] },
     canopy: { t: "Daytime canopy cooling", h: "Trees across the neighbourhood cool the daytime air, but only when canopy covers at least 40% of the surrounding block.",
@@ -1659,7 +1661,8 @@ self.onmessage = (m) => { const d = m.data;
       if (R.ctx.svf < 0.2 || R.ctx.svf > 0.9 || R.ctx.fveg > 0.4) n.push(["warm", `The heat island model was fitted for sky view factors between 0.2 and 0.9 and vegetation fractions up to 0.4. Sky view factor ${R.ctx.svf.toFixed(2)} and vegetation ${R.ctx.fveg.toFixed(2)} lie outside that range, so the heat island is extrapolated.`]);
     }
     if (c.dniNight > 24) n.push(["warm", `This weather file reports direct sun in ${N0(c.dniNight)} hours when the sun is below the horizon, which points to a time shift or a fault in the file. These values are ignored. Check the file's source if daytime results look shifted.`]);
-    if (c.irEstimated) n.push(["warm", `This weather file has no usable sky infrared data for most hours. Sky longwave radiation is estimated from ${c.irEstimated} (Clark and Allen, as Macro Clima and EnergyPlus), which makes night-time and shaded values less certain.`]);
+    if (c.skyGuess) n.push(["warm", window.ClimaMods.skyWarning(c.skyGuess) + " Radiant temperature and UTCI are less certain, most of all at night and in shade. " + qm("mrt", "mean radiant temperature")]);
+    else if (c.irEstimated) n.push(["warm", `This weather file has no usable sky infrared data for most hours. Sky longwave radiation is estimated from ${c.irEstimated} (Clark and Allen, as Macro Clima and EnergyPlus), which makes night-time and shaded values less certain.`]);
     if (R.flags) n.push(["info", `${N0(R.flags)} scenario-hours fell outside the range of the UTCI polynomial and were held at its limits. ${qm("utci", "UTCI")}`]);
     n.push(["info", `Wind shelter, wind in enclosures and the moisture of permeable paving and gravel are placeholders; other values are sourced or derived. How the app was checked: ${qm("verify", "verification")}`]);
     $("notes").innerHTML = n.map(([k, t]) => `<p class="${k === "info" ? "info" : ""}">${t}</p>`).join("");

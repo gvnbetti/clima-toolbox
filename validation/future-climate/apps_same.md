@@ -5,7 +5,7 @@ Air temperature and dew point in K, relative humidity in percentage points, long
 Micro Clima adds the heat island to the air inside its engine, checked in `../urban-heat-island/`; here only its future climate and sky radiation are compared.
 "Sky unchanged by the heat island": largest difference between the sky radiation with and without the heat island (should be 0).
 
-Core fingerprints: shared 66ba8337de7b, Micro Clima 66ba8337de7b, Room Clima 66ba8337de7b (identical).
+Core fingerprints: shared a331e0cb07fb, Micro Clima a331e0cb07fb, Room Clima a331e0cb07fb (identical).
 
 | File | Sky radiation | Case | Macro: air / dew point / RH / sky | Room: air / dew point / RH / sky | Micro: air / dew point / sky | Sky unchanged by the heat island |
 |---|---|---|---|---|---|---|

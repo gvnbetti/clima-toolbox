@@ -20,7 +20,7 @@
 <li><b>Hover</b> any chart for exact values.</li></ul>`],
     ["Settings", `<ul><li><b>Filter.</b> Limit the year to some months and hours. Charts leave the other hours out of their totals or show them in grey.</li>
 <li><b>Future climate.</b> Morph the file to 1.5, 2 or 3 °C of global warming (around 2030, 2050 and 2080 to 2100). Air temperature is shifted month by month by the change the CMIP6 models project for the file's IPCC region, measured from the file's own years; relative humidity is held; precipitation is scaled. Radiation, cloud and wind stay as recorded, and so do the day-night swing and the spread of hot and cold spells. Every section and download then names the level.</li>
-<li><b>Urban context.</b> Weather files usually come from airports outside the city. Choose suburban, urban or dense, or set the sky view factor and vegetation fraction, to raise the air temperature by an estimated urban heat island (Theeuwes et al. 2017, the same model as Micro Clima). Every section then says so, and so does every download. Do not use it with stations that already stand in the city.</li>
+<li><b>Urban context.</b> Weather files usually come from airports outside the city. Choose suburban, urban or dense, or set the sky view factor and vegetation fraction, to raise the air temperature by an estimated urban heat island (Theeuwes et al. 2017, with the hourly profile of Koopmans et al. 2020; the same model as Micro Clima). Every section then says so, and so does every download. Do not use it with stations that already stand in the city.</li>
 <li><b>Units.</b> International (SI) or imperial (IP); wind optionally in km/h. All calculations run in SI and only what is shown changes; CSV downloads stay in SI.</li>
 <li><b>Colour and axis ranges.</b> Local ranges stretch to the file; global ranges are fixed across files, as in CBE Clima, so two files can be compared by eye. Click any colour bar or axis to type a range by hand.</li>
 <li><b>Degree days.</b> The heating and cooling base temperatures. For German stations the Gradtagzahl G 20/15 can be shown as well.</li></ul>`]
@@ -50,9 +50,9 @@
     "c-monthT": "For each month, the band spans the mean daily minimum to the mean daily maximum, with the monthly mean between. The widest bands are the months with the largest day-night swing.",
     "c-monthR": "Daily radiation on a horizontal surface, as a monthly mean, split into direct and diffuse. The diffuse part comes from the whole sky and does not depend on orientation.",
     "c-dd": "Degree days for each month. Heating degree days scale with heat lost to the outside, cooling degree days with heat brought in by outdoor air. They describe the climate, not a building.",
-    "c-daily": "Every day of the year: the range from minimum to maximum, and the daily mean. The shaded band is the chosen adaptive comfort band, drawn lighter on days outside the range the standard covers.",
+    "c-daily": "Every day of the year: the range from minimum to maximum, and the daily mean. The shaded band is the chosen adaptive comfort band, drawn lighter on days outside the range the standard covers. The German annex follows the outdoor temperature hour by hour; its hours are counted that way, and the band is drawn at each day's mean.",
     "c-profiles": "The average day of each month, hour by hour, with the range of the month around it. Compare the shape of winter and summer days, and when in the day the peaks fall.",
-    "c-uhi": "Shown only with an urban context. The carpet gives the heat island added to each hour: largest on clear, calm nights after warm days, smallest around midday. The table compares the file as recorded with the file plus the heat island. The step at 08:00 is where the model passes from one day's value to the next.",
+    "c-uhi": "Shown only with an urban context. The carpet gives the heat island added to each hour: largest on clear, calm nights after warm days, smallest in the morning. The table compares the file as recorded with the file plus the heat island. The heat island is near zero 4 hours after sunrise and highest 4 hours after sunset.",
     "c-carpet": "Days across, hours down: each pixel is one hour of the year. Bands of colour show daily and seasonal patterns at once; grey hours are outside the filter.",
     "c-calendar": "Each square is a day, coloured by the events of that day: summer days, hot days, tropical nights, frost days, ice days and overcast days.",
     "c-weeks": "The grey line is each day's mean; the dark line is the mean of the seven days starting that day. The shaded bands mark the hottest (red) and the coldest (blue) week.",
@@ -79,7 +79,7 @@
     "c-roseD": "Wind roses for hours with the sun up and with the sun down.",
     "c-roseS": "Wind roses for each season.",
     "c-ws": "Wind speed hour by hour. Speeds are at the station mast, usually 10 m above open ground; near buildings they are lower and gustier.",
-    "c-psy": "Each cell counts hours with that temperature (across) and water content of the air (up). Curves are relative humidity. Outlined zones show where each passive strategy can bring indoor conditions into the comfort zone.",
+    "c-psy": "Each cell counts hours with that temperature (across) and water content of the air (up). Curves are relative humidity. Outlined zones show where each passive strategy can bring indoor conditions into the comfort zone. Ventilation and fans reach up to 17 g/kg of water in the air, 19 g/kg in tropical climates, after Givoni (1992).",
     "c-zones": "Share of hours in the comfort zone and in each strategy zone. Zones overlap, so shares do not add up.",
     "c-zcarpet": "The zones hour by hour, to see when in the day and year each strategy would act.",
     "c-nv": "Hours when outdoor air lies within the chosen temperature and dew point limits, as in CBE Clima's natural ventilation filter. Change the limits in the card.",
@@ -92,7 +92,7 @@
     "c-utci-hn": "The same in shade, out of the wind.",
     "c-utciM": "Hours in each stress class by month, for the chosen scenario.",
     "c-dmrt": "How much the sun raises the mean radiant temperature of a person standing in the open.",
-    "c-dlw": "How much the cold sky lowers the mean radiant temperature by longwave exchange, by day and night.",
+    "c-dlw": "How much the cold sky lowers the mean radiant temperature by longwave exchange, by day and night. If the file has no sky data, a warning above says that half cover is assumed.",
     "c-dwind": "UTCI in the wind minus UTCI in still air: how much the wind cools, or in hot dry air warms, a person.",
     "c-futT": "The change in each month's mean temperature, from the years the file was built from to each warming level. Lines are the median of the models, bands their spread. This is the shift applied when the file is morphed.",
     "c-futP": "The change in each month's precipitation, as a percentage. Bands are wide: models agree less on rain than on temperature.",
