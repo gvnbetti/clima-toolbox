@@ -26,7 +26,7 @@ def refhtml(t):
     t = re.sub(r'\*([^*]+)\*', r'<i>\1</i>', t)
     return re.sub(r'(https?://[^\s,<]+[^\s,<.])', r'<a href="\1">\1</a>', t)
 refs_html = ''.join(f'<p class="ref">{refhtml(r)}</p>' for r in refs)
-date = re.findall(r'([0-9]+ \w+\s+[0-9]{4})', md[md.index('The results were produced'):][:200])[-1].replace('\n', ' ')
+date = re.findall(r'([0-9]+ \w+\s+[0-9]{4})', md[md.index('The results were produced'):][:100])[-1].replace('\n', ' ')
 res_files = [str(p.relative_to(ROOT)) for p in (ROOT / 'validation').rglob('*') if p.suffix in ('.md', '.json') and '_work' not in p.parts and p.name != 'README.md' and 'history' not in p.parts]
 commit = subprocess.run(['git', 'log', '-1', '--format=%h', '--', *res_files], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
