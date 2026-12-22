@@ -1,7 +1,7 @@
 /* Clima Morph guide: content only. Each section: id, t title, html body. Opened by the Guide button and by every "?" mark. */
 (function (root) {
   "use strict";
-  const M = "https://gvnbetti.github.io/clima-toolbox/methods/climate.html";
+  const M = "https://climatoolbox.org/methods/climate.html";
   root.MORPH_GUIDE = [
     { id: "what", t: "What Clima Morph does", h: `<p>Most weather files describe the recent past at an airport outside the city. Clima Morph adapts such a file to two conditions the design will meet: a warmer climate in the coming decades, and the warmer air of a built-up neighbourhood. The result is a complete EPW file that any simulation tool can read: EnergyPlus, Ladybug and Honeybee, IDA ICE, DesignBuilder and others.</p>
       <p>The changes are the same as in Macro, Micro and Room Clima. A file morphed here and then loaded into Macro Clima as recorded gives the same hours as Macro Clima's own future and urban settings, to within the file's rounding (0.1 °C, 1 %).</p>` },

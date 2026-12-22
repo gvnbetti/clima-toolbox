@@ -6,7 +6,7 @@ import sys, re, pathlib
 VERSION = (pathlib.Path(__file__).resolve().parent.parent / 'VERSION').read_text().strip()   # Clima Toolbox release, one for all apps
 VLAB = VERSION + (' beta' if VERSION.startswith('0.') else '')
 
-BASE = 'https://gvnbetti.github.io/clima-toolbox/'
+BASE = 'https://climatoolbox.org/'
 INK, SUN = 'currentColor', '#d9762b'
 ARC = f'<path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="{SUN}"/>'
 S = f'fill="none" stroke="{INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"'
@@ -45,7 +45,7 @@ CSS = '''<style>
 </style>'''
 
 # visitor count: GoatCounter, no cookies; only on the public site (not in Claude artifacts or local copies)
-COUNT = ('<script>(function(){if(!/(^|\\.)github\\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;'
+COUNT = ('<script>(function(){if(!/(^|\\.)climatoolbox\\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;'
          's.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="' + BASE + 'shared/goatcounter-count.js";document.head.appendChild(s)})();</script>')
 
 def bar(cur):

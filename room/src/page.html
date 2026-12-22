@@ -2741,7 +2741,7 @@ self.onmessage=(e)=>{const m=e.data;
         const hd = doc.createElement("div"); hd.style.cssText = "padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid #d6dbd8;font-family:var(--f-body,Helvetica,Arial,sans-serif)";
         hd.innerHTML = `<div style="font-weight:600;font-size:17px;color:#18201f">Room Clima · ${esc(lines[1])}</div>` + lines.filter((x, i) => i !== 1).map((x) => `<div style="font-size:13px;color:#5b6663;margin-top:3px">${esc(x)}</div>`).join("");
         const ft = doc.createElement("div"); ft.style.cssText = "margin-top:14px;padding-top:8px;border-top:1px solid #d6dbd8;font-size:11px;color:#5b6663;font-family:var(--f-body,Helvetica,Arial,sans-serif)";
-        ft.textContent = `Clima Toolbox ${release()} · Room Clima · ${new Date().toISOString().slice(0, 10)} · gvnbetti.github.io/clima-toolbox`;
+        ft.textContent = `Clima Toolbox ${release()} · Room Clima · ${new Date().toISOString().slice(0, 10)} · climatoolbox.org`;
         const top = c.tagName === "DETAILS" ? c.querySelector(":scope > summary") || c : c; top.insertBefore(hd, top.firstChild); c.appendChild(ft);
       } }).then((cv) => new Promise((res, rej) => cv.toBlob((b) => b ? res(b) : rej(new Error("No image")), "image/png")));
   }
@@ -2782,7 +2782,7 @@ self.onmessage=(e)=>{const m=e.data;
       <p>For each facade: the states compared, then the design of each state (switches, the room in 3D, results). Optimum is the recommended design under the priority. Optimised states fix some choices and let the rest find the best combination; manual states fix every switch. ★ marks the state shown in the Overview.</p>`;
     const body = pages.map((pg) => `<section><h2>${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}</h2>${pg.table}
       ${pg.imgs.map(({ x, url }) => `<h3>${(pg.star ? pg.star.id === x.id : x.kind === "rec") ? "★ " : ""}${esc(x.name)}</h3><p class="mute">${esc(stateDesc(pg.sc, pg.a, x))}</p><img src="${url}" alt="${escA(x.name)}">`).join("")}</section>`).join("");
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room Clima report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${body}<p class="mute" style="margin-top:28px">Clima Toolbox ${esc(release())} · Room Clima · gvnbetti.github.io/clima-toolbox</p></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room Clima report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${body}<p class="mute" style="margin-top:28px">Clima Toolbox ${esc(release())} · Room Clima · climatoolbox.org</p></body></html>`;
   }
   async function doExport(kind, fmt0) {
     const sc = st.scen, a = st.fa, base = `${st.wx.name}_${SCLAB[sc]}_${orientLabel(sc, a)}`;
