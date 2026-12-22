@@ -2,17 +2,18 @@
 
 Seven browser tools for climate analysis, design guidance and carbon budgets at the early stage of architectural projects.
 
-| App | What it does | Folder | Published as |
-| --- | --- | --- | --- |
-| Clima Map | Finds a weather file: about 30,000 stations and 67,000 files on a map, nearest stations to any point, one-click download | `map/` | GitHub Pages only (map tiles) |
-| Clima Morph | Writes the future climate and the urban heat island into a valid EPW file, for EnergyPlus, Ladybug and other tools | `morph/` | GitHub Pages only |
-| Clima Compare | Two weather files side by side: two places, two periods of one place, or a place today against a warming level; every figure computed by Macro Clima's code, with a written reading of what carries over | `compare/` | GitHub Pages only |
-| Macro Clima | Climate analysis of a weather file: comfort, solar, wind, future climate, urban heat island | `macro/` | Claude artifact (multi-file) |
-| Micro Clima | Site and street-scale climate: outdoor comfort, shading, heat island, future climate | `micro/` | Claude artifact (single file) |
-| Room Clima | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` | Claude artifact, v16 |
-| Clima Budget | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after the method of Betti et al. (2025) with CRREM v2.05, allocated (fair-share) budget, budgets per component, LCA check | `budget/` | GitHub Pages |
+| App | What it does | Folder |
+| --- | --- | --- |
+| [Clima Map](https://climatoolbox.org/map/) | Finds a weather file: about 30,000 stations and 67,000 files on a map, nearest stations to any point, one-click download | `map/` |
+| [Clima Morph](https://climatoolbox.org/morph/) | Writes the future climate and the urban heat island into a valid EPW file, for EnergyPlus, Ladybug and other tools | `morph/` |
+| [Clima Compare](https://climatoolbox.org/compare/) | Two weather files side by side: two places, two periods of one place, or a place today against a warming level; every figure computed by Macro Clima's code, with a written reading of what carries over | `compare/` |
+| [Macro Clima](https://climatoolbox.org/macro/) | Climate analysis of a weather file: comfort, solar, wind, future climate, urban heat island | `macro/` |
+| [Micro Clima](https://climatoolbox.org/micro/) | Site and street-scale climate: outdoor comfort, shading, heat island, future climate | `micro/` |
+| [Room Clima](https://climatoolbox.org/room/build/) | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` |
+| [Clima Budget](https://climatoolbox.org/budget/) | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after the method of Betti et al. (2025) with CRREM v2.05, allocated (fair-share) budget, budgets per component, LCA check | `budget/` |
 
-Live: https://climatoolbox.org/ (the apps compute in the browser; your files and inputs are not sent to us).
+All seven apps are published at https://climatoolbox.org/ as static web pages. They compute in the browser; your files and
+inputs are not sent to us.
 
 Code under the MIT licence (`LICENSE`); documentation, notes and validation results under CC BY 4.0
 (`LICENSE-docs.md`). To cite, see `CITATION.cff`.
@@ -27,10 +28,10 @@ morph/        Clima Morph (index.html, app.js, guide.js, epwout.js: writes the m
 compare/      Clima Compare (index.html, app.js, guide.js); loads Macro Clima's core.js, kit.js and sections.js, and
               shared/climamods.js, so every figure is Macro Clima's
 macro/        Macro Clima source (index.html, app.js, core.js, sections.js, future.js, regions.js)
-micro/        Micro Clima v8 (single built file)
+micro/        Micro Clima (single built file)
 budget/       Clima Budget (index.html, app.js, guide.js, core.js: the calculation; data/reference.js written by mkdata.py,
               data/verification.js written by validation/clima-budget/verify.js; DATA-NOTICE.md)
-room/         Room Clima v16
+room/         Room Clima
   src/          register.js (every constant with source and status), core.js (engine), shell.html, page.html,
                 wxdata.line (bundled weather)
   build.py      assembles build/index.html and build/worker.js
