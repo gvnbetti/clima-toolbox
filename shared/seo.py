@@ -67,13 +67,13 @@ def apply(s, path):
     path = {'room/src/shell.html': 'room/build/index.html'}.get(path, path)
     if path not in PAGES: return s
     s = re.sub(re.escape(A) + '.*?' + re.escape(Z) + r'\n?', '', s, count=1, flags=re.S)
-    s = re.sub(r'<html>', '<html lang="en">', s, count=1)
+    k = s.index('<h1'); s, rest = s[:k], s[k:]   # nothing after the first heading is touched: scripts there hold pages as text
+    s = re.sub(r'^(<!doctype html>\s*)<html>', r'\1<html lang="en">', s, count=1, flags=re.I)
     s = re.sub(r'<meta charset=utf8>', '<meta charset="utf-8">', s, count=1)
-    m = re.search(r'<meta charset="utf-8">\n?', s); assert m and m.start() < 400, path
     # the old title and description (in Micro and Room Clima the title stands in the body)
     s = re.sub(r'<title>[^<$]*</title>\n?', '', s, count=1); s = re.sub(r'<meta name="description"[^>]*>\n?', '', s, count=1)
-    m = re.search(r'<meta charset="utf-8">\n?', s)
-    return s[:m.end()] + tags(path) + '\n' + s[m.end():]
+    m = re.search(r'<meta charset="utf-8">\n?', s); assert m and m.start() < 400, path
+    return s[:m.end()] + tags(path) + '\n' + s[m.end():] + rest
 
 def lastmod(path):
     src = {'room/build/index.html': 'room'}.get(path, path if path.count('/') == 0 or path.startswith('methods/') else path.split('/')[0])
@@ -115,6 +115,7 @@ if __name__ == '__main__':
         if len(PAGES[p][1].replace(T, '')) > 62: bad.append(f'{p}: title long ({len(PAGES[p][1])})')
         if len(PAGES[p][2]) > 170: bad.append(f'{p}: description long ({len(PAGES[p][2])})')
         if h.find(b'<h1') > 1_500_000: bad.append(f'{p}: text too far down for Google (2 MB)')
+        if apply(n, p) != n: bad.append(f'{p}: a second run changes the page')
         if check and s != n: bad.append(f'{p}: tags missing or old')
         files[p] = n
     if not check:
