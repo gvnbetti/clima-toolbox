@@ -3,6 +3,9 @@
 ## What is Clima Toolbox?
 Clima Toolbox is a set of seven free, open-source browser apps for climate analysis and early-stage architectural design. They cover weather files, future climate, climate comparison, outdoor comfort, rooms and facades, and the carbon budget of a building. It is made by [Giovanni Betti](about.html) in Berlin.
 
+## Why "Clima" and not "Climate"?
+*Clima* is the Italian word for climate. The name goes back to the CBE Clima Tool. Three Italians worked on it, Giovanni Betti, Stefano Schiavon and Federico Tartarini, at the time one in Berlin, one in Berkeley and one in Singapore. Clima Toolbox keeps the Italian word.
+
 ## Is it free? Do I need an account?
 It is free, and there is nothing to install or sign up for. The code is under the MIT licence, the texts under CC BY 4.0. Weather files you load stay on your computer.
 
