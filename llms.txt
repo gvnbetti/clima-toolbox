@@ -1,0 +1,35 @@
+# Clima Toolbox
+
+> Seven free, open-source browser apps for climate analysis and early-stage architectural design, by Giovanni Betti (Berlin). No account, no installation; EPW weather files stay on the user's computer. Code under MIT, texts under CC BY 4.0.
+
+Not related to the Climate Toolbox at climatetoolbox.org. Giovanni Betti also co-developed the CBE Clima Tool at UC Berkeley; Clima Toolbox is an independent project with its own code.
+
+## Apps
+- [Clima Map](https://climatoolbox.org/map/): Free map of nearly 30,000 weather stations and 67,000 typical-year EPW files. Click a place, compare the nearest stations and download the file.
+- [Clima Morph](https://climatoolbox.org/morph/): Turn any EPW file into a future climate at +1.5, +2 or +3 °C of global warming, with the urban heat island. Ready for EnergyPlus and Ladybug. Free, in the browser.
+- [Clima Compare](https://climatoolbox.org/compare/): Set two EPW weather files side by side: two cities, two periods, or today against global warming. See which design strategies carry over.
+- [Macro Clima](https://climatoolbox.org/macro/): Read a climate from its EPW file: temperature, humidity, sun, wind, rain, thermal comfort and passive design strategies, today and at +1.5, +2 and +3 °C.
+- [Micro Clima](https://climatoolbox.org/micro/): Test how trees, shade, paving, walls, courtyards and streets change outdoor comfort, hour by hour with UTCI. Free tool for squares, streets and terraces.
+- [Room Clima](https://climatoolbox.org/room/build/): Compare window size, glazing, shading, ventilation and thermal mass for daylight, overheating, energy and whole-life carbon. Free, in the browser.
+- [Clima Budget](https://climatoolbox.org/budget/): How much CO₂e may a new building emit? Whole-life greenhouse gas budget per m² by country, year and use, split by building component.
+
+## Questions and background
+- [Common questions: EPW files, future climate, UTCI](https://climatoolbox.org/questions.html): Plain answers: where to download EPW weather files, how to make a future weather file, how to test outdoor comfort, how large a building's carbon budget is.
+- [About Clima Toolbox and Giovanni Betti](https://climatoolbox.org/about.html): Clima Toolbox is made by Giovanni Betti, architect and professor in Berlin and co-author of the CBE Clima Tool.
+
+## Methods and validation
+- [Methods: how the climate models work](https://climatoolbox.org/methods.html): Principles, models, assumptions and limits of the seven Clima Toolbox apps, with sources.
+- [Clima Map: weather files and stations, method](https://climatoolbox.org/methods/map.html): Where the EPW weather files of Clima Map come from, how the nearest station is found and what a typical year is.
+- [Macro Clima: climate analysis method](https://climatoolbox.org/methods/macro.html): How Macro Clima computes sun, humidity, comfort and passive design strategies from an EPW file: adaptive comfort, UTCI, Givoni zones.
+- [Clima Compare: comparing two climates, method](https://climatoolbox.org/methods/compare.html): How two weather files are aligned by solar time and season and compared, and how the written reading is made.
+- [Clima Morph: morphing EPW files, method](https://climatoolbox.org/methods/morph.html): How an EPW file is morphed to a warming level with IPCC AR6 data and to the urban heat island, and what is written into the file.
+- [Future climate and urban heat island in EPW files](https://climatoolbox.org/methods/climate.html): The method behind the +1.5, +2 and +3 °C climates and the urban heat island: IPCC AR6 Atlas, Belcher morphing, Theeuwes equation.
+- [Micro Clima: outdoor comfort (UTCI) method](https://climatoolbox.org/methods/micro.html): How Micro Clima computes mean radiant temperature, wind and UTCI for trees, paving, courtyards and streets, with sources for every value.
+- [Room Clima: ISO 52016-1 room model, method](https://climatoolbox.org/methods/room.html): How Room Clima computes temperatures, daylight, comfort and energy of a room, and how it recommends a facade design.
+- [Room Clima: whole-life carbon of a facade, method](https://climatoolbox.org/methods/room-carbon.html): How embodied and operational carbon of windows, walls, shading and cooling are counted over 50 years.
+- [Room Clima: how the robust recommendation was made](https://climatoolbox.org/methods/room-decisions.html): Why Room Clima recommends the design that suffers least when a room is used differently from the plan.
+- [Clima Budget: 1.5 °C building carbon budget, method](https://climatoolbox.org/methods/budget.html): How the greenhouse gas budget of a new building is calculated from sector pathways (CRREM, SBTi) and from a fair share.
+- [Validation against EnergyPlus, Radiance and Ladybug](https://climatoolbox.org/validation.html): How each model is checked: EnergyPlus and ASHRAE 140, Radiance, Ladybug, SOLWEIG, pvlib and pythermalcomfort, with results and known limits.
+
+## Source
+- [GitHub repository](https://github.com/gvnbetti/clima-toolbox): code, documentation, validation scripts and results, citation file

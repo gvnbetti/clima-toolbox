@@ -5,7 +5,7 @@ Usage: python3 shared/mklanding.py   (from the repository root)"""
 import json, base64, gzip, math, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'shared'))
-import addbar as A
+import addbar as A, seo
 
 INK, MUTE, LINE, SOFT, ACC, SUN, WARM, COOL = '#18201f', '#5b6663', '#d6dad5', '#e6e9e4', '#23614f', '#d9762b', '#b2452c', '#3f6f9a'
 KC = {'A': '#c0392b', 'B': '#e0a020', 'C': '#2f8a5c', 'D': '#2a6fc0', 'E': '#7b6fb0'}
@@ -268,10 +268,10 @@ footer {{ padding: 22px 0 48px; font-size: 13px; color: var(--mute) }}
     <div><h3>Data</h3><p>Typical-year weather files from Climate.OneBuilding.org (Lawrie and Crawley) and the EnergyPlus collection. Future climate from the IPCC AR6 Atlas. Operational carbon pathways from CRREM v2.05, used with permission; embodied carbon pathways from SBTi Buildings. Your own EPW files work in every app and never leave your computer.</p></div>
     <div><h3>Open</h3><p>Code under the MIT licence, notes and validation under CC BY 4.0. Source, history and citation on <a href="https://github.com/gvnbetti/clima-toolbox">GitHub</a>.</p></div>
   </section>
-  <footer><a href="about.html">About</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a><br>Giovanni Betti, Berlin. The apps are drafts in active development; check results that matter against a detailed simulation. Visits are counted without cookies.</footer>
+  <footer><a href="about.html">About</a> · <a href="questions.html">Common questions</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a><br>Giovanni Betti, Berlin. The apps are drafts in active development; check results that matter against a detailed simulation. Visits are counted without cookies.</footer>
 </main>
 </body>
 </html>
 '''
-(ROOT / 'index.html').write_text(page.replace('<body>', '<body>' + A.bar('home'), 1))
+(ROOT / 'index.html').write_text(seo.apply(page.replace('<body>', '<body>' + A.bar('home'), 1), 'index.html'))
 print('index.html written;', nmap, 'station dots in the map preview')

@@ -4,7 +4,7 @@ site pages; links into the repository and repository paths in code become links 
 method page. Needs Python-Markdown (pip install markdown).
 Usage (from the repository root): python3 shared/mkmethods.py"""
 import pathlib, re, sys, markdown
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import addbar as A
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import addbar as A, seo
 ROOT = pathlib.Path(__file__).resolve().parent.parent; SRC = ROOT / 'docs' / 'methods'
 GH = 'https://github.com/gvnbetti/clima-toolbox'
 PAGES = [('README.md', 'methods.html', 'Overview'), ('clima-map.md', 'methods/map.html', 'Clima Map'),
@@ -100,5 +100,5 @@ for i, (md, out, label) in enumerate(PAGES):
 </body>
 </html>
 '''
-    (ROOT / out).parent.mkdir(exist_ok=True); (ROOT / out).write_text(page)
+    (ROOT / out).parent.mkdir(exist_ok=True); (ROOT / out).write_text(seo.apply(page, out))
     print(out)

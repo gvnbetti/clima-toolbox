@@ -1,0 +1,23 @@
+# Tells Bing and the other IndexNow search engines (not Google) which pages may have changed, after each change to main.
+# The key is public by design: it only proves that the sender controls the site (https://www.indexnow.org/documentation).
+name: Tell search engines
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  indexnow:
+    if: github.repository == 'gvnbetti/clima-toolbox'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait until the site is published, then send the addresses of the sitemap
+        env:
+          KEY: 0632c5c120a4e1ba76ca12af49a231f8
+        run: |
+          sleep 180
+          test "$(curl -fsS https://climatoolbox.org/$KEY.txt | tr -d '[:space:]')" = "$KEY"
+          curl -fsS https://climatoolbox.org/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' > urls.txt
+          jq -n --arg k "$KEY" --rawfile u urls.txt '{host: "climatoolbox.org", key: $k, keyLocation: ("https://climatoolbox.org/" + $k + ".txt"), urlList: ($u | split("\n") | map(select(length > 0)))}' > body.json
+          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data @body.json -w '%{http_code}\n'

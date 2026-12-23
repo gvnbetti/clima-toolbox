@@ -2,7 +2,7 @@
 limits are read from there, so the page and the repository cannot disagree. Rerun after changing that file.
 Usage (from the repository root): python3 shared/mkvalidation.py"""
 import html, pathlib, re, subprocess, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import addbar as A
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import addbar as A, seo
 ROOT = pathlib.Path(__file__).resolve().parent.parent; GH = 'https://github.com/gvnbetti/clima-toolbox'
 md = (ROOT / 'validation' / 'README.md').read_text()
 
@@ -87,5 +87,5 @@ footer {{ margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line)
 </html>
 '''
 m = re.search(r'<body[^>]*>', page)
-(ROOT / 'validation.html').write_text(page[:m.end()] + A.bar('validation') + page[m.end():])
+(ROOT / 'validation.html').write_text(seo.apply(page[:m.end()] + A.bar('validation') + page[m.end():], 'validation.html'))
 print(f'validation.html: {len(body)} models, {items.count("<li>")} limits, commit {commit}')
