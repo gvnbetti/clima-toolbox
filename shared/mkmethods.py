@@ -11,7 +11,8 @@ PAGES = [('README.md', 'methods.html', 'Overview'), ('clima-map.md', 'methods/ma
          ('clima-morph.md', 'methods/morph.html', 'Clima Morph'), ('clima-compare.md', 'methods/compare.html', 'Clima Compare'),
          ('macro-clima.md', 'methods/macro.html', 'Macro Clima'), ('climate-scenarios.md', 'methods/climate.html', 'Future and urban climate'),
          ('micro-clima.md', 'methods/micro.html', 'Micro Clima'), ('room-clima.md', 'methods/room.html', 'Room Clima'),
-         ('room-clima-carbon.md', 'methods/room-carbon.html', 'Room Clima: carbon'), ('clima-budget.md', 'methods/budget.html', 'Clima Budget')]
+         ('room-clima-carbon.md', 'methods/room-carbon.html', 'Room Clima: carbon'),
+         ('room-clima-decisions.md', 'methods/room-decisions.html', 'Room Clima: decisions'), ('clima-budget.md', 'methods/budget.html', 'Clima Budget')]
 SITE = {md: out for md, out, _ in PAGES}
 
 CSS = '''<style>
@@ -19,7 +20,7 @@ CSS = '''<style>
   --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-data: "IBM Plex Mono", ui-monospace, monospace }
 
 * { box-sizing: border-box }
-.ref { padding-left: 2em; text-indent: -2em; font-size: 14px }
+.ref { overflow-wrap: anywhere; padding-left: 2em; text-indent: -2em; font-size: 14px }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-body) }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 48px max(20px, env(safe-area-inset-left, 0px)) 64px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px }
 nav.toc { font-size: 14px; position: sticky; top: 16px; align-self: start }

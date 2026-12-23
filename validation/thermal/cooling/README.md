@@ -24,7 +24,7 @@ limit within 0.7 K in every occupied hour.
 ## Limits
 - Sensible cooling only. The removal of moisture, the seasonal efficiencies of the classes and the chilled-ceiling rule are not compared.
 - One set point, 26 °C. In Germany the app cools to the upper edge of the national annex band.
-- The operation comes from the app. Whether EnergyPlus would open windows and lower blinds in the same hours is not tested.
+- The operation comes from the app. EnergyPlus with its own window and blind control is tested in `../near-optimal/`, for other rooms.
 - Ceiling fans are off.
 - The mechanical system is ideal in both models.
 

@@ -1,0 +1,70 @@
+# Room Clima: how the recommendation was developed
+
+This page records why Room Clima recommends what it does: the question asked, the test made, the result and the decision, in order. It covers
+22 and 23 December 2026, releases 0.22.0 to 0.24.0. How the recommendation works today is described in one place only, the
+[Room Clima method](room-clima.md); the full results are in the reports linked here.
+
+## In short
+Room Clima first recommended the design with the highest score. The tests showed that the search finds that design reliably, but that the best designs lie close together
+and pass or fail the comfort target depending on how windows and blinds are used. A design that is best only under perfect use is not a good recommendation.
+Since release 0.24.0 the app recommends the design near the best one that suffers least when the room is used differently from the plan.
+
+## The steps
+| Step | Question | Result | Decision |
+|---|---|---|---|
+| 1 | Why are the rooms cooler than in EnergyPlus? | Windows lost too much heat to the sky: reveal, overhang and fins hide part of it, and the app ignored that. [Report](../../validation/thermal/) | Corrected in 0.22.0. The cool bias falls from 0.45 to 0.30 K |
+| 2 | Is the cooling result right? | Need 3 % low, same capacity class in 95 % of rooms. [Report](../../validation/thermal/cooling/) | No change |
+| 3 | Does the search miss better designs? | It found the best design in 42 of 42 tests against every possible design. [Report](../../validation/search/) | No change to the search |
+| 4 | Does EnergyPlus agree on the ten best designs? | At first hardly in Mannheim: only 2 of 30 designs passed every target. But EnergyPlus had to repeat the app's windows and blinds hour by hour and could not react | Test again, with EnergyPlus applying the app's rules itself |
+| 5 | And if EnergyPlus may react? | 39 of 40 designs pass when windows and blinds react every 10 minutes, 21 to 23 when they react once an hour. [Report](../../validation/thermal/near-optimal/) | The search is sound. "Meets every target" depends on use |
+| 6 | Mark such results as a close call? | A label would warn, but still recommend a room that needs automatic windows, blinds and sensors | Not done. Recommend a robust design instead |
+| 7 | Do robust designs exist, and what do they cost? | Yes for the dwelling, partly for the corner office, not for the south office. Most of them lie within 5 % of the best score | Robust choice with an allowance of 5 %, which the user can change |
+| 8 | Which cases of different use to test? | See below | No night ventilation, blinds never lowered, 30 % more internal heat |
+| 9 | Does the app find the most robust design, and does EnergyPlus agree? | Same design as a full test in 6 of 6 comparisons; the worst cases rank almost alike in EnergyPlus. [Report](../../validation/robustness/) | Released in 0.24.0 |
+
+## Which cases to test
+The first version tested four cases. They were revised after a look at published studies.
+
+| Case | Outcome | Reason |
+|---|---|---|
+| No night ventilation | kept | Windows may stay shut at night for security, noise or air pollution |
+| Blinds forgotten every second day | replaced by blinds never lowered | Too mild. In a field study of 7,080 window groups in six US offices about 94 % of the blinds were not moved on an average day, and half never (IECON 2018, doi 10.1109/IECON.2018.8591835) |
+| 30 % more internal heat | kept | Occupancy and equipment vary; the size is an assumption |
+| Windows opened half as much | dropped | No measured basis for "half". Leaving it out also saves runs |
+| Windows and blinds reacting an hour late | dropped | Never the hardest case in the first test |
+| A hotter climate | not a case of use | Tested separately as the climate scenario |
+
+Without night ventilation or without blinds a design equals another design of the search. Its result can be reused, which keeps the check short: 10 of 205 seconds in a run
+for a dwelling with two facades.
+
+## Which rule to choose by
+| Rule | Outcome | Reason |
+|---|---|---|
+| Mildest worst case | chosen | Answers "how bad can it get?" and is easy to explain |
+| Minimax regret: smallest shortfall against the best design of each case | not chosen | Less cautious; suits clients who accept some variation |
+| Probabilities of behaviour | not chosen | Not known at the design stage, slower, and harder to explain |
+
+The method of testing scenarios where probabilities are unknown follows Kotireddy, Hoes and Hensen (2018); the rules are compared in Kotireddy et al. (2019). Both were consulted by their
+abstracts.
+
+Two rules were added after the first runs in the app:
+
+- **Worst cases about as mild count as equal, and then the design with less carbon is taken.** Before, the app chose a design with 47 kg CO₂e/m² more for practically the same worst case.
+- **Under Lowest overall carbon the allowance applies to the carbon.** Applied to the score it would have allowed about 250 kg CO₂e/m² more.
+
+## Wall insulation
+The wall U-values were changed in the same days (release 0.23.0), from 0.24, 0.15 and 0.10 to 0.28, 0.21 and 0.15 W/m²K. The rule: from the German legal level for new
+buildings to the Passive House limit, with one step between. Values and sources are on the [method page](room-clima.md).
+
+## Open points
+- The size of 30 % more internal heat is an assumption.
+- Offices in Mannheim do not become robust with the measures tested. Night air across storeys and ceiling fans were not part of these tests.
+- The robust choice was tested for single facades in Mannheim. The choice of glass, insulation and mass for a whole building was not compared with a full test.
+- All comparisons are between models. No measured building was used.
+
+## References
+<!-- refs: kotireddy2018 kotireddy2019 -->
+
+Kotireddy, R., Hoes, P., & Hensen, J. L. M. (2018). A methodology for performance robustness assessment of low-energy buildings using scenario analysis. *Applied Energy, 212*, 428–442. https://doi.org/10.1016/j.apenergy.2017.12.066
+
+Kotireddy, R., Loonen, R., Hoes, P., & Hensen, J. L. M. (2019). Building performance robustness assessment: Comparative study and demonstration using scenario analysis. *Energy and Buildings, 202*, 109362.

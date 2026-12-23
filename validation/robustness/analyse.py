@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 from paths import WORK
 R = os.path.join(WORK, 'robustness'); W = dict(night='no night ventilation', blind='blinds never lowered', gain='30 % more internal heat', plan='as planned')
 CASES = json.load(open(f'{R}/cases.json')) if os.path.exists(f'{R}/cases.json') else []; ids = json.load(open(f'{R}/picks.json'))
-L = ['# Robust choice', '', '## Does the app find the most robust design near the best one?', '', "Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the comfort band in the hardest of the three slips (5 % accepted).", '',
+L = ['# Robust choice', '', '## Does the app find the most robust design near the best one?', '', "Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the comfort band in the hardest of the three cases of use (5 % accepted).", '',
      '| Case | Allowance | Designs near the best (all) | of them simulated by the search | tested by the app | Best as planned: worst case | Robust choice of the app | Robust choice from all | Same design |', '|---|--:|--:|--:|--:|---|--:|--:|---|']
 S = {}
 for i in ids:
@@ -17,8 +17,8 @@ for i in ids:
     J = json.load(open(f'{R}/{i}.json')); p = J['plan']
     for t, x in J['T'].items(): a = x['app']; L.append(f"| {i.replace('_', ' ')} | {100 * float(t):.0f} % | {100 * p['S']:.0f} → {100 * a['S']:.0f} % | {p['E']:.1f} → {a['E']:.1f} kWh/m²a | {p['co2']:.0f} → {a['co2']:.0f} kg CO₂e/m² | {p['H']:.1f} → {a['H']:.1f} % of hours |")
 if CASES:
-    L += ['', '## The same designs in EnergyPlus', '', "EnergyPlus runs the app's control rules on its own temperatures, every hour or every 10 minutes (`../thermal/near-optimal/`), with each slip.", '',
-          '| Case | Designs | Reacting | Rank correlation of the worst cases, app and EnergyPlus | Worst case, best as planned: app, EnergyPlus | Worst case, robust choice (5 %): app, EnergyPlus | Hardest slip agrees |', '|---|--:|---|--:|--:|--:|--:|']
+    L += ['', '## The same designs in EnergyPlus', '', "EnergyPlus runs the app's control rules on its own temperatures, every hour or every 10 minutes (`../thermal/near-optimal/`), in each case of use.", '',
+          '| Case | Designs | Reacting | Rank correlation of the worst cases, app and EnergyPlus | Worst case, best as planned: app, EnergyPlus | Worst case, robust choice (5 %): app, EnergyPlus | Hardest case agrees |', '|---|--:|---|--:|--:|--:|--:|']
     E = {}
     for i in ids:
         J = json.load(open(f'{R}/{i}.json')); cs = [c for c in CASES if c['group'] == i]

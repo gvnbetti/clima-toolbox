@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Room Clima: how the recommendation was developed · Clima Toolbox</title>
+<meta name="description" content="How Clima Toolbox works: background, principles, models, assumptions and limits.">
+<link rel="icon" href="../shared/icons/toolbox.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root { --bg: #f1f2ef; --panel: #fbfbf9; --ink: #18201f; --mute: #5b6663; --line: #d6dad5; --accent: #23614f;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-data: "IBM Plex Mono", ui-monospace, monospace }
+
+* { box-sizing: border-box }
+.ref { overflow-wrap: anywhere; padding-left: 2em; text-indent: -2em; font-size: 14px }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-body) }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 48px max(20px, env(safe-area-inset-left, 0px)) 64px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px }
+nav.toc { font-size: 14px; position: sticky; top: 16px; align-self: start }
+nav.toc b { display: block; font: 600 12px var(--f-data); color: var(--mute); margin: 0 0 10px }
+nav.toc a { display: block; color: var(--mute); text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid var(--line) }
+nav.toc a:hover { color: var(--ink) } nav.toc a[aria-current] { color: var(--ink); border-left-color: var(--accent); font-weight: 600 }
+article { max-width: 780px }
+h1 { font-size: 38px; font-weight: 300; letter-spacing: -.01em; line-height: 1.15; margin: 0 0 28px }
+h2 { font: 500 20px/1.3 var(--f-body); color: var(--ink); margin: 40px 0 12px }
+h3 { font-size: 17px; margin: 28px 0 8px }
+p { margin: 0 0 14px } a { color: var(--accent) } code { font: 13px var(--f-data); overflow-wrap: anywhere } pre { overflow-x: auto; font-size: 13px }
+ul, ol { margin: 0 0 14px; padding-left: 22px } li { margin: 0 0 6px } li > ul { margin: 6px 0 0 }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; background: var(--panel); border: 1px solid var(--line); margin: 0 0 18px }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-top: 1px solid var(--line) }
+thead th { font: 600 12px var(--f-data); color: var(--mute); border-top: 0 }
+.tw { overflow-x: auto }
+.next { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; display: flex; justify-content: space-between; gap: 16px }
+.next a { text-decoration: none }
+.src { font: 12px var(--f-data); color: var(--mute) } .src a { color: inherit }
+@media (max-width: 820px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 32px } nav.toc { position: static }
+  nav.toc a { display: inline-block; border: 1px solid var(--line); border-radius: 14px; padding: 3px 10px; margin: 0 4px 6px 0 }
+  nav.toc a[aria-current] { border-color: var(--accent) } h1 { font-size: 30px } .tw table { min-width: 620px } td code { overflow-wrap: normal } }
+</style>
+</head>
+<body><!-- clima-studio-bar --><style>
+:root{color-scheme:light}
+.csb{--csb-bg:#fbfbf9;--csb-ink:#18201f;--csb-mute:#5b6663;--csb-line:#d6dad5;--csb-on:#e6e9e4;display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;
+ padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:var(--csb-bg);color:var(--csb-ink);border-bottom:1px solid var(--csb-line);
+ font:500 13px/1.2 "IBM Plex Sans",system-ui,-apple-system,sans-serif;position:relative;z-index:50}
+
+.csb a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:7px;border-radius:5px}
+.csb svg{flex:none;display:block}
+.tbver{font:500 12px var(--f-data,ui-monospace,monospace);color:#5b6663;margin-left:8px;vertical-align:middle;letter-spacing:0}
+.csb-ver{font:500 10.5px var(--f-data,ui-monospace,monospace);color:var(--csb-mute);margin-left:-10px}
+.csb-home{font-size:15px;padding:3px 4px}.csb-home b{font-weight:600}.csb-home span{font-weight:300}
+.csb-apps{display:flex;gap:2px;flex-wrap:wrap}
+.csb-apps a{padding:5px 9px;color:var(--csb-mute)}.csb-apps a:hover{color:var(--csb-ink);background:var(--csb-on)}
+.csb-apps a[aria-current]{color:var(--csb-ink);background:var(--csb-on);font-weight:600}
+.csb-right{margin-left:auto;display:flex;gap:2px 14px;flex-wrap:wrap}
+.csb-right a{color:var(--csb-mute);font-size:12px;padding:5px 2px}.csb-right a:hover,.csb-right a[aria-current]{color:var(--csb-ink)}.csb-right a[aria-current]{font-weight:600}
+@media (max-width:720px){.csb-apps a span,.csb .csb-src{display:none}.csb-apps a{padding:5px 7px}.csb-right{gap:10px}}
+</style><nav class="csb" aria-label="Clima Toolbox apps"><a class="csb-home" href="https://climatoolbox.org/"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 44H60M8 44A24 24 0 0 1 56 44M15 44A17 17 0 0 1 49 44M22 44A10 10 0 0 1 42 44" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="23.22" r="5" fill="#d9762b"/></svg><b>Clima</b><span>Toolbox</span></a><span class="csb-ver" title="Clima Toolbox release">0.24.0 beta</span><span class="csb-apps"><a href="https://climatoolbox.org/map/index.html" title="Clima Map: Find a weather file"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M32 58C29 53 24 48 24 43A8 8 0 0 1 40 43C40 48 35 53 32 58Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Map</span></a><a href="https://climatoolbox.org/morph/index.html" title="Clima Morph: Export a future or urban weather file"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M6 56H58M32 50V40M25 46L32 39L39 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Morph</span></a><a href="https://climatoolbox.org/compare/index.html" title="Clima Compare: Compare two weather files"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M12 56H52M24 56V45M40 56V39" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Compare</span></a><a href="https://climatoolbox.org/macro/index.html" title="Macro Clima: Read the climate"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M4 34H60M14 43H50M24 52H40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Macro Clima</span></a><a href="https://climatoolbox.org/micro/index.html" title="Micro Clima: Outdoor comfort"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M6 56H58M24 48V56M42 49V56" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="41" r="7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="45" r="3" fill="currentColor"/></svg><span>Micro Clima</span></a><a href="https://climatoolbox.org/room/build/index.html" title="Room Clima: Room and facade"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M50 43V38H14V56H50V51" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Room Clima</span></a><a href="https://climatoolbox.org/budget/index.html" title="Clima Budget: Carbon budget of a building"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><circle cx="32" cy="48" r="10" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 38V48H42" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Budget</span></a></span><span class="csb-right"><a href="https://climatoolbox.org/methods.html" aria-current=page>Methods</a><a href="https://climatoolbox.org/validation.html">Validation</a><a class="csb-src" href="https://github.com/gvnbetti/clima-toolbox">Source</a><a href="https://climatoolbox.org/about.html">About</a><a href="https://climatoolbox.org/impressum.html">Impressum</a></span></nav><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="wrap"><nav class="toc" aria-label="Method pages"><b>Methods</b><a href="../methods.html">Overview</a><a href="../methods/map.html">Clima Map</a><a href="../methods/morph.html">Clima Morph</a><a href="../methods/compare.html">Clima Compare</a><a href="../methods/macro.html">Macro Clima</a><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/micro.html">Micro Clima</a><a href="../methods/room.html">Room Clima</a><a href="../methods/room-carbon.html">Room Clima: carbon</a><a href="../methods/room-decisions.html" aria-current=page>Room Clima: decisions</a><a href="../methods/budget.html">Clima Budget</a></nav>
+<article><h1>Room Clima: how the recommendation was developed</h1>
+<p>This page records why Room Clima recommends what it does: the question asked, the test made, the result and the decision, in order. It covers
+22 and 23 December 2026, releases 0.22.0 to 0.24.0. How the recommendation works today is described in one place only, the
+<a href="../methods/room.html">Room Clima method</a>; the full results are in the reports linked here.</p>
+<h2>In short</h2>
+<p>Room Clima first recommended the design with the highest score. The tests showed that the search finds that design reliably, but that the best designs lie close together
+and pass or fail the comfort target depending on how windows and blinds are used. A design that is best only under perfect use is not a good recommendation.
+Since release 0.24.0 the app recommends the design near the best one that suffers least when the room is used differently from the plan.</p>
+<h2>The steps</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Question</th>
+<th>Result</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Why are the rooms cooler than in EnergyPlus?</td>
+<td>Windows lost too much heat to the sky: reveal, overhang and fins hide part of it, and the app ignored that. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal">Report</a></td>
+<td>Corrected in 0.22.0. The cool bias falls from 0.45 to 0.30 K</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Is the cooling result right?</td>
+<td>Need 3 % low, same capacity class in 95 % of rooms. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/cooling">Report</a></td>
+<td>No change</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Does the search miss better designs?</td>
+<td>It found the best design in 42 of 42 tests against every possible design. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/search">Report</a></td>
+<td>No change to the search</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Does EnergyPlus agree on the ten best designs?</td>
+<td>At first hardly in Mannheim: only 2 of 30 designs passed every target. But EnergyPlus had to repeat the app's windows and blinds hour by hour and could not react</td>
+<td>Test again, with EnergyPlus applying the app's rules itself</td>
+</tr>
+<tr>
+<td>5</td>
+<td>And if EnergyPlus may react?</td>
+<td>39 of 40 designs pass when windows and blinds react every 10 minutes, 21 to 23 when they react once an hour. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">Report</a></td>
+<td>The search is sound. "Meets every target" depends on use</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Mark such results as a close call?</td>
+<td>A label would warn, but still recommend a room that needs automatic windows, blinds and sensors</td>
+<td>Not done. Recommend a robust design instead</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Do robust designs exist, and what do they cost?</td>
+<td>Yes for the dwelling, partly for the corner office, not for the south office. Most of them lie within 5 % of the best score</td>
+<td>Robust choice with an allowance of 5 %, which the user can change</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Which cases of different use to test?</td>
+<td>See below</td>
+<td>No night ventilation, blinds never lowered, 30 % more internal heat</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Does the app find the most robust design, and does EnergyPlus agree?</td>
+<td>Same design as a full test in 6 of 6 comparisons; the worst cases rank almost alike in EnergyPlus. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/robustness">Report</a></td>
+<td>Released in 0.24.0</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Which cases to test</h2>
+<p>The first version tested four cases. They were revised after a look at published studies.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Outcome</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No night ventilation</td>
+<td>kept</td>
+<td>Windows may stay shut at night for security, noise or air pollution</td>
+</tr>
+<tr>
+<td>Blinds forgotten every second day</td>
+<td>replaced by blinds never lowered</td>
+<td>Too mild. In a field study of 7,080 window groups in six US offices about 94 % of the blinds were not moved on an average day, and half never (IECON 2018, doi 10.1109/IECON.2018.8591835)</td>
+</tr>
+<tr>
+<td>30 % more internal heat</td>
+<td>kept</td>
+<td>Occupancy and equipment vary; the size is an assumption</td>
+</tr>
+<tr>
+<td>Windows opened half as much</td>
+<td>dropped</td>
+<td>No measured basis for "half". Leaving it out also saves runs</td>
+</tr>
+<tr>
+<td>Windows and blinds reacting an hour late</td>
+<td>dropped</td>
+<td>Never the hardest case in the first test</td>
+</tr>
+<tr>
+<td>A hotter climate</td>
+<td>not a case of use</td>
+<td>Tested separately as the climate scenario</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without night ventilation or without blinds a design equals another design of the search. Its result can be reused, which keeps the check short: 10 of 205 seconds in a run
+for a dwelling with two facades.</p>
+<h2>Which rule to choose by</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Outcome</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mildest worst case</td>
+<td>chosen</td>
+<td>Answers "how bad can it get?" and is easy to explain</td>
+</tr>
+<tr>
+<td>Minimax regret: smallest shortfall against the best design of each case</td>
+<td>not chosen</td>
+<td>Less cautious; suits clients who accept some variation</td>
+</tr>
+<tr>
+<td>Probabilities of behaviour</td>
+<td>not chosen</td>
+<td>Not known at the design stage, slower, and harder to explain</td>
+</tr>
+</tbody>
+</table></div>
+<p>The method of testing scenarios where probabilities are unknown follows Kotireddy, Hoes and Hensen (2018); the rules are compared in Kotireddy et al. (2019). Both were consulted by their
+abstracts.</p>
+<p>Two rules were added after the first runs in the app:</p>
+<ul>
+<li><strong>Worst cases about as mild count as equal, and then the design with less carbon is taken.</strong> Before, the app chose a design with 47 kg CO₂e/m² more for practically the same worst case.</li>
+<li><strong>Under Lowest overall carbon the allowance applies to the carbon.</strong> Applied to the score it would have allowed about 250 kg CO₂e/m² more.</li>
+</ul>
+<h2>Wall insulation</h2>
+<p>The wall U-values were changed in the same days (release 0.23.0), from 0.24, 0.15 and 0.10 to 0.28, 0.21 and 0.15 W/m²K. The rule: from the German legal level for new
+buildings to the Passive House limit, with one step between. Values and sources are on the <a href="../methods/room.html">method page</a>.</p>
+<h2>Open points</h2>
+<ul>
+<li>The size of 30 % more internal heat is an assumption.</li>
+<li>Offices in Mannheim do not become robust with the measures tested. Night air across storeys and ceiling fans were not part of these tests.</li>
+<li>The robust choice was tested for single facades in Mannheim. The choice of glass, insulation and mass for a whole building was not compared with a full test.</li>
+<li>All comparisons are between models. No measured building was used.</li>
+</ul>
+<h2>References</h2>
+<!-- refs: kotireddy2018 kotireddy2019 -->
+
+<p class="ref">Kotireddy, R., Hoes, P., &amp; Hensen, J. L. M. (2018). A methodology for performance robustness assessment of low-energy buildings using scenario analysis. <em>Applied Energy, 212</em>, 428–442. <a href="https://doi.org/10.1016/j.apenergy.2017.12.066">https://doi.org/10.1016/j.apenergy.2017.12.066</a></p>
+<p class="ref">Kotireddy, R., Loonen, R., Hoes, P., &amp; Hensen, J. L. M. (2019). Building performance robustness assessment: Comparative study and demonstration using scenario analysis. <em>Energy and Buildings, 202</em>, 109362.</p>
+<p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/room-clima-decisions.md">docs/methods/room-clima-decisions.md</a></p>
+<div class="next"><a href="../methods/room-carbon.html">← Room Clima: carbon</a><a href="../methods/budget.html">Clima Budget →</a></div></article></div>
+</body>
+</html>

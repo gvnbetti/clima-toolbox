@@ -1,7 +1,7 @@
 # The ten best designs in EnergyPlus
 
 **Question.** The search chooses among designs that lie close together. Would EnergyPlus choose the same one, and does it agree that they meet the
-targets (issue #15)?
+targets (issue #15)? The designs are the best as planned, before the robust choice of release 0.24.0.
 
 **Result in short.** It depends on how fast windows and blinds react to the room.
 
@@ -27,7 +27,8 @@ With the app's operation imposed, only 12 of the 40 designs met the targets. Tha
 to 7.4 % as soon as EnergyPlus may open its own windows.
 
 ## Reading the order
-In Mannheim the ten best designs differ by less than 75 K·h/a and 3.1 kWh/m²a in the app, and their order changes with the operation. They should be read as equivalent.
+In Mannheim the ten best designs differ by less than 75 K·h/a and 3.1 kWh/m²a in the app, and their order changes with the operation. They should be read as equivalent; the robust choice (`../../robustness/`) decides
+between such designs by how they do when used differently.
 In Phoenix and Ho Chi Minh City the order hardly depends on it (0.78 to 0.89).
 
 ## Method

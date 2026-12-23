@@ -54,7 +54,7 @@ table {{ width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1
 th, td {{ text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--line) }}
 thead th {{ font: 600 12px var(--f-data); color: var(--mute); border-top: 0 }}
 tbody th {{ font-weight: 600; width: 24% }} tbody th span {{ display: block; font-weight: 400; color: var(--mute); font-size: 13px }}
-.ref {{ padding-left: 2em; text-indent: -2em; font-size: 14px; max-width: 760px }}
+.ref {{ overflow-wrap: anywhere; padding-left: 2em; text-indent: -2em; font-size: 14px; max-width: 760px }}
 .stamp {{ font: 13px var(--f-data); color: var(--mute) }}
 @media (max-width: 720px) {{ thead {{ display: none }} table, tbody, tr, th, td {{ display: block; width: 100% }}
   tr {{ border-top: 1px solid var(--line); padding: 6px 0 }} th, td {{ border: 0; padding: 4px 14px }} tbody th {{ width: auto }}

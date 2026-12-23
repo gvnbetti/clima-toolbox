@@ -1877,11 +1877,11 @@ self.onmessage=(e)=>{const m=e.data;
   }
   function modeBarHtml(sc, a) {
     const opt = st.swMode === "opt", L = locksOf(sc, a), ks = Object.keys(L), ksm = ks.filter((q) => q !== "cool");
-    let h = `<div class="swmode" role="group" aria-label="How the switches work"><button type="button" data-m="manual" aria-pressed="${!opt}"><b>Manual changes</b><span>Set the switches as you wish</span></button><button type="button" data-m="opt" aria-pressed="${opt}"><b>Suggest optimum</b><span>One change, the rest set to the best combination</span></button></div>`;
+    let h = `<div class="swmode" role="group" aria-label="How the switches work"><button type="button" data-m="manual" aria-pressed="${!opt}"><b>Manual changes</b><span>Set the switches as you wish</span></button><button type="button" data-m="opt" aria-pressed="${opt}"><b>Suggest optimum</b><span>Fix a choice, the rest is set for you</span></button></div>`;
     if (!opt) return h;
     const s = ksm.length && st.lockS ? st.lockS[lockSig(sc, a, L)] : null, f = facade(sc, a), n = f ? f.rows.length : 0;
     const ow = st.optWait && st.optWait[lockSig(sc, a, L)];
-    const stat = ow ? `Checking robustness: ${ow[0]} of ${ow[1]} designs. Shown until then: the best design as planned.` : !ks.length ? `Click a choice to fix it. The other switches move to the best design for this room under ${esc(prioName())}.`
+    const stat = ow ? `Checking robustness: ${ow[0]} of ${ow[1]} designs. Shown until then: the best design as planned.` : !ks.length ? `Click a choice to fix it. The other switches move to ${robOn() ? "the robust choice" : "the best design"} for this room under ${esc(prioName())}.`
       : !s ? (L.cool != null ? `Best design within the cooling limit among ${fmt(n)} designs tested at this facade.` : "") : s.fail ? "The search around your choices could not run; the design shown is the best among those already tested."
       : s.done ? `${robOn() ? "Robust choice" : "Best design"} within your choices, among ${fmt(n)} designs tested at this facade, ${fmt(s.n)} of them in a search around your choices${s.t != null ? ` (${s.t} s)` : ""}.`
       : `Searching around your choices: ${fmt(s.n || 0)} designs so far. The design shown is the best found yet.`;
@@ -1892,7 +1892,7 @@ self.onmessage=(e)=>{const m=e.data;
   function swTag(sc, a, p, v, on, isRec) { if (st.swMode !== "opt") return ""; if (locksOf(sc, a)[p] === v) return `<span class="swt">your choice</span>`; return on && !isRec ? `<span class="swt">set by optimum</span>` : ""; }
   function keepHtml(sc, a, wi, cur) {
     const kd = st.kept && st.kept[lkKey(sc, a)], B = buildResult(sc), rec = B && B.best.per[a], dz = wi ? wi.dz : rec && rec.dz;
-    if (kd && dz && FS.keyOf(kd) === FS.keyOf(dz)) return `<p class="keepl">Kept: this design replaces the recommended one on the ${esc(TABL(sc, a))} card in the Overview. The recommendations stay those of the best design. <button type="button" class="link" id="keeprm">Remove</button></p>`;
+    if (kd && dz && FS.keyOf(kd) === FS.keyOf(dz)) return `<p class="keepl">Kept: this design replaces the recommended one on the ${esc(TABL(sc, a))} card in the Overview. The recommendations stay those of the recommended design. <button type="button" class="link" id="keeprm">Remove</button></p>`;
     let h = wi && cur ? `<button type="button" class="ghost keepb" id="keepdz">Keep this design for ${esc(TABL(sc, a))}</button>` : "";
     if (kd) h += `<p class="keepl">You kept another design for ${esc(TABL(sc, a))}${wi && cur ? "; keeping this one replaces it" : ""}. <button type="button" class="link" id="keeprm">Remove it</button></p>`;
     return h;
@@ -2150,7 +2150,7 @@ self.onmessage=(e)=>{const m=e.data;
   const lcF = (t) => t.charAt(0).toLowerCase() + t.slice(1);
   const PRESETS = [["balanced", "Balanced", [1, 1, 1], "Daylight, comfort and energy count equally"], ["daylight", "Daylight first", [4, 1, 1], "Daylight counts four times as much"],
     ["comfort", "Comfort first", [1, 4, 1], "Overheating counts four times as much"], ["energy", "Energy first", [1, 1, 4], "Energy counts four times as much"],
-    ["carbon", "Lowest overall carbon", [1, 1, 1], "Among the designs that meet every target, the one with the least whole-life carbon (embodied and operational)"]];
+    ["carbon", "Lowest overall carbon", [1, 1, 1], "Designs that meet every target are ranked by their whole-life carbon (embodied and operational)"]];
   const KMAXC = 5000; // kg CO₂e/m²: scale of the carbon rank, above any design
   const curPreset = () => st.prio === "carbon" ? PRESETS.find((q) => q[0] === "carbon") : PRESETS.find((q) => q[0] !== "carbon" && sameW(st.w, normW(q[2])));
   const setPreset = (k) => { const x = PRESETS.find((q) => q[0] === k); st.w = normW(x[2]); st.prio = k === "carbon" ? "carbon" : null; st.wManual = true; st.wAuto = false; st._lastKey = null; }; // 0.20.0: the facade's active state is applied again

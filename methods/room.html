@@ -12,7 +12,7 @@
   --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-data: "IBM Plex Mono", ui-monospace, monospace }
 
 * { box-sizing: border-box }
-.ref { padding-left: 2em; text-indent: -2em; font-size: 14px }
+.ref { overflow-wrap: anywhere; padding-left: 2em; text-indent: -2em; font-size: 14px }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-body) }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 48px max(20px, env(safe-area-inset-left, 0px)) 64px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px }
 nav.toc { font-size: 14px; position: sticky; top: 16px; align-self: start }
@@ -55,7 +55,7 @@ thead th { font: 600 12px var(--f-data); color: var(--mute); border-top: 0 }
 .csb-right a{color:var(--csb-mute);font-size:12px;padding:5px 2px}.csb-right a:hover,.csb-right a[aria-current]{color:var(--csb-ink)}.csb-right a[aria-current]{font-weight:600}
 @media (max-width:720px){.csb-apps a span,.csb .csb-src{display:none}.csb-apps a{padding:5px 7px}.csb-right{gap:10px}}
 </style><nav class="csb" aria-label="Clima Toolbox apps"><a class="csb-home" href="https://climatoolbox.org/"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 44H60M8 44A24 24 0 0 1 56 44M15 44A17 17 0 0 1 49 44M22 44A10 10 0 0 1 42 44" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="23.22" r="5" fill="#d9762b"/></svg><b>Clima</b><span>Toolbox</span></a><span class="csb-ver" title="Clima Toolbox release">0.24.0 beta</span><span class="csb-apps"><a href="https://climatoolbox.org/map/index.html" title="Clima Map: Find a weather file"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M32 58C29 53 24 48 24 43A8 8 0 0 1 40 43C40 48 35 53 32 58Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Map</span></a><a href="https://climatoolbox.org/morph/index.html" title="Clima Morph: Export a future or urban weather file"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M6 56H58M32 50V40M25 46L32 39L39 46" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Morph</span></a><a href="https://climatoolbox.org/compare/index.html" title="Clima Compare: Compare two weather files"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M12 56H52M24 56V45M40 56V39" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Compare</span></a><a href="https://climatoolbox.org/macro/index.html" title="Macro Clima: Read the climate"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M4 34H60M14 43H50M24 52H40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Macro Clima</span></a><a href="https://climatoolbox.org/micro/index.html" title="Micro Clima: Outdoor comfort"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M6 56H58M24 48V56M42 49V56" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="41" r="7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="45" r="3" fill="currentColor"/></svg><span>Micro Clima</span></a><a href="https://climatoolbox.org/room/build/index.html" title="Room Clima: Room and facade"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><path d="M50 43V38H14V56H50V51" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Room Clima</span></a><a href="https://climatoolbox.org/budget/index.html" title="Clima Budget: Carbon budget of a building"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34A22 22 0 0 1 54 34" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="43" cy="14.95" r="5" fill="#d9762b"/><circle cx="32" cy="48" r="10" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 38V48H42" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Clima Budget</span></a></span><span class="csb-right"><a href="https://climatoolbox.org/methods.html" aria-current=page>Methods</a><a href="https://climatoolbox.org/validation.html">Validation</a><a class="csb-src" href="https://github.com/gvnbetti/clima-toolbox">Source</a><a href="https://climatoolbox.org/about.html">About</a><a href="https://climatoolbox.org/impressum.html">Impressum</a></span></nav><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
-<div class="wrap"><nav class="toc" aria-label="Method pages"><b>Methods</b><a href="../methods.html">Overview</a><a href="../methods/map.html">Clima Map</a><a href="../methods/morph.html">Clima Morph</a><a href="../methods/compare.html">Clima Compare</a><a href="../methods/macro.html">Macro Clima</a><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/micro.html">Micro Clima</a><a href="../methods/room.html" aria-current=page>Room Clima</a><a href="../methods/room-carbon.html">Room Clima: carbon</a><a href="../methods/budget.html">Clima Budget</a></nav>
+<div class="wrap"><nav class="toc" aria-label="Method pages"><b>Methods</b><a href="../methods.html">Overview</a><a href="../methods/map.html">Clima Map</a><a href="../methods/morph.html">Clima Morph</a><a href="../methods/compare.html">Clima Compare</a><a href="../methods/macro.html">Macro Clima</a><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/micro.html">Micro Clima</a><a href="../methods/room.html" aria-current=page>Room Clima</a><a href="../methods/room-carbon.html">Room Clima: carbon</a><a href="../methods/room-decisions.html">Room Clima: decisions</a><a href="../methods/budget.html">Clima Budget</a></nav>
 <article><h1>Room Clima: method</h1>
 <h2>What it is for</h2>
 <p>Exploring and comparing room and facade designs at concept stage.</p>
@@ -64,8 +64,8 @@ thead th { font: 600 12px var(--f-data); color: var(--mute); border-top: 0 }
 <p>These include window size, glazing, fixed shading, blinds, thermal mass, insulation, natural ventilation, ceiling fans
 and, where needed, a chilled ceiling.</p>
 <p>For each combination, Room Clima calculates overheating, delivered energy, daylight and whole-life carbon. It evaluates
-the results against fixed performance targets, ranks the designs and tests the most promising options under future
-warming and less favourable operating conditions.</p>
+the results against fixed performance targets, ranks the designs, and recommends one that is close to the best and suffers
+least when the room is used differently from the plan. The recommendation is also tested under future warming.</p>
 <p>The result is a shortlist of facade and room configurations that meet the requirements, together with an explanation
 of why they perform as they do.</p>
 <p><strong>A transparent register of assumptions.</strong> Every constant used by the app is defined in one place,
@@ -279,83 +279,7 @@ illuminance ranges:</p>
 6 W/m², providing 500 lx in offices and 300 lx in classrooms.</p>
 <p><strong>Validation.</strong> The daylight calculation has been checked against Radiance using six room configurations, six climates
 and three blind conditions. Results are documented in <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/daylight">validation/daylight/</a>.</p>
-<h2>Scores, recommendations and search</h2>
-<p>Room Clima evaluates design alternatives against fixed performance targets. Scores are measured against these targets,
-never relative to the best or worst option in a particular run.</p>
-<p><strong>Performance scores.</strong></p>
-<ul>
-<li>Daylight: based on the share of useful daylight within the specified illuminance range.</li>
-<li>Comfort: scores 1 when there is no overheating and 0.5 at the overheating limit.</li>
-<li>Energy: scores 1 at or below the target and 0.5 at the performance limit.</li>
-</ul>
-<p><strong>Best as planned.</strong> Among designs that meet every target, the option with the highest overall score is the best design as planned. Where scores
-differ by no more than 0.01, the design with lower whole-life carbon takes priority.</p>
-<p><strong>Robust choice.</strong> Since release 0.24.0 the recommended design is not the best as planned but the one near it that suffers least when the room is
-used differently from the plan. Rooms are rarely used as planned, and the best designs as planned are close together.</p>
-<ol>
-<li><em>Candidates:</em> every design with the same target status and a score at most 5 % below the best as planned. The allowance can be set to 0 (off),
-   3, 5, 10 or 15 % under Reading. Under Lowest overall carbon it applies to the carbon.</li>
-<li><em>Slips:</em> each candidate is simulated again for a year without cooling, with one change at a time: no night ventilation; blinds never
-   lowered; 30 % more internal heat (an assumption). Without night ventilation or without blinds a design is another design of the search, so its result is
-   reused; only the extra heat, and the few designs the search left out, are simulated.</li>
-<li><em>Worst case:</em> the hardest slip, measured against the comfort target (the larger of degree-hours against their limit and hours above the band against
-   the share accepted). The design with the mildest worst case is recommended. Worst cases less than 10 % apart, or less than 0.5 % of the occupied hours
-   when 5 % are accepted, count as equal: then the best design as planned is kept if it is among them, else the one with the least whole-life carbon.</li>
-<li><em>Whole building:</em> glass, insulation and mass are chosen once, for the mildest worst case on average over all rooms, among the choices that keep every
-   room within the allowance.</li>
-</ol>
-<p>At most 60 candidates per facade are tested: grouped by the building-wide measures and by night ventilation, from each group in turn the one with the least
-overheating as planned. The candidates are fixed when the search and the DIN 4108-2 checks are finished, so the recommendation does not move afterwards.
-The app names the slips after which the comfort target is missed, for example "Depends on night ventilation". Often no design near the best is robust to
-every slip; the app then says so.</p>
-<p>In <strong>Suggest optimum</strong> the same choice is made within the choices the user has fixed, for this room alone. A design changed by hand is not altered, only tested.
-The robust choice is not made where comfort without cooling is not a target (climates that need cooling) or is not met by the best design as planned.</p>
-<p><em>Background:</em> scenarios are used because the probability of each behaviour is not known (Kotireddy, Hoes and Hensen, 2018). Taking the mildest worst case is the
-cautious rule among those they compare (Kotireddy et al., 2019); minimax regret, the smallest shortfall against the best design of each scenario, is the milder
-alternative. Blinds never lowered is a realistic case: in a field study of 7,080 window groups in six US offices about 94 % of the blinds were not moved on an
-average day, and half never (IECON 2018).</p>
-<p><em>Checked:</em> for three facades in Mannheim the app was compared with a test of every design near the best, and the slips were run in EnergyPlus:
-see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/robustness">robust choice</a>.</p>
-<p>If no design meets all targets, the app identifies the closest alternative based on its largest weighted performance
-shortfall.</p>
-<p>Two requirements are treated as non-negotiable: the minimum daylight requirement and the DIN 4108-2 summer overheating
-assessment cannot be traded against other performance criteria.</p>
-<p><strong>Lowest overall carbon.</strong> Besides the weighted priorities (balanced, daylight, comfort or energy first), the user can
-choose Lowest overall carbon. Among the designs that meet every target, the one with the least whole-life carbon over
-the study period, embodied and operational, is recommended. Designs that miss a target are still ranked by how close
-they come. The building-wide measures are chosen the same way, by the mean over the facades.</p>
-<p><strong>States of a facade.</strong> Since release 0.20.0, what a facade tab shows can be saved as a state, to test
-constraints of the project on the same run (no ceiling fans, no night ventilation, a cooling limit). A state is one of two
-kinds. An optimised state records the choices fixed in Suggest optimum and the cooling limit; the other measures take the
-best combination under the chosen priority, and are found again when the priority changes. A manual state records every
-switch; when the priority changes it keeps its design and is only scored again. Optimum, the recommended design, is always
-the first state. One state per facade is starred and shown on the Overview's room card. The states of a facade are
-compared in a table (daylight, overheating, energy, carbon, cooling, the DIN 4108-2 check, with the difference from
-Optimum) and in a chart of daylight against overheating. The report gives, facade by facade, the comparison and the
-design of every state. States are kept in the results file.</p>
-<p><strong>Recommendations for the room type.</strong> The Overview gathers what the facades of one room type have in common. Each
-facade starts from its recommended design under the chosen priority. States saved on a facade tab, choices fixed in
-Suggest optimum and changes made by hand record constraints of the project; the room cards show the starred state, but
-they do not change the recommendations (since release 0.19.0). For every facade measure (window size,
-fixed shading, blinds, day and night ventilation, fans) and every option tested, the same design with only that
-option changed is simulated. At each facade the option counts when the recommended design uses it, or when it differs from the option used by less than
-the small differences (3 daylight points, 100 K·h/a overheating, 1 kWh/m²a energy). It counts as a large cost at five
-times those differences or more. Each facade counts equally.</p>
-<ul>
-<li>Counts at every facade: recommended at every facade.</li>
-<li>Counts at more than 60% of the facades: recommended at most facades; the other facades are named, with the option
-  their design uses and what the recommended one would cost there.</li>
-<li>Otherwise: adapt by facade, grouped by the option each facade uses.</li>
-<li>A large cost at every facade, or at more than 60% of them, for an option no design uses: avoid.</li>
-<li>No option changes the result beyond the small differences at any facade: the choice is free.</li>
-</ul>
-<p>Measures that stand in for each other (ventilation by day or at night, blinds or fixed shading) are tested together
-by removing both. Glass, insulation and mass stay chosen once for the whole building, over every room type tested; the
-Overview names the facades where another option would score higher, and by how much. Where the option replaced matters when the room is used
-differently, the card gives that worst case too.</p>
-<p><strong>Design packages.</strong> For each facade, the app can propose up to five additional design packages. These differ from the
-recommended option in at least two design measures, allowing users to explore meaningful alternatives rather than
-minor variations.</p>
+<h2>Design options and search</h2>
 <p><strong>Wall insulation.</strong> Three levels are searched, in every climate:</p>
 <div class="tw"><table>
 <thead>
@@ -389,25 +313,81 @@ minor variations.</p>
 </table></div>
 <p>For homes, 0.28 is not a limit for each wall: the law limits the building as a whole. Until release 0.22.0 the levels were 0.24, 0.15 and 0.10
 (roofs 0.20, 0.12 and 0.08). The insulation thickness for the embodied carbon is 12, 16 and 23 cm, from 0.035 W/mK × (1/U − 0.17 m²K/W).</p>
-<p><strong>Search strategy.</strong> The design space is searched using pruning to eliminate combinations that cannot meet the
-requirements. A subsequent local search identifies the lowest-carbon design among those meeting all targets.</p>
-<p>The search was compared with the simulation of every design for six facades in four climates. It found the best design for each of seven
-priority settings, while simulating 4 to 12 % of the designs: see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/search">search</a>.</p>
-<p><strong>Close designs.</strong> The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates. Read them as
-equivalent and let other reasons decide, such as cost, carbon or appearance.</p>
-<p><strong>Close calls.</strong> The ten best designs of six facades were run in EnergyPlus, which applied the app's rules for windows and blinds on its own
-temperatures. When it did so every 10 minutes, 39 of the 40 designs that meet every target in the app also met them in EnergyPlus. When it did so once an
-hour, most office designs in Mannheim missed the comfort target: 5.2 to 7.9 % of the occupied hours above the German band, where 5 % is accepted.
-In a mild climate a design close to the limit therefore depends on windows and blinds that follow the room closely, by automatic control or
-attentive use: see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">near-optimal designs</a>.</p>
+<p><strong>Search strategy.</strong> Not every design is simulated. The search starts from random designs and tries every single change of each design on the trade-off front of daylight,
+overheating and energy; combinations far from the targets are not followed. A local search then looks for the lowest-carbon design among those
+meeting all targets. In six test cases 4 to 12 % of all designs were simulated.</p>
+<h2>Scores and recommendation</h2>
+<p>Room Clima evaluates design alternatives against fixed performance targets. Scores are measured against these targets,
+never relative to the best or worst option in a particular run.</p>
+<p><strong>Performance scores.</strong></p>
+<ul>
+<li>Daylight: based on the share of useful daylight within the specified illuminance range.</li>
+<li>Comfort: scores 1 when there is no overheating and 0.5 at the overheating limit.</li>
+<li>Energy: scores 1 at or below the target and 0.5 at the performance limit.</li>
+</ul>
+<p><strong>Best as planned.</strong> Designs that meet every target come first, ranked by their overall score. The first of them is the best design as planned: the best if
+the room is used exactly as assumed. Where scores differ by no more than 0.01, the design with lower whole-life carbon takes priority. If no design meets every target,
+the closest one is taken, by its largest weighted shortfall. The minimum daylight requirement and the DIN 4108-2 summer assessment are never traded against
+other targets.</p>
+<p><strong>Priorities.</strong> The user can weight the score (balanced, daylight, comfort or energy first) or choose Lowest overall carbon. Then the designs that meet every target are ranked by their
+whole-life carbon over the study period, embodied and operational.</p>
+<p><strong>Robust choice.</strong> The recommended design is the one near the best as planned that suffers least when the room is used differently from the plan (since release 0.24.0).</p>
+<ol>
+<li><em>Candidates:</em> designs with the same target status and a score at most 5 % below the best as planned; under Lowest overall carbon, at most 5 % more carbon. The
+   allowance can be set to 0 (off), 3, 5, 10 or 15 % under Reading.</li>
+<li><em>Cases:</em> each candidate is assessed for a year without cooling, with one change at a time: no night ventilation; blinds never lowered; 30 % more internal
+   heat. The first two equal other designs of the search; their results are reused where the search simulated them, the rest is simulated.</li>
+<li><em>Worst case:</em> the hardest case, measured against the comfort target: the larger of degree-hours against their limit and hours above the band against the share
+   accepted. The design with the mildest worst case is recommended. Worst cases less than 10 % apart, or less than 0.5 % of the occupied hours when 5 % are accepted, count
+   as equal. Then the best as planned is kept if it is among them, else the design with the least whole-life carbon.</li>
+<li><em>Whole building:</em> glass, insulation and mass are chosen once, for the mildest worst case on average over all rooms, among the choices that keep every
+   room within the allowance.</li>
+</ol>
+<p>At most 60 candidates per facade are tested: grouped by the building-wide measures and by night ventilation, from each group in turn the one with the least
+overheating as planned. They are fixed when the search and the DIN 4108-2 checks are finished, so the recommendation does not move afterwards.</p>
+<p>The app names what a room depends on, for example "Depends on night ventilation", and says so when no design near the best passes every case. The best as planned stays
+available on each facade. In Suggest optimum the same choice is made within the choices the user has fixed, for this room alone. A design changed by hand is only tested.
+The robust choice is not made in climates that need cooling, nor where the best as planned misses the comfort target; there the best as planned is recommended.</p>
+<p>Why the choice is made this way, and what was tried before: <a href="../methods/room-decisions.html">how the recommendation was developed</a>.</p>
+<p><strong>States of a facade.</strong> Since release 0.20.0, what a facade tab shows can be saved as a state, to test
+constraints of the project on the same run (no ceiling fans, no night ventilation, a cooling limit). A state is one of two
+kinds. An optimised state records the choices fixed in Suggest optimum and the cooling limit; the other measures are
+set by the robust choice under the chosen priority, and are found again when the priority changes. A manual state records every
+switch; when the priority changes it keeps its design and is only scored again. Optimum, the recommended design, is always
+the first state. One state per facade is starred and shown on the Overview's room card. The states of a facade are
+compared in a table (daylight, overheating, energy, carbon, cooling, the DIN 4108-2 check, with the difference from
+Optimum) and in a chart of daylight against overheating. The report gives, facade by facade, the comparison and the
+design of every state. States are kept in the results file.</p>
+<p><strong>Recommendations for the room type.</strong> The Overview gathers what the facades of one room type have in common. Each
+facade starts from its recommended design under the chosen priority. States saved on a facade tab, choices fixed in
+Suggest optimum and changes made by hand record constraints of the project; the room cards show the starred state, but
+they do not change the recommendations (since release 0.19.0). For every facade measure (window size,
+fixed shading, blinds, day and night ventilation, fans) and every option tested, the same design with only that
+option changed is simulated. At each facade the option counts when the recommended design uses it, or when it differs from the option used by less than
+the small differences (3 daylight points, 100 K·h/a overheating, 1 kWh/m²a energy). It counts as a large cost at five
+times those differences or more. Each facade counts equally.</p>
+<ul>
+<li>Counts at every facade: recommended at every facade.</li>
+<li>Counts at more than 60% of the facades: recommended at most facades; the other facades are named, with the option
+  their design uses and what the recommended one would cost there.</li>
+<li>Otherwise: adapt by facade, grouped by the option each facade uses.</li>
+<li>A large cost at every facade, or at more than 60% of them, for an option no design uses: avoid.</li>
+<li>No option changes the result beyond the small differences at any facade: the choice is free.</li>
+</ul>
+<p>Measures that stand in for each other (ventilation by day or at night, blinds or fixed shading) are tested together
+by removing both. Glass, insulation and mass stay chosen once for the whole building, over every room type tested; the
+Overview names the facades where another option would score higher, and by how much. Where the option replaced matters when the room is used
+differently, the card gives that worst case too.</p>
+<p><strong>Design packages.</strong> For each facade, the app can propose up to five additional design packages. These differ from the
+recommended option in at least two design measures, allowing users to explore meaningful alternatives rather than
+minor variations.</p>
 <h2>Scenarios</h2>
-<p>The recommended design and its alternative packages are tested under two additional conditions.</p>
+<p>The recommended design and its alternative packages are tested under further conditions.</p>
 <p><strong>Future climate.</strong> The designs are evaluated under +2 °C global warming, or +3 °C when the original run already uses
 +2 °C. The weather-file adjustment follows the shared <a href="../methods/climate.html">future-climate method</a>.</p>
-<p><strong>Poor operation.</strong> Where the robust choice is switched off or does not apply, the app tests a less favourable pattern of occupant behaviour: blinds are lowered only every other
-day, and windows remain closed at night.</p>
-<p><strong>Across scenarios.</strong> The app states whether the recommended design still meets the comfort limit under each scenario, and whether it
-remains the best of the shortlist. Robustness to use is tested separately: see the robust choice above.</p>
+<p><strong>Poor operation.</strong> Only where the robust choice is switched off or not made: blinds are lowered every other day, and windows remain closed at night.</p>
+<p>For each scenario the app states whether the recommended design still meets the comfort limit, and whether it remains the best of the shortlist. These scenarios
+inform; they do not change the recommendation.</p>
 <h2>Carbon</h2>
 <p>Whole-life carbon is calculated separately from the thermal and daylight models, using the materials, quantities,
 replacement cycles and operational energy associated with each design.</p>
@@ -426,15 +406,12 @@ stage.</p>
 <p><strong>Ideal heating and cooling.</strong> Heating and cooling are assumed to be delivered ideally through all-electric heat pumps.
 Delivered energy and associated operational carbon are calculated from the corresponding system efficiencies.</p>
 <h2>Limits</h2>
-<p><strong>Heat radiated to the sky.</strong> Until release 0.21 every window radiated to half the sky, as if it lay flush in an open wall. Windows
-behind a reveal, an overhang or fins see less of it. They lost too much heat and the rooms came out too cool. From release 0.22.0 the sky
-view is reduced by the same share as diffuse sunlight. In 1,008 rooms this removed a third of the difference from EnergyPlus.</p>
-<p><strong>Thermal model accuracy.</strong> The settings of the hourly model were chosen on Room Clima's own rooms in the six bundled
-climates and tested again in eight climates not used for that choice. In those rooms, hourly results agree with
-EnergyPlus within 0.50 K and 0.55 K (RMSE), about 0.3 K on the cool side, and the two rank designs alike. Overheating is
-therefore somewhat optimistic, most of all in mild climates (Mannheim −14 % degree-hours above 26 °C). A DIN 4108-2 result just under
-the limit is a close call. In the ASHRAE
-Standard 140 test box, the model falls within 32 of the 44 reported ranges and overestimates cooling by 12.7 %.</p>
+<p><strong>Thermal model accuracy.</strong> In the app's own rooms hourly temperatures agree with EnergyPlus within 0.55 K (RMSE), about 0.3 K on the cool side, and the two rank
+designs alike. Overheating is therefore somewhat optimistic, most of all in mild climates (Mannheim −14 % degree-hours above 26 °C). A result just under a comfort or
+DIN 4108-2 limit is a close call. The model is set for these rooms: in the ASHRAE Standard 140 test box it overestimates cooling by 12.7 %.</p>
+<p><strong>Close designs.</strong> The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates, and whether they meet the comfort target can depend on
+how fast windows and blinds react. The robust choice is the answer to this for the recommended design; among the other designs shown, small differences should not decide.</p>
+<p><strong>Robust choice.</strong> The cases are extremes or assumptions, and only one happens at a time. The absolute size of a worst case is less certain than the order of the designs.</p>
 <p><strong>Blinds.</strong> Venetian blinds are represented as a diffusing optical layer in the daylight calculation. The
 angle-dependent behaviour of individual slats is not modelled.</p>
 <p><strong>Glass light transmittance.</strong> One glass (τv 0.70) is simulated and scaled to the other glazing types; the τv values
@@ -466,6 +443,18 @@ daylight and the outside view.</p>
 <td>Need, design load and capacity class against EnergyPlus, 432 rooms: need −3 %, same class in 95 % of rooms. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/cooling">validation/thermal/cooling/</a></td>
 </tr>
 <tr>
+<td>Search</td>
+<td>Against the simulation of every design, six facades: the best design found in 42 of 42 tests. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/search">validation/search/</a></td>
+</tr>
+<tr>
+<td>Near-best designs</td>
+<td>The ten best designs of six facades in EnergyPlus with its own window and blind control. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">validation/thermal/near-optimal/</a></td>
+</tr>
+<tr>
+<td>Robust choice</td>
+<td>Against a test of every design near the best, and in EnergyPlus, three facades. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/robustness">validation/robustness/</a></td>
+</tr>
+<tr>
 <td>Daylight and blinds</td>
 <td>Comparison with Radiance. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/daylight">validation/daylight/</a></td>
 </tr>
@@ -482,7 +471,7 @@ daylight and the outside view.</p>
 <p>These comparisons assess the implementation of the models and their agreement with established reference tools. They
 do not replace validation against measured performance in occupied buildings.</p>
 <h2>References</h2>
-<!-- refs: iso52016 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 kotireddy2018 kotireddy2019 -->
+<!-- refs: iso52016 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
 
 <p class="ref">ASHRAE. (2020a). <em>ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software</em>. American Society of Heating, Refrigerating and Air-Conditioning Engineers.</p>
 <p class="ref">ASHRAE. (2020b). <em>ANSI/ASHRAE Standard 55-2020: Thermal environmental conditions for human occupancy</em>. American Society of Heating, Refrigerating and Air-Conditioning Engineers.</p>
@@ -501,8 +490,6 @@ do not replace validation against measured performance in occupied buildings.</p
 <p class="ref">ISO. (2005). <em>ISO 7730:2005 Ergonomics of the thermal environment: Analytical determination and interpretation of thermal comfort using calculation of the PMV and PPD indices and local thermal comfort criteria</em>. International Organization for Standardization.</p>
 <p class="ref">ISO. (2017). <em>ISO 52016-1:2017 Energy performance of buildings: Energy needs for heating and cooling, internal temperatures and sensible and latent heat loads: Part 1: Calculation procedures</em>. International Organization for Standardization.</p>
 <p class="ref">Jiang, Y. (n.d.). <em>Temperature and humidity independent control (THIC) of air-conditioning system</em> [Presentation]. International Energy Agency. <a href="https://www.iea.org/files/imports/events/113/16.YiJiang.pdf">https://www.iea.org/files/imports/events/113/16.YiJiang.pdf</a></p>
-<p class="ref">Kotireddy, R., Hoes, P., &amp; Hensen, J. L. M. (2018). A methodology for performance robustness assessment of low-energy buildings using scenario analysis. <em>Applied Energy, 212</em>, 428–442. <a href="https://doi.org/10.1016/j.apenergy.2017.12.066">https://doi.org/10.1016/j.apenergy.2017.12.066</a></p>
-<p class="ref">Kotireddy, R., Loonen, R., Hoes, P., &amp; Hensen, J. L. M. (2019). Building performance robustness assessment: Comparative study and demonstration using scenario analysis. <em>Energy and Buildings, 202</em>, 109362.</p>
 <p class="ref">Larson, G. W., &amp; Shakespeare, R. (1998). <em>Rendering with Radiance: The art and science of lighting visualization</em>. Morgan Kaufmann.</p>
 <p class="ref">Levine, M., Ürge-Vorsatz, D., Blok, K., Geng, L., Harvey, D., Lang, S., Levermore, G., Mongameli Mehlwana, A., Mirasgedis, S., Novikova, A., Rilling, J., &amp; Yoshino, H. (2007). Residential and commercial buildings. In B. Metz, O. R. Davidson, P. R. Bosch, R. Dave, &amp; L. A. Meyer (Eds.), <em>Climate change 2007: Mitigation. Contribution of Working Group III to the Fourth Assessment Report of the Intergovernmental Panel on Climate Change</em> (pp. 387–446). Cambridge University Press.</p>
 <p class="ref">Meeus, J. (1998). <em>Astronomical algorithms</em> (2nd ed.). Willmann-Bell.</p>

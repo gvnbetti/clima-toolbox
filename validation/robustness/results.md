@@ -2,7 +2,7 @@
 
 ## Does the app find the most robust design near the best one?
 
-Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the comfort band in the hardest of the three slips (5 % accepted).
+Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the comfort band in the hardest of the three cases of use (5 % accepted).
 
 | Case | Allowance | Designs near the best (all) | of them simulated by the search | tested by the app | Best as planned: worst case | Robust choice of the app | Robust choice from all | Same design |
 |---|--:|--:|--:|--:|---|--:|--:|---|
@@ -26,9 +26,9 @@ Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the 
 
 ## The same designs in EnergyPlus
 
-EnergyPlus runs the app's control rules on its own temperatures, every hour or every 10 minutes (`../thermal/near-optimal/`), with each slip.
+EnergyPlus runs the app's control rules on its own temperatures, every hour or every 10 minutes (`../thermal/near-optimal/`), in each case of use.
 
-| Case | Designs | Reacting | Rank correlation of the worst cases, app and EnergyPlus | Worst case, best as planned: app, EnergyPlus | Worst case, robust choice (5 %): app, EnergyPlus | Hardest slip agrees |
+| Case | Designs | Reacting | Rank correlation of the worst cases, app and EnergyPlus | Worst case, best as planned: app, EnergyPlus | Worst case, robust choice (5 %): app, EnergyPlus | Hardest case agrees |
 |---|--:|---|--:|--:|--:|--:|
 | mannheim dwelling W | 9 | every hour | 1.00 | 10.7 %, 12.9 % | 3.5 %, 5.0 % | 9 of 9 |
 | mannheim dwelling W | 9 | every 10 minutes | 1.00 | 10.7 %, 11.4 % | 3.5 %, 4.3 % | 9 of 9 |

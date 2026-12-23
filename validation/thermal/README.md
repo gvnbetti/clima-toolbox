@@ -231,10 +231,8 @@ Method, results and limits: `cooling/README.md`.
 
 ## Study 4: the ten best designs (`near-optimal/`)
 
-The app's search chooses among thousands of designs, whose best candidates are close. This study runs the ten best designs of each case of the
-search benchmark (`../search/`) in EnergyPlus, first with the app's hourly windows and blinds, then with EnergyPlus applying the app's rules on its own
-temperatures. Reacting every 10 minutes, 39 of the 40 designs that meet every target in the app also do so in EnergyPlus, and the app's best design is EnergyPlus's best in 4 of 6
-cases. Reacting once an hour, most office designs in Mannheim miss the comfort target (5.2 to 7.9 % of hours above the band, 5 % accepted): `near-optimal/README.md`.
+The ten best designs as planned of each case of `../search/`, in EnergyPlus with its own control of windows and blinds by the app's rules. Whether they meet the
+comfort target depends in Mannheim on how fast windows and blinds react. Results: `near-optimal/README.md`. The recommendation built on this finding is tested in `../robustness/`.
 
 ## Limits
 - Model against model: no measured room. Outside Denver the reference is one programme, EnergyPlus.
@@ -244,8 +242,8 @@ cases. Reacting once an hour, most office designs in Mannheim miss the comfort t
   sky exchange, the sky view behind obstructions). Part of the agreement with EnergyPlus therefore comes by construction. The independent check is
   Standard 140 (Study 1): there the changed model is better on heating (4.8 % against 17.2 %) but worse on cooling
   (12.7 % against 6.9 %) and within fewer ranges (32 against 33) than the standard as written.
-- EnergyPlus receives the app's hourly operation (blinds, windows) as decided on the app's own temperatures. How the
-  0.3 K cool bias feeds back into comfort-driven blinds and window opening is not tested.
+- In studies 2 and 3 EnergyPlus receives the app's hourly operation (blinds, windows) as decided on the app's own temperatures. Study 4 lets EnergyPlus
+  decide on its own temperatures, for 60 designs.
 - One zone. Neighbouring rooms are at the same temperature (adiabatic). No ground contact.
 - The airflow through open windows (EN 16798-7) is not compared here. The same air change is given to both models.
   The app uses EN 16798-7 in every climate, as one current standard throughout, with wind left out on purpose. It is
@@ -282,8 +280,8 @@ room-air gate from 0.16.0, see `../blinds/`; the standard window sash from 0.10.
 On release 0.15.1, with the comfort-driven blinds, the same best design was found in 72 of 72 and 96 of 96 groups
 (`room-types/history/results_0.15.1.md`). On release 0.15.0, with four weeks of
 December as the app's run-up, the hourly RMSE was 0.66 and 0.73 K: the two models started the year in different states,
-and single hours in the first ten days of January differed by up to 17 K (`room-types/history/results_0.15.0.md`). The engine study and the window diagnostic were run on 21 November 2026;
-the engine they test (`Iso52016`) has not changed since, so they stand for release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which these studies do not use, so its results stand for 0.17.0.  The room study of
+and single hours in the first ten days of January differed by up to 17 K (`room-types/history/results_0.15.0.md`). The engine study was run on 21 November 2026;
+for its flush windows the engine (`Iso52016`) has not changed since. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which these studies do not use, so its results stand for 0.17.0.  The room study of
 21 November 2026, with blinds by the DIN 4108-2 thresholds and openings of half the window area, gave hourly RMSE
 0.69 and 0.75 K and the same best design in 68 of 72 and 95 of 96 groups (`room-types/history/results_21nov.md`).
 
