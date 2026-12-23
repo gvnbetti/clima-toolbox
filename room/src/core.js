@@ -1110,6 +1110,12 @@
   // opaque envelope (wall and roof U, W/m²K) and window (Uw incl. frame; total solar energy transmittance g) as
   // separate measures (decision of 24 October 2026). Unrenovated is not simulated.
   const OPAQUE = {
+    // decision of 22 December 2026 (issue #40): from the German legal level for new buildings (GModG, Annexes 1 and 3) to the
+    // Passive House limit of 0.15 for walls and roofs, and the middle between them
+    u28: { label: "Legal level, new building", uWall: 0.28, uRoof: 0.20 },
+    u21: { label: "In between", uWall: 0.21, uRoof: 0.17 },
+    ph15: { label: "Passive House", uWall: 0.15, uRoof: 0.15 },
+    // until release 0.22.0: no longer offered, kept so that saved results open and the validation studies can be rerun
     u24: { label: "Retrofit requirement", uWall: 0.24, uRoof: 0.20 },
     u15: { label: "High performance", uWall: 0.15, uRoof: 0.12 },
     u10: { label: "Passive house", uWall: 0.10, uRoof: 0.08 },
@@ -1149,7 +1155,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   const PARAMS = {
     azimuth: [0, 45, 90, 135, 180, 225, 270, 315],
     wwr: [0.2, 0.35, 0.5, 0.65, 0.8],
-    opaque: ["u24", "u15", "u10"],
+    opaque: ["u28", "u21", "ph15"],
     uglass: [1.3, 0.8], // window U, W/m²K: double (1.3) or triple (0.8) glazing
     gglass: [0.6, 0.45, 0.3], // g value
     mass: ["light", "medium", "heavy", "vheavy"], // v10: heavy recalibrated, very heavy = former heavy

@@ -141,6 +141,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (!facTotal()) { setStatus("Choose at least one facade and one room type (corner rooms need two facades 90° apart)."); return; }
     if (!st.types.includes(st.scen) || !facList(st.scen).length) st.scen = st.types.find((sc) => facList(sc).length) || st.types[0];
     stopWorkers(); $("empty").hidden = true; $("results").hidden = false; setStale(false);
+    if (st.allow.opaque) { const k = st.allow.opaque.filter((v) => S.PARAMS.opaque.includes(v)); if (k.length && k.length < S.PARAMS.opaque.length) st.allow.opaque = k; else delete st.allow.opaque; fillStrategies(); }
     st.runIn = snapIn(); st.runWx = st.wx; st.loaded = null; $("loadnote").hidden = true;
     st.locks = {}; st.kept = {}; st.lockS = {}; st.states = {}; st.star = {}; st.act = {}; st._lastKey = null; st.view = "ov"; st.swMode = "manual"; foldInputs(true);
     st.modsRun = { level: st.mods.level, uhi: st.mods.uhi ? Object.assign({}, st.mods.uhi) : null }; modBand();
@@ -1461,6 +1462,7 @@ self.onmessage=(e)=>{const m=e.data;
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
+    ["0.23.0", "22 Dec 2026", "Wall insulation: U 0.28 (legal level for new buildings in Germany), 0.21 and 0.15 W/m²K (Passive House) in place of 0.24, 0.15 and 0.10; roofs 0.20, 0.17 and 0.15. Results saved with earlier releases keep their own U-values until they are run again."],
     ["0.22.0", "22 Dec 2026", "Windows radiate less heat to the sky: reveal, overhang and fins hide part of it, as they do for sunlight. Rooms come out about 0.15 K warmer on average and closer to EnergyPlus (bias −0.45 to −0.30 K), so overheating rises and heating falls slightly; results of earlier releases are not directly comparable. Urban heat island with the daily profile of Koopmans et al. (2020). The adaptive diagram plots the German band against the hourly outdoor temperature. Weather files without sky radiation use total cloud cover before half cover is assumed, with a warning. Named designs and More options also in Suggest optimum. Saving opens only once the search is complete."],
     ["0.20.1", "10 Dec 2026", "Method and limits: a section on the light transmittance of the glass, with the values used for each glazing type, how one simulated glass is scaled to the others, the size of the errors this brings and why they are acceptable at this design stage; the same text on the method page. No change to the results."],
     ["0.20.0", "3 Dec 2026", "States per facade: save what the switches show as a state, either a set of constraints (fixed choices and a cooling limit, re-optimised under the priority) or a manual design (every switch recorded, only scored again). Optimum comes first; the starred state is shown on the Overview's room cards, in place of the kept design. Compare states at this facade: a table and a chart. Report: one HTML file with the comparison and the design image of every state, facade by facade. States are kept in the results file."],
@@ -1852,6 +1854,8 @@ self.onmessage=(e)=>{const m=e.data;
     Object.assign(st, doc.st); st.wxIdx = wi; st.wx = st.wxList[wi];
     for (const sc in st.fac) (st.fac[sc] || []).forEach((F) => { if (F && F.rows) F.byKey = new Map(F.rows.map((x) => [FS.keyOf(x.dz), x])); });
     st.cache = {}; st.pcache = {}; st.prCache = {}; st.balCache = {}; st.modCache = null; st.detRun = null; st.stale = false;
+    // results from before 0.23.0 keep the wall U-values they were searched with, until the next run
+    if (Object.values(st.fac).some((L) => (L || []).some((F) => F && (F.rows || []).some((x) => !S.PARAMS.opaque.includes(x.dz.opaque)))) && !st.allow.opaque) st.allow.opaque = ["u24", "u15", "u10"];
     st.locks = st.locks || {}; st.kept = st.kept || {}; st.lockS = st.lockS || {}; st.states = st.states || {}; st.star = st.star || {}; st.act = st.act || {}; st._lastKey = null; st.renaming = null;
     Object.keys(st.kept).forEach((k) => { const L = st.states[k] = st.states[k] || [], x = { id: "k" + L.length, name: "Kept design", kind: "man", dz: st.kept[k] }; L.push(x); st.star[k] = x.id; }); st.kept = {}; // before 0.20.0
     Object.keys(st.lockS).forEach((k) => { if (!st.lockS[k].done) delete st.lockS[k]; }); st.view = st.view || "ov"; st.swMode = st.swMode || "manual"; foldInputs(true);
@@ -2030,7 +2034,7 @@ self.onmessage=(e)=>{const m=e.data;
       case "fixed": return { none: "No added shading (the wall reveal, as in every option)", oh05: "Overhang 0.5 m deep", oh10: "Overhang 1.0 m deep", fin05: "Side fins 0.5 m deep", box05: "Frame 0.5 m deep (overhang and fins)" }[v];
       case "uglass": return v >= 1 ? "Double glazing, U 1.3 W/m²K" : "Triple glazing, U 0.8 W/m²K";
       case "gglass": return "g " + v + (v >= 0.6 ? " (clear, lets in most sun)" : v <= 0.3 ? " (solar control glass)" : "");
-      case "opaque": return { u24: "Walls U 0.24 W/m²K", u15: "Walls U 0.15 W/m²K", u10: "Walls U 0.10 W/m²K" }[v];
+      case "opaque": return `Walls U ${S.OPAQUE[v].uWall.toFixed(2)} W/m²K`;
       case "mass": return { light: "Light construction", medium: "Medium mass", heavy: "Heavy mass, exposed slab", vheavy: "Very heavy mass, exposed slab and masonry partitions" }[v];
       case "shading": return ["No blinds", "Interior blinds", "Exterior blinds"][v];
       case "dayAch": return v === 2 ? "Side-hung windows opened when the room is warm" : v === 1 ? "Tilt windows opened when the room is warm" : "Windows kept closed";
@@ -2041,7 +2045,7 @@ self.onmessage=(e)=>{const m=e.data;
     return String(v);
   }
   const SHORT4 = { wwr: (v) => Math.round(v * 100) + "%", fixed: (v) => ({ none: "None", oh05: "Overhang 0.5 m", oh10: "Overhang 1.0 m", fin05: "Fins 0.5 m", box05: "Frame 0.5 m" })[v],
-    uglass: (v) => v >= 1 ? "Double, U 1.3" : "Triple, U 0.8", gglass: (v) => "g " + v, opaque: (v) => ({ u24: "U 0.24", u15: "U 0.15", u10: "U 0.10" })[v], mass: (v) => MASSN[v] || v,
+    uglass: (v) => v >= 1 ? "Double, U 1.3" : "Triple, U 0.8", gglass: (v) => "g " + v, opaque: (v) => "U " + S.OPAQUE[v].uWall.toFixed(2), mass: (v) => MASSN[v] || v,
     shading: (v) => ["None", "Interior", "Exterior"][v], dayAch: (v) => ({ 0: "Closed", 1: "Tilt", 2: "Open" })[v], nightAch: (v) => ({ 0: "None", 1: "Tilt", 5: "Across storeys" })[v], fans: (v) => v ? "Fans" : "None", roof: (v) => v === "cool" ? "Cool" : "Standard" };
   // ---- confidence: how many of the 7 priority settings keep a choice best at every facade
   const GREEN = (k) => k >= 7 ? "#1a7f37" : k >= 6 ? "#2f8f4a" : k >= 5 ? "#4f9f63" : k >= 4 ? "#79b689" : k >= 3 ? "#a3ccad" : "#c9dfcf";

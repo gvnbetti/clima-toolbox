@@ -38,7 +38,7 @@ generation. It can be changed in the app.
 | Window with frame, double glazing | 55 kg CO₂e/m² | 40 years | Window area |
 | Window with frame, triple glazing | 75 kg CO₂e/m² | 40 years | Window area |
 | Solar-control coating (g-value ≤ 0.3) | +3 kg CO₂e/m² | With window | Window area |
-| Opaque wall | 45 kg CO₂e/m² + 0.42 per cm of insulation (14, 24 or 36 cm, depending on U-value level) | 50 years | Wall area excluding windows |
+| Opaque wall | 45 kg CO₂e/m² + 0.42 per cm of insulation (12, 16 or 23 cm of mineral wool for U 0.28, 0.21 or 0.15 W/m²K) | 50 years | Wall area excluding windows |
 | Exterior motorised venetian blind | 40 kg CO₂e/m² | 25 years | Window area |
 | Interior textile blind | 6 kg CO₂e/m² | 15 years | Window area |
 | Overhang, fins or frame | 90 kg CO₂e/m² of projected element | 50 years | Depth × length |
