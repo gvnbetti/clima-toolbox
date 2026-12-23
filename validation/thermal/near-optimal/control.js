@@ -3,7 +3,7 @@
 // (cooled run). The rules themselves are in ep_control.py. Also checks that these inputs, with the app's own temperatures, give back the app's own operation.
 // Output: WORK/near_optimal/ctl/<case>.json
 const fs = require("fs"), path = require("path"), P = require("../../lib/paths.js"), { S, setup } = require("../../search/bench.js"), sb = require("../../../room/tests/h16.js").sb, G = sb.Geo, RV = sb.Register.val;
-const R = path.join(P.WORK, "near_optimal"), cache = {}; fs.mkdirSync(R + "/ctl", { recursive: true });
+const R = path.join(P.WORK, process.env.STUDY || "near_optimal"), cache = {}; fs.mkdirSync(R + "/ctl", { recursive: true });
 const wSat = (td, p) => { const pv = 611.2 * Math.exp(17.62 * td / (243.12 + td)); return 0.622 * pv / Math.max(pv + 1000, p - pv); }; // as core.js
 const VR = S.VR, HOLD = RV("run.blind.heatHold"), CC = RV("cool.class"), DPW = CC.water[1] - CC.dewMargin; let nB = 0, dB = 0, nA = 0, dA = 0, nT = 0;
 for (const c of JSON.parse(fs.readFileSync(R + "/cases.json"))) {

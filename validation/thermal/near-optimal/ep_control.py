@@ -8,7 +8,7 @@ The rules:
 - windows by day: open when the room air is above 23 °C, the outdoor air at least 1 K cooler and at least 12 °C; at night after a warm day; air flow of EN 16798-7 at
   the temperature difference. Every 10 minutes the flow is reduced so that the room stays above the heating setpoint plus 2 K (over a band of 0.5 K);
 - cooled run: windows open only when the outdoor air is 2 K below the cooling limit and dry enough, and shut for the rest of the hour when the room still needs cooling.
-CONTROL=imposed runs the app's hourly operation instead (as step 2), to check this script against ../cooling/ep_cool.py.
+SLIP=night|blind|gain: the slips of ../../robustness (no night ventilation, blinds never lowered, 30 % more internal heat). CONTROL=imposed runs the app's hourly operation instead (as step 2), to check this script against ../cooling/ep_cool.py.
 Usage: python3 ep_control.py   (NP=2 parallel runs, MODES=heat,cool, ONLY=text in the case name)"""
 import json, os, shutil, sys
 from multiprocessing import Pool
@@ -16,14 +16,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'lib')); sys.path.insert(0, os.path.join(HERE, '..', 'room-types'))
 from paths import WORK, WX
 from ep_run import idf
-R = os.path.join(WORK, 'near_optimal'); HOW = os.environ.get('CONTROL', 'hour'); CASES = json.load(open(f'{R}/cases.json'))
+R = os.path.join(WORK, os.environ.get('STUDY', 'near_optimal')); HOW = os.environ.get('CONTROL', 'hour'); SLIP = os.environ.get('SLIP', '')  # night, blind, gain: the room used differently (../../robustness)
+CASES = json.load(open(f'{R}/cases.json'))
 
 
 def run(a):
-    c, mode = a; name = f"{c['id']}_{mode}_{HOW}"; d = f"{R}/runs/{name}"; res = f"{d}/res.json"
+    c, mode = a; name = f"{c['id']}_{mode}_{HOW}" + (f'_{SLIP}' if SLIP else ''); d = f"{R}/runs/{name}"; res = f"{d}/res.json"
     if os.path.exists(res): return True
     from pyenergyplus.api import EnergyPlusAPI
     shutil.rmtree(d, ignore_errors=True); os.makedirs(d); js = json.load(open(f"{R}/js/{c['id']}.json"))[mode]; k = json.load(open(f"{R}/ctl/{c['id']}.json")); bits = dict(c['winBits']); cool = mode == 'cool'
+    if SLIP == 'night': k['kNight'] = k['nightFix'] = 0
+    if SLIP == 'blind': k['sunA'], k['sunB'] = ([0] * 8760 if x else x for x in (k['sunA'], k['sunB']))
+    if SLIP == 'gain': js['q'] = [1.3 * q for q in js['q']]
     bA, bB = ([1 if x & bits.get(w, 0) else 0 for x in js['mask']] for w in ('win_A', 'win_B')); lim = js.get('lim', [99] * 8760)
     with open(f"{d}/sched.csv", "w") as f: f.writelines(f"{x},{q},{p},{r},{l}\n" for x, q, p, r, l in zip(js['ach'], js['q'], bA, bB, lim))
     txt = idf(c, True, d, cool=cool).replace("Output:Variable,Ideal,Zone Ideal Loads Zone Sensible Heating Energy,Hourly;", "Output:Variable,Ideal,Zone Ideal Loads Zone Sensible Heating Rate,Timestep;\nOutput:Variable,Z1,Zone Mean Air Temperature,Timestep;").replace("Output:Variable,Ideal,Zone Ideal Loads Zone Sensible Cooling Energy,Hourly;", "Output:Variable,Ideal,Zone Ideal Loads Zone Sensible Cooling Rate,Timestep;")

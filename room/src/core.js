@@ -1290,6 +1290,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const per = {}; let tot = 0; for (const k in out) { per[k] = out[k] / Af; tot += per[k]; }
     return { per, total: tot };
   }
+  /* Robust choice: ctx.gainK scales the internal gains; design runs only */
   const effArea = (ops, kind) => ops.reduce((s, o) => s + o.sash * (kind === 2 ? 1 : V_CK), 0); // m², kind 1 tilt, 2 open
   // EN 16798-7 single-sided airing without wind: m³/h through all openings of the kind, at a temperature difference dT
   const ventFlow = (ops, kind, dT) => dT <= 0 ? 0 : ops.reduce((s, o) => s + VM.k * o.sash * (kind === 2 ? 1 : V_CK) * Math.sqrt(VM.cst * o.h * dT), 0);
@@ -1323,7 +1324,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const wins = eng.windows(), thr = SHADE_IRR[ctx.useKey];
     const irr = wins.map((w) => G.irradiance(wx, 90, w.azimuth).tot), wthr = wins.map((w) => (shadeSide(wx.lat, w.azimuth) ? thr[0] : thr[1]));
     const othr = wins.map((w) => orientThr(wx.lat, w.azimuth, ctx.useKey)); // default blind control, by facade
-    const V = zone.volume, Af = zone.floorArea, heat = mode !== "free", coolHi = mode && mode.cool ? (c.fans && mode.coolFan ? mode.coolFan : mode.cool) : null;
+    const V = zone.volume, Af = zone.floorArea, gK = !din && ctx.gainK != null ? ctx.gainK : 1, heat = mode !== "free", coolHi = mode && mode.cool ? (c.fans && mode.coolFan ? mode.coolFan : mode.cool) : null;
     let fanH = 0, topPrev = 20; const fanW = ctx.fanW != null ? ctx.fanW : FAN_W, fanT = ctx.fanT != null ? ctx.fanT : VR.fanT; // ceiling fans: hours on, power, start temperature
     const fanMask = c.fans && !din ? new Uint8Array(8760) : null; // hours in which the fans ran (the comfort credit applies only there)
     const achOcc = achOccOf(u, zone.height || zone.volume / zone.floorArea), nonres = u.din !== "residential";
@@ -1375,7 +1376,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
         else if (c.nightAch > 0 && lastMax > arm && tAir > u.tHeat && te <= tAir - VR.nightM) { const a = c.nightAch === 5 ? 5 : ventFlow(ops, 1, tAir - te) / V; if (dryAt(a)) want = Math.max(base, a); }
       }
       const sup = c.supply || "outdoor", tb = sup === "earth" ? SA.earth[i] : sup === "evap" ? SA.evap[i] : te;
-      const fanOn = c.fans && !din && occ[i] && topPrev >= fanT; p.qInt = (occ[i] ? gOcc : u.gainUnocc) * Af + (fanOn ? fanW * Af : 0); p.phiHC = 0; p.shadeMask = mask;
+      const fanOn = c.fans && !din && occ[i] && topPrev >= fanT; p.qInt = gK * (occ[i] ? gOcc : u.gainUnocc) * Af + (fanOn ? fanW * Af : 0); p.phiHC = 0; p.shadeMask = mask;
       const setAir = (a) => { p.hVe = cp * V * a; p.thSup = (base * tb + (a - base) * te) / a; };
       let ach = want; setAir(ach);
       let r = eng.trial(i, p), q = 0;
@@ -1897,3 +1898,49 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   const api = { LV, search, topUp, combineSeed, combineRefine, swaps, metrics, comfortOf, ALL, SHARED, OWN, GEO, keyOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.FacadeSearch = api;
 })(typeof window !== "undefined" ? window : globalThis);
+
+/* Robust choice (decision of 23 December 2026, release 0.24.0): the near-best designs are simulated again with the room used differently
+   from the plan, one slip at a time (register rob.slips), and the design whose worst case is mildest is recommended. A case is measured as
+   its share of the comfort target: the larger of degree-hours against their limit and hours above the band against the share allowed.
+   Used by the page, its workers and validation/robustness. */
+(function (root) {
+  "use strict";
+  const S = root.Sweep, RV = root.Register.val, SL = RV("rob.slips"), TIE = RV("rob.tie"), CAP = RV("rob.cap");
+  const KEYS = Object.keys(SL);
+  // the slips that can change a design: without night ventilation or blinds there is nothing to leave out, the plan's own result stands
+  function applies(dz, k) {
+    if (k === "night") return dz.nightAch > 0;
+    if (k === "blind") return dz.shading > 0;
+    return true;
+  }
+  const slipsOf = (dz) => KEYS.filter((k) => applies(dz, k));
+  // without night ventilation or without blinds a design is another design of the search: its result can be reused. null: a run of its own
+  const twin = (dz, k) => (k === "night" ? Object.assign({}, dz, { nightAch: SL.night }) : k === "blind" ? Object.assign({}, dz, { shading: SL.blind }) : null);
+  // the heated year of a design under each slip that applies, or under those in only; cache: the context with more heat, kept by the caller
+  function run(ctx, c, cache, only) {
+    const out = {}; cache = cache || {};
+    slipsOf(c).filter((k) => !only || only.includes(k)).forEach((k) => { const t = twin(c, k), cx = t ? ctx : cache.gain || (cache.gain = Object.assign({}, ctx, { _coolArr: null, gainK: SL.gain })); out[k] = S.runCombo(cx, t || c, "heat").heat; });
+    return out;
+  }
+  const severity = (C, H, limit, maxOut) => Math.max(C / Math.max(1, limit), H == null ? 0 : H / Math.max(0.5, maxOut));
+  /* up to CAP designs to test: grouped by the building-wide measures and by night ventilation, from each group in turn the one with the
+     least overheating as planned. items: { key, group, sev }; first: keys always tested */
+  function shortlist(items, first, cap) {
+    const n = cap || CAP, out = [], seen = new Set(), G = new Map(), add = (x) => { if (!seen.has(x.key) && out.length < n) { seen.add(x.key); out.push(x.key); } };
+    items.filter((x) => (first || []).includes(x.key)).forEach(add);
+    items.slice().sort((a, b) => a.sev - b.sev).forEach((x) => { if (!G.has(x.group)) G.set(x.group, []); G.get(x.group).push(x); });
+    for (let i = 0; out.length < n; i++) { let any = false; G.forEach((g) => { if (g[i]) { any = true; add(g[i]); } }); if (!any) break; }
+    return out;
+  }
+  const same = (w, m) => w <= m + Math.max(TIE.abs, TIE.rel * m) + 1e-9;
+  /* the mildest worst case; cases about as mild (register rob.tie) count as equal: then the plan's best design if it is among them, else the least whole-life carbon.
+     list: { worst, co2, plan } */
+  function pick(list) {
+    if (!list.length) return null; const m = Math.min(...list.map((x) => x.worst)), t = list.filter((x) => same(x.worst, m));
+    return t.find((x) => x.plan) || t.reduce((b, x) => (x.co2 < b.co2 - 1e-9 ? x : b), t[0]);
+  }
+  // near the best: same tier (meets every target / the requirements / neither) and at most tol below in score within the tier
+  const near = (q, tier, q0, tier0, tol) => tier === tier0 && q - tier >= (1 - tol) * (q0 - tier0) - 1e-9;
+  const api = { KEYS, applies, slipsOf, twin, run, severity, shortlist, pick, near, same };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Robust = api;
+})(this);

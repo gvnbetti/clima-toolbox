@@ -2,13 +2,14 @@
 // the priority Balanced, run again with their hourly operation for EnergyPlus, without cooling and with cooling.
 // Output: WORK/near_optimal/cases.json, WORK/near_optimal/js/<case>.json
 const fs = require("fs"), path = require("path"), P = require("../../lib/paths.js"), { S, FS, SC, setup, dlOf } = require("../../search/bench.js"), sb = require("../../../room/tests/h16.js").sb;
-const OUT = path.join(P.WORK, "near_optimal"), IN = path.join(P.WORK, "search"), N = +process.env.TOP || 10; fs.mkdirSync(OUT + "/js", { recursive: true });
+// STUDY and PICKS (a JSON file: case -> list of design keys) let ../../robustness use the same step for its own designs
+const PICKS = process.env.PICKS ? JSON.parse(fs.readFileSync(process.env.PICKS)) : null, OUT = path.join(P.WORK, process.env.STUDY || "near_optimal"), IN = path.join(P.WORK, "search"), N = +process.env.TOP || 10; fs.mkdirSync(OUT + "/js", { recursive: true });
 const KEY = { Mannheim: "mannheim", Bologna: "bologna", "San Francisco": "san_francisco", Phoenix: "phoenix", Dubai: "dubai", "Ho Chi Minh City": "ho_chi_minh_city" };
 const cases = [], r2 = (a) => Array.from(a, (x) => +x.toFixed(3));
-for (const f of fs.readdirSync(IN).filter((x) => x.endsWith(".result.json")).sort()) {
+for (const f of fs.readdirSync(IN).filter((x) => x.endsWith(".result.json") && (!PICKS || PICKS[x.slice(0, -12)])).sort()) {
   const R = JSON.parse(fs.readFileSync(path.join(IN, f))), { ctx, o } = setup(R.id), rk = o.rk, o0 = { w: rk.pri[0], limit: o.limit, target: rk.target, upper: rk.upper, dlT: rk.dlT, maxOut: rk.maxOut, dinLim: rk.dinLim, noC: rk.noC };
   const M = R.all.map(([k, Sx, C, E, H, din]) => ({ k, m: { A1: true, S: Sx, C, E, H, din } })); M.forEach((x) => { x.q = SC.score(x.m, o0).q; }); M.sort((a, b) => b.q - a.q);
-  const uniq = []; for (const x of M) { if (uniq.length >= N) break; if (!uniq.some((y) => Math.abs(y.q - x.q) < 1e-12)) uniq.push(x); } // designs with identical results (a measure without effect) count once
+  const uniq = PICKS ? PICKS[R.id].map((k) => M.find((x) => x.k === k)) : []; if (!PICKS) for (const x of M) { if (uniq.length >= N) break; if (!uniq.some((y) => Math.abs(y.q - x.q) < 1e-12)) uniq.push(x); } // designs with identical results (a measure without effect) count once
   uniq.forEach((x, j) => {
     const v = x.k.split("|"), dz = {}; FS.ALL.forEach((p, i) => { const t = v[i]; dz[p] = t !== "" && isFinite(+t) ? +t : t; });
     const d = Object.assign({ scenario: o.scenario, azimuth: o.azimuth, supply: "outdoor" }, dz), zp = S.zoneParams(ctx, d), zone = sb.SweepZone.buildZone(zp), shd = S.shadeOf(ctx, d);
