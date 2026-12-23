@@ -216,8 +216,13 @@ The search was compared with the simulation of every design for six facades in f
 priority settings, while simulating 4 to 12 % of the designs: see [search](../../validation/search/).
 
 **Close designs.** The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates. Read them as
-equivalent and let other reasons decide, such as cost, carbon or appearance. In hot climates EnergyPlus puts the ten best designs in much the same order.
-In Mannheim it does not; the test there is not conclusive yet: see [near-optimal designs](../../validation/thermal/near-optimal/).
+equivalent and let other reasons decide, such as cost, carbon or appearance.
+
+**Close calls.** The ten best designs of six facades were run in EnergyPlus, which applied the app's rules for windows and blinds on its own
+temperatures. When it did so every 10 minutes, 39 of the 40 designs that meet every target in the app also met them in EnergyPlus. When it did so once an
+hour, most office designs in Mannheim missed the comfort target: 5.2 to 7.9 % of the occupied hours above the German band, where 5 % is accepted.
+In a mild climate a design close to the limit therefore depends on windows and blinds that follow the room closely, by automatic control or
+attentive use: see [near-optimal designs](../../validation/thermal/near-optimal/).
 
 ## Scenarios
 The recommended design and its alternative packages are tested under two additional conditions.

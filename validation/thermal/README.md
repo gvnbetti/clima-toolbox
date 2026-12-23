@@ -232,9 +232,9 @@ Method, results and limits: `cooling/README.md`.
 ## Study 4: the ten best designs (`near-optimal/`)
 
 The app's search chooses among thousands of designs, whose best candidates are close. This study runs the ten best designs of each case of the
-search benchmark (`../search/`) in EnergyPlus. In hot climates the order agrees (rank correlation 0.8). In Mannheim it does not, and most designs miss the
-comfort target in EnergyPlus by hours just above the band. Part of this comes from the method: EnergyPlus gets the app's windows and blinds and cannot react to a
-warmer room. The question stays open until EnergyPlus runs with the app's control rules: `near-optimal/README.md`.
+search benchmark (`../search/`) in EnergyPlus, first with the app's hourly windows and blinds, then with EnergyPlus applying the app's rules on its own
+temperatures. Reacting every 10 minutes, 39 of the 40 designs that meet every target in the app also do so in EnergyPlus, and the app's best design is EnergyPlus's best in 4 of 6
+cases. Reacting once an hour, most office designs in Mannheim miss the comfort target (5.2 to 7.9 % of hours above the band, 5 % accepted): `near-optimal/README.md`.
 
 ## Limits
 - Model against model: no measured room. Outside Denver the reference is one programme, EnergyPlus.

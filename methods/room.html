@@ -367,8 +367,12 @@ requirements. A subsequent local search identifies the lowest-carbon design amon
 <p>The search was compared with the simulation of every design for six facades in four climates. It found the best design for each of seven
 priority settings, while simulating 4 to 12 % of the designs: see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/search">search</a>.</p>
 <p><strong>Close designs.</strong> The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates. Read them as
-equivalent and let other reasons decide, such as cost, carbon or appearance. In hot climates EnergyPlus puts the ten best designs in much the same order.
-In Mannheim it does not; the test there is not conclusive yet: see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">near-optimal designs</a>.</p>
+equivalent and let other reasons decide, such as cost, carbon or appearance.</p>
+<p><strong>Close calls.</strong> The ten best designs of six facades were run in EnergyPlus, which applied the app's rules for windows and blinds on its own
+temperatures. When it did so every 10 minutes, 39 of the 40 designs that meet every target in the app also met them in EnergyPlus. When it did so once an
+hour, most office designs in Mannheim missed the comfort target: 5.2 to 7.9 % of the occupied hours above the German band, where 5 % is accepted.
+In a mild climate a design close to the limit therefore depends on windows and blinds that follow the room closely, by automatic control or
+attentive use: see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">near-optimal designs</a>.</p>
 <h2>Scenarios</h2>
 <p>The recommended design and its alternative packages are tested under two additional conditions.</p>
 <p><strong>Future climate.</strong> The designs are evaluated under +2 °C global warming, or +3 °C when the original run already uses

@@ -1,46 +1,55 @@
 # The ten best designs in EnergyPlus
 
-**Question.** The search chooses among designs that lie close together. Would EnergyPlus choose the same one (issue #15)?
+**Question.** The search chooses among designs that lie close together. Would EnergyPlus choose the same one, and does it agree that they meet the
+targets (issue #15)?
 
-**Result in short: open for mild climates.** The study shows that the order of the ten best designs is not reliable there, but its method exaggerates the
-differences, so it cannot say how much a better reference would change the recommendation.
+**Result in short.** It depends on how fast windows and blinds react to the room.
 
-- **Hot climates** (Phoenix, Ho Chi Minh City): rank correlation 0.78 and 0.82. The app's first choice is third and first in EnergyPlus, with
-  practically the same score.
-- **San Francisco:** 0.64. The app's choice is fourth, 12 K·h/a and 0.3 kWh/m²a apart from the best. All ten meet every target in both models.
-- **Mannheim** (three cases): no agreement in order (−0.22 to −0.47). In the app all 30 designs meet every target; in EnergyPlus 2 do. The others
-  exceed the accepted share of 5 % of occupied hours above the German band.
-- **Energy** agrees within 0.2 kWh/m²a on average in every case.
+- **Reacting every 10 minutes:** EnergyPlus agrees. 39 of the 40 designs that meet every target in the app also do so in EnergyPlus. The app's best design is
+  EnergyPlus's best in 4 of 6 cases, second in one and fifth in one. Mean rank correlation 0.76.
+- **Reacting once an hour, as the app calculates:** in the Mannheim offices most designs miss the comfort target. In the south office 5.2 to 5.8 % of the occupied hours lie above
+  the German band, in the corner office 7.4 to 7.9 %, where 5 % is accepted and the app counts 4.4 and 4.0 %. The Mannheim dwelling and San Francisco meet it.
+- **Energy** agrees within 0.5 kWh/m²a on average in every case.
+
+So "meets every target" is a close call for offices in Mannheim: it holds when windows and blinds follow the room closely, and not when they lag by an hour.
 
 `results.md` lists every case.
 
-## Why Mannheim differs
-Two things come together.
+## Four ways to operate the EnergyPlus room
+| Operation | What decides |
+|---|---|
+| The app's windows and blinds | the hourly record of the app. EnergyPlus cannot react when its room is warmer. This was the first version of this study |
+| Own control, every hour, from the mean of the hour before | the app's rules on EnergyPlus's own temperatures |
+| Own control, every hour, from the end of the hour before | the same; closest to the app's timing |
+| Own control, every 10 minutes | the same rules, applied at every step: an automatic window, or an attentive occupant |
 
-1. **The best designs sit just under the limit.** The app opens windows and lowers blinds to keep the room inside the band, and the search picks designs that
-   just succeed. Their hours above the band are few and small. A few tenths of a kelvin decide whether an hour counts.
-2. **EnergyPlus cannot react.** It gets the hourly windows and blinds that the app chose for its own, slightly cooler room. In a real building, or in the
-   app, a warmer room would open its windows longer and lower its blinds earlier.
+With the app's operation imposed, only 12 of the 40 designs met the targets. That was mostly a fault of the test: in the corner office the hours above the band fall from 20.8 %
+to 7.4 % as soon as EnergyPlus may open its own windows.
 
-`feedback.js` measures the second point with the app alone (`feedback.md`): the same rooms with 0.6 W/m² more heat, about 0.3 to 0.4 K in summer. With the operation
-of the first run the hours above the band rise from 2.3 to 4.8 % (dwelling), from 4.4 to 10.3 % (office) and from 4.0 to 10.3 % (corner). When the control may react, they rise to 3.2,
-5.8 and 5.5 %. The imposed operation thus exaggerates the increase about three to four times. In the corner office EnergyPlus counts 20.8 %, more than this effect explains.
-
-## What follows
-- The differences between the app's best designs in a mild climate are smaller than the accuracy of the model. They should be read as equivalent, and
-  other reasons may decide between them.
-- A design that meets the comfort target by a small margin in Germany is a close call.
-- To settle the question, EnergyPlus must run with the app's control rules, so that it opens windows and lowers blinds on its own temperatures. This is
-  not done yet; issue #15 stays open.
+## Reading the order
+In Mannheim the ten best designs differ by less than 75 K·h/a and 3.1 kWh/m²a in the app, and their order changes with the operation. They should be read as equivalent.
+In Phoenix and Ho Chi Minh City the order hardly depends on it (0.78 to 0.89).
 
 ## Method
-`dump.js` takes the ten best designs of each case from the full enumeration in `../../search/` (priority Balanced; designs with identical results counted once) and
-stores their hourly operation. `../cooling/ep_cool.py` runs them in EnergyPlus 25.2, without and with cooling. `analyse.py` scores them again with EnergyPlus's
-overheating and energy by the app's ranking rule. Daylight, lighting, fans, moisture removal and the DIN 4108-2 figure stay the app's.
+1. `dump.js` takes the ten best designs of each case from the full enumeration in `../../search/` (priority Balanced; designs with identical results counted once).
+2. `../cooling/ep_cool.py` runs them in EnergyPlus 25.2 with the app's operation, without and with cooling.
+3. `control.js` writes what the rules need: occupancy, sun above the blind threshold, air flow of the opening, cooling limit, dryness of the outdoor air. As a check it applies the rules
+   to the app's own temperatures: blinds and air change agree in all 522,720 hours, apart from those in which the app reduces the air flow to keep the room from cooling too far.
+4. `ep_control.py` runs the rules inside EnergyPlus through its Python interface. Told to use the app's operation, it gives the same temperatures as step 2 in all 120 runs.
+5. `analyse.py` scores the designs with EnergyPlus's overheating and energy by the app's ranking rule.
+
+## Limits
+- Daylight, lighting, fans, moisture removal and the DIN 4108-2 figure stay the app's.
+- The app reduces the window air flow by trial within the hour; EnergyPlus reduces it every 10 minutes over a band of 0.5 K.
+- In the cooled run EnergyPlus shuts a window 10 minutes after cooling starts; the app decides within the hour.
+- The designs use the wall U-values offered until release 0.22.0 (0.24, 0.15 and 0.10 W/m²K).
+- Six facades.
 
 ## How to rerun
-After `../room-types/dump.js` and `../../search/`:
+After `../room-types/dump.js` and `../../search/`, with the Python package of EnergyPlus (`pyenergyplus`) importable:
 ```
-node dump.js && (cd ../cooling && STUDY=near_optimal MODES=heat,cool python3 ep_cool.py) && python3 analyse.py && node feedback.js
+node dump.js && (cd ../cooling && STUDY=near_optimal MODES=heat,cool python3 ep_cool.py)
+node control.js && for c in hour end step; do CONTROL=$c python3 ep_control.py; done
+python3 analyse.py
 ```
-**Run.** 22 December 2026, release 0.22.0.
+**Run.** 22 December 2026, release 0.22.0; the thermal model did not change in 0.23.0.

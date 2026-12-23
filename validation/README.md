@@ -44,9 +44,9 @@ hour by hour.
   the five changes take over EnergyPlus sub-models, so part of the agreement with EnergyPlus comes by construction.
 - Overheating in Room Clima is optimistic by about 0.3 K (0.45 K until release 0.21). In mild climates, where degree-hours are few, this
   is 14 to 34 % of the total (Mannheim −14 %), which matters for the DIN 4108-2 check: a result just under the limit is a close call.
-- The order of near-optimal designs is not confirmed in mild climates. Of the app's ten best designs in each of three Mannheim cases, all meet every
-  target in the app, but only 2 of 30 in EnergyPlus under the app's hourly operation. That test exaggerates the difference, since EnergyPlus cannot react to a warmer
-  room; a test with its own control is open (`thermal/near-optimal/`). In hot climates the order agrees.
+- In mild climates "meets every target" can depend on how fast windows and blinds react. When EnergyPlus applies the app's rules every 10 minutes, 39 of 40 near-optimal designs meet
+  the targets as in the app; when it applies them once an hour, most of the Mannheim office designs miss the comfort target (5.2 to 7.9 % of hours above the band, 5 % accepted). The
+  order of the best designs in Mannheim also changes with it, so they should be read as equivalent (`thermal/near-optimal/`).
 - Cooling in Room Clima's rooms is compared for the sensible need, the design load and the class. The removal of moisture, the seasonal
   efficiencies and the chilled-ceiling rule are not compared with a reference.
 - Micro Clima's surface heat balance, shading geometry and wind factors are not checked against an independent model.
