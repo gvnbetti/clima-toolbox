@@ -21,7 +21,7 @@ UTCI, future climate and the urban heat island come from the calculation core sh
 | Part | Method | Source |
 |---|---|---|
 | Neighbourhood air temperature | Weather-file temperature adjusted for the urban heat island. Additional daytime cooling from tree canopy is applied only above 40% canopy cover; it reaches 1 K at 80 % cover (see Values and their sources). | Theeuwes et al. (2017); Ziter et al. (2019) |
-| Ground surface | One-dimensional implicit heat balance extending to 4 m depth, accounting for solar radiation, longwave exchange, convection and evaporation according to surface moisture availability. | Oke (1987); material properties documented in the guide, "Where the values come from" |
+| Ground surface | One-dimensional implicit heat balance extending to 4 m depth, accounting for solar radiation, longwave exchange, convection and evaporation according to surface moisture availability. | Oke (1987); material properties documented in the guide, "Ground materials" |
 | Walls | Separate surface heat balances for each orientation, using a fixed indoor temperature. | Surface heat balance model |
 | Mean radiant temperature | Longwave radiation exchange calculated using view factors for the sky, ground, canopy and walls, combined with SolarCal for direct and diffuse solar exposure of the body, in standing or seated positions. | Arens et al. (2015) |
 | Trees | Big-leaf energy balance model of the tree canopy, including solar transmission for leaf-on and leaf-off conditions. | Campbell & Norman (1998); Leuning (1995); further sources in the guide |
@@ -44,7 +44,8 @@ to the sun independently.
 
 ## Values and their sources
 Four groups of values were without a source until release 0.24.0. Since release 0.25.0 each one has a source or is marked as an assumption with a
-range. How much each range can change the recommended design is in the [sensitivity study](../../validation/outdoor-comfort/sensitivity.md).
+range. Changed one at a time within their ranges, they leave the recommended design for a given space the same in 91 % of cases and within 1 point of the best in 99.6 %
+([sensitivity study](../../validation/outdoor-comfort/sensitivity.md)).
 
 | Value | Before | Now | Range tested | Basis |
 |---|---|---|---|---|
@@ -77,6 +78,10 @@ climates the same value evaporates more than it rains (Phoenix about 710 mm a ye
 **Canopy cooling.** Ziter et al. (2019) measured about 1 °C of daytime cooling between 40 and 80 % canopy within 90 m in a residential area, and 0.8 °C where little ground is
 sealed. The earlier 2 K was twice that.
 
+**What the new values change in the results.** Streets and courtyards are calmer than before release 0.25.0. In cool climates this adds comfortable hours (streets in Mannheim 5 to 7 points of all hours), in hot and humid
+ones it takes some away (streets in Ho Chi Minh City 1 to 5 points). For a given space the recommended design stays the same in 68 of 90 cases; outside San Francisco the difference is at most 0.7 points. Canopy cooling
+matters only where trees cover at least 40 % of the neighbourhood. Results from earlier releases should be run again before they are compared with new ones.
+
 ## Limits
 **Wind.** Wind speed is adjusted using shelter and enclosure factors, rather than calculated through computational
 fluid dynamics (CFD). Gusts, corner effects, local wind acceleration and channelled flows are therefore not
@@ -97,6 +102,15 @@ The overall performance ranking of 70 design configurations has also been compar
 rank correlation of 0.96. SOLWEIG (Lindberg et al., 2008), which computes geometry, shadows and surface temperatures itself, gives hourly UTCI within 1.0 K on average (root mean square).
 
 Ground and wall temperatures agree with EnergyPlus (U.S. Department of Energy, 2025) within 0.36 to 0.72 K (root mean square, hourly), and the hours of sun at the centre of each enclosure within 33 hours a year. No model checks the wind factors.
+
+| Check | What it covers | Report |
+|---|---|---|
+| Reference implementations and exact solutions | sun, UTCI, sun on the body, heat conduction, time step | [code verification](../../validation/outdoor-comfort/verification.md) |
+| Ladybug Tools | radiation on the body and ranking of 70 designs | [Ladybug](../../validation/outdoor-comfort/ladybug.md) |
+| SOLWEIG | the whole radiant environment, in 24 designs; the 14 enclosures in Phoenix again with the new wind values | [SOLWEIG](../../validation/outdoor-comfort/solweig.md) |
+| EnergyPlus | ground and wall temperatures, hours of sun in each enclosure | [EnergyPlus](../../validation/outdoor-comfort/energyplus.md) |
+| Sensitivity | what the uncertain values can change | [sensitivity](../../validation/outdoor-comfort/sensitivity.md) |
+| None | wind factors, evaporation | |
 
 These checks assess the consistency of the calculations and the relative ranking of design alternatives. They do not
 constitute validation against measured conditions in real outdoor spaces. See

@@ -36,7 +36,7 @@ The heat island is checked in `urban-heat-island/`.
   to 2.4 K down to 1.0 to 1.2 K).
 - **Shared core.** Since 21 November 2026 the sun position, sun on walls (Perez), saturation pressure, SolarCal table and
   coefficient, sky longwave estimate (Clark & Allen, 1978), UTCI, future climate and heat island come from the calculation core shared with Macro and Room Clima
-  (`shared/climamods.js`). All checks above were rerun on that code.
+  (`shared/climamods.js`). The checks were rerun on that code; dates are under Run.
 
 ## Code verification (`verify_dump.js`, `verify.py`, results in `verification.md`)
 
