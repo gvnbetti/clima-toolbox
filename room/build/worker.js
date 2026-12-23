@@ -406,7 +406,7 @@
     "rec.packages": { v: { minDiff: 2, n: 5, closeWs: 0.1 }, unit: "measures, designs, shortfall", status: "decision", src: D17 + " (score band dropped the same evening)", text: "Other packages at each facade: every design that also meets every target and differs from the recommended one in at least two measures, best score first, with the score gap shown. Near twins are thinned (each shown design differs from the others in two or more measures too); up to five shown. When nothing meets the targets: designs whose largest shortfall is at most 0.1 above the closest design's" },
     "search.prune": { v: 1, unit: "largest shortfall, share of its target", status: "decision", src: D17 + " (run time; a search only around the designs of the result was tested and rejected: it missed the best design in Mannheim and Dubai)", text: "Pareto local search: designs on the front of daylight, overheating and energy are extended by every single change only while their largest shortfall against the targets is at most 100% (overheating up to twice the limit, energy up to twice the limit, hours above the band up to twice the allowed share); when no design comes that close, up to twice the smallest largest shortfall found. Then a local search around the design with the least whole-life carbon among those that meet every target" },
     "rob.tol": { v: 5, unit: "% of the best score", status: "decision", src: "Decision of 23 December 2026", text: "Robust choice: designs of the same target status whose score lies at most this far below the best design as planned are candidates (priority Lowest overall carbon: whose carbon is at most this far above it). Editable under Reading; 0 recommends the best design as planned" },
-    "rob.slips": { v: { win: 0.5, night: 0, blind: 0.5, gain: 1.3 }, unit: "factor on window air flow, night ventilation, blind days, internal heat", status: "decision", src: "Decision of 23 December 2026; sizes are assumptions", text: "The room used differently from the plan, one slip at a time: windows opened half as much, by day and at night; no night ventilation; blinds forgotten every second day; 30 % more internal heat. Everything else as designed" },
+    "rob.slips": { v: { night: 0, blind: 0, gain: 1.3 }, unit: "night ventilation, blinds, factor on internal heat", status: "decision", src: "Decision of 23 December 2026. Blinds: field study of 7,080 window groups in six US offices, about 94 % of the blinds not moved on an average day, half never (IECON 2018, doi 10.1109/IECON.2018.8591835). 30 % is an assumption. Method: scenarios instead of probabilities, Kotireddy, Hoes and Hensen 2018, Applied Energy 212, 428-442", text: "The room used differently from the plan, one slip at a time: no night ventilation; blinds never lowered; 30 % more internal heat. Everything else as designed" },
     "rob.cap": { v: 60, unit: "designs per facade", status: "decision", src: "Decision of 23 December 2026; validation/robustness", text: "Candidates tested with the slips at each facade: grouped by the building-wide measures and by night ventilation, from each group in turn the design with the least overheating as planned" },
     "rob.tie": { v: { abs: 0.1, rel: 0.1 }, unit: "share of the comfort target; share of the worst case", status: "assumption", src: "0.5 percentage points of the occupied hours at 5 % allowed; 10 % of the worst case", text: "Worst cases closer than the larger of the two count as equal; then the best design as planned is kept if it is among them, else the least whole-life carbon decides" },
     "scen.climate": { v: 2, unit: "°C global warming level", status: "decision", src: "Brief section 6 (scenarios); morph as the Future climate control (IPCC AR6 Atlas, Belcher et al. 2005)", text: "Climate scenario: +2 °C. When the run already uses +2 °C, +3 °C; when it uses +3 °C, no climate scenario. The urban heat island of the run is kept" },
@@ -1753,7 +1753,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const per = {}; let tot = 0; for (const k in out) { per[k] = out[k] / Af; tot += per[k]; }
     return { per, total: tot };
   }
-  /* Operation slips (release 0.24.0): ctx.ventK scales the air flow through tilt and side-hung windows, ctx.gainK the internal gains; design runs only */
+  /* Robust choice: ctx.gainK scales the internal gains; design runs only */
   const effArea = (ops, kind) => ops.reduce((s, o) => s + o.sash * (kind === 2 ? 1 : V_CK), 0); // m², kind 1 tilt, 2 open
   // EN 16798-7 single-sided airing without wind: m³/h through all openings of the kind, at a temperature difference dT
   const ventFlow = (ops, kind, dT) => dT <= 0 ? 0 : ops.reduce((s, o) => s + VM.k * o.sash * (kind === 2 ? 1 : V_CK) * Math.sqrt(VM.cst * o.h * dT), 0);
@@ -1787,7 +1787,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const wins = eng.windows(), thr = SHADE_IRR[ctx.useKey];
     const irr = wins.map((w) => G.irradiance(wx, 90, w.azimuth).tot), wthr = wins.map((w) => (shadeSide(wx.lat, w.azimuth) ? thr[0] : thr[1]));
     const othr = wins.map((w) => orientThr(wx.lat, w.azimuth, ctx.useKey)); // default blind control, by facade
-    const V = zone.volume, Af = zone.floorArea, vK = !din && ctx.ventK != null ? ctx.ventK : 1, gK = !din && ctx.gainK != null ? ctx.gainK : 1, heat = mode !== "free", coolHi = mode && mode.cool ? (c.fans && mode.coolFan ? mode.coolFan : mode.cool) : null;
+    const V = zone.volume, Af = zone.floorArea, gK = !din && ctx.gainK != null ? ctx.gainK : 1, heat = mode !== "free", coolHi = mode && mode.cool ? (c.fans && mode.coolFan ? mode.coolFan : mode.cool) : null;
     let fanH = 0, topPrev = 20; const fanW = ctx.fanW != null ? ctx.fanW : FAN_W, fanT = ctx.fanT != null ? ctx.fanT : VR.fanT; // ceiling fans: hours on, power, start temperature
     const fanMask = c.fans && !din ? new Uint8Array(8760) : null; // hours in which the fans ran (the comfort credit applies only there)
     const achOcc = achOccOf(u, zone.height || zone.volume / zone.floorArea), nonres = u.din !== "residential";
@@ -1835,8 +1835,8 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
            gains, stays below the chilled-ceiling water temperature minus 1 K (register cool.class) */
         const coolOk = !coolHi || !occ[i] || te <= coolHi[i] - 2, wRad = coolHi ? wSat(DP_WIN, wx.p[i]) : 0, G0w = u.moist * Af / 1000;
         const dryAt = (a) => !coolHi || wx.w[i] + G0w / Math.max(1e-6, rho[i] * V * a) <= wRad;
-        if (pres[i]) { if (c.dayAch > 0 && tAir > VR.dayT && te <= tAir - VR.dayM && te >= VR.dayOut && coolOk) { const a = vK * ventFlow(ops, c.dayAch, tAir - te) / V; if (dryAt(a)) { want = Math.max(base, a); isDay = true; } } }
-        else if (c.nightAch > 0 && lastMax > arm && tAir > u.tHeat && te <= tAir - VR.nightM) { const a = c.nightAch === 5 ? 5 : vK * ventFlow(ops, 1, tAir - te) / V; if (dryAt(a)) want = Math.max(base, a); }
+        if (pres[i]) { if (c.dayAch > 0 && tAir > VR.dayT && te <= tAir - VR.dayM && te >= VR.dayOut && coolOk) { const a = ventFlow(ops, c.dayAch, tAir - te) / V; if (dryAt(a)) { want = Math.max(base, a); isDay = true; } } }
+        else if (c.nightAch > 0 && lastMax > arm && tAir > u.tHeat && te <= tAir - VR.nightM) { const a = c.nightAch === 5 ? 5 : ventFlow(ops, 1, tAir - te) / V; if (dryAt(a)) want = Math.max(base, a); }
       }
       const sup = c.supply || "outdoor", tb = sup === "earth" ? SA.earth[i] : sup === "evap" ? SA.evap[i] : te;
       const fanOn = c.fans && !din && occ[i] && topPrev >= fanT; p.qInt = gK * (occ[i] ? gOcc : u.gainUnocc) * Af + (fanOn ? fanW * Af : 0); p.phiHC = 0; p.shadeMask = mask;
@@ -2370,23 +2370,19 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   "use strict";
   const S = root.Sweep, RV = root.Register.val, SL = RV("rob.slips"), TIE = RV("rob.tie"), CAP = RV("rob.cap");
   const KEYS = Object.keys(SL);
-  // the slips that can change a design: no window to open less, no blind to forget -> the plan's own result stands
+  // the slips that can change a design: without night ventilation or blinds there is nothing to leave out, the plan's own result stands
   function applies(dz, k) {
-    if (k === "win") return dz.dayAch > 0 || dz.nightAch === 1;
     if (k === "night") return dz.nightAch > 0;
     if (k === "blind") return dz.shading > 0;
     return true;
   }
   const slipsOf = (dz) => KEYS.filter((k) => applies(dz, k));
-  function context(ctx, k) {
-    const c = Object.assign({}, ctx, { _coolArr: null });
-    if (k === "win") c.ventK = SL.win; else if (k === "blind") c.blindHalf = true; else if (k === "gain") c.gainK = SL.gain;
-    return c;
-  }
-  // the heated year of a design under each slip that applies; cache: contexts kept by the caller
-  function run(ctx, c, cache) {
+  // without night ventilation or without blinds a design is another design of the search: its result can be reused. null: a run of its own
+  const twin = (dz, k) => (k === "night" ? Object.assign({}, dz, { nightAch: SL.night }) : k === "blind" ? Object.assign({}, dz, { shading: SL.blind }) : null);
+  // the heated year of a design under each slip that applies, or under those in only; cache: the context with more heat, kept by the caller
+  function run(ctx, c, cache, only) {
     const out = {}; cache = cache || {};
-    slipsOf(c).forEach((k) => { const cx = cache[k] || (cache[k] = context(ctx, k)); out[k] = S.runCombo(cx, k === "night" ? Object.assign({}, c, { nightAch: 0 }) : c, "heat").heat; });
+    slipsOf(c).filter((k) => !only || only.includes(k)).forEach((k) => { const t = twin(c, k), cx = t ? ctx : cache.gain || (cache.gain = Object.assign({}, ctx, { _coolArr: null, gainK: SL.gain })); out[k] = S.runCombo(cx, t || c, "heat").heat; });
     return out;
   }
   const severity = (C, H, limit, maxOut) => Math.max(C / Math.max(1, limit), H == null ? 0 : H / Math.max(0.5, maxOut));
@@ -2408,7 +2404,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   }
   // near the best: same tier (meets every target / the requirements / neither) and at most tol below in score within the tier
   const near = (q, tier, q0, tier0, tol) => tier === tier0 && q - tier >= (1 - tol) * (q0 - tier0) - 1e-9;
-  const api = { KEYS, applies, slipsOf, context, run, severity, shortlist, pick, near, same };
+  const api = { KEYS, applies, slipsOf, twin, run, severity, shortlist, pick, near, same };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Robust = api;
 })(this);
 
@@ -2429,7 +2425,7 @@ self.onmessage=(e)=>{const m=e.data;
    else if(t.kind==='din') r=Sweep.runDin(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
    else if(t.kind==='fmap') r=DaySweep.floorMap(ctx,t.scenario,t.wwr,t.fixed,t.az,t.tvk);
    else if(t.kind==='one') r=two(Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
-   else if(t.kind==='slip') r=Robust.run(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz),ctxS);
+   else if(t.kind==='slip') r=Robust.run(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz),ctxS,t.ks);
    else if(t.kind==='scen'){const c0=t.sk==='clim'?(ctxF||(ctxF=mkF())):(ctxP||(ctxP=Object.assign({},ctx,{blindHalf:true,_coolArr:null})));const d=Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz);if(t.sk==='poor')d.nightAch=0;r={heat:Sweep.runCombo(c0,d,'heat').heat,cool:Sweep.runCombo(c0,d,'cool').cool};}
    return {id:t.id,kind:t.kind,r};});postMessage({type:'done',out});}
 };

@@ -158,8 +158,9 @@ used differently from the plan. Rooms are rarely used as planned, and the best d
 
 1. *Candidates:* every design with the same target status and a score at most 5 % below the best as planned. The allowance can be set to 0 (off),
    3, 5, 10 or 15 % under Reading. Under Lowest overall carbon it applies to the carbon.
-2. *Slips:* each candidate is simulated again for a year without cooling, with one change at a time: windows opened half as much, by day and at night;
-   no night ventilation; blinds forgotten every second day; 30 % more internal heat. The sizes of the slips are assumptions.
+2. *Slips:* each candidate is simulated again for a year without cooling, with one change at a time: no night ventilation; blinds never
+   lowered; 30 % more internal heat (an assumption). Without night ventilation or without blinds a design is another design of the search, so its result is
+   reused; only the extra heat, and the few designs the search left out, are simulated.
 3. *Worst case:* the hardest slip, measured against the comfort target (the larger of degree-hours against their limit and hours above the band against
    the share accepted). The design with the mildest worst case is recommended. Worst cases less than 10 % apart, or less than 0.5 % of the occupied hours
    when 5 % are accepted, count as equal: then the best design as planned is kept if it is among them, else the one with the least whole-life carbon.
@@ -173,6 +174,11 @@ every slip; the app then says so.
 
 In **Suggest optimum** the same choice is made within the choices the user has fixed, for this room alone. A design changed by hand is not altered, only tested.
 The robust choice is not made where comfort without cooling is not a target (climates that need cooling) or is not met by the best design as planned.
+
+*Background:* scenarios are used because the probability of each behaviour is not known (Kotireddy, Hoes and Hensen, 2018). Taking the mildest worst case is the
+cautious rule among those they compare (Kotireddy et al., 2019); minimax regret, the smallest shortfall against the best design of each scenario, is the milder
+alternative. Blinds never lowered is a realistic case: in a field study of 7,080 window groups in six US offices about 94 % of the blinds were not moved on an
+average day, and half never (IECON 2018).
 
 *Checked:* for three facades in Mannheim the app was compared with a test of every design near the best, and the slips were run in EnergyPlus:
 see [robust choice](../../validation/robustness/).
@@ -324,7 +330,7 @@ These comparisons assess the implementation of the models and their agreement wi
 do not replace validation against measured performance in occupied buildings.
 
 ## References
-<!-- refs: iso52016 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
+<!-- refs: iso52016 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 kotireddy2018 kotireddy2019 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
@@ -359,6 +365,10 @@ ISO. (2005). *ISO 7730:2005 Ergonomics of the thermal environment: Analytical de
 ISO. (2017). *ISO 52016-1:2017 Energy performance of buildings: Energy needs for heating and cooling, internal temperatures and sensible and latent heat loads: Part 1: Calculation procedures*. International Organization for Standardization.
 
 Jiang, Y. (n.d.). *Temperature and humidity independent control (THIC) of air-conditioning system* [Presentation]. International Energy Agency. https://www.iea.org/files/imports/events/113/16.YiJiang.pdf
+
+Kotireddy, R., Hoes, P., & Hensen, J. L. M. (2018). A methodology for performance robustness assessment of low-energy buildings using scenario analysis. *Applied Energy, 212*, 428–442. https://doi.org/10.1016/j.apenergy.2017.12.066
+
+Kotireddy, R., Loonen, R., Hoes, P., & Hensen, J. L. M. (2019). Building performance robustness assessment: Comparative study and demonstration using scenario analysis. *Energy and Buildings, 202*, 109362.
 
 Larson, G. W., & Shakespeare, R. (1998). *Rendering with Radiance: The art and science of lighting visualization*. Morgan Kaufmann.
 

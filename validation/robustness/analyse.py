@@ -1,12 +1,12 @@
 """Robust choice, step 3: results.md and summary.json from slips.js (the app) and ../thermal/near-optimal/ep_control.py with STUDY=robustness (EnergyPlus).
-Worst case: the largest share of the comfort target over the plan and the four slips (hours above the band / 5 %, or degree-hours / limit)."""
+Worst case: the largest share of the comfort target over the plan and the three slips (hours above the band / 5 %, or degree-hours / limit)."""
 import json, os, sys, numpy as np
 from scipy.stats import spearmanr
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'lib'))
 from paths import WORK
-R = os.path.join(WORK, 'robustness'); SL = ['win', 'night', 'blind', 'gain']; W = dict(win='windows half open', night='no night ventilation', blind='blinds every second day', gain='30 % more internal heat', plan='as planned')
+R = os.path.join(WORK, 'robustness'); W = dict(night='no night ventilation', blind='blinds never lowered', gain='30 % more internal heat', plan='as planned')
 CASES = json.load(open(f'{R}/cases.json')) if os.path.exists(f'{R}/cases.json') else []; ids = json.load(open(f'{R}/picks.json'))
-L = ['# Robust choice', '', '## Does the app find the most robust design near the best one?', '', "Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the comfort band in the hardest of the four slips (5 % accepted).", '',
+L = ['# Robust choice', '', '## Does the app find the most robust design near the best one?', '', "Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the comfort band in the hardest of the three slips (5 % accepted).", '',
      '| Case | Allowance | Designs near the best (all) | of them simulated by the search | tested by the app | Best as planned: worst case | Robust choice of the app | Robust choice from all | Same design |', '|---|--:|--:|--:|--:|---|--:|--:|---|']
 S = {}
 for i in ids:

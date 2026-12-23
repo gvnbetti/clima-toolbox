@@ -1,5 +1,5 @@
 // Robust choice, step 1. For each case of ../search (one facade, every design simulated by the app): every design near the best one is run with
-// the four slips, and the most robust is compared with the one the app finds from the designs its search simulated and its shortlist of 60.
+// the three slips, and the most robust is compared with the one the app finds from the designs its search simulated and its shortlist of 60.
 //   node slips.js <case> [...]     reads WORK/search/<case>.result.json, writes WORK/robustness/<case>.json and WORK/robustness/picks.json
 const fs = require("fs"), path = require("path"), cp = require("child_process"), P = require("../lib/paths.js"), { S, FS, SC, setup } = require("../search/bench.js"), { sb } = require("../../room/tests/h16.js"), RB = sb.Robust;
 const OUT = path.join(P.WORK, "robustness"), child = process.argv[2] === "child", TOL = [0.05, 0.1]; fs.mkdirSync(OUT, { recursive: true });

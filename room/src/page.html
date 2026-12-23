@@ -110,7 +110,7 @@ self.onmessage=(e)=>{const m=e.data;
    else if(t.kind==='din') r=Sweep.runDin(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
    else if(t.kind==='fmap') r=DaySweep.floorMap(ctx,t.scenario,t.wwr,t.fixed,t.az,t.tvk);
    else if(t.kind==='one') r=two(Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
-   else if(t.kind==='slip') r=Robust.run(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz),ctxS);
+   else if(t.kind==='slip') r=Robust.run(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz),ctxS,t.ks);
    else if(t.kind==='scen'){const c0=t.sk==='clim'?(ctxF||(ctxF=mkF())):(ctxP||(ctxP=Object.assign({},ctx,{blindHalf:true,_coolArr:null})));const d=Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz);if(t.sk==='poor')d.nightAch=0;r={heat:Sweep.runCombo(c0,d,'heat').heat,cool:Sweep.runCombo(c0,d,'cool').cool};}
    return {id:t.id,kind:t.kind,r};});postMessage({type:'done',out});}
 };`;
@@ -185,7 +185,7 @@ self.onmessage=(e)=>{const m=e.data;
           else if (o.kind === "refine") refineDone(o.id[0], o.id[1], o.r);
           else if (o.kind === "fmap") { st.fmap[o.id] = o.r; fmPending.delete(o.id); scheduleRender(false); }
           else if (o.kind === "din") { st.nDin++; st.dinC[o.id] = o.r; st.dinVer = (st.dinVer || 0) + 1; dinPending.delete(o.id); scheduleRender(false); }
-          else if (o.kind === "slip") { st.nSlip = (st.nSlip || 0) + 1; st.slipR[o.id] = o.r; st.slipVer = (st.slipVer || 0) + 1; slipPending.delete(o.id); scheduleRender(false); }
+          else if (o.kind === "slip") { st.nSlip = (st.nSlip || 0) + 1; st.slipR[o.id] = Object.assign({}, st.slipR[o.id], o.r); st.slipVer = (st.slipVer || 0) + 1; slipPending.delete(o.id); scheduleRender(false); }
           else if (o.kind === "scen") { st.nScen++; st.scenR[o.id] = o.r; scenPending.delete(o.id); scheduleRender(false); }
         });
         if (!st.facQueued && st.dlDone >= st.dlTotal) { queueFacades(); workers.forEach((x) => { if (x !== w && x.idle) feed(x); }); }
@@ -502,7 +502,7 @@ self.onmessage=(e)=>{const m=e.data;
      Each task is timed in the page (start when sent to a worker, end when its result comes back), per kind; the time
      left is the work left, priced at the measured time per unit, divided by the workers. Units: a daylight variant,
      a simulated design (two years), a DIN 4108-2 check, a scenario run. */
-  const TDEF = { dl: 4, fac: 0.09, refine: 0.09, topup: 0.09, din: 0.3, scen: 0.2, slip: 0.2 };
+  const TDEF = { dl: 4, fac: 0.09, refine: 0.09, topup: 0.09, din: 0.3, scen: 0.2, slip: 0.05 };
   function tmDone(w, out) {
     if (!w.tStart || !out || !out.length) return; const k = w.tKind, dt = (performance.now() - w.tStart) / 1000; w.tStart = 0;
     const u = k === "fac" || k === "refine" || k === "topup" ? Math.max(1, (out[0].r && out[0].r.rows ? out[0].r.rows.length : 1) - (k === "refine" && st.refine ? (st.refine.base[out[0].id[0] + out[0].id[1]] || 0) : 0)) : out.length;
@@ -662,8 +662,9 @@ self.onmessage=(e)=>{const m=e.data;
   const sevPlan = (r) => Robust.severity(r.m.C, r.m.H, limitNow(), st.maxOut);
   /* a design used differently: per slip degree-hours, hours above the band and their share of the target; null while it runs */
   function slipOf(sc, a, r, ask) {
-    const id = slipKey(sc, a, r.dz), R = st.slipR && st.slipR[id];
-    if (!R) { if (ask !== false && !slipPending.has(id) && workers.length && !st.running) { slipPending.add(id); queue.push({ kind: "slip", id, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz: r.dz }); setTimeout(wake, 0); } return null; }
+    // no night ventilation and no blinds are designs of the search: reused where already simulated, the rest is run
+    const id = slipKey(sc, a, r.dz), F = st.fac[sc][a], R = Object.assign({}, st.slipR && st.slipR[id]), ks = Robust.slipsOf(r.dz).filter((k) => { if (R[k]) return false; const t = Robust.twin(r.dz, k), x = t && F.byKey.get(FS.keyOf(t)); if (x) R[k] = x.r.heat; return !x; });
+    if (ks.length) { if (ask !== false && !slipPending.has(id) && workers.length && !st.running) { slipPending.add(id); queue.push({ kind: "slip", id, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz: r.dz, ks }); setTimeout(wake, 0); } return null; }
     const v = {}; let worst = sevPlan(r), wk = null;
     Robust.KEYS.forEach((k) => { if (!R[k]) return; const x = { heat: R[k] }, C0 = FS.comfortOf(R[k], compKey(r.dz)), H = st.model === "din" ? null : shareOf(x, r.dz), s = Robust.severity(C0, H, limitNow(), st.maxOut); v[k] = { C: C0, H, sev: s, ok: s <= 1 + 1e-9 }; if (s > worst + 1e-9) { worst = s; wk = k; } });
     return { v, worst, wk, ok: worst <= 1 + 1e-9, w: wk ? v[wk] : { C: r.m.C, H: r.m.H, sev: worst } };
@@ -728,8 +729,8 @@ self.onmessage=(e)=>{const m=e.data;
   }
   const planOf = (sc, a) => { const N = planResult(sc); return N ? N.best.per[a] : null; };
   // ---- in words
-  const SLIPW = { win: "windows opened half as much", night: "no night ventilation", blind: "blinds forgotten every second day", gain: "30% more internal heat" };
-  const SLIPD = { win: "opening the windows fully", night: "night ventilation", blind: "closing the blinds every day", gain: "low internal heat" };
+  const SLIPW = { night: "no night ventilation", blind: "blinds never lowered", gain: "30% more internal heat" };
+  const SLIPD = { night: "night ventilation", blind: "the blinds", gain: "low internal heat" };
   const caseTxt = (x) => x.H != null && x.H / Math.max(0.5, st.maxOut) >= x.C / Math.max(1, limitNow()) ? `${pct(x.H)} of hours above the band` : `${fmt(Math.round(x.C))} K·h/a`; // the figure closer to its limit, or further beyond it
   // the slips after which the comfort target is missed, the hardest first
   const weakOf = (s) => Object.keys(s.v).filter((k) => !s.v[k].ok).sort((x, y) => s.v[y].sev - s.v[x].sev);
@@ -1580,7 +1581,7 @@ self.onmessage=(e)=>{const m=e.data;
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
-    ["0.24.0", "23 Dec 2026", "Robust choice: among the designs within 5% of the best score, the app now recommends the one that suffers least when the room is used differently from the plan: windows opened half as much, no night ventilation, blinds forgotten every second day, or 30% more internal heat. The weak point is named on each room, also for designs changed by hand and in Suggest optimum. The best design as planned stays one click away, and the allowance is set under Reading. Results saved with earlier releases keep their recommendation."],
+    ["0.24.0", "23 Dec 2026", "Robust choice: among the designs within 5% of the best score, the app now recommends the one that suffers least when the room is used differently from the plan: no night ventilation, blinds never lowered, or 30% more internal heat. The weak point is named on each room, also for designs changed by hand and in Suggest optimum. The best design as planned stays one click away, and the allowance is set under Reading. Results saved with earlier releases keep their recommendation."],
     ["0.23.0", "22 Dec 2026", "Wall insulation: U 0.28 (legal level for new buildings in Germany), 0.21 and 0.15 W/m²K (Passive House) in place of 0.24, 0.15 and 0.10; roofs 0.20, 0.17 and 0.15. Results saved with earlier releases keep their own U-values until they are run again."],
     ["0.22.0", "22 Dec 2026", "Windows radiate less heat to the sky: reveal, overhang and fins hide part of it, as they do for sunlight. Rooms come out about 0.15 K warmer on average and closer to EnergyPlus (bias −0.45 to −0.30 K), so overheating rises and heating falls slightly; results of earlier releases are not directly comparable. Urban heat island with the daily profile of Koopmans et al. (2020). The adaptive diagram plots the German band against the hourly outdoor temperature. Weather files without sky radiation use total cloud cover before half cover is assumed, with a warning. Named designs and More options also in Suggest optimum. Saving opens only once the search is complete."],
     ["0.20.1", "10 Dec 2026", "Method and limits: a section on the light transmittance of the glass, with the values used for each glazing type, how one simulated glass is scaled to the others, the size of the errors this brings and why they are acceptable at this design stage; the same text on the method page. No change to the results."],
