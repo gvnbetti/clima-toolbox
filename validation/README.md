@@ -4,7 +4,7 @@ Every model in the apps is checked against an established tool, an open referenc
 an exact solution. Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
-**Release.** This overview holds for release 0.24.0. Each report says when its study was run; "Runs" below lists what has changed since.
+**Release.** This overview holds for release 0.25.0. Each report says when its study was run; "Runs" below lists what has changed since.
 
 | Model | Used by | Reference | Result | Folder |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ results; the scripts that produce them; and the result files they write. Every s
 | Urban heat island | Macro, Micro, Room Clima, Clima Morph, Clima Compare | Theeuwes et al. (2017) with the hourly profile of Koopmans et al. (2020), independent implementation | identical within 0.0001 K; the three apps share one implementation | `urban-heat-island/` |
 | Exported weather file | Clima Morph | the shared core's hourly values read back; EnergyPlus 24.2 (U.S. Department of Energy, 2024); Ladybug (Sadeghipour Roudsari & Pak, 2013) | file within its rounding (0.05 °C, 0.5 %, 0.5 W/m²) in every hour; unchanged fields byte for byte; EnergyPlus and Ladybug read all 12 files | `clima-morph/` |
 | Two files side by side: alignment, differences, reading | Clima Compare | Macro Clima itself; exact checks (self comparison, swap, a southern twin of Berlin); the shared sun position | 123 figures equal Macro Clima's within 0.005; every difference zero against itself and reversed on swap; the sun's height centres on solar noon within 0.002 h; the season shift lines up the twin in every hour | `clima-compare/` |
-| Outdoor comfort | Micro Clima | pvlib, pythermalcomfort, exact solutions; Ladybug Tools (Sadeghipour Roudsari & Pak, 2013); SOLWEIG (Lindberg et al., 2008) | UTCI identical, SolarCal within 0.06 K; sun within 0.02°; ranking of 70 designs 0.97 against Ladybug given Micro Clima's own sky view, shade and surface temperatures (same best design in 6 of 12 cases, the others within 0.3 points); against SOLWEIG, computing geometry and surfaces itself, hourly UTCI 0.99 K RMS on average and design ranking 0.96 over 96 cases, after correcting a single-wall shading error it found (0.20.2) | `outdoor-comfort/` |
+| Outdoor comfort | Micro Clima | pvlib, pythermalcomfort, exact solutions; Ladybug Tools (Sadeghipour Roudsari & Pak, 2013); SOLWEIG (Lindberg et al., 2008); EnergyPlus 25.2 | UTCI identical, SolarCal within 0.06 K; sun within 0.02°; ground and wall temperatures within 0.36 to 0.72 K RMS of EnergyPlus, hours of sun in 13 enclosures within 33 a year; ranking of 70 designs 0.96 against Ladybug given Micro Clima's own sky view, shade and surface temperatures (same best design in 6 of 12 cases, the others within 0.6 points); against SOLWEIG, computing geometry and surfaces itself, hourly UTCI 0.99 K RMS on average and design ranking 0.96 over 96 cases, after correcting a single-wall shading error it found (0.20.2); uncertain values leave the recommended design unchanged in 91 % of 3,420 comparisons | `outdoor-comfort/` |
 | Greenhouse gas budget of a building: sector pathway and allocated budgets | Clima Budget | the published workbook (Betti et al., 2026) and paper (Betti et al., 2025); carbonbudget.eu (CarbonBudget, n.d.); CRREM v2.05 pathways (CRREM, 2025); SBTi Table 6.1 (Science Based Targets initiative, 2025); Woytowicz et al. (2025); Talvitie and Kuittinen (2026) | 21 of 21 checks: all 8,640 workbook cells and the paper's check case (824.74) within 0.0001; 7,687 carbonbudget.eu values within 0.0001; operational sums of every country equal to CRREM v2.05 within 0.00005, as are the workbook's (CRREM V2); allocated budget for Germany within 3 % of Woytowicz et al. | `clima-budget/` |
 
 ## Shared calculation core
@@ -50,7 +50,8 @@ hour by hour.
   their size: up to 15 percentage points lower in an office (`robustness/`).
 - Cooling in Room Clima's rooms is compared for the sensible need, the design load and the class. The removal of moisture, the seasonal
   efficiencies and the chilled-ceiling rule are not compared with a reference.
-- Micro Clima's surface heat balance, shading geometry and wind factors are not checked against an independent model.
+- Micro Clima's wind factors are not checked against an independent model or measurements. Wind in streets comes from a published formula; shelter and courtyards are assumptions. In a windy, cool
+  climate (San Francisco) twice the wind in streets changes the recommended shelter, elsewhere hardly (`outdoor-comfort/sensitivity.md`). Evaporation from grass and paving is not checked against a model either.
 - Not yet checked independently: the Givoni-Milne strategy zones of Macro Clima, except the humidity limit for
   ventilation and fans, read from Givoni (1992). The German national annex comfort band is the same in every app, but its
   text could only be compared with a withdrawn draft and a public guide.
@@ -94,7 +95,8 @@ The results were produced between 20 November and 23 December 2026, with the cod
 | Search | 22 December 2026; the Mannheim cases again on 23 December | 0.22.0; 0.23.0 |
 | Robust choice | 23 December 2026 | 0.24.0 |
 | Daylight | 29 November 2026 | 0.16.0 |
-| Blind control, outdoor comfort | 29 November 2026; the SOLWEIG cases with one wall again for 0.20.2 | 0.15.0; 0.20.2 |
+| Blind control | 29 November 2026 | 0.15.0 |
+| Outdoor comfort | 23 December 2026; SOLWEIG 12 December, one climate again on 23 December | 0.25.0; 0.20.2 |
 | Future climate | 30 November 2026 | 0.17.0 |
 | Run time | 28 November 2026 | 0.13.2 |
 | Clima Budget | 18 December 2026 | 0.21.0 |
@@ -103,10 +105,11 @@ Later changes to what the studies cover:
 
 - 0.20.2 corrected the single-wall shading in Micro Clima; the SOLWEIG cases it touches were rerun.
 - 0.22.0 changed the daily profile of the heat island, the German comfort band in Macro Clima, the ventilation zones, the fallback for missing sky cover and the sky view of
-  windows in Room Clima. The studies this touches were rerun, except outdoor comfort (Ladybug, SOLWEIG), blind control and run time.
+  windows in Room Clima. The studies this touches were rerun, except SOLWEIG, blind control and run time.
 - 0.23.0 changed the wall U-values Room Clima searches, not its models. The room, cooling and near-best studies and three search cases use the earlier values, which stay in the code so
   that they can be rerun.
 - 0.24.0 changed which design Room Clima recommends, not its models.
+- 0.25.0 changed the wind in Micro Clima's enclosures and the strength of canopy cooling; the outdoor comfort studies were rerun, SOLWEIG for the 14 enclosures in Phoenix only.
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
 

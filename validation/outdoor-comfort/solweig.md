@@ -212,6 +212,16 @@ The courtyard and canyon rules are exact for the centre point and agree with SOL
   with a shade edge band and a leaf energy balance. Under a tree in the open field SOLWEIG is 0.1 to 0.8 K warmer in UTCI on
   average.
 
+## Check with the wind factors of release 0.25.0
+
+Release 0.25.0 lowered the wind in enclosures, and 0.22.0 changed the daily profile of the heat island. The 14 enclosures in Phoenix, the climate with the
+largest differences above, were run again on 23 December 2026. All other tables in this report are for release 0.20.2.
+
+- Hourly UTCI: 1.21 K RMS on average over the 14 enclosures (1.02 to 1.48 K), 1.10 K before. Calm air makes UTCI react more to radiation, so the same
+  difference in radiation counts more.
+- Ranking of the enclosures: 0.94 (café), 0.97 (square), 0.99 (all day); 0.96, 0.98 and 0.99 before.
+- Taking Micro Clima's best enclosure costs at most 0.7 points under SOLWEIG (1.0 before).
+
 ## Limits
 
 - One centre point per space, as Micro Clima. SOLWEIG's spatial results are not used.

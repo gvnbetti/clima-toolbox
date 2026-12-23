@@ -108,5 +108,9 @@ B = {
 "ward1994": "Ward, G. J. (1994). The RADIANCE lighting simulation and rendering system. In *Proceedings of the 21st Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '94)* (pp. 459–472). ACM. https://doi.org/10.1145/192161.192286",
 "wetter2014": "Wetter, M., Zuo, W., Nouidui, T. S., & Pang, X. (2014). Modelica Buildings library. *Journal of Building Performance Simulation, 7*(4), 253–270. https://doi.org/10.1080/19401493.2013.765506",
 "wilcox2008": "Wilcox, S., & Marion, W. (2008). *Users manual for TMY3 data sets* (NREL/TP-581-43156). National Renewable Energy Laboratory.",
+"masson2000": "Masson, V. (2000). A physically-based scheme for the urban energy budget in atmospheric models. *Boundary-Layer Meteorology, 94*, 357–397. https://www.cnrm-game-meteo.fr/IMG/pdf/masson_2000_blm.pdf",
+"hagen1971": "Hagen, L. J., & Skidmore, E. L. (1971). Turbulent velocity fluctuations and vertical flow as affected by windbreak porosity. *Transactions of the ASAE, 14*(4), 634–637.",
+"hall1999": "Hall, D. J., Walker, S., & Spanton, A. M. (1999). Dispersion from courtyards and other enclosed spaces. *Atmospheric Environment, 33*, 1187–1203. https://doi.org/10.1016/S1352-2310(98)00284-2",
+"schaffitel2021": "Schaffitel, A., Schuetz, T., & Weiler, M. (2021). Fluxes from soil moisture measurements (FluSM v1.0): A data-driven water balance framework for permeable pavements. *Geoscientific Model Development, 14*, 2127–2142. https://doi.org/10.5194/gmd-14-2127-2021",
 "ziter2019": "Ziter, C. D., Pedersen, E. J., Kucharik, C. J., & Turner, M. G. (2019). Scale-dependent interactions between tree canopy cover and impervious surfaces reduce daytime urban heat during summer. *Proceedings of the National Academy of Sciences, 116*(15), 7575–7580. https://doi.org/10.1073/pnas.1817561116",
 }

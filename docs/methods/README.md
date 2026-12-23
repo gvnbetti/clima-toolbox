@@ -77,7 +77,7 @@ alternatives.
 ### Open about assumptions
 Every assumption is documented, with its unit, source and status: standard, secondary source, design decision or
 assumption. Room Clima brings these into a single register, while Macro Clima and Micro Clima document them in their
-respective guides. Placeholder values are explicitly identified.
+respective guides. Values without a source are marked as assumptions.
 
 ### Established models, independently checked
 The apps build on published scientific models and methods, including EN ISO 52016-1 (ISO, 2017), Perez (Perez et al., 1990), UTCI (Bröde et al., 2012),
