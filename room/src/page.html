@@ -94,14 +94,14 @@
 
   // ------------------------------------------------------------ workers
   const WTAIL = `
-let ctx=null,M0=null,ctxF=null,ctxP=null;
+let ctx=null,M0=null,ctxF=null,ctxP=null,ctxS={};
 /* v16 phase 3: scenario contexts. clim: the run's weather at the scenario's warming level (sent as wxF), comfort band and
    cooling limit recomputed on it; poor: half the blind hours (night ventilation is switched off in the design itself) */
 const mkF=()=>{const m=M0,w=m.wxF;Object.assign(w,Geo.solarPosition(w.lat,w.lon,w.tz));const c=Sweep.context(w,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});
  if(m.coolNa){c.coolHi=Float32Array.from(c.BN.B['na_'+m.coolNa].hi);c._coolArr=null;if(m.coolHiFan){const o=new Float32Array(8760);for(let i=0;i<8760;i++)o[i]=c.coolHi[i]+Comfort.FAN_DT>=25?c.coolHi[i]+Comfort.FAN_DT:c.coolHi[i];c.coolHiFan=o;}}return c;};
 const two=(c)=>({heat:Sweep.runCombo(ctx,c,'heat').heat,cool:Sweep.runCombo(ctx,c,'cool').cool});
 self.onmessage=(e)=>{const m=e.data;
- if(m.type==='init'){const wx=m.wx;Object.assign(wx,Geo.solarPosition(wx.lat,wx.lon,wx.tz));ctx=Sweep.context(wx,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});M0=m;ctxF=null;ctxP=null;postMessage({type:'ready'});}
+ if(m.type==='init'){const wx=m.wx;Object.assign(wx,Geo.solarPosition(wx.lat,wx.lon,wx.tz));ctx=Sweep.context(wx,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});M0=m;ctxF=null;ctxP=null;ctxS={};postMessage({type:'ready'});}
  else if(m.type==='run'){const out=m.tasks.map(t=>{let r;
    if(t.kind==='dl') r=DaySweep.job(ctx,t.job);
    else if(t.kind==='fac') r=FacadeSearch.search(ctx,Object.assign(t.o,{onProgress:(n)=>postMessage({type:'prog',id:t.id,n})}));
@@ -110,6 +110,7 @@ self.onmessage=(e)=>{const m=e.data;
    else if(t.kind==='din') r=Sweep.runDin(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
    else if(t.kind==='fmap') r=DaySweep.floorMap(ctx,t.scenario,t.wwr,t.fixed,t.az,t.tvk);
    else if(t.kind==='one') r=two(Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
+   else if(t.kind==='slip') r=Robust.run(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz),ctxS);
    else if(t.kind==='scen'){const c0=t.sk==='clim'?(ctxF||(ctxF=mkF())):(ctxP||(ctxP=Object.assign({},ctx,{blindHalf:true,_coolArr:null})));const d=Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz);if(t.sk==='poor')d.nightAch=0;r={heat:Sweep.runCombo(c0,d,'heat').heat,cool:Sweep.runCombo(c0,d,'cool').cool};}
    return {id:t.id,kind:t.kind,r};});postMessage({type:'done',out});}
 };`;
@@ -148,6 +149,7 @@ self.onmessage=(e)=>{const m=e.data;
     st.gen++; const gen = st.gen;
     st.dl = { cellular: {}, corner: {} }; st.fac = FAC(); st.prog = FAC(); st.build = {};
     st.coolClimate = null; if (st.wAuto) { st.w = EQW.slice(); st.wAuto = false; } st.zoom = {}; st.wwrFine = []; st.wwrBy = {}; st.refine = null; st.runDl = runKey4(); st.topping = null; st.wi = null; st.balCache = {}; st.fmap = {}; fmPending.clear(); st.evals = 0; st.dlDone = 0; st.running = true; st.mainRun = true; st.sel = null; st.rate = null; st.autoT = st.autoU = null; st.cache = {};
+    st.slipR = {}; st.robSet = {}; st.nSlip = 0; slipPending.clear();
     st.scenR = {}; scenPending.clear(); st.scenLv = scenLevel(); st.tm = {}; st.nDin = 0; st.nScen = 0;
     const eng = setupCtx();
     // v16 phase 3.2: daylight only for the room types and orientations of the run
@@ -183,6 +185,7 @@ self.onmessage=(e)=>{const m=e.data;
           else if (o.kind === "refine") refineDone(o.id[0], o.id[1], o.r);
           else if (o.kind === "fmap") { st.fmap[o.id] = o.r; fmPending.delete(o.id); scheduleRender(false); }
           else if (o.kind === "din") { st.nDin++; st.dinC[o.id] = o.r; st.dinVer = (st.dinVer || 0) + 1; dinPending.delete(o.id); scheduleRender(false); }
+          else if (o.kind === "slip") { st.nSlip = (st.nSlip || 0) + 1; st.slipR[o.id] = o.r; st.slipVer = (st.slipVer || 0) + 1; slipPending.delete(o.id); scheduleRender(false); }
           else if (o.kind === "scen") { st.nScen++; st.scenR[o.id] = o.r; scenPending.delete(o.id); scheduleRender(false); }
         });
         if (!st.facQueued && st.dlDone >= st.dlTotal) { queueFacades(); workers.forEach((x) => { if (x !== w && x.idle) feed(x); }); }
@@ -382,7 +385,7 @@ self.onmessage=(e)=>{const m=e.data;
     return r && r[a] ? r[a][DS.dlKey(st.ctx, dz)] || r[a][DS.tvKey(dz.uglass, dz.gglass)] : null;
   }
   const dlScore = (sc, dz, a) => SC.daylight(dlOf(sc, dz, a), st.dlm, st.floor);
-  const readKey = () => JSON.stringify([!!st.coolClimate, st.dinVer || 0, st.dlT, st.grid, st.mode, st.dlm, st.floor, st.model, st.cat, st.naFan, st.region, limitNow(), targetNow(), upperNow(), st.copH, st.copC, st.w, st.prio || null, st.maxOut, st.brush, Object.keys(st.excl).map((k) => [k, [...st.excl[k]]]), st.use]);
+  const readKey = (noDin) => JSON.stringify([!!st.coolClimate, noDin ? 0 : st.dinVer || 0, st.dlT, st.grid, st.mode, st.dlm, st.floor, st.model, st.cat, st.naFan, st.region, limitNow(), targetNow(), upperNow(), st.copH, st.copC, st.w, st.prio || null, st.maxOut, st.brush, Object.keys(st.excl).map((k) => [k, [...st.excl[k]]]), st.use]);
   // one option scored under the current reading
   function scoreRow(sc, a, dz, r) {
     const dl = dlOf(sc, dz, a), dq = SC.daylight(dl, st.dlm, st.floor), ex = dinRule() ? st.dinC[[sc, a, FS.keyOf(dz)].join("|")] : null,
@@ -499,7 +502,7 @@ self.onmessage=(e)=>{const m=e.data;
      Each task is timed in the page (start when sent to a worker, end when its result comes back), per kind; the time
      left is the work left, priced at the measured time per unit, divided by the workers. Units: a daylight variant,
      a simulated design (two years), a DIN 4108-2 check, a scenario run. */
-  const TDEF = { dl: 4, fac: 0.09, refine: 0.09, topup: 0.09, din: 0.3, scen: 0.2 };
+  const TDEF = { dl: 4, fac: 0.09, refine: 0.09, topup: 0.09, din: 0.3, scen: 0.2, slip: 0.2 };
   function tmDone(w, out) {
     if (!w.tStart || !out || !out.length) return; const k = w.tKind, dt = (performance.now() - w.tStart) / 1000; w.tStart = 0;
     const u = k === "fac" || k === "refine" || k === "topup" ? Math.max(1, (out[0].r && out[0].r.rows ? out[0].r.rows.length : 1) - (k === "refine" && st.refine ? (st.refine.base[out[0].id[0] + out[0].id[1]] || 0) : 0)) : out.length;
@@ -516,26 +519,26 @@ self.onmessage=(e)=>{const m=e.data;
     const R = st.refine, dl1 = R ? R.dl0 : st.dlTotal, dlDone1 = Math.min(st.dlDone, dl1);
     const s1 = { dl: [dlDone1, dl1], des: [des, Math.round(desTot)], fac: [done.length, facs.length], facs };
     const s2 = st.refineWin ? (R ? { dl: [st.dlDone - R.dl0, st.dlTotal - R.dl0], des: [Object.values(R.prog || {}).reduce((s, x) => s + Math.max(0, x), 0), null], fac: [Object.keys(R.fin || {}).length, R.n || facs.length], phase: R.phase } : { wait: true }) : null;
-    const chk = { din: [st.nDin || 0, (st.nDin || 0) + dinPending.size], scen: [st.nScen || 0, (st.nScen || 0) + scenPending.size] };
+    const chk = { din: [st.nDin || 0, (st.nDin || 0) + dinPending.size], scen: [st.nScen || 0, (st.nScen || 0) + scenPending.size], slip: [st.nSlip || 0, (st.nSlip || 0) + slipPending.size] };
     // time left (CPU seconds over the workers)
     let left = (s1.dl[1] - s1.dl[0]) * tPer("dl") + Math.max(0, s1.des[1] - s1.des[0]) * tPer("fac");
     if (s2 && !s2.wait) left += Math.max(0, s2.dl[1] - s2.dl[0]) * tPer("dl") + (s2.phase !== "done" ? Math.max(0, (s2.fac[1] - s2.fac[0]) * est * 0.15 - s2.des[0]) * tPer("refine") : 0);
     if (s2 && s2.wait) left += s1.facs.length * est * 0.15 * tPer("refine");
-    left += dinPending.size * tPer("din") + scenPending.size * tPer("scen");
-    const el = (performance.now() - t0) / 1000, busy = st.running || (R && R.phase !== "done") || dinPending.size || scenPending.size || st.topping;
+    left += dinPending.size * tPer("din") + scenPending.size * tPer("scen") + slipPending.size * tPer("slip");
+    const el = (performance.now() - t0) / 1000, busy = st.running || (R && R.phase !== "done") || dinPending.size || scenPending.size || slipPending.size || st.topping;
     return { s1, s2, chk, left: left / nWork(), el, busy, frac: el > 0 ? el / (el + left / nWork()) : 0 };
   }
   const pbar = (a, b, cls) => `<span class="pb${cls ? " " + cls : ""}"><i style="width:${(100 * Math.min(1, b ? a / b : 0)).toFixed(1)}%"></i></span>`;
   function runPanelHtml() {
     const S0 = runState(), s1 = S0.s1, s2 = S0.s2, nAz = (st.ori || []).length, E = (n) => n.toLocaleString("en-GB");
-    if (!S0.busy) return st.elapsed ? `<p class="small">Run finished in ${mmss(st.elapsed)}: ${E(s1.dl[1])} daylight variants, ${E(st.evals)} designs simulated (${E(2 * st.evals)} years), ${E(st.nDin || 0)} DIN 4108-2 checks, ${E(st.nScen || 0)} scenario runs, on ${nWork()} worker${nWork() > 1 ? "s" : ""}.${s2 && !s2.wait ? ` Finer window sizes: ${E(s2.dl[1])} daylight variants, ${E(st.refine.added || 0)} designs.` : ""}</p>` : "";
+    if (!S0.busy) return st.elapsed ? `<p class="small">Run finished in ${mmss(st.elapsed)}: ${E(s1.dl[1])} daylight variants, ${E(st.evals)} designs simulated (${E(2 * st.evals)} years), ${E(st.nDin || 0)} DIN 4108-2 checks, ${E(st.nScen || 0)} scenario runs, ${E(st.nSlip || 0)} robustness checks, on ${nWork()} worker${nWork() > 1 ? "s" : ""}.${s2 && !s2.wait ? ` Finer window sizes: ${E(s2.dl[1])} daylight variants, ${E(st.refine.added || 0)} designs.` : ""}</p>` : "";
     const pct = Math.round(100 * S0.frac);
     let h = `<div class="v4h"><h2>Running: ${pct}%</h2><span class="small">${mmss(S0.el)} so far, about ${mmss(S0.left)} left on ${nWork()} worker${nWork() > 1 ? "s" : ""}. Results fill in below as facades finish.</span></div>${pbar(S0.frac, 1, "big")}`;
     h += `<div class="pst"><h3>1. Search${s2 ? ", window sizes in 15% steps" : ""}</h3>
       <div class="prow"><span>Daylight</span>${pbar(s1.dl[0], s1.dl[1])}<span class="small">${E(s1.dl[0])} of ${E(s1.dl[1])} room variants (window size × fixed shading, ${nAz} orientation${nAz > 1 ? "s" : ""} each)</span></div>
       <div class="prow"><span>Designs</span>${pbar(s1.des[0], s1.des[1])}<span class="small">${E(s1.des[0])} of about ${E(s1.des[1])} simulated (heating and cooling year each); ${s1.fac[0]} of ${s1.fac[1]} facades finished</span></div>
       <div class="pfac">${s1.facs.map(([sc, a]) => { const F = st.fac[sc][a], n = st.prog[sc][a] || 0, dn = F && F.done; return `<span class="pf${dn ? " dn" : ""}" title="${SCLAB[sc]} ${orientLabel(sc, a)}"><b>${orientLabel(sc, a)}</b> <small>${sc === "cellular" ? "cell" : sc === "corner" ? "corner" : "top"}</small>${pbar(n, dn ? n : Math.max(n * 1.05, s1.des[1] / Math.max(1, s1.facs.length)))}<small>${dn ? "done, " : ""}${E(n)}</small></span>`; }).join("")}</div>
-      <div class="prow"><span>Checks</span>${pbar(S0.chk.din[0] + S0.chk.scen[0], S0.chk.din[1] + S0.chk.scen[1])}<span class="small">${dinRule() ? `DIN 4108-2 with the standard's conditions: ${E(S0.chk.din[0])} of ${E(S0.chk.din[1])}; ` : ""}scenarios (+2 °C, poor operation): ${E(S0.chk.scen[0])} of ${E(S0.chk.scen[1])}. Queued once the search is done.</span></div>
+      <div class="prow"><span>Checks</span>${pbar(S0.chk.din[0] + S0.chk.scen[0] + S0.chk.slip[0], S0.chk.din[1] + S0.chk.scen[1] + S0.chk.slip[1])}<span class="small">${dinRule() ? `DIN 4108-2 with the standard's conditions: ${E(S0.chk.din[0])} of ${E(S0.chk.din[1])}; ` : ""}${robOn() ? `robustness, near-best designs used differently: ${E(S0.chk.slip[0])} of ${E(S0.chk.slip[1])}; ` : ""}scenarios (${SCN().map((s) => s[1]).join(", ") || "none"}): ${E(S0.chk.scen[0])} of ${E(S0.chk.scen[1])}. Queued once the search is done.</span></div>
       <p class="small">Carbon needs no runs: it is calculated with each design.</p></div>`;
     if (s2) h += `<div class="pst"><h3>2. Finer window sizes, in 5% steps</h3>${s2.wait ? `<p class="small">Starts when every facade is searched; about ${mmss(s1.facs.length * (s1.des[1] / Math.max(1, s1.facs.length)) * 0.15 * tPer("refine") / nWork())} more.</p>` : `
       <div class="prow"><span>Daylight</span>${pbar(s2.dl[0], s2.dl[1])}<span class="small">${E(s2.dl[0])} of ${E(s2.dl[1])} room variants for the new window sizes (${st.wwrFine.map((x) => Math.round(x * 100) + "%").join(", ")})</span></div>
@@ -634,7 +637,7 @@ self.onmessage=(e)=>{const m=e.data;
     let best = null, bv = -1; acc.forEach((x, k) => { if (x.types === T.length && x.sum / x.n > bv) { bv = x.sum / x.n; best = k; } });
     st.cache.GS = { key, v: best }; return best;
   }
-  function buildResult(sc) {
+  function planResult(sc) { // the best design as planned: one glass, insulation and mass for the building
     const t = typeSets(sc); if (!t) return null;
     if (!t.full.length) { // no glass, insulation and mass found at every facade: show each facade's own best design rather than nothing
       const per = {}; t.A.forEach((a) => { const f = facade(sc, a), rp = f.rows.filter(cwPass), rs = f.ok.length ? f.ok : rp.length ? rp : f.rows; per[a] = pickTie(rs, (r) => r.q); });
@@ -645,6 +648,120 @@ self.onmessage=(e)=>{const m=e.data;
     const g = globalShared(), full = t.full;
     const best = (g && full.find((e) => e.k4 === g)) || full[0];
     return { A: t.A, best, next: full.filter((e) => e !== best).slice(0, 2), own: full[0], global: !!(g && best.k4 === g), meetAll: t.A.every((a) => best.per[a].t && best.per[a].t.all), miss: t.A.filter((a) => !(best.per[a].t && best.per[a].t.all)) };
+  }
+
+  /* 0.24.0 (decision of 23 December 2026): the robust choice. After the search, the refinement and the DIN 4108-2 checks, the designs near
+     the best one (register rob.tol) are simulated again with the room used differently from the plan (rob.slips), and the design whose worst
+     case is mildest is recommended. The list of candidates is made once per reading and kept, so that later runs do not move the
+     recommendation. Only where comfort without cooling is a target and is met: elsewhere the best design as planned stands. */
+  const slipPending = new Set();
+  const robTol = () => (st.robTol != null ? st.robTol : Register.val("rob.tol")) / 100;
+  const robOn = () => robTol() > 0 && !st.coolClimate;
+  const robReady = () => st.fac && !st.running && !st.topping && facCount() >= facTotal() && (!st.refineWin || !facTotal() || (st.refine && st.refine.phase === "done") || !!st.loaded);
+  const slipKey = (sc, a, dz) => [sc, a, FS.keyOf(dz)].join("|");
+  const sevPlan = (r) => Robust.severity(r.m.C, r.m.H, limitNow(), st.maxOut);
+  /* a design used differently: per slip degree-hours, hours above the band and their share of the target; null while it runs */
+  function slipOf(sc, a, r, ask) {
+    const id = slipKey(sc, a, r.dz), R = st.slipR && st.slipR[id];
+    if (!R) { if (ask !== false && !slipPending.has(id) && workers.length && !st.running) { slipPending.add(id); queue.push({ kind: "slip", id, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz: r.dz }); setTimeout(wake, 0); } return null; }
+    const v = {}; let worst = sevPlan(r), wk = null;
+    Robust.KEYS.forEach((k) => { if (!R[k]) return; const x = { heat: R[k] }, C0 = FS.comfortOf(R[k], compKey(r.dz)), H = st.model === "din" ? null : shareOf(x, r.dz), s = Robust.severity(C0, H, limitNow(), st.maxOut); v[k] = { C: C0, H, sev: s, ok: s <= 1 + 1e-9 }; if (s > worst + 1e-9) { worst = s; wk = k; } });
+    return { v, worst, wk, ok: worst <= 1 + 1e-9, w: wk ? v[wk] : { C: r.m.C, H: r.m.H, sev: worst } };
+  }
+  const tierOf = (r) => r.t && r.t.all ? 2 : r.t && r.t.req ? 1 : 0;
+  // under Lowest overall carbon the allowance is on the carbon itself, not on the score
+  const nearBest = (r, n) => st.prio === "carbon" && tierOf(n) === 2 ? tierOf(r) === 2 && carbonOf(r).tot <= (1 + robTol()) * carbonOf(n).tot + 1e-9 : Robust.near(r.q, tierOf(r), n.q, tierOf(n), robTol()) && (!n.t.C || r.t.C);
+  // candidates of a list kept per reading; made when the search and the DIN checks are done
+  function robList(id, make) {
+    st.robSet = st.robSet || {}; const k = id + "|" + robTol() + "|" + readKey(true); if (st.robSet[k]) return st.robSet[k];
+    if (!robReady() || dinPending.size) return null; return (st.robSet[k] = make());
+  }
+  function robustBuild() {
+    if (!robOn() || !st.fac) return null;
+    const N = {}; for (const sc of st.types) { const n = facList(sc).length ? planResult(sc) : null; if (!n && facList(sc).length) return null; if (n) N[sc] = n; }
+    const scs = Object.keys(N); if (!scs.length || scs.some((sc) => N[sc].mixed)) return { N, off: true };
+    const rooms = scs.flatMap((sc) => N[sc].A.map((a) => ({ sc, a, id: sc + a, plan: N[sc].best.per[a] })));
+    if (!rooms.some((x) => x.plan.t && x.plan.t.C)) return { N, off: true }; // no comfort target met anywhere: nothing to protect
+    const key = readKey() + "|" + robTol() + "|" + (st.slipVer || 0) + "|" + rooms.map((x) => facade(x.sc, x.a).key.slice(-40) + st.fac[x.sc][x.a].ver).join(",") + "|" + slipPending.size + "|" + dinPending.size + robReady();
+    if (st.cache.ROB && st.cache.ROB.key === key) return st.cache.ROB.v;
+    const sh = (r) => FS.SHARED.map((p) => r.dz[p]).join("|"), keep = (v) => { st.cache.ROB = { key, v }; return v; };
+    rooms.forEach((x) => { x.near = facade(x.sc, x.a).ok.filter((r) => r === x.plan || nearBest(r, x.plan)); });
+    const setsOf = (use) => { // building-wide sets possible at every facade of a room type, and glass, insulation and mass possible in every room type
+      const T = {}; scs.forEach((sc) => { const R = rooms.filter((x) => x.sc === sc), ks = R.map((x) => new Set(use(x).map(sh))); T[sc] = [...ks[0]].filter((k) => ks.every((s) => s.has(k))); });
+      return T; };
+    const k4 = (r) => SH4.map((p) => r.dz[p]).join("|");
+    const list = robList("build", () => {
+      const T = setsOf((x) => x.near), out = {};
+      const four = (sc) => new Set(rooms.filter((x) => x.sc === sc).flatMap((x) => x.near.filter((r) => T[sc].includes(sh(r))).map(k4))), F4 = scs.map(four);
+      rooms.forEach((x) => { const c = x.near.filter((r) => T[x.sc].includes(sh(r)) && F4.every((f) => f.has(k4(r))));
+        out[x.id] = Robust.shortlist(c.map((r) => ({ key: FS.keyOf(r.dz), group: sh(r) + "|" + (r.dz.nightAch ? 1 : 0), sev: sevPlan(r) })), [FS.keyOf(x.plan.dz)]); });
+      return out; });
+    if (!list) return keep({ N, wait: true });
+    let n = 0, of = 0;
+    rooms.forEach((x) => { const L = new Set(list[x.id] || []), test = x.plan.t.C; L.add(FS.keyOf(x.plan.dz));
+      x.c = x.near.filter((r) => L.has(FS.keyOf(r.dz))).map((r) => { const s = test ? slipOf(x.sc, x.a, r) : null; if (test) { of++; if (s) n++; } return { r, co2: carbonOf(r).tot, plan: r === x.plan, s, worst: s ? s.worst : 0, set: sh(r), four: k4(r) }; }); });
+    if (n < of) return keep({ N, wait: true, n, of });
+    // per set of glass, insulation and mass: each facade's mildest design, then the set with the mildest mean worst case (each room once)
+    const best = new Map();
+    [...new Set(rooms[0].c.map((c) => c.four))].forEach((f4) => {
+      const per = {}, shared = {}; let sum = 0, sc2 = 0, ok = true;
+      for (const sc of scs) { const R = rooms.filter((x) => x.sc === sc), sets = [...new Set(R[0].c.filter((c) => c.four === f4).map((c) => c.set))]; let b = null;
+        sets.forEach((k) => { const p = R.map((x) => Robust.pick(x.c.filter((c) => c.set === k))); if (p.some((c) => !c)) return; const w = p.reduce((s, c) => s + c.worst, 0), co2 = p.reduce((s, c) => s + c.co2, 0); if (!b || w < b.w - 1e-9 || (Math.abs(w - b.w) <= 1e-9 && co2 < b.co2)) b = { p, w, co2, k }; });
+        if (!b) { ok = false; break; } per[sc] = R.reduce((o, x, i) => { o[x.a] = b.p[i]; return o; }, {}); shared[sc] = b.k; sum += b.w; sc2 += b.co2; }
+      if (ok) best.set(f4, { four: f4, per, worst: sum / rooms.length, co2: sc2 / rooms.length, plan: f4 === N[scs[0]].best.k4 }); });
+    const g = Robust.pick([...best.values()]); if (!g) return keep({ N, off: true });
+    const picks = rooms.map((x) => ({ x, c: g.per[x.sc][x.a] }));
+    // the design shown has its own DIN 4108-2 check; if it fails, it drops out of the target tier and the choice is made again
+    if (dinRule() && picks.map(({ x, c }) => c.r.m.dinExact || !!dinOf(x.sc, x.a, c.r.dz)).some((y) => !y)) return keep({ N, wait: true, n, of });
+    return keep({ N, done: true, per: g.per, k4: g.four, n, of });
+  }
+  // the recommended designs: the robust choice, or the best design as planned while it is being checked, where it does not apply or is switched off
+  function buildResult(sc) {
+    const N = planResult(sc); if (!N || st.planOnly) return N;
+    const R = robustBuild(); if (!R || R.off) return N;
+    if (!R.done || !R.per[sc]) return Object.assign({}, N, { rob: { wait: true, n: R.n, of: R.of } });
+    const rob = { done: true, plan: N.best.per, n: R.n, of: R.of };
+    if (N.A.every((a) => R.per[sc][a].r === N.best.per[a])) return Object.assign({}, N, { rob });
+    const per = {}; N.A.forEach((a) => { per[a] = R.per[sc][a].r; }); const b0 = per[N.A[0]];
+    const best = { shared: FS.SHARED.reduce((o, p) => { o[p] = b0.dz[p]; return o; }, {}), per, k4: R.k4 };
+    return { A: N.A, best, next: [N.best], own: best, global: st.types.length > 1, rob, meetAll: N.A.every((a) => per[a].t && per[a].t.all), miss: N.A.filter((a) => !(per[a].t && per[a].t.all)) };
+  }
+  const planOf = (sc, a) => { const N = planResult(sc); return N ? N.best.per[a] : null; };
+  // ---- in words
+  const SLIPW = { win: "windows opened half as much", night: "no night ventilation", blind: "blinds forgotten every second day", gain: "30% more internal heat" };
+  const SLIPD = { win: "opening the windows fully", night: "night ventilation", blind: "closing the blinds every day", gain: "low internal heat" };
+  const caseTxt = (x) => x.H != null && x.H / Math.max(0.5, st.maxOut) >= x.C / Math.max(1, limitNow()) ? `${pct(x.H)} of hours above the band` : `${fmt(Math.round(x.C))} K·h/a`; // the figure closer to its limit, or further beyond it
+  // the slips after which the comfort target is missed, the hardest first
+  const weakOf = (s) => Object.keys(s.v).filter((k) => !s.v[k].ok).sort((x, y) => s.v[y].sev - s.v[x].sev);
+  function weakTxt(sc, a, r) { // one line: how the design does when used differently
+    if (st.coolClimate) return ""; const s = slipOf(sc, a, r, false); if (!s) return "";
+    if (!r.t.C) return `Misses the comfort target as planned${s.wk ? `; at worst ${caseTxt(s.w)} with ${SLIPW[s.wk]}` : ""}.`;
+    const w = weakOf(s); return !w.length ? `Robust: the comfort target holds in every case tested${s.wk ? ` (at worst ${caseTxt(s.w)}, ${SLIPW[s.wk]})` : ""}.` : `Depends on ${listJoin(w.map((k) => SLIPD[k]))}: at worst ${caseTxt(s.w)} with ${SLIPW[s.wk]}.`;
+  }
+  // what the robust choice costs against the best design as planned
+  function robCost(sc, a, r) {
+    const p = planOf(sc, a); if (!p || FS.keyOf(p.dz) === FS.keyOf(r.dz)) return "";
+    const s = slipOf(sc, a, r, false), s0 = slipOf(sc, a, p, false); if (!s || !s0) return "";
+    const c = delta(p, r), w = []; if (Math.abs(c.dS) >= 1) w.push(`daylight ${c.dS > 0 ? "+" : "−"}${Math.abs(c.dS)}`); if (Math.abs(c.dE) >= 0.1) w.push(`energy ${c.dE > 0 ? "+" : "−"}${fmt(Math.round(Math.abs(c.dE) * 10) / 10)} ${UE}`); if (Math.abs(c.dK) >= 5) w.push(`carbon ${c.dK > 0 ? "+" : "−"}${fmt(Math.round(Math.abs(c.dK)))} kg CO₂e/m²`);
+    return `Against the best design as planned: worst case ${caseTxt(s.w)} instead of ${caseTxt(s0.w)}; ${w.length ? listJoin(w) : "otherwise almost the same"}.`;
+  }
+  // the state of the check for the page's headings
+  function robNote() {
+    if (!st.fac || st.running || !(robTol() > 0)) return ""; if (st.coolClimate) return `<p class="small">Robustness to use is not tested here: this climate needs cooling, so comfort without cooling is not a target.</p>`;
+    const R = robustBuild(); if (!R) return ""; if (R.off) return `<p class="small">Robustness to use is not tested here: no recommended design meets the comfort target without cooling, or no common glass, insulation and mass was found.</p>`;
+    if (!R.done) return `<p class="missnote" id="robwait"><b>Checking robustness${R.of ? `: ${R.n} of ${R.of} designs` : ""}.</b> The best designs as planned are shown; the recommendation can still change.</p>`;
+    const L = Object.keys(R.per).flatMap((sc) => Object.keys(R.per[sc]).map((a) => ({ sc, a: +a, r: R.per[sc][a].r }))).filter((x) => x.r.t.C), weak = L.filter((x) => { const s = slipOf(x.sc, x.a, x.r, false); return s && !s.ok; });
+    return `<p class="small robn">Recommended: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan.${weak.length ? ` <b>${weak.length === L.length ? (L.length > 1 ? "No room" : "This room") + (L.length > 1 ? " keeps" : " does not keep") : `${weak.length} of ${L.length} rooms ${weak.length === 1 ? "does" : "do"} not keep`} the comfort target in every case tested;</b> the weak point is named on ${L.length > 1 ? "each card" : "the card"}.` : ` The comfort target holds in every case tested.`}</p>`;
+  }
+  function robCardTxt(sc, a, r) { // on the room cards: the worst case and the weak point
+    if (!robOn() || !r.t.C) return ""; const s = slipOf(sc, a, r); if (!s) return `<span class="fsr small">Used differently: ${st.running ? "after the search" : "testing"} …</span>`;
+    const w = weakOf(s); return `<span class="fsr">${tk(s.ok)} ${w.length ? `Used differently: up to ${caseTxt(s.w)}. Weak point: ${SLIPW[w[0]]}` : `Robust: holds when used differently`}</span>`;
+  }
+  function robBoxHtml(sc, a, r) { // the design shown, used differently
+    if (st.coolClimate || !r) return ""; const s = slipOf(sc, a, r);
+    if (!s) return `<div class="rob"><b>If the room is used differently</b><p class="small robw">${st.running ? "Tested after the search." : "Testing: a few seconds."}</p></div>`;
+    const line = (lab, x, na) => `<div class="robr"><span>${lab}</span><span>${na ? `<small>no effect on this design</small>` : `${tk(x.sev <= 1 + 1e-9)} <b>${x.H != null ? pct(x.H) : fmt(Math.round(x.C)) + " K·h/a"}</b>${x.H != null ? ` <small>${fmt(Math.round(x.C))} K·h/a</small>` : ""}`}</span></div>`;
+    return `<div class="rob"><b>If the room is used differently</b><p class="small">${st.model === "din" ? "Degree-hours above the reference temperature" : `Occupied hours above the comfort band, at most ${fmt(st.maxOut)}%`}, one change at a time, without cooling.</p>${line("As planned", { C: r.m.C, H: r.m.H, sev: sevPlan(r) })}${Robust.KEYS.map((k) => line(cap(SLIPW[k]), s.v[k], !s.v[k])).join("")}<p class="small"><b>${weakTxt(sc, a, r)}</b></p></div>`;
   }
 
   // ------------------------------------------------------------ recommendations
@@ -1414,7 +1531,8 @@ self.onmessage=(e)=>{const m=e.data;
     $("model").value = st.model; fillCat(); fillRoom(); if ($("strat") && typeof fillStrategies === "function") try { fillStrategies(); } catch (e) { } if ($("modelloc") && $("dlSeg")) try { syncReading(); } catch (e) { }
   }
   function fillRoom() { $("rw").value = st.dims[0]; $("rd").value = st.dims[1]; $("rh").value = st.dims[2]; $("wall").value = String(st.wall); $("cool").value = st.coolSet; $("fanw").value = st.fanW; $("gainnote").textContent = st.use === "dwelling" ? "Internal gains as DIN 4108-2: 100 Wh/m² a day over all hours (about 4.2 W/m²)." : `Internal gains as DIN 4108-2: 144 Wh/m² a day over 7 to 18 h on weekdays (about ${fmt(Math.round(DIN_GAIN[st.use] * 10) / 10)} W/m²), no holidays. Energy figures use the same until the DIN V 18599-10 profiles are added.`; fillLimit(); fillAnchors(); }
-  function fillLimit() { $("limit").value = limitNow(); $("coph").value = st.copH; $("limu").textContent = st.model === "din" ? "K·h/a" : "K·h/a above the band"; }
+  function fillRob() { $("robtol").value = String(Math.round(robTol() * 1000) / 10); }
+  function fillLimit() { fillRob(); $("limit").value = limitNow(); $("coph").value = st.copH; $("limu").textContent = st.model === "din" ? "K·h/a" : "K·h/a above the band"; }
   function fillAnchors() {
     $("tgt").value = targetNow(); $("upp").value = upperNow();
     $("tgt").classList.toggle("auto", st.target == null); $("upp").classList.toggle("auto", st.upper == null);
@@ -1462,6 +1580,7 @@ self.onmessage=(e)=>{const m=e.data;
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
+    ["0.24.0", "23 Dec 2026", "Robust choice: among the designs within 5% of the best score, the app now recommends the one that suffers least when the room is used differently from the plan: windows opened half as much, no night ventilation, blinds forgotten every second day, or 30% more internal heat. The weak point is named on each room, also for designs changed by hand and in Suggest optimum. The best design as planned stays one click away, and the allowance is set under Reading. Results saved with earlier releases keep their recommendation."],
     ["0.23.0", "22 Dec 2026", "Wall insulation: U 0.28 (legal level for new buildings in Germany), 0.21 and 0.15 W/m²K (Passive House) in place of 0.24, 0.15 and 0.10; roofs 0.20, 0.17 and 0.15. Results saved with earlier releases keep their own U-values until they are run again."],
     ["0.22.0", "22 Dec 2026", "Windows radiate less heat to the sky: reveal, overhang and fins hide part of it, as they do for sunlight. Rooms come out about 0.15 K warmer on average and closer to EnergyPlus (bias −0.45 to −0.30 K), so overheating rises and heating falls slightly; results of earlier releases are not directly comparable. Urban heat island with the daily profile of Koopmans et al. (2020). The adaptive diagram plots the German band against the hourly outdoor temperature. Weather files without sky radiation use total cloud cover before half cover is assumed, with a warning. Named designs and More options also in Suggest optimum. Saving opens only once the search is complete."],
     ["0.20.1", "10 Dec 2026", "Method and limits: a section on the light transmittance of the glass, with the values used for each glazing type, how one simulated glass is scaled to the others, the size of the errors this brings and why they are acceptable at this design stage; the same text on the method page. No change to the results."],
@@ -1576,7 +1695,7 @@ self.onmessage=(e)=>{const m=e.data;
     const t = $("rtabs"); if (t) window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 10) });
   }
   function ovCardsHtml() {
-    return `<div class="v4h"><h2>Rooms</h2><span class="small">Each room with its recommended design under ${esc(prioName())}, or the state you starred for it (★). A card opens its tab.</span></div>`
+    return `<div class="v4h"><h2>Rooms</h2><span class="small">Each room with its recommended design under ${esc(prioName())}, or the state you starred for it (★). A card opens its tab.</span></div>${robNote()}`
       + st.types.map((sc) => { const B = buildResult(sc), g = B ? glanceHtml(sc, B).replace(/^[\s\S]*?(<div class="g4">)/, "$1").replace(/class="fcard on"/g, 'class="fcard"').replace(/aria-pressed="true"/g, 'aria-pressed="false"') : `<p class="wait">${st.running || st.topping ? "Appears when the facades of this room type have been searched." : "No design found for this room type."}</p>`;
         return `<div class="ovt" data-sc="${sc}"><h3 class="ovth">${SCLAB[sc]}</h3>${g}</div>`; }).join("");
   }
@@ -1593,11 +1712,23 @@ self.onmessage=(e)=>{const m=e.data;
   const lockSig = (sc, a, L) => sc + "|" + a + "|" + Object.keys(L).sort().map((q) => q + "=" + L[q]).join(",");
   const LOCKCAP = 300;
   const COOLLIM = { 0: 0, 30: 1, 50: 2, 100: 3 }, COOLTXT = { 0: "no cooling", 30: "up to 30 W/m²", 50: "up to 50 W/m²", 100: "up to 100 W/m²" }; // designs simulated at most in the search around the choices
-  function optRow(sc, a, L0) { // the best design for this room alone: building-wide measures free, the user's choices kept
+  function optPlan(sc, a, L0, all0) { // the best design for this room alone: building-wide measures free, the user's choices kept
     const L = L0 || locksOf(sc, a), ks = Object.keys(L).filter((q) => q !== "cool"), f = facade(sc, a); if (!f) return null;
     const cl = L.cool == null ? 9 : COOLLIM[L.cool], m = (r) => ks.every((q) => r.dz[q] === L[q]) && coolCls(r) <= cl, all = f.rows.filter((r) => m(r) && (L.uglass != null || cwPass(r))), ok = f.ok.filter(m), meet = ok.filter((r) => r.t && r.t.all);
-    const pool = meet.length ? meet : ok.length ? ok : all;
+    const pool = meet.length ? meet : ok.length ? ok : all; if (all0) return pool;
     return pool.length ? pickTie(pool, (r) => r.q) : null;
+  }
+  /* the robust choice within the user's choices: the near-best designs of this room, tested like the recommended one, once the search
+     around the choices is done; until then the best design as planned */
+  function optRow(sc, a, L0) {
+    const n = optPlan(sc, a, L0); if (!n || !robOn() || !n.t || !n.t.C) return n;
+    const L = L0 || locksOf(sc, a), ks = Object.keys(L).filter((q) => q !== "cool"), s = ks.length && st.lockS ? st.lockS[lockSig(sc, a, L)] : null; if (ks.length && (!s || !s.done)) return n;
+    const near = optPlan(sc, a, L, true).filter((r) => r === n || nearBest(r, n));
+    const list = robList("opt|" + lockSig(sc, a, L), () => Robust.shortlist(near.map((r) => ({ key: FS.keyOf(r.dz), group: FS.SHARED.map((p) => r.dz[p]).join("|") + "|" + (r.dz.nightAch ? 1 : 0), sev: sevPlan(r) })), [FS.keyOf(n.dz)])); if (!list) return n;
+    const H = new Set(list).add(FS.keyOf(n.dz)), c = near.filter((r) => H.has(FS.keyOf(r.dz))).map((r) => ({ r, co2: carbonOf(r).tot, plan: r === n, s: slipOf(sc, a, r) }));
+    if (c.some((x) => !x.s)) { (st.optWait = st.optWait || {})[lockSig(sc, a, L)] = [c.filter((x) => x.s).length, c.length]; return n; }
+    if (st.optWait) delete st.optWait[lockSig(sc, a, L)];
+    const p = Robust.pick(c.map((x) => Object.assign(x, { worst: x.s.worst }))).r; if (dinRule() && !p.m.dinExact) dinOf(sc, a, p.dz); return p;
   }
   function optSync(sc) {
     if (st.swMode !== "opt" || !st.view || !st.view.includes("|")) return;
@@ -1713,6 +1844,7 @@ self.onmessage=(e)=>{const m=e.data;
     body += M.map(([lab, unit, val, show, dir, dtx, tiny]) => { const vs = D.map((d) => d.r ? val(d.r) : null), ok = vs.filter((v) => v != null), best = ok.length ? (dir > 0 ? Math.max(...ok) : Math.min(...ok)) : null;
       return `<tr><td>${lab}<small>${unit}</small></td>${D.map((d, i) => { if (!d.r) return `<td class="mute">…</td>`; const dv = r0 && i ? val(d.r) - val(r0) : 0;
         return `<td${ok.length > 1 && vs[i] === best ? ' class="cbest"' : ""}>${show(d.r)}${i && r0 && Math.abs(dv) >= tiny ? `<small>${dtx(dv)}</small>` : ""}</td>`; }).join("")}</tr>`; }).join("");
+    if (!st.coolClimate) body += `<tr><td>Used differently<small>worst of ${Robust.KEYS.length} cases</small></td>${D.map((d) => { const s = d.r && slipOf(sc, a, d.r); if (!s) return `<td class="mute">…</td>`; return `<td>${s.ok ? "✓" : "✗"} ${caseTxt(s.w)}${s.wk ? `<small>${SLIPW[s.wk]}</small>` : ""}</td>`; }).join("")}</tr>`;
     body += `<tr><td>Cooling</td>${D.map((d) => { if (!d.r) return `<td class="mute">…</td>`; const x = coolVerdict(d.r, sc, a); return `<td>${VSHORT[x.v]}${x.v !== "none" && x.v !== "wait" && x.peak != null ? `<small>peak ${fmt(x.peak)} W/m²</small>` : ""}</td>`; }).join("")}</tr>`;
     body += `<tr><td>DIN 4108-2<small>K·h/a, limit ${fmt(dinLim())}</small></td>${D.map((d) => { if (!d.r) return `<td class="mute">…</td>`; const c = dinComply(sc, a, d.r, true); return `<td>${c.exact ? `${c.ok ? "✓" : "✗"} ${fmt(Math.round(c.kh))}` : "…"}</td>`; }).join("")}</tr>`;
     return `<table class="cmpt">${head}${body}</table>`;
@@ -1739,17 +1871,18 @@ self.onmessage=(e)=>{const m=e.data;
       + (v === "table" ? `<div class="cmpw">${cmpTableHtml(sc, a)}</div><p class="small">Best value per row in bold; small figures: difference from Optimum. Optimised states follow the priority; manual states keep every switch and are only scored again.</p>` : cmpChartHtml(sc, a));
   }
   function swHead(sc, a, wi) {
-    if (st.swMode === "opt") return wi ? `The best design for this room alone under ${esc(prioName())}${Object.keys(locksOf(sc, a)).length ? ", with your choices" : ""}. The recommended design keeps one glass, insulation and mass for the whole building; the differences against it are shown.` : `For this room the recommended design is also the best.`;
-    return wi ? "Your changes are marked; the differences against the recommended design are shown." : `The recommended design under ${esc(prioName())}. Change a switch to see its effect, one at a time.`;
+    if (st.swMode === "opt") return wi ? `${robOn() ? "The robust choice" : "The best design"} for this room alone under ${esc(prioName())}${Object.keys(locksOf(sc, a)).length ? ", with your choices" : ""}. The recommended design keeps one glass, insulation and mass for the whole building; the differences against it are shown.` : `For this room the recommended design is also the best.`;
+    return wi ? "Your changes are marked; the differences against the recommended design are shown." : `The recommended design under ${esc(prioName())}${robOn() ? ", chosen for robustness to use" : ""}. Change a switch to see its effect, one at a time.`;
   }
   function modeBarHtml(sc, a) {
     const opt = st.swMode === "opt", L = locksOf(sc, a), ks = Object.keys(L), ksm = ks.filter((q) => q !== "cool");
     let h = `<div class="swmode" role="group" aria-label="How the switches work"><button type="button" data-m="manual" aria-pressed="${!opt}"><b>Manual changes</b><span>Set the switches as you wish</span></button><button type="button" data-m="opt" aria-pressed="${opt}"><b>Suggest optimum</b><span>One change, the rest set to the best combination</span></button></div>`;
     if (!opt) return h;
     const s = ksm.length && st.lockS ? st.lockS[lockSig(sc, a, L)] : null, f = facade(sc, a), n = f ? f.rows.length : 0;
-    const stat = !ks.length ? `Click a choice to fix it. The other switches move to the best design for this room under ${esc(prioName())}.`
+    const ow = st.optWait && st.optWait[lockSig(sc, a, L)];
+    const stat = ow ? `Checking robustness: ${ow[0]} of ${ow[1]} designs. Shown until then: the best design as planned.` : !ks.length ? `Click a choice to fix it. The other switches move to the best design for this room under ${esc(prioName())}.`
       : !s ? (L.cool != null ? `Best design within the cooling limit among ${fmt(n)} designs tested at this facade.` : "") : s.fail ? "The search around your choices could not run; the design shown is the best among those already tested."
-      : s.done ? `Best design with your choices among ${fmt(n)} designs tested at this facade, ${fmt(s.n)} of them in a search around your choices${s.t != null ? ` (${s.t} s)` : ""}.`
+      : s.done ? `${robOn() ? "Robust choice" : "Best design"} within your choices, among ${fmt(n)} designs tested at this facade, ${fmt(s.n)} of them in a search around your choices${s.t != null ? ` (${s.t} s)` : ""}.`
       : `Searching around your choices: ${fmt(s.n || 0)} designs so far. The design shown is the best found yet.`;
     h += `<div class="lkbar"><b>Your choices</b>${ks.length ? ks.map((q) => `<span class="lkc">${q === "cool" ? `Cooling: ${esc(COOLTXT[L.cool])}` : `${NAME4[q]}: ${esc(SHORT4[q](L[q]))}`} <button type="button" data-p="${q}" aria-label="Remove ${escA(NAME4[q])}">✕</button></span>`).join("") + `<button type="button" class="link" id="lkclear">Clear my choices</button>` : `<span class="small">none yet</span>`}<label class="lkcool">Cooling at most <select id="lkcool" aria-label="Cooling at most">${[["", "any"]].concat(Object.keys(COOLTXT).map((k) => [k, COOLTXT[k]])).map(([k, t]) => `<option value="${k}"${String(L.cool == null ? "" : L.cool) === k ? " selected" : ""}>${t}</option>`).join("")}</select></label><span class="small lkst">${stat}</span></div>`;
     return h;
@@ -1778,7 +1911,7 @@ self.onmessage=(e)=>{const m=e.data;
      Run and every result of the run with the reading choices. Caches, the engine context and the Claude review and chat
      are left out; the context is rebuilt on loading, the caches as the results are drawn. */
   let oriNoteFn = null;
-  const SL_SKIP = new Set(["renaming", "_lastKey", "wxList", "wx", "ctx", "ctxWx", "cache", "pcache", "prCache", "balCache", "modCache", "running", "gen", "wmode", "hover", "stale", "runIn", "runWx", "loaded", "detRun", "bgen"]);
+  const SL_SKIP = new Set(["renaming", "_lastKey", "optWait", "planOnly", "wxList", "wx", "ctx", "ctxWx", "cache", "pcache", "prCache", "balCache", "modCache", "running", "gen", "wmode", "hover", "stale", "runIn", "runWx", "loaded", "detRun", "bgen"]);
   // the inputs that change the calculation, kept as they were at Run (saved in their place when the inputs changed since)
   const SL_IN = ["wxIdx", "use", "region", "model", "modelManual", "cat", "fans", "naFan", "dims", "wall", "coolSet", "fanW", "blindCtl", "blindRule", "blinds", "mods", "uhiLast", "copH", "copC", "limit", "ori", "types", "allow", "mode", "refineWin", "dlm", "floor"];
   const slPack = function (k, v) {
@@ -1856,6 +1989,8 @@ self.onmessage=(e)=>{const m=e.data;
     st.cache = {}; st.pcache = {}; st.prCache = {}; st.balCache = {}; st.modCache = null; st.detRun = null; st.stale = false;
     // results from before 0.23.0 keep the wall U-values they were searched with, until the next run
     if (Object.values(st.fac).some((L) => (L || []).some((F) => F && (F.rows || []).some((x) => !S.PARAMS.opaque.includes(x.dz.opaque)))) && !st.allow.opaque) st.allow.opaque = ["u24", "u15", "u10"];
+    // results from before 0.24.0 keep the best design as planned; the robust choice can be switched on under Reading
+    st.slipR = doc.st.slipR || {}; st.robSet = doc.st.robSet || {}; st.robTol = doc.st.robSet ? (doc.st.robTol == null ? null : doc.st.robTol) : 0; slipPending.clear(); st.nSlip = doc.st.nSlip || 0; st.optWait = null;
     st.locks = st.locks || {}; st.kept = st.kept || {}; st.lockS = st.lockS || {}; st.states = st.states || {}; st.star = st.star || {}; st.act = st.act || {}; st._lastKey = null; st.renaming = null;
     Object.keys(st.kept).forEach((k) => { const L = st.states[k] = st.states[k] || [], x = { id: "k" + L.length, name: "Kept design", kind: "man", dz: st.kept[k] }; L.push(x); st.star[k] = x.id; }); st.kept = {}; // before 0.20.0
     Object.keys(st.lockS).forEach((k) => { if (!st.lockS[k].done) delete st.lockS[k]; }); st.view = st.view || "ov"; st.swMode = st.swMode || "manual"; foldInputs(true);
@@ -1917,6 +2052,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("dlm").onchange = () => { st.dlm = $("dlm").value; $("dlnote").textContent = DLNOTE[st.dlm]; delete st.brush.S; reread(); };
     $("floor").onchange = () => { st.floor = $("floor").value; if (st.fac) autoAnchors(); reread(); };
     segs("useSeg", "use", () => { st.dims = S.USE[st.use].dims.slice(); st.limit = null; fillRoom(); fillStrategies(); blindThr(); setStale(true); });
+    $("robtol").onchange = () => { st.robTol = +$("robtol").value; reread(); };
     $("limit").onchange = () => { const v = +$("limit").value; st.limit = v > 0 ? v : null; fillLimit(); reread(); };
     $("tgt").onchange = () => { const v = +$("tgt").value; st.target = $("tgt").value === "" ? null : v >= 0 ? v : null; if (st.upper == null && st.target != null && upperNow() <= st.target) st.upper = st.target * 2; fillAnchors(); reread(); };
     $("dlt").onchange = () => { const v = +$("dlt").value; st.dlT = $("dlt").value === "" ? null : v >= 0 && v <= 100 ? v : st.dlT; fillAnchors(); reread(); };
@@ -2070,7 +2206,7 @@ self.onmessage=(e)=>{const m=e.data;
   /* ============================================================ v16 phase 3 (17 November 2026)
      Verdicts on fixed scales, the closest design when nothing meets the targets, other packages, scenarios, carbon. */
   const scenPending = new Set();
-  const SCN = () => [["clim", st.scenLv ? `${st.scenLv === 1.5 ? "+1.5" : "+" + st.scenLv} °C climate` : null], ["poor", "poor operation"]].filter((x) => x[1]);
+  const SCN = () => [["clim", st.scenLv ? `${st.scenLv === 1.5 ? "+1.5" : "+" + st.scenLv} °C climate` : null], ["poor", robOn() ? null : "poor operation"]].filter((x) => x[1]);
   // a design rerun in a scenario (register scen.*): queued once the search is done; daylight unchanged
   function scenOf(sk, sc, a, row) {
     const id = [sk, sc, a, FS.keyOf(row.dz)].join("|"), r = st.scenR[id];
@@ -2141,6 +2277,7 @@ self.onmessage=(e)=>{const m=e.data;
       if (asr.length) h += `<tr><td></td><td colspan="${dinRule() ? 6 : 5}" class="small"><span class="bad">ASR A3.6: ${asr.map((o) => o.warn).join("; ")}.</span></td></tr>`;
     });
     h += `</tbody></table></div>`;
+    if (robOn()) h += `<p class="small"><b>Used differently</b> (${Robust.KEYS.map((k) => SLIPW[k]).join(", ")}; one at a time): ${rows.map((r, i) => { const t = weakTxt(sc, A[i], r); if (!t) slipOf(sc, A[i], r); return `${orientLabel(sc, A[i])}: ${t ? lcF(t.replace(/\.$/, "")) : "testing…"}`; }).join("; ")}.</p>`;
     // robustness to the assumptions
     const rob = A.map((a) => robustOf(sc, a, B.best.per[a])).filter(Boolean);
     if (rob.length) h += `<p class="small"><b>Under other conditions</b> (${sc2.map((s) => s[1]).join(", ")}; register scen.*): ${rob.map((x) => `${orientLabel(sc, x.a)}: ${x.txt}`).join("; ")}.</p>`;
@@ -2247,7 +2384,7 @@ self.onmessage=(e)=>{const m=e.data;
         <span class="c3wrap">${svg}</span>
         <span class="fcv"><span class="cvd ${v}">${VSHORT[v]}</span>${v[0] === "c" && r.r.cool.cPeak != null ? `<span class="dinl">peak ${fmt(r.r.cool.cPeak)} W/m²</span>` : ""}${din}${coldWin(r.dz.uglass) && !coldWin(r.dz.uglass).ok ? `<span class="dinl bad">cold window in winter</span>` : ""}</span>
         <span class="fm"><span>Daylight<b>${tk(r.t.A1 && r.t.S)} ${dlVal(r.m.S)}</b></span><span>Comfort<b>${tk(r.t.C)} ${fmt(Math.round(r.m.C))}</b><small>K·h/a</small></span><span>Energy<b>${tk(r.t.E)} ${fmt(r.m.E)}</b><small>${UE}</small></span></span>
-        <span class="fsc">${SCN().map(([sk, lab]) => { const x = scenOf(sk, sc, a, r); return x ? `<span>${tk(x.share == null || x.share <= st.maxOut)} ${lab}</span>` : `<span class="small">${lab} …</span>`; }).join("")}<span class="small">${fmt(Math.round(carbonOf(r).tot))} kg CO₂e/m²</span></span></button>`;
+        <span class="fsc">${SCN().map(([sk, lab]) => { const x = scenOf(sk, sc, a, r); return x ? `<span>${tk(x.share == null || x.share <= st.maxOut)} ${lab}</span>` : `<span class="small">${lab} …</span>`; }).join("")}<span class="small">${fmt(Math.round(carbonOf(r).tot))} kg CO₂e/m²</span></span>${robCardTxt(sc, a, r)}</button>`;
     }).join("");
     const head = `<div class="v4h"><h2>Rooms</h2><span class="small">Select a room to open its design and alternatives below. Floor shading: ${st.dlm === "S" ? "useful daylight" : "useful daylight (300 to 3,000 lx)"}, darker where it is useful for more hours.</span></div>`;
     return head + `<div class="g4">${cards}</div>`;
@@ -2336,18 +2473,22 @@ self.onmessage=(e)=>{const m=e.data;
     // per facade, the alternative that changes the result most
     const perFac = (it) => A.map((a, i) => it.sw[i].filter((c) => c.level !== it.top.L || it.chosen[i] !== it.top.L).sort((x, y) => sev(y) - sev(x))[0]).filter(Boolean).map((c) => Object.assign({ p: it.p }, c));
     const extra = (it) => (it.p === "wwr" ? winRangeTxt(sc, B) : it.p === "mass" ? massDep(sc, B) : ventTxt(it.p, dzOf(it.top.L, it.p))) + edgeTxt(it.p, [it.top.L]);
+    // the alternative named on a card, used differently: only where it changes the worst case by more than the tie
+    const robAlt = (c, p) => { if (!(B.rob && B.rob.done)) return ""; const r = B.best.per[c.a], F = st.fac[sc][c.a], x = F.byKey.get(FS.keyOf(Object.assign({}, r.dz, { [p]: c.level }))); if (!x || !r.t.C) return "";
+      const s = slipOf(sc, c.a, scoreRow(sc, c.a, x.dz, x.r)), s0 = slipOf(sc, c.a, r); if (!s || !s0 || Robust.same(Math.max(s.worst, s0.worst), Math.min(s.worst, s0.worst))) return "";
+      return ` Used differently: up to ${caseTxt(s.w)} instead of ${caseTxt(s0.w)}.`; };
     const recCard = (it) => {
       const all = it.level === "all", key = sc + it.p + "|c", others = it.top.per.filter((x) => x.s !== "best"), ties = A.filter((a, i) => it.chosen[i] !== it.top.L);
       const w = why(key, perFac(it), (extra(it) + nsTxt(it.p)).trim());
       return `<article class="dcard" style="border-color:${GREEN(all ? 7 : 5)};border-width:${all ? 3 : 2}px">
         <div class="dch"><div><span class="small">${NAME4[it.p]}</span><b>${choice4(it.p, it.top.L)}</b></div></div>
-        <p><b>Best at ${all ? (n > 1 ? `all ${n} facades` : "this facade") : `${it.top.best} of ${n} facades`}</b>${!all && others.length ? `. Not at ${others.map((x) => { const i = A.indexOf(x.a); return `${orientLabel(sc, x.a)}, which uses ${lcF(SHORT4[it.p](it.chosen[i]))}${x.c ? `; ${lcF(SHORT4[it.p](it.top.L))} there: ${deltaTxt(x.c)}` : " (being simulated)"}`; }).join("; ")}` : ""}.${ties.length && all ? ` <span class="small">The design${ties.length > 1 ? "s" : ""} at ${facWords(sc, ties)} use${ties.length > 1 ? "" : "s"} ${lcF(choice4(it.p, it.chosen[A.indexOf(ties[0])]))}, within the small differences.</span>` : ""}</p>
-        <p>${it.worst ? `Instead ${lcF(choice4(it.p, it.worst.level))}: ${deltaTxt(it.worst)}${at(it.worst)}.` : ""} ${imp(it.eff)}</p>
+        <p><b>Recommended at ${all ? (n > 1 ? `all ${n} facades` : "this facade") : `${it.top.best} of ${n} facades`}</b>${!all && others.length ? `. Not at ${others.map((x) => { const i = A.indexOf(x.a); return `${orientLabel(sc, x.a)}, which uses ${lcF(SHORT4[it.p](it.chosen[i]))}${x.c ? `; ${lcF(SHORT4[it.p](it.top.L))} there: ${deltaTxt(x.c)}` : " (being simulated)"}`; }).join("; ")}` : ""}.${ties.length && all ? ` <span class="small">The design${ties.length > 1 ? "s" : ""} at ${facWords(sc, ties)} use${ties.length > 1 ? "" : "s"} ${lcF(choice4(it.p, it.chosen[A.indexOf(ties[0])]))}, within the small differences.</span>` : ""}</p>
+        <p>${it.worst ? `Instead ${lcF(choice4(it.p, it.worst.level))}: ${deltaTxt(it.worst)}${at(it.worst)}.${robAlt(it.worst, it.p)}` : ""} ${imp(it.eff)}</p>
         <div class="dcf"><span></span>${w.btn}</div>${w.body}</article>`;
     };
     const every = items.filter((it) => !it.small && it.level === "all"), most = items.filter((it) => !it.small && it.level === "most"),
       adapt = items.filter((it) => !it.small && it.level === "adapt"), yours = items.filter((it) => it.small);
-    let h = `<div class="v4h"><h2>Recommendations</h2><span class="small">Common to the facades of this room type. Each facade starts from its best design under ${esc(prioName())}${core.kept.length ? `; the state${core.kept.length > 1 ? "s" : ""} you starred at ${facWords(sc, core.kept)} ${core.kept.length > 1 ? "are" : "is"} shown on the room cards but ${core.kept.length > 1 ? "do" : "does"} not change these recommendations` : ""}. An option is best at a facade when no other option tested does better there by more than the small differences: ${TH.S} daylight points, ${TH.C} K·h/a overheating, ${TH.E} ${UE} energy. Each facade counts equally; "most" means more than ${Math.round(MOST * 100)}% of them.</span></div>`;
+    let h = `<div class="v4h"><h2>Recommendations</h2><span class="small">Common to the facades of this room type. Each facade starts from its recommended design under ${esc(prioName())}${core.kept.length ? `; the state${core.kept.length > 1 ? "s" : ""} you starred at ${facWords(sc, core.kept)} ${core.kept.length > 1 ? "are" : "is"} shown on the room cards but ${core.kept.length > 1 ? "do" : "does"} not change these recommendations` : ""}. An option counts at a facade when its design uses it, or when it differs there from the option used only within the small differences: ${TH.S} daylight points, ${TH.C} K·h/a overheating, ${TH.E} ${UE} energy. Each facade counts equally; "most" means more than ${Math.round(MOST * 100)}% of them.</span></div>`;
     if (B.global || core.shared.length) {
       const d = B.global ? SH4.filter((q) => B.own && B.own.shared[q] !== B.best.shared[q]) : [];
       h += `<p class="small">Glass, insulation and mass are chosen once for the whole building${B.global ? ", over every room type tested" : ""}.${d.length ? ` On its own the ${SCLAB[sc].toLowerCase()} would take ${listJoin(d.map((q) => lvWord(q, B.own.shared[q])))} (mean score ${pts(B.own.mean)} against ${pts(B.best.mean)}).` : ""}${(() => { const g = new Map(); core.shared.forEach((c) => { const k = c.p + "|" + c.level; g.set(k, (g.get(k) || []).concat(c)); });
@@ -2394,10 +2535,12 @@ self.onmessage=(e)=>{const m=e.data;
   function designSet(sc, a, rec) {
     const out = [["rec", "Recommended", rec, "the recommended design", 0]], seen = new Set([FS.keyOf(rec.dz)]);
     const lab0 = new Map([[FS.keyOf(rec.dz), "Recommended"]]);
+    const plan = robOn() ? planOf(sc, a) : null;
     const add = (id, lab, r, note, row) => { if (!r) return; const k = FS.keyOf(r.dz); if (row && seen.has(k)) return; seen.add(k); out.push([id, lab, r, note, row, row ? null : lab0.get(k) || null]); if (!lab0.has(k)) lab0.set(k, lab); }; // 0.15.0: the named designs always shown
     // the best design on one measure among those that meet every target (ties: the better balanced one)
     const f = facade(sc, a), ok = (f ? f.ok : []).filter((r) => r.t && r.t.all);
     const bestOn = (val) => ok.length ? ok.reduce((b, r) => (val(r) < val(b) - 1e-9 || (Math.abs(val(r) - val(b)) <= 1e-9 && r.q > b.q) ? r : b), ok[0]) : null;
+    if (plan) add("np", "Best as planned", plan, "the highest score if the room is used exactly as planned", 0);
     add("md", "Most daylight", bestOn((r) => -pts(r.m.S)), "the most daylight among the designs that meet every target", 0);
     add("lo", "Least overheating", bestOn((r) => Math.round(r.m.C)), "the least overheating among the designs that meet every target", 0);
     add("le", "Lowest energy", bestOn((r) => Math.round(r.m.E * 10)), "the lowest delivered energy among the designs that meet every target", 0);
@@ -2426,6 +2569,7 @@ self.onmessage=(e)=>{const m=e.data;
     return ch.slice(0, 2).map((p, i) => { const w = measWord(p, r.dz[p], rec.dz[p]); return i ? w.charAt(0).toLowerCase() + w.slice(1) : w; }).join(" + ") + (ch.length > 2 ? ` +${ch.length - 2} more` : "");
   }
   function pkgEffect(rec, r) { // plain words; thresholds as everywhere: 3 daylight points, 100 K·h/a, 1 kWh/m²a
+    if (r === rec && robOn() && r.t && r.t.C) return "close to the best, and least sensitive to how the room is used";
     if (r === rec) return st.prio === "carbon" ? "least whole-life carbon with one glass, insulation and mass for the building" : "best balance of daylight, comfort and energy";
     const c = delta(rec, r), w = [];
     // large differences in plain words; smaller ones as "a little", so each alternative names what it is best at
@@ -2449,7 +2593,7 @@ self.onmessage=(e)=>{const m=e.data;
     const F = st.fac[sc][a], vNow = cur ? coolVerdict(cur, sc, a).v : null;
     const flipTag = (p, v) => { if (!vNow || vNow === "wait" || v === dz[p] || !F) return ""; const x = F.byKey.get(FS.keyOf(Object.assign({}, dz, { [p]: v }))); if (!x) return "";
       const v2 = coolVerdict({ dz: x.dz, r: x.r }, sc, a).v; if (v2 === "wait" || v2 === vNow) return ""; return `<span class="flip${RANKV[v2] < RANKV[vNow] ? " gd" : ""}">${FLIPT[v2] || VSHORT[v2]}</span>`; };
-    let h = `<div class="v4h"><h2>${orientFull(sc, a)} ${sc === "cellular" ? "facade" : "facades"}, ${SCLAB[sc].toLowerCase()}</h2><span class="small">${swHead(sc, a, wi)} A label under a choice shows where it changes the cooling result.</span><span class="xbtn tabshot" data-html2canvas-ignore><button type="button" class="ghost xb" data-x="sec:v4fac|png" title="The design of this facade as on screen: design buttons, switches, 3D view and results">Save as image (PNG)</button></span></div>${cur && cur.t && !cur.t.all ? `<p class="missnote"><b>No design found meets every target here.</b> Shown: the one that comes closest. ${cap(missTxt(cur))}. Change the targets under Reading, or allow more strategies in the inputs.</p>` : ""}${B.mixed ? `<p class="missnote">No single choice of glass, insulation and mass was found that suits every facade of this room type; each facade shows its own best design.</p>` : ""}${statesBarHtml(sc, a)}${modeBarHtml(sc, a)}<div class="fpg">`;
+    let h = `<div class="v4h"><h2>${orientFull(sc, a)} ${sc === "cellular" ? "facade" : "facades"}, ${SCLAB[sc].toLowerCase()}</h2><span class="small">${swHead(sc, a, wi)} A label under a choice shows where it changes the cooling result.</span><span class="xbtn tabshot" data-html2canvas-ignore><button type="button" class="ghost xb" data-x="sec:v4fac|png" title="The design of this facade as on screen: design buttons, switches, 3D view and results">Save as image (PNG)</button></span></div>${cur && cur.t && !cur.t.all ? `<p class="missnote"><b>No design found meets every target here.</b> Shown: the one that comes closest. ${cap(missTxt(cur))}. Change the targets under Reading, or allow more strategies in the inputs.</p>` : ""}${B.rob && B.rob.wait ? robNote() : ""}${B.mixed ? `<p class="missnote">No single choice of glass, insulation and mass was found that suits every facade of this room type; each facade shows its own best design.</p>` : ""}${statesBarHtml(sc, a)}${modeBarHtml(sc, a)}<div class="fpg">`;
     const DS4 = designSet(sc, a, rec), kNow = FS.keyOf(dz);
     const btn = ([id, lab, r, note, , same]) => { const on = FS.keyOf(r.dz) === kNow;
       return `<button type="button" data-ds="${id}" aria-pressed="${on}" class="${on ? "on" : ""}${r.t && r.t.all ? "" : " miss"}" title="${escA(cap(note) + ". " + pkgNumbers(rec, r) + (r.t && r.t.all ? "." : ". Misses: " + missTxt(r) + "."))}"><b>${lab}</b><small>${same ? "same as " + same : pkgEffect(rec, r)}</small></button>`; };
@@ -2477,6 +2621,7 @@ self.onmessage=(e)=>{const m=e.data;
         + (() => { const xc = coolVerdict(show, sc, a), xr = wi ? coolVerdict(rec, sc, a) : null, chg = xr && xr.v !== xc.v && xc.v !== "wait" && xr.v !== "wait";
           return `<div class="fr"><span>Cooling</span><b><span class="cvd ${xc.v}">${VSHORT[xc.v]}</span> <small>${xc.v === "none" ? noCoolTxt(xc) : "peak " + fmt(xc.peak) + " W/m²"}</small></b>${d ? `<span style="color:${!chg ? "var(--mute)" : RANKV[xc.v] < RANKV[xr.v] ? "var(--cool)" : "var(--warm)"}">${chg ? "was: " + VSHORT[xr.v].toLowerCase() : "no change"}</span>` : ""}</div>`; })();
       const c = show.r.cool; h += `<p class="small">${st.mode === "cool" ? `Delivered energy: heating ${fmt(c.qh / st.copH)}${coolVerdict(show, sc, a).v === "none" ? "" : `, cooling ${fmt(S.coolParts(c).es)}, removing moisture ${fmt(S.coolParts(c).el)} (COP ${S.coolParts(c).cop} for its cooling class)`}${c.fanE ? `, ceiling fans ${fmt(c.fanE)} (${fmt(c.fanH)} h at ${fmt(st.fanWRun)} W/m²)` : ""}${c.lightE ? `, lighting ${fmt(c.lightE)}` : ""} ${UE}.` : `Heating need ${fmt(show.r.heat.qh)} ${UE}, delivered ${fmt(show.m.E)} ${UE}.`}${show.short ? ` <span class="bad">Above the comfort limit of ${fmt(limitNow())} K·h/a.</span>` : ""}</p>`; h += coldWinTxt(show.dz);
+      h += robBoxHtml(sc, a, show); if (B.rob && B.rob.done && !wi) { const t = robCost(sc, a, show); if (t) h += `<p class="small">${t}</p>`; }
     }
     // building-wide changes: the other facades with the same change
     const shCh = ch.filter((p) => FS.SHARED.includes(p));
@@ -2686,9 +2831,9 @@ self.onmessage=(e)=>{const m=e.data;
   function presetDesigns(sc) {
     const key = readKey() + "|" + facList(sc).map((a) => { const f = facade(sc, a); return f ? f.key : ""; }).join(",");
     st.pcache = st.pcache || {}; const c = st.pcache[sc]; if (c && c.key === key) return c.v;
-    const w0 = st.w, c0 = st.cache, p0 = st.prio, out = {};
+    const w0 = st.w, c0 = st.cache, p0 = st.prio, r0 = st.planOnly, out = {}; st.planOnly = true;
     PRESETS.forEach(([k, , w]) => { st.w = normW(w); st.prio = k === "carbon" ? "carbon" : null; st.cache = (st.prCache = st.prCache || {})[k] = (st.prCache[k] || {}); out[k] = buildResult(sc); });
-    st.w = w0; st.cache = c0; st.prio = p0; st.pcache[sc] = { key, v: out }; return out;
+    st.w = w0; st.cache = c0; st.prio = p0; st.planOnly = r0; st.pcache[sc] = { key, v: out }; return out;
   }
 
   // ---- exports: SVG and PNG of the charts, PNG of canvas charts, CSV of the options, the written guide
@@ -2727,8 +2872,8 @@ self.onmessage=(e)=>{const m=e.data;
   function csvOptions(sc, a) {
     const fa = facade(sc, a); if (!fa) return "";
     const M = MEASURES(sc), q = (v) => /[",;\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
-    const head = ["room type", "facade"].concat(M.map((p) => NAME4[p]), [`daylight (${DLU[st.dlm]})`, "overheating without cooling, K·h/a", `delivered energy, ${UE}`, "heating, kWh/m²a delivered", "sensible cooling, kWh/m²a delivered", "moisture removal, kWh/m²a delivered", "peak sensible cooling load, W/m²", `DIN 4108-2, K·h/a above ${C.DIN_REF[st.region]} °C with the standard's gains (designs shown only)`, "hours above the comfort band without cooling, % of occupied hours", "cooling result", "complies with DIN 4108-2", "meets daylight minimum", "on the Pareto front", "score, 0 to 100"]);
-    const lines = fa.rows.map((r) => [SCLAB[sc], orientLabel(sc, a)].concat(M.map((p) => choice4(p, r.dz[p])), [dlVal(r.m.S), Math.round(r.m.C), r1(r.m.E), r1(r.r.cool.qh / st.copH), r1(S.coolParts(r.r.cool).es), r1(S.coolParts(r.r.cool).el), r.r.cool.cPeak != null ? r.r.cool.cPeak : "", ...(() => { const x = coolVerdict(r, sc, a, true); return [x.dkh == null ? "" : Math.round(x.dkh), x.share == null ? "" : r1(x.share), x.v === "wait" ? "" : VSHORT[x.v], (() => { const c = dinComply(sc, a, r, false); return c.ok === true ? (c.exact ? "yes" : "yes (estimate from the design run)") : c.ok === false ? "no" : "not checked"; })()]; })(), r.m.A1 ? "yes" : "no", fa.front.has(r) ? "yes" : "no", pts(r.D)]));
+    const head = ["room type", "facade"].concat(M.map((p) => NAME4[p]), [`daylight (${DLU[st.dlm]})`, "overheating without cooling, K·h/a", `delivered energy, ${UE}`, "heating, kWh/m²a delivered", "sensible cooling, kWh/m²a delivered", "moisture removal, kWh/m²a delivered", "peak sensible cooling load, W/m²", `DIN 4108-2, K·h/a above ${C.DIN_REF[st.region]} °C with the standard's gains (designs shown only)`, "hours above the comfort band without cooling, % of occupied hours", "used differently: worst case, share of the comfort target in % (designs tested only)", "used differently: worst case", "cooling result", "complies with DIN 4108-2", "meets daylight minimum", "on the Pareto front", "score, 0 to 100"]);
+    const lines = fa.rows.map((r) => [SCLAB[sc], orientLabel(sc, a)].concat(M.map((p) => choice4(p, r.dz[p])), [dlVal(r.m.S), Math.round(r.m.C), r1(r.m.E), r1(r.r.cool.qh / st.copH), r1(S.coolParts(r.r.cool).es), r1(S.coolParts(r.r.cool).el), r.r.cool.cPeak != null ? r.r.cool.cPeak : "", ...(() => { const x = coolVerdict(r, sc, a, true); return [x.dkh == null ? "" : Math.round(x.dkh),  x.share == null ? "" : r1(x.share), ...(() => { const s = slipOf(sc, a, r, false); return s ? [Math.round(100 * s.worst), s.wk ? SLIPW[s.wk] : "as planned"] : ["", ""]; })(), x.v === "wait" ? "" : VSHORT[x.v], (() => { const c = dinComply(sc, a, r, false); return c.ok === true ? (c.exact ? "yes" : "yes (estimate from the design run)") : c.ok === false ? "no" : "not checked"; })()]; })(), r.m.A1 ? "yes" : "no", fa.front.has(r) ? "yes" : "no", pts(r.D)]));
     return [head].concat(lines).map((l) => l.map(q).join(",")).join("\n");
   }
   /* 0.19.0 (#34): the whole facade tab as one image, a record of the choices for this facade and of what they do. The
@@ -2804,7 +2949,7 @@ self.onmessage=(e)=>{const m=e.data;
       table.cmpt{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0 4px}.cmpt th,.cmpt td{border-bottom:1px solid #e3e7e5;padding:6px 8px;text-align:left;vertical-align:top}.cmpt small{display:block;font-size:11px;color:#5b6663;font-weight:400}.cmpt .cbest{font-weight:700}.cmpt th.cst{color:#b35d1a}.cmpt td.cfx{font-size:12px;color:#5b6663}
       @media print{body{margin:0;max-width:none}section{margin-top:0;border-top:0}img{break-inside:avoid}}`;
     const head = `<h1>Room Clima report</h1><p class="mute">${esc(st.wx.name)}${mods ? " (" + esc(mods) + ")" : ""} · ${esc(cap(st.use))} · priority ${esc(prioName())} · Clima Toolbox ${esc(release())} · ${day}</p>
-      <p>For each facade: the states compared, then the design of each state (switches, the room in 3D, results). Optimum is the recommended design under the priority. Optimised states fix some choices and let the rest find the best combination; manual states fix every switch. ★ marks the state shown in the Overview.</p>`;
+      <p>For each facade: the states compared, then the design of each state (switches, the room in 3D, results). Optimum is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. Optimised states fix some choices and let the rest find the best combination; manual states fix every switch. ★ marks the state shown in the Overview.</p>`;
     const body = pages.map((pg) => `<section><h2>${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}</h2>${pg.table}
       ${pg.imgs.map(({ x, url }) => `<h3>${(pg.star ? pg.star.id === x.id : x.kind === "rec") ? "★ " : ""}${esc(x.name)}</h3><p class="mute">${esc(stateDesc(pg.sc, pg.a, x))}</p><img src="${url}" alt="${escA(x.name)}">`).join("")}</section>`).join("");
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room Clima report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${body}<p class="mute" style="margin-top:28px">Clima Toolbox ${esc(release())} · Room Clima · climatoolbox.org</p></body></html>`;

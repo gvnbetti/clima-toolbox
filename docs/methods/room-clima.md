@@ -150,8 +150,32 @@ never relative to the best or worst option in a particular run.
 - Comfort: scores 1 when there is no overheating and 0.5 at the overheating limit.
 - Energy: scores 1 at or below the target and 0.5 at the performance limit.
 
-**Recommendation.** Among designs that meet every target, Room Clima recommends the option with the highest overall
-score. Where scores differ by no more than 0.01, the design with lower whole-life carbon takes priority.
+**Best as planned.** Among designs that meet every target, the option with the highest overall score is the best design as planned. Where scores
+differ by no more than 0.01, the design with lower whole-life carbon takes priority.
+
+**Robust choice.** Since release 0.24.0 the recommended design is not the best as planned but the one near it that suffers least when the room is
+used differently from the plan. Rooms are rarely used as planned, and the best designs as planned are close together.
+
+1. *Candidates:* every design with the same target status and a score at most 5 % below the best as planned. The allowance can be set to 0 (off),
+   3, 5, 10 or 15 % under Reading. Under Lowest overall carbon it applies to the carbon.
+2. *Slips:* each candidate is simulated again for a year without cooling, with one change at a time: windows opened half as much, by day and at night;
+   no night ventilation; blinds forgotten every second day; 30 % more internal heat. The sizes of the slips are assumptions.
+3. *Worst case:* the hardest slip, measured against the comfort target (the larger of degree-hours against their limit and hours above the band against
+   the share accepted). The design with the mildest worst case is recommended. Worst cases less than 10 % apart, or less than 0.5 % of the occupied hours
+   when 5 % are accepted, count as equal: then the best design as planned is kept if it is among them, else the one with the least whole-life carbon.
+4. *Whole building:* glass, insulation and mass are chosen once, for the mildest worst case on average over all rooms, among the choices that keep every
+   room within the allowance.
+
+At most 60 candidates per facade are tested: grouped by the building-wide measures and by night ventilation, from each group in turn the one with the least
+overheating as planned. The candidates are fixed when the search and the DIN 4108-2 checks are finished, so the recommendation does not move afterwards.
+The app names the slips after which the comfort target is missed, for example "Depends on night ventilation". Often no design near the best is robust to
+every slip; the app then says so.
+
+In **Suggest optimum** the same choice is made within the choices the user has fixed, for this room alone. A design changed by hand is not altered, only tested.
+The robust choice is not made where comfort without cooling is not a target (climates that need cooling) or is not met by the best design as planned.
+
+*Checked:* for three facades in Mannheim the app was compared with a test of every design near the best, and the slips were run in EnergyPlus:
+see [robust choice](../../validation/robustness/).
 
 If no design meets all targets, the app identifies the closest alternative based on its largest weighted performance
 shortfall.
@@ -179,12 +203,12 @@ facade starts from its recommended design under the chosen priority. States save
 Suggest optimum and changes made by hand record constraints of the project; the room cards show the starred state, but
 they do not change the recommendations (since release 0.19.0). For every facade measure (window size,
 fixed shading, blinds, day and night ventilation, fans) and every option tested, the same design with only that
-option changed is simulated. At each facade the option counts as best when no other option does better by more than
+option changed is simulated. At each facade the option counts when the recommended design uses it, or when it differs from the option used by less than
 the small differences (3 daylight points, 100 K·h/a overheating, 1 kWh/m²a energy). It counts as a large cost at five
 times those differences or more. Each facade counts equally.
 
-- Best at every facade: recommended at every facade.
-- Best at more than 60% of the facades: recommended at most facades; the other facades are named, with the option
+- Counts at every facade: recommended at every facade.
+- Counts at more than 60% of the facades: recommended at most facades; the other facades are named, with the option
   their design uses and what the recommended one would cost there.
 - Otherwise: adapt by facade, grouped by the option each facade uses.
 - A large cost at every facade, or at more than 60% of them, for an option no design uses: avoid.
@@ -192,7 +216,8 @@ times those differences or more. Each facade counts equally.
 
 Measures that stand in for each other (ventilation by day or at night, blinds or fixed shading) are tested together
 by removing both. Glass, insulation and mass stay chosen once for the whole building, over every room type tested; the
-Overview names the facades where another option would score higher, and by how much.
+Overview names the facades where another option would score higher, and by how much. Where the option replaced matters when the room is used
+differently, the card gives that worst case too.
 
 **Design packages.** For each facade, the app can propose up to five additional design packages. These differ from the
 recommended option in at least two design measures, allowing users to explore meaningful alternatives rather than
@@ -230,11 +255,11 @@ The recommended design and its alternative packages are tested under two additio
 **Future climate.** The designs are evaluated under +2 °C global warming, or +3 °C when the original run already uses
 +2 °C. The weather-file adjustment follows the shared [future-climate method](climate-scenarios.md).
 
-**Poor operation.** The app tests a less favourable pattern of occupant behaviour: blinds are lowered only every other
+**Poor operation.** Where the robust choice is switched off or does not apply, the app tests a less favourable pattern of occupant behaviour: blinds are lowered only every other
 day, and windows remain closed at night.
 
-**Robustness.** A design is considered robust when it continues to meet the comfort limit under these scenarios, or
-remains the best-performing option within the shortlist.
+**Across scenarios.** The app states whether the recommended design still meets the comfort limit under each scenario, and whether it
+remains the best of the shortlist. Robustness to use is tested separately: see the robust choice above.
 
 ## Carbon
 Whole-life carbon is calculated separately from the thermal and daylight models, using the materials, quantities,
@@ -249,8 +274,8 @@ ceilings and internal partitions are cut at their mid-plane and do not exchange 
 spaces are assumed to be at the same temperature.
 
 **Fixed occupant behaviour.** Windows, blinds, ceiling fans and night ventilation operate according to predefined
-thresholds. These rules apply consistently across the simulations. The poor-operation scenario tests the sensitivity
-of the results to less favourable behaviour.
+thresholds. These rules apply consistently across the simulations. The robust choice tests how much the
+results depend on it.
 
 **Conservative natural ventilation.** Window ventilation is driven by temperature differences only. Wind could
 increase airflow, but is not included because reliable site-specific wind conditions are not available at concept
