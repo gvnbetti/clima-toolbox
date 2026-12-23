@@ -11,8 +11,8 @@ if (process.argv[2] !== 'report') {
     console.error(use, rec.name); }
   fs.writeFileSync(path.join(OUT, `dl_${use}.json`), JSON.stringify(rows));
 } else {
-  const q = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))].toFixed(0) : '-', word = (x) => (x < 40 ? 0 : x < 60 ? 1 : x < 80 ? 2 : 3), pc = (n, d) => (d ? Math.round(100 * n / d) + ' %' : '-');
+  const q = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))].toFixed(0) : '-', SC = H.R.val('score.dl'), word = (x, u) => { const w = u === 'dwelling' ? SC.res : SC.nonres; return x < w[0] ? 0 : x < w[1] ? 1 : x < w[2] ? 2 : 3; }, pc = (n, d) => (d ? Math.round(100 * n / d) + ' %' : '-');
   console.log('| Use | EN 17037 level | Cases | Useful daylight share: median (10th to 90th percentile) | not enough | sufficient | good | very good |\n|---|---|---|---|---|---|---|---|');
   for (const u of USES) { const R = JSON.parse(fs.readFileSync(path.join(OUT, `dl_${u}.json`)));
-    for (const l of LV) { const x = R.filter((r) => r[5] === l).map((r) => r[6]).sort((a, b) => a - b), n = [0, 0, 0, 0]; x.forEach((v) => n[word(v)]++); console.log(`| ${u} | ${l === 'none' ? 'below minimum' : l} | ${x.length} | ${q(x, 0.5)} % (${q(x, 0.1)} to ${q(x, 0.9)}) | ${n.map((v) => pc(v, x.length)).join(' | ')} |`); } }
+    for (const l of LV) { const x = R.filter((r) => r[5] === l).map((r) => r[6]).sort((a, b) => a - b), n = [0, 0, 0, 0]; x.forEach((v) => n[word(v, u)]++); console.log(`| ${u} | ${l === 'none' ? 'below minimum' : l} | ${x.length} | ${q(x, 0.5)} % (${q(x, 0.1)} to ${q(x, 0.9)}) | ${n.map((v) => pc(v, x.length)).join(' | ')} |`); } }
 }

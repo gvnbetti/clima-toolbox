@@ -1,15 +1,19 @@
 # Daylight and energy targets of Room Clima (a choice of method)
 
-**Question.** Room Clima calls a room "sufficient", "good" or "very good" for daylight at 40, 60 and 80 % useful daylight, and scores energy against a target and a limit. Where do
-these numbers come from, and what do they mean in practice?
+**Question.** Room Clima answers with words for daylight ("sufficient", "good", "very good") and scores energy against a target and a limit. Where do these numbers come from, and what do they mean in practice?
 
 **Result in short.**
-- **They have no published source.** They were proposed when the scoring was designed (17 November 2026) and are marked "assumption" in the app's register.
-- **Daylight, offices and schools:** 40 and 60 % match EN 17037 (CEN, 2018) well. Rooms at its minimum level have a median of 44 % (offices) and 43 % (schools), at medium 60 and 59 %, at high 70 and 68 %. "Very good" at 80 % is
-  therefore stricter than the highest level of the standard.
-- **Daylight, dwellings:** the same words are too lenient. The useful range is wider there (100 to 2,000 lx), and even rooms below the EN 17037 minimum have a median of 59 %.
+- **The first values had no published source.** They were proposed when the scoring was designed (17 November 2026): 40, 60 and 80 % useful daylight for every use; energy target and limit 10 and 25 kWh/m²a for offices and
+  schools, 6 and 15 for dwellings.
+- **Daylight, offices and schools:** 40 and 60 % match EN 17037 (CEN, 2018) well. Rooms at its minimum level have a median of 44 % (offices) and 43 % (schools), at medium 60 and 59 %, at high 70 and 68 %. 80 % was
+  stricter than the highest level of the standard.
+- **Daylight, dwellings:** the same steps were too lenient. The useful range is wider there (100 to 2,000 lx), and even rooms below the EN 17037 minimum have a median of 59 %.
 - **Energy:** in Mannheim the limit excludes few designs (2 to 21 %) and the target is met by 1 to 7 %. In Ho Chi Minh City no design of the office reaches the limit.
-- No value was changed. The decision is open in issue #21.
+
+**Decision of 23 December 2026 (release 0.25.0).** Daylight: 40, 60 and 70 % for offices and schools; 60, 70 and 80 % for dwellings. Energy: values kept, as our own proposal for temperate climates.
+
+In dwellings the levels of EN 17037 overlap too much (medians 78, 81 and 80 %) for the steps to follow them; there the steps separate rooms below the minimum from the rest. The new target for dwellings does not change the search and
+robustness studies: in the Mannheim dwelling every design that meets the EN 17037 minimum has at least 71 % useful daylight.
 
 EN 17037's minimum is a separate condition: a room that misses it is not recommended, whatever its useful daylight share.
 
@@ -20,17 +24,17 @@ EN 17037 levels are taken without blinds, the useful daylight share with blinds 
 | Use | EN 17037 level | Cases | Useful daylight share: median (10th to 90th percentile) | not enough | sufficient | good | very good |
 |---|---|---|---|---|---|---|---|
 | office | below minimum | 2403 | 17 % (4 to 40) | 90 % | 10 % | 0 % | 0 % |
-| office | minimum | 2127 | 44 % (16 to 69) | 43 % | 33 % | 24 % | 0 % |
-| office | medium | 3318 | 60 % (30 to 80) | 20 % | 31 % | 39 % | 11 % |
-| office | high | 2952 | 70 % (43 to 81) | 8 % | 21 % | 56 % | 15 % |
+| office | minimum | 2127 | 44 % (16 to 69) | 43 % | 33 % | 16 % | 8 % |
+| office | medium | 3318 | 60 % (30 to 80) | 20 % | 31 % | 16 % | 33 % |
+| office | high | 2952 | 70 % (43 to 81) | 8 % | 21 % | 22 % | 49 % |
 | school | below minimum | 3126 | 18 % (6 to 38) | 92 % | 8 % | 0 % | 0 % |
-| school | minimum | 2784 | 43 % (18 to 68) | 45 % | 32 % | 23 % | 0 % |
-| school | medium | 3681 | 59 % (31 to 79) | 19 % | 33 % | 40 % | 8 % |
-| school | high | 1209 | 68 % (43 to 79) | 7 % | 25 % | 61 % | 7 % |
-| dwelling | below minimum | 2862 | 59 % (28 to 78) | 19 % | 32 % | 42 % | 7 % |
-| dwelling | minimum | 2967 | 78 % (56 to 86) | 4 % | 9 % | 49 % | 38 % |
-| dwelling | medium | 3648 | 81 % (68 to 88) | 0 % | 5 % | 40 % | 54 % |
-| dwelling | high | 1323 | 80 % (67 to 89) | 0 % | 1 % | 51 % | 48 % |
+| school | minimum | 2784 | 43 % (18 to 68) | 45 % | 32 % | 17 % | 6 % |
+| school | medium | 3681 | 59 % (31 to 79) | 19 % | 33 % | 18 % | 30 % |
+| school | high | 1209 | 68 % (43 to 79) | 7 % | 25 % | 22 % | 46 % |
+| dwelling | below minimum | 2862 | 59 % (28 to 78) | 51 % | 21 % | 20 % | 7 % |
+| dwelling | minimum | 2967 | 78 % (56 to 86) | 13 % | 14 % | 34 % | 38 % |
+| dwelling | medium | 3648 | 81 % (68 to 88) | 6 % | 7 % | 33 % | 54 % |
+| dwelling | high | 1323 | 80 % (67 to 89) | 1 % | 14 % | 37 % | 48 % |
 
 **Other published thresholds, which use other measures.** IES LM-83 calls 55 % and 75 % of the floor "nominally accepted" and "preferred", for 300 lx in at least half the hours. The English school building programme asked for
 80 % useful daylight on average, but for 100 to 3,000 lx. Neither can be carried over directly to a share of 300 to 3,000 lx.

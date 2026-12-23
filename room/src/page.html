@@ -361,8 +361,9 @@ self.onmessage=(e)=>{const m=e.data;
   const EANCH = Register.val("score.energy"), DLS = Register.val("score.dl");
   const targetNow = () => st.target != null ? st.target : EANCH[st.use][0];
   const upperNow = () => st.upper != null ? st.upper : EANCH[st.use][1];
-  // daylight target as a share 0..1 of the measure in use; the EN 17037 rating: the minimum level
-  const dlTNow = () => st.dlm === "EN" ? 1 / 3 : (st.dlT != null ? st.dlT : DLS.target) / 100;
+  // daylight target as a share 0..1 of the measure in use, by default where daylight is "sufficient" for the use; the EN 17037 rating: the minimum level
+  const dlTDef = () => SC.dlScale(st.use, st.dlm)[0];
+  const dlTNow = () => st.dlm === "EN" ? 1 / 3 : (st.dlT != null ? st.dlT : dlTDef()) / 100;
   const gridNow = () => st.grid != null ? st.grid : Register.val("carbon.grid");
   const energyOf = (r, need) => (st.mode === "heat" ? r.heat.qh / st.copH + (r.heat.fanE || 0) : r.cool.qh / st.copH + (need === false ? 0 : S.coolParts(r.cool).e) + (r.cool.fanE || 0)) + (r.heat.lightE || 0);
   const needCool = (sc, a, dz, r) => coolCls({ sc, a, dz, r }) > 0; // 0.15.0: cooling energy only where cooling is needed
@@ -1538,8 +1539,8 @@ self.onmessage=(e)=>{const m=e.data;
     $("tgt").value = targetNow(); $("upp").value = upperNow();
     $("tgt").classList.toggle("auto", st.target == null); $("upp").classList.toggle("auto", st.upper == null);
     $("copc").disabled = st.mode === "heat";
-    $("enote").textContent = `${st.mode === "heat" ? "Heating need of the heated run ÷ COP; cooling not counted" : `Heated and cooled to ${coolTxt()}; heating and cooling need ÷ COP`}. Score 1 at or below the target, 0.5 at the limit. Defaults per room use (assumptions, register score.energy); type to set your own.`;
-    $("dlt").value = st.dlT != null ? st.dlT : DLS.target; $("grid").value = gridNow();
+    $("enote").textContent = `${st.mode === "heat" ? "Heating need of the heated run ÷ COP; cooling not counted" : `Heated and cooled to ${coolTxt()}; heating and cooling need ÷ COP`}. Score 1 at or below the target, 0.5 at the limit. Defaults per room use: our own proposal for temperate climates, without a published source. In hot climates they may be out of reach; type to set your own.`;
+    $("dlt").value = st.dlT != null ? st.dlT : dlTDef(); $("grid").value = gridNow();
   }
   // strategies to test (inputs): the levels of each measure that are feasible on this site
   const STRAT = ["wwr", "fixed", "shading", "dayAch", "nightAch", "fans", "mass", "opaque", "uglass", "gglass", "roof"];
@@ -1581,7 +1582,7 @@ self.onmessage=(e)=>{const m=e.data;
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
-    ["0.25.0", "23 Dec 2026", "No change in Room Clima. In this release Micro Clima has sourced wind values for streets and courtyards."],
+    ["0.25.0", "23 Dec 2026", "Daylight words set per use after a comparison with EN 17037: offices and schools sufficient from 40%, good from 60%, very good from 70% useful daylight (before 80%); dwellings 60, 70 and 80% (before 40, 60 and 80%), so their daylight target rises to 60%. With the EN 17037 rating the words now follow its levels. The energy targets are unchanged and marked as our own proposal for temperate climates. Micro Clima has sourced wind values for streets and courtyards."],
     ["0.24.0", "23 Dec 2026", "Robust choice: among the designs within 5% of the best score, the app now recommends the one that suffers least when the room is used differently from the plan: no night ventilation, blinds never lowered, or 30% more internal heat. The weak point is named on each room, also for designs changed by hand and in Suggest optimum. The best design as planned stays one click away, and the allowance is set under Reading. Results saved with earlier releases keep their recommendation."],
     ["0.23.0", "22 Dec 2026", "Wall insulation: U 0.28 (legal level for new buildings in Germany), 0.21 and 0.15 W/m²K (Passive House) in place of 0.24, 0.15 and 0.10; roofs 0.20, 0.17 and 0.15. Results saved with earlier releases keep their own U-values until they are run again."],
     ["0.22.0", "22 Dec 2026", "Windows radiate less heat to the sky: reveal, overhang and fins hide part of it, as they do for sunlight. Rooms come out about 0.15 K warmer on average and closer to EnergyPlus (bias −0.45 to −0.30 K), so overheating rises and heating falls slightly; results of earlier releases are not directly comparable. Urban heat island with the daily profile of Koopmans et al. (2020). The adaptive diagram plots the German band against the hourly outdoor temperature. Weather files without sky radiation use total cloud cover before half cover is assumed, with a warning. Named designs and More options also in Suggest optimum. Saving opens only once the search is complete."],
@@ -2051,7 +2052,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("roomreset").onclick = () => { st.dims = S.USE[st.use].dims.slice(); st.wall = 0.35; fillRoom(); setStale(true); };
     segs("modeSeg", "mode", () => { st.detRun = null; st.autoT = st.autoU = null; if (st.fac) autoAnchors(); fillAnchors(); reread(); });
     $("dlm").value = st.dlm; $("floor").value = st.floor; $("dlnote").textContent = DLNOTE[st.dlm];
-    $("dlm").onchange = () => { st.dlm = $("dlm").value; $("dlnote").textContent = DLNOTE[st.dlm]; delete st.brush.S; reread(); };
+    $("dlm").onchange = () => { st.dlm = $("dlm").value; $("dlnote").textContent = DLNOTE[st.dlm]; delete st.brush.S; fillAnchors(); reread(); };
     $("floor").onchange = () => { st.floor = $("floor").value; if (st.fac) autoAnchors(); reread(); };
     segs("useSeg", "use", () => { st.dims = S.USE[st.use].dims.slice(); st.limit = null; fillRoom(); fillStrategies(); blindThr(); setStale(true); });
     $("robtol").onchange = () => { st.robTol = +$("robtol").value; reread(); };
@@ -2233,7 +2234,7 @@ self.onmessage=(e)=>{const m=e.data;
   }
   // number of designs that meet every target and differ in two or more measures (before thinning near twins)
   const cand0 = (sc, a, rec) => { const fa = facade(sc, a); return fa ? fa.ok.filter((r) => r !== rec && r.t.all && FS.SHARED.every((p) => r.dz[p] === rec.dz[p]) && ndiff(r, rec) >= PKG.minDiff).length : 0; };
-  const vWord = (r) => r.m.A1 ? SC.dlWord(r.m.S) : "below the minimum";
+  const vWord = (r) => r.m.A1 ? SC.dlWord(r.m.S, st.use, st.dlm) : "below the minimum";
   const overlit = (r) => r.dl && r.dl.udiHi != null && r.dl.udiHi > DLS.overlit;
   // shortfalls of the closest design, in units
   function missTxt(r) {
@@ -2669,7 +2670,7 @@ self.onmessage=(e)=>{const m=e.data;
     const m = MODELS[st.model]; $("modelnote").textContent = `${m.label}${m.cats.length ? ", " + m.catLabel(st.cat[st.model]).toLowerCase() : ""}${st.locNote && !st.modelManual ? " (set from the location)" : ""}. Choose the standard in the inputs.`; $("modelloc").textContent = st.locNote && !st.modelManual ? "Set from the location: " + st.locNote : "";
   }
   function bindReading() {
-    document.querySelectorAll("#dlSeg button").forEach((b) => b.onclick = () => { st.dlm = b.dataset.v; delete st.brush.S; syncReading(); reread(); });
+    document.querySelectorAll("#dlSeg button").forEach((b) => b.onclick = () => { st.dlm = b.dataset.v; delete st.brush.S; syncReading(); fillAnchors(); reread(); });
     $("floorOn").onchange = () => { st.floor = $("floorOn").checked ? "en" : "none"; if (st.fac) autoAnchors(); syncReading(); reread(); };
     const f0 = $("dlm").onchange, f1 = $("floor").onchange, f2 = $("model").onchange, f3 = $("cat").onchange;
     $("dlm").onchange = () => { f0(); syncReading(); }; $("floor").onchange = () => { f1(); syncReading(); }; $("model").onchange = () => { f2(); syncReading(); }; $("cat").onchange = () => { f3(); syncReading(); };
