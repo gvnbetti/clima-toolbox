@@ -166,6 +166,17 @@ never relative to the best or worst option in a particular run.
 - Comfort: scores 1 when there is no overheating and 0.5 at the overheating limit.
 - Energy: scores 1 at or below the target and 0.5 at the performance limit.
 
+**Daylight and energy targets** (since release 0.25.0).
+
+| Use | Daylight: sufficient (the target) / good / very good, useful daylight | Energy: target / limit, delivered electricity |
+|---|---|---|
+| Offices, schools | 40 / 60 / 70 % | 10 / 25 kWh/m²a |
+| Dwellings | 60 / 70 / 80 % | 6 / 15 kWh/m²a |
+
+The daylight steps were set after a comparison with EN 17037 in 32,400 rooms: in offices and schools they lie close to the median of rooms at its minimum, medium and high level. Dwellings have a wider useful range and
+therefore higher steps. The energy values are our own proposal for temperate climates, without a published source; in hot climates cooling alone can exceed the limit. Both can be changed in the app. Details are in the
+[targets study](../../validation/targets/README.md).
+
 **Best as planned.** Designs that meet every target come first, ranked by their overall score. The first of them is the best design as planned: the best if
 the room is used exactly as assumed. Where scores differ by no more than 0.01, the design with lower whole-life carbon takes priority. If no design meets every target,
 the closest one is taken, by its largest weighted shortfall. The minimum daylight requirement and the DIN 4108-2 summer assessment are never traded against

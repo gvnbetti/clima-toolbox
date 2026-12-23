@@ -1724,8 +1724,9 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   const FLOOR = { en: (d) => !!d.A1, enx: (d) => !!(d.A1 && d.A3), none: () => true };
   function daylight(d, measure, floor) { if (!d) return { A1: false, S: 0 }; return { A1: FLOOR[floor || "en"](d), S: DLM[measure || "UDI"](d) }; }
   // daylight answer in words (register score.dl), from the share 0..1
-  const DLW = RG.val("score.dl"), dlWord = (S) => { const p = 100 * S, w = DLW.words; return p < w[0] ? "not enough" : p < w[1] ? "sufficient" : p < w[2] ? "good" : "very good"; };
-  const api = { dS, dC, dE, score, meets, shortfall, rank, dlWord, DLW, pareto, corner, analyse, daylight, DLM, FLOOR };
+  const DLW = RG.val("score.dl"), dlScale = (use, dlm) => (use === "dwelling" && (dlm || "UDI") === "UDI" ? DLW.res : DLW.nonres);
+  const dlWord = (S, use, dlm) => { const p = 100 * S + 1e-9, w = dlm === "EN" ? [33, 66, 99] : dlScale(use, dlm); return p < w[0] ? "not enough" : p < w[1] ? "sufficient" : p < w[2] ? "good" : "very good"; };
+  const api = { dS, dC, dE, score, meets, shortfall, rank, dlWord, dlScale, DLW, pareto, corner, analyse, daylight, DLM, FLOOR };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Score = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
