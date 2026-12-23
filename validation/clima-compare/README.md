@@ -72,4 +72,4 @@ python3 -m http.server 8765            # from the repository root
 python3 validation/clima-compare/verify.py [path to Chrome]
 ```
 
-**Run.** 30 November 2026, release 0.17.0. All six checks pass.
+**Run.** 22 December 2026, release 0.22.0. All six checks pass, as on 30 November 2026 on release 0.17.0.
