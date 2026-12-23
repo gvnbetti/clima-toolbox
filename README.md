@@ -95,6 +95,17 @@ cd room && python3 build.py                            # into Room Clima
 Do not edit the generated file. The future-climate data (`macro/future.js`, `macro/regions.js`) are also read by
 Micro and Room Clima from Macro Clima's folder.
 
+## Search engines
+
+`shared/seo.py` holds the title and description of every page in one table and writes them into the page heads, with the canonical address, preview image and
+structured data; it also writes `robots.txt`, `sitemap.xml` and `llms.txt`. The page generators call it. After adding a page or changing a text:
+```
+python3 shared/mkquestions.py     # questions.html, from docs/questions.md
+python3 shared/seo.py             # all pages, after the last commit that changes one (dates in the sitemap)
+python3 shared/seo.py --check
+```
+`.github/workflows/indexnow.yml` tells Bing and other IndexNow search engines about changes to `main`. Google is told through the sitemap in Search Console.
+
 ## Clima Budget data
 
 The operational values in `budget/data/reference.js` derive from the CRREM v2.05 pathways (Carbon Risk Real Estate Monitor,

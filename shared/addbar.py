@@ -20,9 +20,9 @@ GLYPH = {
     'compare': ARC + f'<path d="M12 56H52M24 56V45M40 56V39" {S}/>',
     'budget': ARC + f'<circle cx="32" cy="48" r="10" {S}/><path d="M32 38V48H42" {S}/>',
 }
-APPS = [('map', 'Clima Map', 'map/index.html', 'Find a weather file'), ('morph', 'Clima Morph', 'morph/index.html', 'Export a future or urban weather file'),
-        ('compare', 'Clima Compare', 'compare/index.html', 'Compare two weather files'), ('macro', 'Macro Clima', 'macro/index.html', 'Read the climate'), ('micro', 'Micro Clima', 'micro/index.html', 'Outdoor comfort'),
-        ('room', 'Room Clima', 'room/build/index.html', 'Room and facade'), ('budget', 'Clima Budget', 'budget/index.html', 'Carbon budget of a building')]
+APPS = [('map', 'Clima Map', 'map/', 'Find a weather file'), ('morph', 'Clima Morph', 'morph/', 'Export a future or urban weather file'),
+        ('compare', 'Clima Compare', 'compare/', 'Compare two weather files'), ('macro', 'Macro Clima', 'macro/', 'Read the climate'), ('micro', 'Micro Clima', 'micro/', 'Outdoor comfort'),
+        ('room', 'Room Clima', 'room/build/', 'Room and facade'), ('budget', 'Clima Budget', 'budget/', 'Carbon budget of a building')]
 svg = lambda k, s: f'<svg width="{s}" height="{s}" viewBox="0 0 64 64" aria-hidden="true">{GLYPH[k]}</svg>'
 
 CSS = '''<style>
@@ -62,5 +62,6 @@ if __name__ == '__main__':
         m = re.search(r'<body[^>]*>', s); assert m, f'no <body> in {f}'
         s = s[:m.end()] + bar(cur) + s[m.end():]
         s = re.sub(r'<span class="([^"]*\btbver)">[^<]*</span>', lambda m: f'<span class="{m.group(1)}">{VLAB}</span>', s)   # the release in the app's own header
+        import seo; s = seo.apply(s, p.resolve().relative_to(seo.ROOT).as_posix())   # title, description, address for search engines
         p.write_text(s)
         print(f'{f}: bar for {cur}')
