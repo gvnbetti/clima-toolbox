@@ -10,7 +10,7 @@ Seven browser tools for climate analysis, design guidance and carbon budgets at 
 | [Macro Clima](https://climatoolbox.org/macro/) | Climate analysis of a weather file: comfort, solar, wind, future climate, urban heat island | `macro/` |
 | [Micro Clima](https://climatoolbox.org/micro/) | Site and street-scale climate: outdoor comfort, shading, heat island, future climate | `micro/` |
 | [Room Clima](https://climatoolbox.org/room/) | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` |
-| [Clima Budget](https://climatoolbox.org/budget/) | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after the method of [Betti et al. (2025)](https://doi.org/10.5334/bc.664) with CRREM v2.05, allocated (fair-share) budget, budgets per component, LCA check | `budget/` |
+| [Clima Budget](https://climatoolbox.org/budget/) | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after the method of [Betti et al. (2025)](https://journal-buildingscities.org/articles/10.5334/bc.664) with CRREM v2.05, allocated (fair-share) budget, budgets per component, LCA check | `budget/` |
 
 All seven apps are published at https://climatoolbox.org/ as static web pages. They compute in the browser; your files and
 inputs are not sent to us.

@@ -4,7 +4,7 @@
   const M = "https://climatoolbox.org/methods/budget.html", V = "https://github.com/gvnbetti/clima-toolbox/tree/main/validation/clima-budget";
   // sources: DOIs where there is one, otherwise the publisher's own file or repository
   const L = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
-  const BETTI = L("https://doi.org/10.5334/bc.664", "Betti et al. (2025)"), ZEN = L("https://doi.org/10.5281/zenodo.18184411", "published workbook"),
+  const BETTI = L("https://journal-buildingscities.org/articles/10.5334/bc.664", "Betti et al. (2025)"), ZEN = L("https://doi.org/10.5281/zenodo.18184411", "published workbook"),
     CBE = L("https://www.carbonbudget.eu", "carbonbudget.eu"), WOY = L("https://doi.org/10.1088/1755-1315/1554/1/012121", "Woytowicz et al. (2025)"),
     FOR = L("https://doi.org/10.5194/essd-18-3889-2026", "Forster et al. (2026, Table 8)"), AR6 = L("https://doi.org/10.1017/9781009157896.001", "IPCC AR6, Table SPM.2"),
     CRREM = L("https://www.crrem.org", "CRREM"), SBTI = L("https://files.sciencebasedtargets.org/production/files/DRAFT_SBTi_Embodied-carbon-pathway-development-description.pdf", "SBTi embodied carbon pathway, Table 6.1"),
