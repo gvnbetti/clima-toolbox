@@ -95,7 +95,7 @@
     const fromFile = [m.city.replace(/[_.]+/g, " ").replace(/\s+/g, " ").trim(), m.country].filter(Boolean).join(", ");
     const siteName = label || (site && !/[_]/.test(site.title) ? site.title : fromFile || (site ? site.title.replace(/_/g, " ") : name));
     const period = (name.match(/TMYx\.?(\d{4}-\d{4})/i) || [])[1] || (site && site.period ? site.period.replace(/^TMYx\s*/, "") : "") || ((m.comments.join(" ").match(/Period of Record\s*=?\s*([0-9]{4}\s*-\s*[0-9]{4})/i) || [])[1] || "");
-    const c = { W, X, st, place: (label || siteName).split(",")[0].replace(/ (Airport|St James's Park|Hongqiao|Chhatrapati Shivaji|Changi|Central|International|Intl).*$/, "").replace(/-(Tegel|Bibirevo)$/, ""), mi: C.morphedInfo(m.comments), siteName, site, koppen: site ? site.kg : null, period: period ? `the years ${period}` : "", name };
+    const c = { W, X, st, place: (label || siteName).split(",")[0].replace(/ (Airport|St James's Park|Hongqiao|Chhatrapati Shivaji|Changi|Central|International|Intl).*$/, "").replace(/( [A-Z]{2,3}){1,3}$/, "").replace(/-(Tegel|Bibirevo)$/, ""), mi: C.morphedInfo(m.comments), siteName, site, koppen: site ? site.kg : null, period: period ? `the years ${period}` : "", name };
     c.R = S.summarise(W, X, Object.assign({}, st, { siteTitle: site ? site.title : "" }));
     if (!st.gtzTouched) { st.gtz = c.R.isDE; $("gtz").checked = c.R.isDE; }
     if (!st.admTouched) { st.adm = S.defaultAdaptive(m.country); }
