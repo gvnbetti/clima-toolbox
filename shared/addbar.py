@@ -55,12 +55,12 @@ def bar(cur):
             f'<a class="csb-src" href="https://github.com/gvnbetti/clima-toolbox">Source</a><a href="{BASE}about.html">About</a><a href="{BASE}impressum.html">Impressum</a></span></nav>{COUNT}<!-- /clima-studio-bar -->')
 
 # pages in the new design: plain bar in the frame, relative links, one style sheet (shared/ui/ui.css)
-NEW = {'macro', 'compare', 'morph', 'map', 'budget', 'micro'}
+NEW = {'macro', 'compare', 'morph', 'map', 'budget', 'micro', 'room'}
 SHORT = [('map', 'Map', 'map/'), ('morph', 'Morph', 'morph/'), ('compare', 'Compare', 'compare/'), ('macro', 'Macro', 'macro/'), ('micro', 'Micro', 'micro/'), ('room', 'Room', 'room/build/'), ('budget', 'Budget', 'budget/')]
 def newbar(cur, up='../'):
     a = lambda k, n, p, c='': f'<a{c} href="{up}{p}"{" aria-current=page" if k == cur else ""}>{n}</a>'
     return ('<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox">' + a('home', 'Clima Toolbox', 'index.html', ' class="home"') + ''.join(a(k, n, p + 'index.html') for k, n, p in SHORT) + '<i></i>'
-            + a('methods', 'Methods', 'methods.html') + a('validation', 'Validation', 'validation.html') + a('about', 'About', 'about.html') + f'</nav>{COUNT}<!-- /clima-studio-bar -->')
+            + a('methods', 'Methods', 'methods.html') + a('validation', 'Validation', 'validation.html') + a('about', 'About', 'about.html') + f'</nav><script>(function(c){{if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120}})(document.querySelector(".bar [aria-current]"))</script>{COUNT}<!-- /clima-studio-bar -->')
 
 if __name__ == '__main__':
     a = sys.argv[1:]
@@ -68,7 +68,7 @@ if __name__ == '__main__':
         p = pathlib.Path(f); s = p.read_text()
         s = re.sub(r'<!-- clima-studio-bar -->.*?<!-- /clima-studio-bar -->', '', s, flags=re.S)
         m = re.search(r'<div class="frame">\n?' if cur in NEW else r'<body[^>]*>', s); assert m, f'no place for the bar in {f}'
-        s = s[:m.end()] + (newbar if cur in NEW else bar)(cur) + s[m.end():]
+        s = s[:m.end()] + (newbar(cur, '../../' if cur == 'room' else '../') if cur in NEW else bar(cur)) + s[m.end():]
         s = re.sub(r'<html lang="en"[^>]*>', f'<html lang="en" data-release="{VLAB}">', s) if cur in NEW else s
         s = re.sub(r'<span class="([^"]*\btbver)">[^<]*</span>', lambda m: f'<span class="{m.group(1)}">{VLAB}</span>', s)   # the release in the app's own header
         import seo; s = seo.apply(s, p.resolve().relative_to(seo.ROOT).as_posix())   # title, description, address for search engines

@@ -1,4 +1,5 @@
 <script>(function () {
+  const root = window;
   "use strict";
   const S = window.Sweep, C = window.Comfort, G = window.Geo, DS = window.DaySweep, SC = window.Score, FS = window.FacadeSearch, Register = window.Register, CM = window.ClimaMods;
   const DUMMY = {};
@@ -1060,10 +1061,10 @@ self.onmessage=(e)=>{const m=e.data;
     $("ftitle").textContent = `${SCLAB[sc]}, facade ${orientLabel(sc, a)}`;
     drawTriangle();
     if (!fa || !fa.rows.length) { $("tradeoff").innerHTML = `<p class="wait">${st.running ? "Searching this facade" : "Not searched"}</p>`; $("recipe").innerHTML = ""; $("fsum").textContent = ""; return; }
-    $("tradeoff").innerHTML = tradeoffSvg(fa);
-    $("toh").textContent = `Trade-off at ${orientLabel(sc, a)}: daylight against ${st.yAx === "C" ? "overheating, coloured by energy" : "energy, coloured by overheating"}`;
-    const lg = (c, t) => `<span class="lgi"><span class="k dotk ${c}"></span>${t}</span>`;
-    $("tolegend").innerHTML = (st.yAx === "C" ? lg("cin", "Energy at or below the target") + lg("cmid", "Between target and limit") + lg("cout", "Above the limit") : lg("cin", "Comfort within the limit") + lg("cmid", "Above the limit") + lg("cout", "Twice the limit or more")) + `<span>Larger dots: the Pareto front (no other design better on all three). Green ring: recommended. Labels: the alternatives offered above the switches.</span>`;
+    $("tradeoff").innerHTML = tradeoffSvg(fa); $("toh2").textContent = `${roomLine(sc, a)}, ${dlName()} against ${st.yAx === "C" ? "overheating, K·h/a" : "energy, " + UE}`; document.querySelector("#d-tradeoff .states").innerHTML = designStates(sc, a);
+    $("toh").textContent = "Every design tested for this room";
+    const lg = (c, t) => `<span><i class="${c}"></i>${t}</span>`;
+    $("tolegend").innerHTML = (st.yAx === "C" ? lg("cin", "Energy at or below the target") + lg("cmid", "Between target and limit") + lg("cout", "Above the limit") : lg("cin", "Comfort within the limit") + lg("cmid", "Above the limit") + lg("cout", "Twice the limit or more")) + `<span>Larger dots: no other design is better on all three (Pareto front). Ring: recommended.</span>`;
     bindZoom(fa);
     document.querySelectorAll("#yaxSeg button").forEach((b) => { b.setAttribute("aria-pressed", b.dataset.v === st.yAx); b.onclick = () => { st.yAx = b.dataset.v; renderFacade(); }; });
     document.querySelectorAll("#tradeoff .pt").forEach((p) => p.onclick = () => { const r = fa.rows[+p.dataset.i]; select(r, "Option at this facade"); });
@@ -1100,7 +1101,7 @@ self.onmessage=(e)=>{const m=e.data;
   function reRank() { if (rrq) return; rrq = true; requestAnimationFrame(() => { rrq = false; readingLine(); renderV4(); renderFacade(); if ($("evpc").open) renderExplorer(); }); }
   // daylight score against delivered energy; colour by passive comfort; Pareto front solid; ten best ringed; corner picks named
   function tradeoffSvg(fa) {
-    const W = 620, H = 330, L = 50, R = 14, T = 16, B = 40;
+    const W = Math.max(300, Math.min(960, ($("evpc").clientWidth || 640) - 32)), H = 440, L = 48, R = 2, T = 24, B = 40;
     const rows = fa.rows.filter((r) => r.m.A1), oks = new Set(fa.ok);
     if (!rows.length) return `<p class="why">No option at this facade meets the daylight minimum (${FLOORNAME[st.floor]}), so no option scores above 0.</p>`;
     const yC = st.yAx === "C", yv = (r) => yC ? r.m.C : r.m.E, lim = limitNow();
@@ -1126,7 +1127,7 @@ self.onmessage=(e)=>{const m=e.data;
     const raw = (y1 - y0) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw);
     for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${fmt(v)}</text>`;
     (yC ? [["comfort limit", lim], ["twice the limit (score 1/3)", 2 * lim]] : [["energy target", targetNow()], ["energy limit (score 0.5)", upperNow()]]).forEach(([lab, v]) => { if (v >= y0 && v <= y1) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="anch"/><text x="${W - R - 4}" y="${Y(v) - 4}" text-anchor="end" class="ax">${lab}</text>`; });
-    s += `<text x="${L + (W - L - R) / 2}" y="${H - 6}" text-anchor="middle" class="axl">${cap(DLU[st.dlm])} (better to the right)</text><text transform="translate(13 ${T + (H - T - B) / 2}) rotate(-90)" text-anchor="middle" class="axl">${yC ? `Overheating without cooling, ${unitC()} (better lower)` : `Delivered energy, ${UE} (better lower)`}</text>`;
+    s += `<text x="${L + (W - L - R) / 2}" y="${H - 6}" text-anchor="middle" class="axl">${cap(DLU[st.dlm].split(",")[0])}, more is better</text><text x="${L}" y="14">${yC ? `Overheating without cooling, ${unitC()}, lower is better` : `Delivered energy, ${UE}, lower is better`}</text>`;
     const cls = yC ? (r) => r.m.E <= targetNow() ? "cin" : r.m.E <= upperNow() ? "cmid" : "cout" : (r) => r.m.C <= lim ? "cin" : r.m.C < 2 * lim ? "cmid" : "cout";
     const topI = new Map(fa.an.top.map((r, i) => [r, i]));
     const order = rows.filter(inV).sort((p, q) => (fa.front.has(p) ? 1 : 0) - (fa.front.has(q) ? 1 : 0));
@@ -1143,7 +1144,7 @@ self.onmessage=(e)=>{const m=e.data;
     labs.sort((p, q) => p.y - q.y); let lastY = -1e9;
     labs.forEach((l) => { l.ly = Math.max(l.y - 26, lastY + 14); lastY = l.ly; });
     labs.forEach((l) => { const lx = l.x - 26;
-      s += `<line x1="${l.x.toFixed(1)}" y1="${l.y.toFixed(1)}" x2="${(lx + 2).toFixed(1)}" y2="${(l.ly - 4).toFixed(1)}" class="lead"/><text x="${lx.toFixed(1)}" y="${l.ly.toFixed(1)}" text-anchor="end" class="cl" style="fill:${RAYC[l.k]}">${CN[l.k]}</text>`; });
+      s += `<line x1="${l.x.toFixed(1)}" y1="${l.y.toFixed(1)}" x2="${(lx + 2).toFixed(1)}" y2="${(l.ly - 4).toFixed(1)}" class="lead"/><text x="${lx.toFixed(1)}" y="${l.ly.toFixed(1)}" text-anchor="end" class="cl">${CN[l.k]}</text>`; });
     if (st.sel && st.sel.sc === st.scen && st.sel.a === st.fa) { const r = fa.rows.find((x) => FS.keyOf(x.dz) === FS.keyOf(st.sel.dz)); if (r && r.m.A1 && inV(r)) s += `<circle cx="${X(r.m.S * 100).toFixed(1)}" cy="${Y(yv(r)).toFixed(1)}" r="11" class="selr"/>`; }
     { const B = buildResult(st.scen), r = B && B.best.per[st.fa] && fa.rows.find((x) => FS.keyOf(x.dz) === FS.keyOf(B.best.per[st.fa].dz)); if (r && r.m.A1 && inV(r)) s += `<circle cx="${X(r.m.S * 100).toFixed(1)}" cy="${Y(yv(r)).toFixed(1)}" r="9" class="recr"/><text x="${(X(r.m.S * 100) + 12).toFixed(1)}" y="${(Y(yv(r)) - 10).toFixed(1)}" class="recl">recommended</text>`; }
     return s + `</svg>`;
@@ -1243,7 +1244,7 @@ self.onmessage=(e)=>{const m=e.data;
   const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   let PX = null;
   function renderExplorer() {
-    const fa = facade(st.scen, st.fa), cv = $("pc"), box = cv.parentElement, nAx = axes().length, Wd = Math.max(box.clientWidth - 10, 40 + 40 + 52 * (nAx - 1)), Hd = 340, dpr = window.devicePixelRatio || 1;
+    const fa = facade(st.scen, st.fa), cv = $("pc"), box = cv.parentElement, nAx = axes().length, Wd = Math.max(box.clientWidth - 10, 40 + 40 + 84 * (nAx - 1)), Hd = 420, dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(Wd * dpr) || cv.height !== Math.round(Hd * dpr)) { cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); cv.style.width = Wd + "px"; cv.style.height = Hd + "px"; }
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wd, Hd);
     $("pctitle").textContent = `All options at this facade (${SCLAB[st.scen].toLowerCase()}, ${orientLabel(st.scen, st.fa)})`;
@@ -1260,7 +1261,7 @@ self.onmessage=(e)=>{const m=e.data;
       AX.forEach((ax, i) => { const x = r.v[ax.k]; if (x == null || (!ax.cat && !isFinite(x))) { first = true; return; } const y = yOf(ax, x); if (first) g.moveTo(xs[i], y); else g.lineTo(xs[i], y); first = false; }); g.stroke(); };
     const okSet = new Set(fa.ok.filter((r) => r.D > 0)), top = new Set(fa.an.top);
     rows.forEach((r) => { if (!okSet.has(r)) draw(r, soft, 0.08, 1); });
-    fa.ok.forEach((r) => { if (okSet.has(r) && !top.has(r)) draw(r, acc, 0.25, 1); });
+    fa.ok.forEach((r) => { if (okSet.has(r) && !top.has(r)) draw(r, soft, 0.3, 1); });
     fa.an.top.forEach((r) => draw(r, acc, 0.85, 1.6));
     const sel = st.sel && st.sel.sc === st.scen && st.sel.a === st.fa ? rows.find((x) => FS.keyOf(x.dz) === FS.keyOf(st.sel.dz)) : null;
     if (sel) draw(sel, ink, 1, 2.6);
@@ -1268,17 +1269,17 @@ self.onmessage=(e)=>{const m=e.data;
     g.globalAlpha = 1; g.textBaseline = "middle";
     AX.forEach((ax, i) => {
       const x = xs[i]; g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + H); g.stroke();
-      g.fillStyle = ax.cat ? ink : acc; g.textAlign = "center"; g.font = "600 10.5px " + cssVar("--f-body"); const nm = PCNAME[ax.k] || PNAME[ax.k], words = nm.split(" ");
+      g.fillStyle = ax.cat ? ink : acc; g.textAlign = "center"; g.font = "500 12px " + cssVar("--f-body"); const nm = PCNAME[ax.k] || PNAME[ax.k], words = nm.split(" ");
       if (words.length > 1) { g.fillText(words[0], x, 8); g.fillText(words.slice(1).join(" "), x, 20); } else g.fillText(nm, x, 14);
-      g.font = "10px " + cssVar("--f-data"); g.fillStyle = mute; g.fillText(ax.cat ? "" : (BETTER[ax.k] === "up" ? "↑ " : "↓ ") + (ax.k === "S" ? (st.dlm === "EN" ? "rating, 0 to 100" : "%") : PUNIT[ax.k]), x, 33);
+      g.font = "12px " + cssVar("--f-data"); g.fillStyle = mute; g.fillText(ax.cat ? "" : (BETTER[ax.k] === "up" ? "↑ " : "↓ ") + (ax.k === "S" ? (st.dlm === "EN" ? "rating, 0 to 100" : "%") : PUNIT[ax.k]), x, 33);
       if (ax.cat) { const ex = st.excl[ax.k] || new Set();
-        g.font = "10.5px " + cssVar("--f-body");
+        g.font = "12px " + cssVar("--f-data");
         ax.levels.forEach((lv) => { const y = yOf(ax, lv), off = ex.has(lv), t = levelLabel(ax.k, lv), w = g.measureText(t).width;
-          g.globalAlpha = 1; g.fillStyle = cssVar("--panel"); g.fillRect(x - w / 2 - 3, y - 7, w + 6, 14); g.strokeStyle = line; g.lineWidth = 1; g.strokeRect(x - w / 2 - 3, y - 7, w + 6, 14);
+          g.globalAlpha = 1; g.fillStyle = cssVar("--panel"); g.fillRect(x - w / 2 - 3, y - 9, w + 6, 18); g.strokeStyle = line; g.lineWidth = 1; g.strokeRect(x - w / 2 - 3, y - 9, w + 6, 18);
           g.globalAlpha = off ? 0.45 : 1; g.textAlign = "center"; g.fillStyle = off ? mute : ink; g.fillText(t, x, y);
           if (off) { g.strokeStyle = mute; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.stroke(); } g.globalAlpha = 1; });
       } else {
-        g.fillStyle = mute; g.textAlign = "right"; g.font = "9.5px " + cssVar("--f-data");
+        g.fillStyle = mute; g.textAlign = "right"; g.font = "12px " + cssVar("--f-data");
         [0, 0.25, 0.5, 0.75, 1].forEach((f) => { const v = ax.lo + (ax.hi - ax.lo) * (SQRT[ax.k] ? f * f : f), y = T + H * (1 - f); g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x, y); g.stroke(); const ty = y + (f === 1 ? 7 : f === 0 ? -2 : 3); g.lineJoin = "round"; g.lineWidth = 3.5; g.strokeStyle = cssVar("--panel"); g.strokeText(fmt(v), x - 5, ty); g.fillStyle = mute; g.fillText(fmt(v), x - 5, ty); });
         const b = st.brush[ax.k]; if (b) { const y0 = yOf(ax, b[1]), y1 = yOf(ax, b[0]); g.fillStyle = acc; g.globalAlpha = 0.18; g.fillRect(x - 7, y0, 14, y1 - y0); g.globalAlpha = 1; g.strokeStyle = acc; g.strokeRect(x - 7, y0, 14, y1 - y0); }
       }
@@ -1334,145 +1335,57 @@ self.onmessage=(e)=>{const m=e.data;
     for (let i = 0; i < 8760; i++) hi[i] = b.hi[i] + (fan && sim.top[i] >= 25 ? C.FAN_DT : 0);
     return { lo: b.lo, hi };
   }
+  const yearW = () => Math.max(300, Math.min(1080, ($("detail").clientWidth || 720) - (innerWidth <= 900 ? 16 : 32)));
+  const HOT = "#cb3a2e", COLD = "#3f6bbd", INB = "#cfe3c4";
   function weekSvg(sim, bd) {
     const t = st.ctx.wx.t; let bs = 0, bv = -1e9; for (let s = 0; s + 168 <= 8760; s += 24) { let m = 0; for (let i = s; i < s + 168; i++) m += t[i]; if (m > bv) { bv = m; bs = s; } }
-    const W = 900, H = 300, L = 40, B = 30, T = 10, tops = [], outs = [], bl = [], bh = [];
+    const W = yearW(), H = 320, L = 36, B = 28, T = 20, tops = [], outs = [], bl = [], bh = [];
     for (let i = bs; i < bs + 168; i++) { tops.push(sim.top[i]); outs.push(t[i]); bh.push(bd.hi[i]); if (bd.lo) bl.push(bd.lo[i]); }
-    const vals = tops.concat(outs, bl, bh), ymin = Math.floor(Math.min(...vals) - 1), ymax = Math.ceil(Math.max(...vals) + 1);
-    const X = (i) => L + (W - L - 8) * i / 167, Y = (v) => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin));
-    const pl = (arr) => arr.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
-    let g = `<svg viewBox="0 0 ${W} ${H}" class="week" role="img" aria-label="Hottest week">`;
-    const occ = st.ctx.occ; for (let i = 0; i < 168; i++) if (!occ[bs + i]) g += `<rect x="${(X(i) - (W - L - 8) / 334).toFixed(1)}" y="${T}" width="${((W - L - 8) / 167).toFixed(2)}" height="${H - T - B}" class="unocc"/>`;
-    g += `<text transform="translate(9 ${T + (H - T - B) / 2}) rotate(-90)" text-anchor="middle" class="ax">°C</text>`;
-    for (let v = Math.ceil(ymin / 5) * 5; v <= ymax; v += 5) g += `<line x1="${L}" x2="${W - 8}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
-    if (bd.lo) g += `<polygon points="${pl(bh)} ${bl.map((v, i) => `${X(167 - i).toFixed(1)},${Y(bl[167 - i]).toFixed(1)}`).join(" ")}" class="band"/>`;
-    else g += `<polyline points="${pl(bh)}" class="refl"/>`;
-    for (let k = 0; k <= 7; k++) g += `<text x="${X(k * 24).toFixed(1)}" y="${H - 8}" class="ax">${new Date(Date.UTC(2023, 0, 1 + (bs / 24) + k)).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</text>`;
-    return g + `<polyline points="${pl(outs)}" class="out"/><polyline points="${pl(tops)}" class="top"/></svg>`;
+    const vals = tops.concat(outs, bl, bh), ymin = Math.floor(Math.min(...vals) - 1), ymax = Math.ceil(Math.max(...vals) + 1), pw = W - L - 1;
+    const X = (i) => L + pw * i / 167, Y = (v) => T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin)), pl = (arr) => arr.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hottest week"><text x="${L}" y="12">°C</text>`;
+    const occ = st.ctx.occ; for (let i = 0; i < 168; i++) if (!occ[bs + i]) g += `<rect x="${X(i).toFixed(1)}" y="${T}" width="${(pw / 167 + 0.3).toFixed(2)}" height="${H - T - B}" fill="#ececec"/>`;
+    if (bd.lo) g += `<polygon points="${pl(bh)} ${bl.map((v, i) => `${X(167 - i).toFixed(1)},${Y(bl[167 - i]).toFixed(1)}`).join(" ")}" fill="${INB}" fill-opacity=".8"/>`; else g += `<polyline points="${pl(bh)}" fill="none" stroke="${HOT}" stroke-dasharray="5 3"/>`;
+    for (let v = Math.ceil(ymin / 5) * 5; v <= ymax; v += 5) g += `<path d="M${L} ${Y(v).toFixed(1)}h${pw}" stroke="#c8c8c8"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`;
+    for (let k = 0; k < 7; k++) g += `<path d="M${(L + pw * k / 7).toFixed(1)} ${H - B}v16" stroke="#000"/><text x="${(L + pw * k / 7 + 4).toFixed(1)}" y="${H - 10}">${new Date(Date.UTC(2023, 0, 1 + (bs / 24) + k)).toLocaleDateString("en-GB", W < 560 ? { day: "numeric" } : { day: "numeric", month: "short" })}</text>`;
+    return g + `<polyline points="${pl(outs)}" fill="none" stroke="#3f6bbd" stroke-width="1.5"/><polyline points="${pl(tops)}" fill="none" stroke="#000" stroke-width="2.5"/><rect x="${L}" y="${T}" width="${pw}" height="${H - T - B}" fill="none" stroke="#000"/></svg>`;
   }
-  // hour of day × day of year; occupied hours coloured by their position against the band
-  function carpet(cv, sim, bd) {
-    const occ = st.ctx.occ, Wd = cv.parentElement.clientWidth || 640, Hd = 260, dpr = window.devicePixelRatio || 1, L = 34, B = 22, T = 4;
-    cv.width = Wd * dpr; cv.height = Hd * dpr; cv.style.width = Wd + "px"; cv.style.height = Hd + "px";
-    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cw = (Wd - L - 4) / 365, ch = (Hd - T - B) / 24, warm = cssVar("--warm"), cool = cssVar("--cool"), band = cssVar("--accent"), off = cssVar("--soft");
-    for (let d = 0; d < 365; d++) for (let h = 0; h < 24; h++) {
-      const i = d * 24 + h, x = sim.top[i], hi = bd.hi[i], lo = bd.lo ? bd.lo[i] : -99;
-      let col, a = 1;
-      if (!occ[i]) { col = off; a = 1; } else if (x > hi) { col = warm; a = Math.min(1, 0.35 + (x - hi) / 4); } else if (x < lo) { col = cool; a = Math.min(1, 0.35 + (lo - x) / 4); } else { col = band; a = 0.45; }
-      g.globalAlpha = a; g.fillStyle = col; const xa = Math.round(L + d * cw), xb = Math.round(L + (d + 1) * cw), ya = Math.round(T + h * ch), yb = Math.round(T + (h + 1) * ch); g.fillRect(xa, ya, Math.max(1, xb - xa), Math.max(1, yb - ya));
-    }
-    g.globalAlpha = 1; g.fillStyle = cssVar("--mute"); g.font = "12px " + cssVar("--f-data"); g.textAlign = "right"; g.textBaseline = "middle";
-    [0, 6, 12, 18, 24].forEach((h) => g.fillText(String(h).padStart(2, "0"), L - 4, T + Math.min(23.5, h) * ch));
-    g.textAlign = "center"; ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"].forEach((m, k) => g.fillText(m, L + (k * 30.4 + 15) * cw, Hd - 7));
+  // hour of day by day of year; hours in use coloured by their distance from the band, in classes of 2 K
+  const CPT = [["#8f1d22", "more than 4 K above"], ["#cb3a2e", "2 to 4 K above"], ["#f19a8f", "up to 2 K above"], [INB, "within the band"], ["#9dbbe6", "up to 2 K below"], ["#3f6bbd", "more than 2 K below"], ["#f0f0f0", "not in use"]];
+  function carpetSvg(sim, bd) {
+    const occ = st.ctx.occ, W = yearW(), H = 178, L = 40, T = 14, w = W - L - 1, h = 144, cv = document.createElement("canvas"); cv.width = 365; cv.height = 24; const g = cv.getContext("2d");
+    for (let i = 0; i < 8760; i++) { const x = sim.top[i], hi = bd.hi[i], lo = bd.lo ? bd.lo[i] : -99, k = !occ[i] ? 6 : x > hi ? (x - hi > 4 ? 0 : x - hi > 2 ? 1 : 2) : x < lo ? (lo - x > 2 ? 5 : 4) : 3; g.fillStyle = CPT[k][0]; g.fillRect((i / 24) | 0, i % 24, 1, 1); }
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Every hour of the year against the band"><image href="${cv.toDataURL("image/png")}" x="${L}" y="${T}" width="${w}" height="${h}" preserveAspectRatio="none" style="image-rendering:pixelated"/><rect x="${L}" y="${T}" width="${w}" height="${h}" fill="none" stroke="#000"/>`;
+    for (const x of [0, 6, 12, 18, 24]) s += `<text x="${L - 6}" y="${T + h * x / 24 + 4}" text-anchor="end">${String(x).padStart(2, "0")}h</text>`;
+    let d = 0; [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].forEach((n, m) => { s += `<path d="M${(L + w * d / 365).toFixed(1)} ${T + h}v16" stroke="#000"/><text x="${(L + w * d / 365 + 4).toFixed(1)}" y="${T + h + 15}">${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[m].slice(0, W < 600 ? 1 : 3)}</text>`; d += n; });
+    return s + `</svg><div class="legend">${CPT.filter((x, i) => bd.lo || (i !== 4 && i !== 5)).map(([c, t]) => `<span><i style="background:${c}"></i>${cap(t)}</span>`).join("")}</div>`;
   }
-  // operative temperature against outdoor temperature, occupied hours: the running mean, for the German annex the hour itself
-  function adaptive(cv, sim, bd) {
-    const occ = st.ctx.occ, BN = st.ctx.BN, Wd = cv.parentElement.clientWidth || 320, Hd = 400, dpr = window.devicePixelRatio || 1, L = 48, B = 34, T = 8, R = 8;
-    cv.width = Wd * dpr; cv.height = Hd * dpr; cv.style.width = Wd + "px"; cv.style.height = Hd + "px";
-    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const na = st.model === "na", rm = st.model === "ash" ? BN.rmA : BN.rmEN, te = (i) => (na ? st.ctx.wx.t[i] : rm[(i / 24) | 0]);
-    let x0 = 0, x1 = 30, y0 = 14, y1 = 36;
-    for (let i = 0; i < 8760; i++) if (occ[i]) { const r = te(i); x0 = Math.min(x0, Math.floor(r)); x1 = Math.max(x1, Math.ceil(r)); y0 = Math.min(y0, Math.floor(sim.top[i])); y1 = Math.max(y1, Math.ceil(sim.top[i])); }
-    const X = (v) => L + (Wd - L - R) * (v - x0) / (x1 - x0), Y = (v) => T + (Hd - T - B) * (1 - (v - y0) / (y1 - y0));
-    g.strokeStyle = cssVar("--soft"); g.fillStyle = cssVar("--mute"); g.font = "12px " + cssVar("--f-data");
-    for (let v = Math.ceil(y0 / 5) * 5; v <= y1; v += 5) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(Wd - R, Y(v)); g.stroke(); g.textAlign = "right"; g.fillText(v, L - 4, Y(v) + 3); }
-    for (let v = Math.ceil(x0 / 5) * 5; v <= x1; v += 5) { g.textAlign = "center"; g.fillText(v, X(v), Hd - 20); }
-    // band as a function of that outdoor temperature
-    const lim = (r) => {
-      const cl = (x, a, b) => Math.min(b, Math.max(a, x));
-      if (st.model === "en") { const [up, dn] = C.EN_BAND[st.cat.en]; return [0.33 * cl(r, 15, 30) + 18.8 - dn, 0.33 * cl(r, 10, 30) + 18.8 + up]; }
-      if (st.model === "ash") { const b = C.ASH_BAND[st.cat.ash], cm = 0.31 * cl(r, 10, 33.5) + 17.8; return [cm - b, cm + b]; }
-      if (st.model === "na") { const b = C.NA_BAND[st.cat.na], cm = C.naComfort(r); return [cm - b, cm + b]; }
-      return [null, C.DIN_REF[st.region]];
-    };
-    g.fillStyle = cssVar("--accent"); g.globalAlpha = 0.14; g.beginPath();
-    const steps = 60; for (let k = 0; k <= steps; k++) { const r = x0 + (x1 - x0) * k / steps, [lo, hi] = lim(r); if (k === 0) g.moveTo(X(r), Y(hi)); else g.lineTo(X(r), Y(hi)); }
-    for (let k = steps; k >= 0; k--) { const r = x0 + (x1 - x0) * k / steps, [lo] = lim(r); g.lineTo(X(r), Y(lo == null ? y0 : lo)); }
-    g.fill(); g.globalAlpha = 1;
-    const warm = cssVar("--warm"), cool = cssVar("--cool"), ink = cssVar("--out");
-    for (let i = 0; i < 8760; i++) { if (!occ[i]) continue; const r = te(i), x = sim.top[i], hi = bd.hi[i], lo = bd.lo ? bd.lo[i] : -99;
-      g.fillStyle = x > hi ? warm : x < lo ? cool : ink; g.globalAlpha = x > hi || x < lo ? 0.55 : 0.18; g.fillRect(X(r) - 1, Y(x) - 1, 2, 2); }
-    g.globalAlpha = 1; g.fillStyle = cssVar("--mute"); g.textAlign = "center";
-    g.save(); g.translate(12, T + (Hd - T - B) / 2); g.rotate(-Math.PI / 2); g.fillText("Operative temperature, °C", 0, 0); g.restore();
-    g.fillText(st.model === "ash" ? "Prevailing mean outdoor temperature, °C" : na ? "Hourly outdoor temperature, °C" : "Running mean outdoor temperature, °C", L + (Wd - L) / 2, Hd - 4);
+  // operative temperature against outdoor temperature, hours in use: the running mean, for the German annex the hour itself
+  const adaptX = () => (st.model === "ash" ? "Prevailing mean outdoor temperature" : st.model === "na" ? "Outdoor temperature of the hour" : "Running mean outdoor temperature");
+  function adaptiveSvg(sim, bd) {
+    const occ = st.ctx.occ, BN = st.ctx.BN, W = Math.min(720, yearW()), H = 440, L = 36, B = 28, T = 20, pw = W - L - 1, ph = H - T - B, na = st.model === "na", rm = st.model === "ash" ? BN.rmA : BN.rmEN, te = (i) => (na ? st.ctx.wx.t[i] : rm[(i / 24) | 0]);
+    let x0 = 0, x1 = 30, y0 = 14, y1 = 36; for (let i = 0; i < 8760; i++) if (occ[i]) { const r = te(i); x0 = Math.min(x0, Math.floor(r)); x1 = Math.max(x1, Math.ceil(r)); y0 = Math.min(y0, Math.floor(sim.top[i])); y1 = Math.max(y1, Math.ceil(sim.top[i])); }
+    const X = (v) => +(L + pw * (v - x0) / (x1 - x0)).toFixed(1), Y = (v) => +(T + ph * (1 - (v - y0) / (y1 - y0))).toFixed(1), cl = (x, a, b) => Math.min(b, Math.max(a, x));
+    const lim = (r) => { if (st.model === "en") { const [up, dn] = C.EN_BAND[st.cat.en]; return [0.33 * cl(r, 15, 30) + 18.8 - dn, 0.33 * cl(r, 10, 30) + 18.8 + up]; } if (st.model === "ash") { const b = C.ASH_BAND[st.cat.ash], cm = 0.31 * cl(r, 10, 33.5) + 17.8; return [cm - b, cm + b]; } if (st.model === "na") { const b = C.NA_BAND[st.cat.na], cm = C.naComfort(r); return [cm - b, cm + b]; } return [null, C.DIN_REF[st.region]]; };
+    const up = [], dn = []; for (let k = 0; k <= 60; k++) { const r = x0 + (x1 - x0) * k / 60, [lo, hi] = lim(r); up.push(`${X(r)} ${Y(hi)}`); dn.unshift(`${X(r)} ${Y(lo == null ? y0 : lo)}`); }
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Operative against outdoor temperature"><text x="${L}" y="12">°C in the room</text><path d="M${up.concat(dn).join("L")}Z" fill="${INB}" fill-opacity=".8"/>`;
+    for (let v = Math.ceil(y0 / 5) * 5; v <= y1; v += 5) s += `<path d="M${L} ${Y(v)}h${pw}" stroke="#c8c8c8"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let v = Math.ceil(x0 / 5) * 5; v <= x1; v += 5) s += `<text x="${X(v)}" y="${H - 10}" text-anchor="${X(v) > W - 12 ? "end" : "middle"}">${v}</text>`;
+    const P = ["", "", ""]; for (let i = 0; i < 8760; i++) { if (!occ[i]) continue; const x = sim.top[i], k = x > bd.hi[i] ? 0 : bd.lo && x < bd.lo[i] ? 1 : 2; P[k] += `M${X(te(i))} ${Y(x)}h2`; }
+    s += [[2, "#000", 0.16], [1, COLD, 0.5], [0, HOT, 0.5]].map(([k, c, o]) => `<path d="${P[k]}" stroke="${c}" stroke-width="2" stroke-opacity="${o}" fill="none"/>`).join("");
+    return s + `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="none" stroke="#000"/></svg><div class="legend"><span><i style="background:${INB}"></i>${MODELS[st.model].label} band</span><span><i style="background:${HOT}"></i>Hour above</span><span><i style="background:${COLD}"></i>Hour below</span><span><i style="background:#9a9a9a"></i>Hour within</span><span>Across: ${adaptX().toLowerCase()}, °C</span></div>`;
   }
   // DIN 4108-2: the counted hours sorted from warmest; the area above the reference line is the degree-hour figure
-  function duration(cv, sim) {
-    const mask = st.ctx.dinMask, ref = C.DIN_REF[st.region], v = [];
-    for (let i = 0; i < 8760; i++) if (mask[i]) v.push(sim.top[i]);
-    v.sort((x, y) => y - x);
-    const Wd = cv.parentElement.clientWidth || 320, Hd = 380, dpr = window.devicePixelRatio || 1, L = 40, B = 34, T = 22, R = 8;
-    cv.width = Wd * dpr; cv.height = Hd * dpr; cv.style.width = Wd + "px"; cv.style.height = Hd + "px";
-    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = v.length, y1 = Math.ceil(Math.max(ref + 4, v[0] + 1)), y0 = Math.floor(Math.min(ref - 8, v[n - 1] - 1));
-    const X = (k) => L + (Wd - L - R) * k / n, Y = (t) => T + (Hd - T - B) * (1 - (t - y0) / (y1 - y0));
-    g.strokeStyle = cssVar("--soft"); g.fillStyle = cssVar("--mute"); g.font = "12px " + cssVar("--f-data");
-    for (let t = Math.ceil(y0 / 5) * 5; t <= y1; t += 5) { g.beginPath(); g.moveTo(L, Y(t)); g.lineTo(Wd - R, Y(t)); g.stroke(); g.textAlign = "right"; g.fillText(t, L - 4, Y(t) + 3); }
-    let kh = 0, nAbove = 0; for (const t of v) if (t > ref) { kh += t - ref; nAbove++; }
-    g.fillStyle = cssVar("--warm"); g.globalAlpha = 0.35; g.beginPath(); g.moveTo(X(0), Y(ref));
-    for (let k = 0; k < nAbove; k++) g.lineTo(X(k), Y(v[k])); g.lineTo(X(nAbove), Y(ref)); g.closePath(); g.fill(); g.globalAlpha = 1;
-    g.strokeStyle = cssVar("--accent"); g.lineWidth = 1.8; g.beginPath(); v.forEach((t, k) => { if (k) g.lineTo(X(k), Y(t)); else g.moveTo(X(k), Y(t)); }); g.stroke();
-    g.strokeStyle = cssVar("--warm"); g.lineWidth = 1; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(L, Y(ref)); g.lineTo(Wd - R, Y(ref)); g.stroke(); g.setLineDash([]);
-    g.fillStyle = cssVar("--ink"); g.textAlign = "left"; g.font = "11px " + cssVar("--f-body");
-    g.fillText(`${fmt(kh)} K·h/a above ${ref} °C in ${nAbove.toLocaleString("en-GB")} hours (limit ${dinLim().toLocaleString("en-GB")})`, L + 4, 13);
-    g.fillStyle = cssVar("--mute"); g.textAlign = "center"; g.font = "12px " + cssVar("--f-data");
-    [0, 0.25, 0.5, 0.75, 1].forEach((f) => { g.textAlign = f === 0 ? "left" : f === 1 ? "right" : "center"; g.fillText(Math.round(f * n).toLocaleString("en-GB"), X(f * n), Hd - 20); }); g.textAlign = "center";
-    g.fillText("Counted hours, sorted from warmest", L + (Wd - L) / 2, Hd - 4);
-  }
-  // small 3D view of the room: walls of the chosen depth with reveals, glass, overhang and fins, ceiling cut away,
-  // floor coloured by useful daylight; world-oriented with a north arrow; drag to turn
-  const view3d = { psi: null, th: 32 };
-  function room3d(m, az, cam) {
-    const c = m.room, t = c.wall ? c.wall.t : 0, W = c.W, D = c.D, H = c.H, G = Daylight.geometry(c);
-    const rot = (az - 180) * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot);
-    const toW = (p) => [p[0] * cr + p[1] * sr, -p[0] * sr + p[1] * cr, p[2]];
-    const ext = new Set(c.windows.map((w) => w.wall)), polys = [];
-    const quad = (o, u, Lu, v, Lv) => [o, [o[0] + u[0] * Lu, o[1] + u[1] * Lu, o[2] + u[2] * Lu], [o[0] + u[0] * Lu + v[0] * Lv, o[1] + u[1] * Lu + v[1] * Lv, o[2] + u[2] * Lu + v[2] * Lv], [o[0] + v[0] * Lv, o[1] + v[1] * Lv, o[2] + v[2] * Lv]];
-    G.forEach((r) => {
-      if (r.kind === "facade" || r.twin) return;
-      if (r.kind === "room" && r.n[2] !== 0) return; // floor drawn as daylight cells, ceiling cut away
-      polys.push({ pts: quad(r.o, r.u, r.Lu, r.v, r.Lv), cls: r.kind === "glass" ? "g3" : r.kind === "dev" ? "d3" : r.kind === "room" ? "w3" : "r3" });
-    });
-    // outer faces and wall tops of the exterior walls, clipped to the room
-    const walls = { A: { L: W, ea: [1, 0, 0], en: [0, -1, 0] }, B: { L: D, ea: [0, 1, 0], en: [-1, 0, 0] } };
-    for (const k of ["A", "B"]) {
-      if (!ext.has(k)) continue;
-      const g = walls[k], w = c.windows.find((x) => x.wall === k), a0 = ext.has(k === "A" ? "B" : "A") ? -t : 0;
-      const P = (a, z, d) => [g.ea[0] * a + g.en[0] * d, g.ea[1] * a + g.en[1] * d, z];
-      const pcs = !w ? [[a0, g.L, 0, H]] : [[a0, w.x0, 0, H], [w.x1, g.L, 0, H], [w.x0, w.x1, 0, w.z0], [w.x0, w.x1, w.z1, H]];
-      pcs.forEach(([b0, b1, z0, z1]) => { if (b1 - b0 > 1e-6 && z1 - z0 > 1e-6) polys.push({ pts: quad(P(b0, z0, t), g.ea, b1 - b0, [0, 0, 1], z1 - z0), cls: "o3" }); });
-      polys.push({ pts: quad(P(a0, H, 0), g.ea, g.L - a0, g.en, t), cls: "t3" });
-    }
-    // floor cells
-    const sx = Math.abs(c.sensors[1][0] - c.sensors[0][0]) || 0.5; let sy = 0.5; for (let k = 1; k < c.sensors.length; k++) if (c.sensors[k][1] !== c.sensors[0][1]) { sy = Math.abs(c.sensors[k][1] - c.sensors[0][1]); break; }
-    polys.push({ pts: quad([0, 0, 0], [1, 0, 0], W, [0, 1, 0], D), cls: "f3", floor: true });
-    c.sensors.forEach((s, k) => polys.push({ pts: quad([s[0] - sx / 2, s[1] - sy / 2, 0.005], [1, 0, 0], sx, [0, 1, 0], sy), cls: "c3", op: 0.08 + 0.85 * m.ua[k], floor: true, title: `Useful daylight ${Math.round(100 * m.ua[k])}% of hours, above 3,000 lx ${Math.round(100 * m.ue[k])}%` }));
-    // camera
-    if (!cam && (view3d.psi == null || view3d.az !== az)) { view3d.psi = az + 35; view3d.az = az; }
-    const V = cam || view3d, ps = V.psi * Math.PI / 180, th = V.th * Math.PI / 180, v = [Math.sin(ps), Math.cos(ps)], right = [-v[1], v[0]], fwd = [-v[0], -v[1]];
-    const proj = (p) => { const q = toW(p), xr = q[0] * right[0] + q[1] * right[1], yr = q[0] * fwd[0] + q[1] * fwd[1]; return [xr, -q[2] * Math.cos(th) - yr * Math.sin(th), yr * Math.cos(th) - q[2] * Math.sin(th)]; };
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    polys.forEach((p) => { p.s = p.pts.map(proj); p.depth = p.floor ? 1e6 : p.s.reduce((s, q) => s + q[2], 0) / 4; p.s.forEach((q) => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); });
-    // north arrow on the ground, beside the room
-    const cx = W / 2, cyy = D / 2, Rn = Math.max(W, D) * 0.75;
-    const nb = proj([cx - Rn * sr, cyy + Rn * cr, 0]), nt = proj([cx - (Rn + 0.9) * sr, cyy + (Rn + 0.9) * cr, 0]); // world north in local: inverse rotation of (0,1)
-    [nb, nt].forEach((q) => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
-    const VW = 330, VH = 260, pad = 18, sc = Math.min((VW - 2 * pad) / (x1 - x0), (VH - 2 * pad) / (y1 - y0));
-    const X = (q) => (pad + (q[0] - x0) * sc).toFixed(1), Y = (q) => (pad + (q[1] - y0) * sc).toFixed(1);
-    polys.sort((p, q) => q.depth - p.depth);
-    let s = `<svg viewBox="0 0 ${VW} ${VH}" class="r3d" role="img" aria-label="Room in 3D: walls, reveals, glass and outdoor shading; floor coloured by useful daylight"><defs><marker id="n3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="n3h"/></marker></defs>`;
-    polys.forEach((p) => { s += `<polygon points="${p.s.map((q) => X(q) + "," + Y(q)).join(" ")}" class="${p.cls}"${p.op != null ? ` style="fill-opacity:${p.op.toFixed(2)}"` : ""}>${p.title ? `<title>${p.title}</title>` : ""}</polygon>`; });
-    s += `<line x1="${X(nb)}" y1="${Y(nb)}" x2="${X(nt)}" y2="${Y(nt)}" class="n3" marker-end="url(#n3-arrow)"/><text x="${X(nt)}" y="${(+Y(nt) - 6).toFixed(1)}" text-anchor="middle" class="n3t">N</text>`;
-    return s + `</svg>`;
-  }
-  function draw3d(m, az, elId) {
-    const el = $(elId || "plan"); if (!el) return;
-    el.innerHTML = room3d(m, az);
-    const svg = el.querySelector("svg"); let dragS = null;
-    svg.onpointerdown = (e) => { dragS = { x: e.clientX, y: e.clientY, psi: view3d.psi, th: view3d.th }; svg.setPointerCapture(e.pointerId); };
-    svg.onpointermove = (e) => { if (!dragS) return; view3d.psi = dragS.psi - (e.clientX - dragS.x) * 0.6; view3d.th = Math.max(8, Math.min(80, dragS.th + (e.clientY - dragS.y) * 0.4)); draw3d(m, az, elId); };
-    svg.onpointerup = () => { dragS = null; };
+  function durationSvg(sim) {
+    const mask = st.ctx.dinMask, ref = C.DIN_REF[st.region], v = []; for (let i = 0; i < 8760; i++) if (mask[i]) v.push(sim.top[i]); v.sort((x, y) => y - x);
+    const W = Math.min(720, yearW()), H = 400, L = 36, B = 28, T = 20, pw = W - L - 1, ph = H - T - B, n = v.length, y1 = Math.ceil(Math.max(ref + 4, v[0] + 1)), y0 = Math.floor(Math.min(ref - 8, v[n - 1] - 1)), X = (k) => (L + pw * k / n).toFixed(1), Y = (t) => (T + ph * (1 - (t - y0) / (y1 - y0))).toFixed(1);
+    let kh = 0, na = 0; for (const t of v) if (t > ref) { kh += t - ref; na++; }
+    const step = Math.max(1, Math.floor(n / 900)), pt = (m) => { let p = ""; for (let k = 0; k < m; k += step) p += `L${X(k)} ${Y(v[k])}`; return p; };
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hours sorted from the warmest"><text x="${L}" y="12">°C in the room</text>`;
+    for (let t = Math.ceil(y0 / 5) * 5; t <= y1; t += 5) s += `<path d="M${L} ${Y(t)}h${pw}" stroke="#c8c8c8"/><text x="${L - 6}" y="${+Y(t) + 4}" text-anchor="end">${t}</text>`;
+    if (na) s += `<path d="M${X(0)} ${Y(ref)}${pt(na)}L${X(na)} ${Y(ref)}Z" fill="${HOT}" fill-opacity=".6"/>`; s += `<path d="M${pt(n).slice(1)}" fill="none" stroke="#000" stroke-width="2.5"/><path d="M${L} ${Y(ref)}h${pw}" stroke="${HOT}" stroke-dasharray="5 3"/>`;
+    [0, 0.25, 0.5, 0.75, 1].forEach((f) => { s += `<text x="${X(f * n)}" y="${H - 10}" text-anchor="${f === 0 ? "start" : f === 1 ? "end" : "middle"}">${Math.round(f * n).toLocaleString("en-GB")}</text>`; });
+    return s + `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="none" stroke="#000"/></svg><p class="note">Counted hours, sorted from the warmest. ${fmt(kh)} K·h/a above ${ref} °C in ${na.toLocaleString("en-GB")} hours; limit ${dinLim().toLocaleString("en-GB")}.</p>`;
   }
 
   // which run the detail charts show: by default the one of the operation chosen; the comfort score always comes from the run without cooling
@@ -1497,22 +1410,17 @@ self.onmessage=(e)=>{const m=e.data;
       <tr><td>Reading B, EN 17037 rating</td><td class="num">${dl.en}; 300 lx over ${fmt(dl.a300)}%, 100 lx over ${fmt(dl.a100)}% of the floor</td></tr>
       <tr><td>Reading C, LEED v4.1 (indicative)</td><td class="num">sDA ${fmt(dl.sDA)}%, ASE ${fmt(dl.ASE)}%, ${dl.leed} points${dl.ASE > 10 ? ", flagged" : ""}</td></tr>
       <tr><td>Share of hours below 100 / 100 to 300 / 300 to 3,000 / above 3,000 lx</td><td class="num">${dl.bins.map((x) => Math.round(x)).join(" / ")}%</td></tr></tbody></table>` : `<p class="wait">Daylight pending</p>`;
-    $("detail").innerHTML = `<h2>${SCLAB[sc]}, facade ${orientLabel(sc, a)} <span class="small">· ${sel.label}</span></h2><p class="sent">${sentence(dz, sc)}</p>
-      <div class="runbar"><span class="lab">Charts show</span><div class="seg" id="runSeg"><button type="button" data-v="heat" aria-pressed="${run === "heat"}">Without cooling</button><button type="button" data-v="cool" aria-pressed="${run === "cool"}">Cooled to ${coolTxt()}</button></div>
-        <span class="small">${run === "cool" ? `Cooling holds the operative temperature at ${coolTxt()} in occupied hours; it gives the energy figure. Outside occupied hours it is off. The comfort score is read from the run without cooling, which shows how well the room works on its own.` : "No cooling: this run gives the comfort score (passive comfort). Switch to see the room cooled; that run gives the energy figure when cooling is part of the operation."}${(st.model === "en" || st.model === "ash") && run === "cool" ? ` A cooled room is held at the fixed limit of ${MODELS[st.model].label.replace(" adaptive", "")}; hours above the adaptive band can remain where its upper edge is lower.` : ""}</span></div>
-      <div class="dstack">
-        <div class="dfull"><div><h3>${st.model === "din" ? "DIN 4108-2: hours above the reference temperature" : `Adaptive diagram, occupied hours, ${RUNW}`}</h3><div class="cv"><canvas id="adapt" aria-label="Operative temperature against outdoor temperature"></canvas></div><span class="xbtn"><button type="button" class="ghost xb" data-x="cv:adapt|png">PNG</button></span></div></div>
-        <div class="dfull"><div class="tohead"><h3>Hottest week, ${RUNW}</h3><span class="xbtn"><button type="button" class="ghost xb" data-x="week|svg">SVG</button><button type="button" class="ghost xb" data-x="week|png">PNG</button></span></div>${weekSvg(sim, bd)}
-          <p class="legend"><span class="k top"></span>Operative temperature, °C <span class="k out"></span>Outdoor air, °C <span class="k unk"></span>Unoccupied hours (no cooling) ${bd.lo ? `<span class="k band"></span>${MODELS[st.model].label} band` : `<span class="k refl"></span>DIN reference ${C.DIN_REF[st.region]} °C`}</p></div>
-        <div class="dfull"><h3>Every hour of the year, ${RUNW}</h3><div class="cv"><canvas id="carpet" aria-label="Operative temperature against the band, every hour"></canvas></div><span class="xbtn"><button type="button" class="ghost xb" data-x="cv:carpet|png">PNG</button></span>
-          <p class="legend"><span class="k" style="background:var(--warm)"></span>Above the band <span class="k band"></span>Within <span class="k" style="background:var(--cool)"></span>Below <span class="k" style="background:var(--soft);height:10px"></span>Not occupied. Rows: hour of day; columns: day of year.</p></div>
-        <div class="two"><div><h3>Comfort under every standard, K·h/a</h3><div class="tw"><table class="mini"><thead><tr><th></th><th>Heated, above the band</th><th>Heated, below</th><th>Heated, in band</th><th>Heated and cooled, above</th></tr></thead><tbody>${tr}</tbody></table></div>
-          ${r ? `<p class="kv">${st.mode === "heat" ? `Heating only: heating need <b>${fmt(r.heat.qh)}</b> ${UE}, delivered <b>${fmt(energyOf(r))}</b> ${UE} (COP ${st.copH}) · heated and cooled to ${coolTxt()}, for comparison: <b>${fmt(r.cool.qh)}</b> + <b>${fmt(r.cool.qc)}</b> ${UE}` : `Heated and cooled to ${coolTxt()}: heating need <b>${fmt(r.cool.qh)}</b> + cooling need <b>${fmt(r.cool.qc)}</b> ${UE}${r.cool.ql >= 0.05 ? ` (of which <b>${fmt(r.cool.ql)}</b> for removing moisture)` : ""}, delivered <b>${fmt(energyOf(r))}</b> ${UE} (COP ${st.copH} / ${S.coolParts(r.cool).cop}) · heating need with no cooling: <b>${fmt(r.heat.qh)}</b> ${UE}`} · hours above 12 g/kg: <b>${fmt(r.heat.humid)}</b> · highest operative temperature without cooling: <b>${fmt(r.heat.tmax)} °C</b></p>` : ""}</div>
-        <div><h3>Daylight, criteria of 24 October 2026</h3>${dtab}</div>
-      </div></div>`;
-    document.querySelectorAll("#runSeg button").forEach((b) => b.onclick = () => { st.detRun = b.dataset.v; renderDetail(); });
-    carpet($("carpet"), sim, bd);
-    if (st.model === "din") duration($("adapt"), sim); else adaptive($("adapt"), sim, bd);
+    const dst = `<div class="state">${esc(kmTxt())}</div><div class="state">${esc(sel.label)}</div><div class="state">${esc(cap(RUNW))}</div>`, rl = roomLine(sc, a);
+    $("detail").innerHTML = `<p>${sentence(dz, sc)}</p>
+      <div class="runbar"><div class="seg" id="runSeg"><button type="button" data-v="heat" aria-pressed="${run === "heat"}">Without cooling</button><button type="button" data-v="cool" aria-pressed="${run === "cool"}">Cooled to ${coolTxt()}</button></div>
+        <p class="note">${run === "cool" ? `Cooling holds the operative temperature at ${coolTxt()} in the hours of use; it gives the energy figure. Outside these hours it is off. Comfort is read from the run without cooling, which shows how well the room works on its own.` : "This run gives the comfort result: how the room works on its own. The run with cooling gives the energy figure."}${(st.model === "en" || st.model === "ash") && run === "cool" ? ` A cooled room is held at the fixed limit of ${MODELS[st.model].label.replace(" adaptive", "")}; hours above the adaptive band can remain where its upper edge is lower.` : ""}</p></div>
+      <div class="dstack">${dr4({ id: "carpet", title: `${rl}, every hour against the comfort band`, sub: `Operative temperature against ${bd.lo ? "the band of " + MODELS[st.model].label : `the DIN reference of ${C.DIN_REF[st.region]} °C`}. Across: days; down: hours`, states: dst, body: carpetSvg(sim, bd) })}
+        ${dr4({ id: "week", title: `${rl}, hottest week, °C`, states: dst, body: weekSvg(sim, bd) + `<div class="legend"><span><i style="background:#000"></i>Operative temperature</span><span><i style="background:#3f6bbd"></i>Outdoor air</span>${bd.lo ? `<span><i style="background:${INB}"></i>${MODELS[st.model].label} band</span>` : `<span><i style="background:${HOT}"></i>DIN reference ${C.DIN_REF[st.region]} °C</span>`}<span><i style="background:#ececec"></i>Not in use</span></div>` })}
+        ${dr4({ id: "adapt", title: `${rl}, ${st.model === "din" ? "hours above the reference temperature" : "room against outdoor temperature"}, °C`, states: dst, body: st.model === "din" ? durationSvg(sim) : adaptiveSvg(sim, bd) })}
+        ${dr4({ id: "std", title: `${rl}, comfort under every standard, K·h/a`, states: dst, body: `<div class="tscroll"><table class="t"><tbody><tr><th>Standard</th><th class="r">Heated, above</th><th class="r">Heated, below</th><th class="r">Heated, in the band</th><th class="r">Cooled, above</th></tr>${tr}</tbody></table></div>${r ? `<p class="note">${st.mode === "heat" ? `Heating only: heating need ${fmt(r.heat.qh)} ${UE}, delivered ${fmt(energyOf(r))} ${UE} (COP ${st.copH}). Heated and cooled to ${coolTxt()}, for comparison: ${fmt(r.cool.qh)} + ${fmt(r.cool.qc)} ${UE}` : `Heated and cooled to ${coolTxt()}: heating need ${fmt(r.cool.qh)}, cooling need ${fmt(r.cool.qc)} ${UE}${r.cool.ql >= 0.05 ? ` (${fmt(r.cool.ql)} of it for removing moisture)` : ""}, delivered ${fmt(energyOf(r))} ${UE} (COP ${st.copH} and ${S.coolParts(r.cool).cop}). Heating need without cooling: ${fmt(r.heat.qh)} ${UE}`}. Hours above 12 g/kg: ${fmt(r.heat.humid)}. Highest operative temperature without cooling: ${fmt(r.heat.tmax)} °C.</p>` : ""}` })}
+        ${dr4({ id: "light", title: `${rl}, daylight under every measure`, states: dst, body: dtab.replace('class="mini kvt"', 'class="t"').replace(/class="num"/g, 'class="r"') })}</div>`;
+    document.querySelectorAll("#runSeg button").forEach((b) => b.onclick = () => { st.detRun = b.dataset.v; renderDetail(); }); fitSvg($("detail"));
+    document.querySelectorAll("#detail td.num").forEach((x) => { x.className = x.className.replace("num", "r"); });
   }
 
   // ------------------------------------------------------------ single-design runs (used by the facade what-if)
@@ -1598,7 +1506,7 @@ self.onmessage=(e)=>{const m=e.data;
     ["0.13.2", "28 Nov 2026", "When no cooling is needed, the delivered-energy line of the facade tab leaves out cooling, moisture removal and the cooling COP."],
     ["0.13.1", "28 Nov 2026", "When no cooling is needed, the facade tab shows the time above the comfort band and the peak cooling demand to remove those hours, instead of the peak alone."],
     ["0.13.0", "28 Nov 2026", "Cooling by capacity class: no cooling, up to 30, up to 50, up to 100 or above 100 W/m² of floor, with the actual peak shown. Windows and cooling take turns: a window opens only when the air it lets in keeps the room dew point below the chilled-ceiling water temperature minus 1 K, and the room is cooled with the windows shut. Moisture removal, efficiency (COP 6, 5, 4, 3) and embodied carbon of the equipment follow the class. In Suggest optimum a cooling limit can be fixed. Strategies to test lists the options left out by name."],
-    ["0.12.0", "28 Nov 2026", "Results in tabs: an Overview, one tab per room and facade, and Method and evidence. The inputs fold away after a run (Show inputs). One priority row at the top, Balanced, Daylight first, Comfort first or Energy first, sets the recommended design everywhere. The facade switches work in two ways: Manual changes, the default, changes one thing at a time; Suggest optimum fixes the choice you click and moves the other switches to the best design for that room alone, building-wide measures included, from the designs tested and a short search around your choices. Keep this design puts a design on the room's card in the Overview."],
+    ["0.12.0", "28 Nov 2026", "Results in tabs: an Overview, one tab per room and facade, and Method and evidence. The inputs fold away after a run (Show inputs). One priority row at the top, Balanced, Daylight first, Comfort first or Energy first, sets the recommended design everywhere. The facade switches work in two ways: Manual changes, the default, changes one thing at a time; Suggest optimum fixes the choice you click and moves the other switches to the best design for that room alone, building-wide measures included, from the designs tested and a short search around your choices. Keep this design puts a design on the room's card under All rooms."],
     ["0.11.0", "28 Nov 2026", "Save results and Load results under Run. The file (a zip holding results.json) keeps the inputs of the run, the weather file and every result, so a loaded run shows at once, without simulating again. A file from another release is shown as saved, with a note to run again. The Claude review and chat are not saved."],
     ["0.10.0", "27 Nov 2026", "Blind control in the inputs: comfort-driven (default everywhere) or the DIN 4108-2 thresholds. Comfort-driven blinds come down when the room's operative temperature is above 26 °C or the upper edge of the comfort band, whichever is lower, and the sun on the window is above 100 W/m², on every orientation; before, north windows hardly ever got their blinds down. Window openings: a standard sash of 0.6 × 1.5 m per 2.7 m of facade, scaled by the facade width (or the window, where smaller), for tilt and fully open windows, by day and at night; before, half the window area, so larger windows ventilated more and won on overheating. The DIN 4108-2 check is unchanged. The EnergyPlus comparison is still to be rerun with these rules."],
     ["0.9.0 (Room Clima v17)", "21 Nov 2026", "First Clima Toolbox release; from here one release number for all apps. Shared calculation core with Macro and Micro Clima (sun, sun on surfaces, psychrometrics; daylight sun from the core). Layout: only the progress while a run is on; then targets in one line, what matters most, room type, room cards with a tick or cross per target, the +2 °C and poor-operation checks and carbon; the selected facade with three designs (recommended, lowest carbon, most daylight) and the other packages as More options, each named by what it changes and what that does, numbers on hover; the switches grouped by this room and whole building; cooling folded under the design; recommendations as short cards with the details under Why?; the rest folded. A design is always shown, with a notice when none meets every target. Light theme only."],
@@ -1676,13 +1584,13 @@ self.onmessage=(e)=>{const m=e.data;
   const prioName = () => { const x = curPreset(); return x ? x[1] : "your own priorities"; };
   function foldInputs(on) { st.inFold = !!on; document.body.classList.toggle("infold", !!on); const b = $("ptin"); if (b) b.textContent = on ? "Show inputs" : "Hide inputs"; }
   function renderShell() {
-    $("ptop").hidden = false;
+    $("ptop").hidden = false; $("side").hidden = false; $("sideplace").innerHTML = `${esc(st.wx.name)}<br>${cap(st.use)}, ${st.dims.map((x) => +x.toFixed(2)).join(" × ")} m${st.modsRun && modLabel(st.modsRun) ? `<br>${esc(modLabel(st.modsRun))}` : ""}`;
     const cur = curPreset();
-    $("ptseg").innerHTML = PRESETS.map(([k, lab, , sub]) => `<button type="button" data-k="${k}" aria-pressed="${!!cur && cur[0] === k}" title="${escA(sub)}">${lab}</button>`).join("");
+    $("ptseg").innerHTML = PRESETS.map(([k, lab, , sub]) => `<button type="button" data-k="${k}" class="opt${!!cur && cur[0] === k ? " mine" : ""}" aria-pressed="${!!cur && cur[0] === k}" title="${escA(sub)}">${lab}</button>`).join("");
     document.querySelectorAll("#ptseg button").forEach((b) => b.onclick = () => { setPreset(b.dataset.k); if (st.swMode !== "opt") st.wi = null; renderAll(); });
-    $("ptnote").textContent = `${cur ? cur[3] : "Your own weights from the triangle: " + wTxt()}. The recommended design in every tab and Suggest optimum follow this priority.`;
+    $("ptnote").textContent = `${cur ? cur[3] : "Your own weights from the triangle: " + wTxt()}. Every recommendation follows this choice.`;
     slButtons();
-    const tabs = [["ov", "Overview"]].concat(...st.types.map((sc) => facList(sc).map((a) => [sc + "|" + a, TABL(sc, a)])), [["m", "Method and evidence"]]);
+    const tabs = [["ov", "All rooms"]].concat(...st.types.map((sc) => facList(sc).map((a) => [sc + "|" + a, `${{ cellular: "Cellular", corner: "Corner", corner_top: "Top corner" }[sc] || SCLAB[sc]}, ${orientFull(sc, a).toLowerCase()}`])), [["m", "Method"]]);
     if (!tabs.some((t) => t[0] === st.view)) st.view = "ov";
     $("rtabs").innerHTML = tabs.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === st.view}"${k === "m" ? ' class="rtm"' : ""}>${esc(l)}</button>`).join("");
     document.querySelectorAll("#rtabs button").forEach((b) => b.onclick = () => openView(b.dataset.v));
@@ -1695,10 +1603,10 @@ self.onmessage=(e)=>{const m=e.data;
     if (v === st.view) return;
     const [sc, a] = v.split("|"); if (a != null && !(st.wi && st.wi.sc === sc && st.wi.a === +a)) st.wi = null;
     st.view = v; if (st.sel && st.sel.auto) st.sel = null; renderAll();
-    const t = $("rtabs"); if (t) window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 10) });
+    const t = $("rtabs"); if (t) window.scrollTo({ top: innerWidth > 900 ? 0 : Math.max(0, t.getBoundingClientRect().top + window.scrollY) });
   }
   function ovCardsHtml() {
-    return `<div class="v4h"><h2>Rooms</h2><span class="small">Each room with its recommended design under ${esc(prioName())}, or the state you starred for it (★). A card opens its tab.</span></div>${robNote()}`
+    return `<div class="v4h"><h2>${esc(st.wx.name)}, ${{ dwelling: "dwellings", office: "offices", school: "classrooms" }[st.use] || st.use}</h2><p>The best design found for each room. Press one to open it. Where you starred a state of your own (★), that one is shown.</p></div>${robNote()}`
       + st.types.map((sc) => { const B = buildResult(sc), g = B ? glanceHtml(sc, B).replace(/^[\s\S]*?(<div class="g4">)/, "$1").replace(/class="fcard on"/g, 'class="fcard"').replace(/aria-pressed="true"/g, 'aria-pressed="false"') : `<p class="wait">${st.running || st.topping ? "Appears when the facades of this room type have been searched." : "No design found for this room type."}</p>`;
         return `<div class="ovt" data-sc="${sc}"><h3 class="ovth">${SCLAB[sc]}</h3>${g}</div>`; }).join("");
   }
@@ -1813,12 +1721,12 @@ self.onmessage=(e)=>{const m=e.data;
     const tab = (x) => { const on = x.id === act.id, sx = star ? star.id === x.id : x.kind === "rec";
       if (st.renaming === x.id) return `<span class="stt on"><input id="strn" value="${escA(x.name)}" aria-label="Name of the state" maxlength="80"></span>`;
       return `<span class="stt${on ? " on" : ""}${on && changed ? " chg" : ""}"><button type="button" class="stsel" data-s="${x.id}" aria-pressed="${on}" title="${escA(stateDesc(sc, a, x))}">${x.kind === "man" ? "<small>manual</small> " : x.kind === "opt" ? "<small>optimised</small> " : ""}${esc(x.name)}${on && changed ? " <small class=\"stc\">· changed</small>" : ""}</button>`
-        + `<button type="button" class="ststar" data-s="${x.id}" aria-pressed="${sx}" title="${sx ? "Shown on the Overview's room card" : "Show this state on the Overview's room card"}" aria-label="${sx ? "Shown in the Overview" : "Show in the Overview"}">${sx ? "★" : "☆"}</button>`
+        + `<button type="button" class="ststar" data-s="${x.id}" aria-pressed="${sx}" title="${sx ? "Shown under All rooms" : "Show this state under All rooms"}" aria-label="${sx ? "Shown under All rooms" : "Show under All rooms"}">${sx ? "★" : "☆"}</button>`
         + (x.kind === "rec" ? "" : `<button type="button" class="stren" data-s="${x.id}" title="Rename" aria-label="Rename ${escA(x.name)}">✎</button><button type="button" class="stdel" data-s="${x.id}" title="Delete this state" aria-label="Delete ${escA(x.name)}">✕</button>`) + `</span>`; };
     const free = c && !L.some((x) => sameCfg(sc, a, x, c));
     let h = `<div class="stbar" role="group" aria-label="States of this facade"><span class="stlab">States</span>${L.map(tab).join("")}`;
-    if (free) h += `<button type="button" class="ghost stnew" id="stnew">+ Save as new state</button>`;
-    if (free && act.kind !== "rec") h += `<button type="button" class="ghost stnew" id="stupd">Update “${esc(act.name)}”</button>`;
+    if (free) h += `<button type="button" class="btn stnew" id="stnew">+ Save as new state</button>`;
+    if (free && act.kind !== "rec") h += `<button type="button" class="btn stnew" id="stupd">Update “${esc(act.name)}”</button>`;
     if (L.length === 1 && !free) h += `<span class="small">Change the switches, or fix choices in Suggest optimum, then save them as a state to compare.</span>`;
     return h + `</div>`;
   }
@@ -1850,7 +1758,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (!st.coolClimate) body += `<tr><td>Used differently<small>worst of ${Robust.KEYS.length} cases</small></td>${D.map((d) => { const s = d.r && slipOf(sc, a, d.r); if (!s) return `<td class="mute">…</td>`; return `<td>${s.ok ? "✓" : "✗"} ${caseTxt(s.w)}${s.wk ? `<small>${SLIPW[s.wk]}</small>` : ""}</td>`; }).join("")}</tr>`;
     body += `<tr><td>Cooling</td>${D.map((d) => { if (!d.r) return `<td class="mute">…</td>`; const x = coolVerdict(d.r, sc, a); return `<td>${VSHORT[x.v]}${x.v !== "none" && x.v !== "wait" && x.peak != null ? `<small>peak ${fmt(x.peak)} W/m²</small>` : ""}</td>`; }).join("")}</tr>`;
     body += `<tr><td>DIN 4108-2<small>K·h/a, limit ${fmt(dinLim())}</small></td>${D.map((d) => { if (!d.r) return `<td class="mute">…</td>`; const c = dinComply(sc, a, d.r, true); return `<td>${c.exact ? `${c.ok ? "✓" : "✗"} ${fmt(Math.round(c.kh))}` : "…"}</td>`; }).join("")}</tr>`;
-    return `<table class="cmpt">${head}${body}</table>`;
+    return `<table class="t cmpt">${head}${body}</table>`;
   }
   function cmpChartHtml(sc, a) {
     const D = cmpData(sc, a).filter((d) => d.r), f = facade(sc, a), all = f ? f.rows : [], W = 640, H = 340, ml = 56, mr = 16, mt = 14, mb = 44;
@@ -1860,18 +1768,18 @@ self.onmessage=(e)=>{const m=e.data;
     const x0 = Math.max(0, Math.floor(Math.min(...xs) / 10) * 10), x1 = Math.min(100, Math.ceil(Math.max(...xs) / 10) * 10 || 10), y1 = Math.max(100, Math.ceil(yTop / 100) * 100);
     const X = (v) => ml + (v - x0) / Math.max(1, x1 - x0) * (W - ml - mr), Yp = (v) => H - mb - Math.min(v, y1) / y1 * (H - mt - mb), step = all.length > 3000 ? Math.ceil(all.length / 3000) : 1;
     let g = "";
-    for (let v = x0; v <= x1; v += 10) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${H - mb}" stroke="#e3e7e5"/><text x="${X(v)}" y="${H - mb + 16}" font-size="11" text-anchor="middle" fill="#5b6663">${v}</text>`;
-    for (let i = 0; i <= 4; i++) { const v = y1 * i / 4; g += `<line x1="${ml}" x2="${W - mr}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="#e3e7e5"/><text x="${ml - 6}" y="${Yp(v) + 4}" font-size="11" text-anchor="end" fill="#5b6663">${fmt(Math.round(v))}</text>`; }
-    g += all.filter((r, i) => i % step === 0).map((r) => `<circle cx="${X(pts(r.m.S)).toFixed(1)}" cy="${Yp(r.m.C).toFixed(1)}" r="1.6" fill="#b9c3bf" fill-opacity=".55"/>`).join("");
+    for (let v = x0; v <= x1; v += 10) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${H - mb}" stroke="#c8c8c8"/><text x="${X(v)}" y="${H - mb + 16}" text-anchor="middle">${v}</text>`;
+    for (let i = 0; i <= 4; i++) { const v = y1 * i / 4; g += `<line x1="${ml}" x2="${W - mr}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="#c8c8c8"/><text x="${ml - 6}" y="${Yp(v) + 4}" text-anchor="end">${fmt(Math.round(v))}</text>`; }
+    g += all.filter((r, i) => i % step === 0).map((r) => `<circle cx="${X(pts(r.m.S)).toFixed(1)}" cy="${Yp(r.m.C).toFixed(1)}" r="1.6" fill="#9a9a9a" fill-opacity=".5"/>`).join("");
     g += D.slice().sort((u, v) => (u.star ? 1 : 0) - (v.star ? 1 : 0)).map((d, i) => { const cx = X(pts(d.r.m.S)), cy = Yp(d.r.m.C), right = cx < W - 180;
-      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="${d.star ? "#d9762b" : d.x.kind === "rec" ? "#1f5f4a" : "#18201f"}" stroke="#fff" stroke-width="1.5"/><text x="${(cx + (right ? 9 : -9)).toFixed(1)}" y="${(cy - 8 - (i % 2) * 11).toFixed(1)}" font-size="12" font-weight="600" text-anchor="${right ? "start" : "end"}" fill="#18201f">${esc(d.x.name.length > 34 ? d.x.name.slice(0, 33) + "…" : d.x.name)}</text>`; }).join("");
-    g += `<text x="${(ml + W - mr) / 2}" y="${H - 8}" font-size="12" text-anchor="middle" fill="#18201f">Daylight, ${esc(DLU[st.dlm].replace(/,.*$/, "").toLowerCase())} (%)</text><text transform="translate(14 ${(mt + H - mb) / 2}) rotate(-90)" font-size="12" text-anchor="middle" fill="#18201f">Overheating, K·h/a</text>`;
-    return `<svg class="cmpc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daylight against overheating, states marked">${g}</svg><p class="small">Grey: every design simulated at this facade. Green: Optimum. Orange: the state shown in the Overview. Better is down and to the right. Designs above ${fmt(y1)} K·h/a are drawn on the top edge.</p>`;
+      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="${d.star ? "#f38b3d" : d.x.kind === "rec" ? "#fff" : "#000"}" stroke="#000" stroke-width="2"/><text x="${(cx + (right ? 9 : -9)).toFixed(1)}" y="${(cy - 8 - (i % 2) * 11).toFixed(1)}" font-weight="600" text-anchor="${right ? "start" : "end"}">${esc(d.x.name.length > 34 ? d.x.name.slice(0, 33) + "…" : d.x.name)}</text>`; }).join("");
+    g += `<text x="${(ml + W - mr) / 2}" y="${H - 8}" text-anchor="middle">Daylight, ${esc(DLU[st.dlm].replace(/,.*$/, "").toLowerCase())} (%)</text><text transform="translate(14 ${(mt + H - mb) / 2}) rotate(-90)" text-anchor="middle">Overheating, K·h/a</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daylight against overheating, states marked">${g}</svg><p class="small">Grey: every design simulated for this room. White: Optimum. Black: your states. Orange: the state shown under All rooms. Better is down and to the right. Designs above ${fmt(y1)} K·h/a are drawn on the top edge.</p>`;
   }
   function compareHtml(sc, a) {
     const v = st.cmpView === "chart" ? "chart" : "table";
     return `<div class="seg cmpseg" role="group" aria-label="Show as"><button type="button" data-v="table" aria-pressed="${v === "table"}">Table</button><button type="button" data-v="chart" aria-pressed="${v === "chart"}">Chart</button></div>`
-      + (v === "table" ? `<div class="cmpw">${cmpTableHtml(sc, a)}</div><p class="small">Best value per row in bold; small figures: difference from Optimum. Optimised states follow the priority; manual states keep every switch and are only scored again.</p>` : cmpChartHtml(sc, a));
+      + dr4({ id: "cmp", title: `${roomLine(sc, a)}, states compared`, body: (v === "table" ? `<div class="tscroll">${cmpTableHtml(sc, a)}</div><p class="note">Best value per row in bold; small figures: difference from Optimum. Optimised states follow the priority; manual states keep every switch and are only scored again.</p>` : cmpChartHtml(sc, a)) });
   }
   function swHead(sc, a, wi) {
     if (st.swMode === "opt") return wi ? `${robOn() ? "The robust choice" : "The best design"} for this room alone under ${esc(prioName())}${Object.keys(locksOf(sc, a)).length ? ", with your choices" : ""}. The recommended design keeps one glass, insulation and mass for the whole building; the differences against it are shown.` : `For this room the recommended design is also the best.`;
@@ -1894,8 +1802,8 @@ self.onmessage=(e)=>{const m=e.data;
   function swTag(sc, a, p, v, on, isRec) { if (st.swMode !== "opt") return ""; if (locksOf(sc, a)[p] === v) return `<span class="swt">your choice</span>`; return on && !isRec ? `<span class="swt">set by optimum</span>` : ""; }
   function keepHtml(sc, a, wi, cur) {
     const kd = st.kept && st.kept[lkKey(sc, a)], B = buildResult(sc), rec = B && B.best.per[a], dz = wi ? wi.dz : rec && rec.dz;
-    if (kd && dz && FS.keyOf(kd) === FS.keyOf(dz)) return `<p class="keepl">Kept: this design replaces the recommended one on the ${esc(TABL(sc, a))} card in the Overview. The recommendations stay those of the recommended design. <button type="button" class="link" id="keeprm">Remove</button></p>`;
-    let h = wi && cur ? `<button type="button" class="ghost keepb" id="keepdz">Keep this design for ${esc(TABL(sc, a))}</button>` : "";
+    if (kd && dz && FS.keyOf(kd) === FS.keyOf(dz)) return `<p class="keepl">Kept: this design replaces the recommended one on the ${esc(TABL(sc, a))} card under All rooms. The recommendations stay those of the recommended design. <button type="button" class="link" id="keeprm">Remove</button></p>`;
+    let h = wi && cur ? `<button type="button" class="btn keepb" id="keepdz">Keep this design for ${esc(TABL(sc, a))}</button>` : "";
     if (kd) h += `<p class="keepl">You kept another design for ${esc(TABL(sc, a))}${wi && cur ? "; keeping this one replaces it" : ""}. <button type="button" class="link" id="keeprm">Remove it</button></p>`;
     return h;
   }
@@ -1936,7 +1844,7 @@ self.onmessage=(e)=>{const m=e.data;
   };
   const slCopy = (o) => JSON.parse(JSON.stringify(o, slPack), slRevive);
   const snapIn = () => { const o = {}; SL_IN.forEach((k) => { if (k in st) o[k] = st[k]; }); return slCopy(o); };
-  const release = () => { const e = document.querySelector(".csb-ver"); return e ? e.textContent.replace(/\s*beta\s*$/i, "").trim() : ""; };
+  const release = () => { const e = { textContent: document.documentElement.dataset.release || "" }; return e ? e.textContent.replace(/\s*beta\s*$/i, "").trim() : ""; };
   const slBusy = () => st.running || queue.length > 0 || workers.some((w) => !w.idle);
   // saving opens 3 s after the last calculation: between the search and its follow-ups the workers stand idle for a moment while the
   // page still shows a preliminary recommendation
@@ -2092,7 +2000,7 @@ self.onmessage=(e)=>{const m=e.data;
     dz.ondragleave = () => dz.classList.remove("over");
     dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) loadFile(f); };
     $("run").onclick = () => startRun();
-    bindSaveLoad(); bindTop();
+  bindSaveLoad(); bindTop(); $("exrun").onclick = async () => { const b = $("exrun"); b.disabled = true; try { const r = await fetch("example.zip"); if (!r.ok) throw new Error(r.status); await loadResults(new File([await r.blob()], "the example, two offices and a corner office in Mannheim")); } catch (e) { $("loaderr").textContent = "The example could not be loaded."; } b.disabled = false; };
     pcPointer();
     let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.fac) renderAll(); }, 200); });
   }
@@ -2187,7 +2095,6 @@ self.onmessage=(e)=>{const m=e.data;
     uglass: (v) => v >= 1 ? "Double, U 1.3" : "Triple, U 0.8", gglass: (v) => "g " + v, opaque: (v) => "U " + S.OPAQUE[v].uWall.toFixed(2), mass: (v) => MASSN[v] || v,
     shading: (v) => ["None", "Interior", "Exterior"][v], dayAch: (v) => ({ 0: "Closed", 1: "Tilt", 2: "Open" })[v], nightAch: (v) => ({ 0: "None", 1: "Tilt", 5: "Across storeys" })[v], fans: (v) => v ? "Fans" : "None", roof: (v) => v === "cool" ? "Cool" : "Standard" };
   // ---- confidence: how many of the 7 priority settings keep a choice best at every facade
-  const GREEN = (k) => k >= 7 ? "#1a7f37" : k >= 6 ? "#2f8f4a" : k >= 5 ? "#4f9f63" : k >= 4 ? "#79b689" : k >= 3 ? "#a3ccad" : "#c9dfcf";
   // ---- building option under balanced priorities, for "what changed"
   function balancedOf(sc) {
     if (!st.prio && sameW(st.w, EQW)) return buildResult(sc);
@@ -2259,7 +2166,7 @@ self.onmessage=(e)=>{const m=e.data;
   }
   function verdictHtml(sc, B) {
     const A = B.A, rows = A.map((a) => B.best.per[a]), Y = Register.val("carbon.years");
-    let h = `<div class="v4h"><h2>Verdict</h2><span class="small">Fixed targets: useful daylight ${Math.round(dlTNow() * 100)}${st.dlm === "EN" ? " (EN 17037 minimum level)" : "%"}, overheating at most ${fmt(limitNow())} K·h/a${st.model === "din" ? "" : ` and at most ${fmt(st.maxOut)}% of occupied hours above the band`}, energy ${fmt(upperNow())} ${UE}${dinRule() ? ", DIN 4108-2" : ""}. Change them in the reading panel.</span></div>`;
+    let h = `<div class="v4h"><h2>Verdict</h2><span class="small">Fixed targets: useful daylight ${Math.round(dlTNow() * 100)}${st.dlm === "EN" ? " (EN 17037 minimum level)" : "%"}, overheating at most ${fmt(limitNow())} K·h/a${st.model === "din" ? "" : ` and at most ${fmt(st.maxOut)}% of occupied hours above the band`}, energy ${fmt(upperNow())} ${UE}${dinRule() ? ", DIN 4108-2" : ""}. Change them under Change the targets.</span></div>`;
     if (st.coolClimate) h += `<p class="small"><b>Cooling climate:</b> no design tested stays within the comfort limit without cooling, so comfort without cooling is shown as free-running performance (thermal autonomy), how the room does on its own in a typical year, and is not a target here; the targets are daylight, energy with cooling${dinRule() ? " and DIN 4108-2" : ""}.</p>`;
     if (B.meetAll) h += `<p class="lead ok">The recommended design meets every target at ${A.length > 1 ? "every facade" : orientLabel(sc, A[0])}.</p>`;
     else { const wo = wayOut(sc, B);
@@ -2379,14 +2286,14 @@ self.onmessage=(e)=>{const m=e.data;
     const A = B.A;
     const cards = A.map((a) => {
       const kr = keptRow(sc, a), r = kr || B.best.per[a], fm = fmapOf(sc, r.dz, a), on = a === st.fa;
-      const svg = fm ? room3d(fm, S.PARAMS.azimuth[a], { psi: S.PARAMS.azimuth[a] + 35, th: 30 }) : `<span class="c3wait">Drawing…</span>`;
+      const svg = fm ? root.RoomAxon.draw(fm, r.dz, { small: true, light: true, az: S.PARAMS.azimuth[a] }) : `<span class="c3wait">Drawing</span>`;
       const v = coolVerdict(r, sc, a).v;
       const din = dinRule() ? (() => { const c = dinComply(sc, a, r, true); return c.exact ? `<span class="dinl${c.ok ? "" : " bad"}">DIN ${c.ok ? "✓" : "✗"} ${fmt(Math.round(c.kh))}/${fmt(dinLim())}</span>` : `<span class="dinl">DIN …</span>`; })() : "";
       return `<button type="button" class="fcard${on ? " on" : ""}" data-a="${a}" aria-pressed="${on}" title="${chips4(sc, r.dz).join(", ")}">
-        <span class="fch"><b>${orientLabel(sc, a)}</b><span>${kr ? `★ ${esc((() => { const n0 = starOf(sc, a).name; return n0.length > 22 ? n0.slice(0, 21) + "…" : n0; })())} · ` : ""}${Math.round(r.dz.wwr * 100)}% window</span></span>
+        <span class="fch"><b>${orientFull(sc, a)}</b><span>${kr ? `★ ${esc((() => { const n0 = starOf(sc, a).name; return n0.length > 22 ? n0.slice(0, 21) + "…" : n0; })())} · ` : ""}${Math.round(r.dz.wwr * 100)}% window</span></span>
         <span class="c3wrap">${svg}</span>
         <span class="fcv"><span class="cvd ${v}">${VSHORT[v]}</span>${v[0] === "c" && r.r.cool.cPeak != null ? `<span class="dinl">peak ${fmt(r.r.cool.cPeak)} W/m²</span>` : ""}${din}${coldWin(r.dz.uglass) && !coldWin(r.dz.uglass).ok ? `<span class="dinl bad">cold window in winter</span>` : ""}</span>
-        <span class="fm"><span>Daylight<b>${tk(r.t.A1 && r.t.S)} ${dlVal(r.m.S)}</b></span><span>Comfort<b>${tk(r.t.C)} ${fmt(Math.round(r.m.C))}</b><small>K·h/a</small></span><span>Energy<b>${tk(r.t.E)} ${fmt(r.m.E)}</b><small>${UE}</small></span></span>
+        <span class="fm"><span>Daylight<b>${tk(r.t.A1 && r.t.S)} ${dlVal(r.m.S)}</b><small>useful</small></span><span>Overheating<b>${tk(r.t.C)} ${fmt(Math.round(r.m.C))}</b><small>K·h/a</small></span><span>Energy<b>${tk(r.t.E)} ${fmt(r.m.E)}</b><small>${UE}</small></span></span>
         <span class="fsc">${SCN().map(([sk, lab]) => { const x = scenOf(sk, sc, a, r); return x ? `<span>${tk(x.share == null || x.share <= st.maxOut)} ${lab}</span>` : `<span class="small">${lab} …</span>`; }).join("")}<span class="small">${fmt(Math.round(carbonOf(r).tot))} kg CO₂e/m²</span></span>${robCardTxt(sc, a, r)}</button>`;
     }).join("");
     const head = `<div class="v4h"><h2>Rooms</h2><span class="small">Select a room to open its design and alternatives below. Floor shading: ${st.dlm === "S" ? "useful daylight" : "useful daylight (300 to 3,000 lx)"}, darker where it is useful for more hours.</span></div>`;
@@ -2471,8 +2378,8 @@ self.onmessage=(e)=>{const m=e.data;
     const facs = (xs) => facWords(sc, xs.map((x) => x.a));
     const items = Object.values(core.items).filter((it) => !core.covered.has(it.p)).sort((x, y) => y.eff - x.eff);
     const dzOf = (L, p) => (core.base.find((r) => r.dz[p] === L) || core.base[0]).dz;
-    const why = (key, rows, note) => { const open = st.why === key; return { btn: rows.length ? `<button type="button" class="why ghost" data-k="${key}">${open ? "Hide" : "Why?"}</button>` : "",
-      body: open ? `<div class="whyb">${note ? `<p class="small">${note}</p>` : ""}${rows.map((c) => `<span class="wt">${orientLabel(sc, c.a)}: instead ${lcF(choice4(c.p, c.level))}</span>${whyBars(c)}`).join("")}<span class="small">The same design with only this measure changed, simulated${rows.some((c) => c.est) ? "; some values are estimates while the exact runs finish" : ""}. Orange: worse. Blue: better.</span></div>` : "" }; };
+    const why = (key, rows, note) => { const open = st.why === key; return { btn: rows.length ? `<button type="button" class="btn why" data-k="${key}">${open ? "Hide" : "Why?"}</button>` : "",
+      body: open ? `<div class="whyb">${note ? `<p class="small">${note}</p>` : ""}${rows.map((c) => `<span class="wt">${orientLabel(sc, c.a)}: instead ${lcF(choice4(c.p, c.level))}</span>${whyBars(c)}`).join("")}<span class="small">The same design with only this measure changed, simulated${rows.some((c) => c.est) ? "; some values are estimates while the exact runs finish" : ""}. Red: worse. Blue: better.</span></div>` : "" }; };
     // per facade, the alternative that changes the result most
     const perFac = (it) => A.map((a, i) => it.sw[i].filter((c) => c.level !== it.top.L || it.chosen[i] !== it.top.L).sort((x, y) => sev(y) - sev(x))[0]).filter(Boolean).map((c) => Object.assign({ p: it.p }, c));
     const extra = (it) => (it.p === "wwr" ? winRangeTxt(sc, B) : it.p === "mass" ? massDep(sc, B) : ventTxt(it.p, dzOf(it.top.L, it.p))) + edgeTxt(it.p, [it.top.L]);
@@ -2483,7 +2390,7 @@ self.onmessage=(e)=>{const m=e.data;
     const recCard = (it) => {
       const all = it.level === "all", key = sc + it.p + "|c", others = it.top.per.filter((x) => x.s !== "best"), ties = A.filter((a, i) => it.chosen[i] !== it.top.L);
       const w = why(key, perFac(it), (extra(it) + nsTxt(it.p)).trim());
-      return `<article class="dcard" style="border-color:${GREEN(all ? 7 : 5)};border-width:${all ? 3 : 2}px">
+      return `<article class="dcard">
         <div class="dch"><div><span class="small">${NAME4[it.p]}</span><b>${choice4(it.p, it.top.L)}</b></div></div>
         <p><b>Recommended at ${all ? (n > 1 ? `all ${n} facades` : "this facade") : `${it.top.best} of ${n} facades`}</b>${!all && others.length ? `. Not at ${others.map((x) => { const i = A.indexOf(x.a); return `${orientLabel(sc, x.a)}, which uses ${lcF(SHORT4[it.p](it.chosen[i]))}${x.c ? `; ${lcF(SHORT4[it.p](it.top.L))} there: ${deltaTxt(x.c)}` : " (being simulated)"}`; }).join("; ")}` : ""}.${ties.length && all ? ` <span class="small">The design${ties.length > 1 ? "s" : ""} at ${facWords(sc, ties)} use${ties.length > 1 ? "" : "s"} ${lcF(choice4(it.p, it.chosen[A.indexOf(ties[0])]))}, within the small differences.</span>` : ""}</p>
         <p>${it.worst ? `Instead ${lcF(choice4(it.p, it.worst.level))}: ${deltaTxt(it.worst)}${at(it.worst)}.${robAlt(it.worst, it.p)}` : ""} ${imp(it.eff)}</p>
@@ -2491,17 +2398,17 @@ self.onmessage=(e)=>{const m=e.data;
     };
     const every = items.filter((it) => !it.small && it.level === "all"), most = items.filter((it) => !it.small && it.level === "most"),
       adapt = items.filter((it) => !it.small && it.level === "adapt"), yours = items.filter((it) => it.small);
-    let h = `<div class="v4h"><h2>Recommendations</h2><span class="small">Common to the facades of this room type. Each facade starts from its recommended design under ${esc(prioName())}${core.kept.length ? `; the state${core.kept.length > 1 ? "s" : ""} you starred at ${facWords(sc, core.kept)} ${core.kept.length > 1 ? "are" : "is"} shown on the room cards but ${core.kept.length > 1 ? "do" : "does"} not change these recommendations` : ""}. An option counts at a facade when its design uses it, or when it differs there from the option used only within the small differences: ${TH.S} daylight points, ${TH.C} K·h/a overheating, ${TH.E} ${UE} energy. Each facade counts equally; "most" means more than ${Math.round(MOST * 100)}% of them.</span></div>`;
+    let h = `<div class="v4h"><h2>Recommendations</h2><span class="small">Common to the rooms of this type. Each facade starts from its recommended design under ${esc(prioName())}${core.kept.length ? `; the state${core.kept.length > 1 ? "s" : ""} you starred at ${facWords(sc, core.kept)} ${core.kept.length > 1 ? "are" : "is"} shown on the room cards but ${core.kept.length > 1 ? "do" : "does"} not change these recommendations` : ""}. An option counts at a facade when its design uses it, or when it differs there from the option used only within the small differences: ${TH.S} daylight points, ${TH.C} K·h/a overheating, ${TH.E} ${UE} energy. Each facade counts equally; "most" means more than ${Math.round(MOST * 100)}% of them.</span></div>`;
     if (B.global || core.shared.length) {
       const d = B.global ? SH4.filter((q) => B.own && B.own.shared[q] !== B.best.shared[q]) : [];
       h += `<p class="small">Glass, insulation and mass are chosen once for the whole building${B.global ? ", over every room type tested" : ""}.${d.length ? ` On its own the ${SCLAB[sc].toLowerCase()} would take ${listJoin(d.map((q) => lvWord(q, B.own.shared[q])))} (mean score ${pts(B.own.mean)} against ${pts(B.best.mean)}).` : ""}${(() => { const g = new Map(); core.shared.forEach((c) => { const k = c.p + "|" + c.level; g.set(k, (g.get(k) || []).concat(c)); });
         return [...g.values()].map((cs) => { const c = cs.slice().sort((x, y) => y.dD - x.dD)[0]; return ` ${cap(lcF(choice4(c.p, c.level)))} would score higher at ${facs(cs)}${cs.length > 1 ? `; most at ${orientLabel(sc, c.a)}` : ""}: ${deltaTxt(c)}.`; }).join(""); })()}</p>`;
     }
-    if (every.length || core.pairs.length) h += `<h3 class="v4k">Recommended at every facade</h3><div class="dgrid">${every.map(recCard).join("")}${core.pairs.map((pr) => `<article class="dcard" style="border-color:${GREEN(7)};border-width:3px"><div class="dch"><div><span class="small">${cap(pr.x.label)}</span><b>At least one of the two</b></div></div><p>Without either: ${deltaTxt(pr.worst)}${at(pr.worst)}. The two stand in for each other here, so the choice between them is free.</p></article>`).join("")}</div>`;
+    if (every.length || core.pairs.length) h += `<h3 class="v4k">Recommended at every facade</h3><div class="dgrid">${every.map(recCard).join("")}${core.pairs.map((pr) => `<article class="dcard"><div class="dch"><div><span class="small">${cap(pr.x.label)}</span><b>At least one of the two</b></div></div><p>Without either: ${deltaTxt(pr.worst)}${at(pr.worst)}. The two stand in for each other here, so the choice between them is free.</p></article>`).join("")}</div>`;
     if (most.length) h += `<h3 class="v4k">Recommended at most facades</h3><div class="dgrid">${most.map(recCard).join("")}</div>`;
     if (adapt.length) h += `<h3 class="v4k">Adapt by facade</h3><p class="small">No option is best at more than ${Math.round(MOST * 100)}% of the facades.</p><div class="dgrid">${adapt.map((it) => { const g = new Map(); A.forEach((a, i) => g.set(it.chosen[i], (g.get(it.chosen[i]) || []).concat(orientLabel(sc, a))));
       const w = why(sc + it.p + "|a", perFac(it), (extra(it) + nsTxt(it.p)).trim());
-      return `<article class="dcard" style="border-width:2px"><div class="dch"><div><span class="small">${NAME4[it.p]}</span></div></div><div class="grps">${[...g.entries()].map(([v, as]) => `<span><b>${as.join(", ")}</b> ${SHORT4[it.p](v)}</span>`).join("")}</div>
+      return `<article class="dcard"><div class="dch"><div><span class="small">${NAME4[it.p]}</span></div></div><div class="grps">${[...g.entries()].map(([v, as]) => `<span><b>${as.join(", ")}</b> ${SHORT4[it.p](v)}</span>`).join("")}</div>
         <p>${it.worst ? `Largest change among the alternatives: ${lcF(choice4(it.p, it.worst.level))}${at(it.worst)}, ${deltaTxt(it.worst)}.` : ""} ${imp(it.eff)}</p><div class="dcf"><span></span>${w.btn}</div>${w.body}</article>`; }).join("")}</div>`;
     if (yours.length) h += `<h3 class="v4k">Your call: little difference in the simulation</h3><div class="ychips">${yours.map((it) => `<span>${NAME4[it.p]} <small>(the design${n > 1 ? "s use" : " uses"} ${listJoin([...new Set(it.chosen)].map((v) => SHORT4[it.p](v)))}${(it.p === "dayAch" || it.p === "nightAch") && it.chosen[0] ? `; ${openTxt(it.p, core.base[0].dz, sc)}` : ""})</small></span>`).join("")}</div><p class="small">Every alternative tested changes daylight by ${TH.S} percentage points or less, overheating by less than ${TH.C} K·h/a and energy by less than ${TH.E} ${UE}, at every facade. Other criteria, such as price, carbon or appearance, can decide.</p>`;
     if (core.avoid.length) h += `<h3 class="v4k">Avoid</h3><div class="dgrid">${core.avoid.map((x) => { const ok = x.x.per.filter((y) => y.s !== "large");
@@ -2588,60 +2495,87 @@ self.onmessage=(e)=>{const m=e.data;
     return r === rec ? `Daylight ${dlVal(r.m.S)}, overheating ${fmt(Math.round(r.m.C))} K·h/a, energy ${fmt(r.m.E)} ${UE}, ${fmt(Math.round(carbonOf(r).tot))} kg CO₂e/m² over ${Y} years`
       : `Against the recommended design: daylight ${sg(c.dS, 1)} points, overheating ${sg(c.dC, 1)} K·h/a, energy ${sg(c.dE, 10)} ${UE}, carbon ${sg(c.dK, 1)} kg CO₂e/m² over ${Y} years`;
   }
+  // ---- a drawing that can be saved: title, what is shown, conditions, controls, body (shared/ui/export.js)
+  const roomLine = (sc, a) => `${st.wx.name}, ${SCLAB[sc].toLowerCase()} facing ${orientFull(sc, a).toLowerCase()}`;
+  const dlName = () => DLU[st.dlm].split(",")[0];
+  const kmTxt = () => `${S.USE[st.use] ? cap(st.use) : ""} room, ${st.dims.map((x) => +x.toFixed(2)).join(" × ")} m`;
+  function designStates(sc, a, row) { // the conditions of a drawing, as white text on black
+    const L = [], mods = st.modsRun && modLabel(st.modsRun), wi = st.wi && st.wi.sc === sc && st.wi.a === a; if (mods) L.push(`Weather changed: ${mods}`);
+    L.push(kmTxt(), `Priority: ${prioName().toLowerCase()}`); if (row) L.push(wi && FS.keyOf(st.wi.dz) === FS.keyOf(row.dz) ? (st.swMode === "opt" ? "Suggested optimum, with your choices" : "Your design") : "Recommended design");
+    return L.map((t) => `<div class="state">${esc(t)}</div>`).join("");
+  }
+  function dr4(o) {
+    return `<article class="drawing${o.cls ? " " + o.cls : ""}" id="d-${o.id}"><div class="head"><h3>${esc(o.title)}</h3><div class="save">${["svg", "png"].map((k) => `<button type="button" data-exp="${k}" data-d="${o.id}">${k.toUpperCase()}</button>`).join("")}</div>${o.sub ? `<div class="sub">${o.sub}</div>` : ""}<div class="states">${o.states || ""}</div>${o.pick ? `<div class="pick">${o.pick}</div>` : ""}</div><div class="body">${o.body}</div></article>`;
+  }
+  // the build-up as a plain list beside the drawing
+  function buildUp(sc, dz) {
+    const L = []; if (dz.fixed !== "none") L.push({ oh05: "Overhang, 0.5 m", oh10: "Overhang, 1 m", fin05: "Side fins, 0.5 m", box05: "Frame around the window, 0.5 m" }[dz.fixed]);
+    if (dz.shading) L.push(dz.shading === 2 ? "Blinds outside" : "Blinds inside");
+    L.push(`Window, ${Math.round(dz.wwr * 100)} % of the facade`, `${dz.uglass >= 1 ? "Double" : "Triple"} glazing, g ${dz.gglass.toFixed(2)}`);
+    if (dz.dayAch) L.push(dz.dayAch === 2 ? "Window open on warm days" : "Window tilted on warm days"); if (dz.nightAch) L.push(dz.nightAch === 5 ? "Night air across the storeys" : "Window tilted on warm nights");
+    L.push(`Wall, U ${S.OPAQUE[dz.opaque].uWall.toFixed(2)} W/m²K`, `${MASSN[dz.mass]} thermal mass`); if (dz.fans) L.push("Ceiling fan"); if (sc === "corner_top") L.push(dz.roof === "cool" ? "Cool roof" : "Standard roof");
+    return L.map(esc);
+  }
+  // one result on its scale: black = the design shown, white = the recommendation, dashed = the target
+  function resHtml(name, unit, v, v0, hi, t, more, show, extra) {
+    const st0 = [1, 2, 2.5, 5, 10], raw = hi / 4, m = Math.pow(10, Math.floor(Math.log10(raw))), step = st0.map((k) => k * m).find((k) => k >= raw * 0.999), top = step * 4, X = (x) => 8 + Math.max(0, Math.min(top, x)) / top * 252;
+    let s = '<path d="M8 34H260" stroke="#000"/>'; for (let i = 0; i <= 4; i++) s += `<path d="M${X(i * step)} 34v5" stroke="#000"/><text x="${X(i * step)}" y="52" text-anchor="middle">${fmt(i * step)}</text>`;
+    if (t != null) s += `<path d="M${X(t)} 14V34" stroke="#000" stroke-dasharray="3 3"/><text x="${X(t) + (X(t) > 170 ? -5 : 5)}" y="12" text-anchor="${X(t) > 170 ? "end" : "start"}">${more ? "at least" : "at most"} ${fmt(t)}</text>`;
+    if (v0 != null) s += `<rect x="${X(v0) - 3.5}" y="18" width="7" height="15.5" fill="#fff" stroke="#000" stroke-width="1.6"/>`; if (v0 == null || Math.abs(v - v0) > 1e-9) s += `<rect x="${X(v) - 4}" y="16" width="8" height="18"/>`;
+    return `<section class="r"><h4><span>${name}</span> <b class="v">${show}</b> <span class="u">${unit}</span></h4><svg viewBox="-10 0 288 56" role="img" aria-label="${name} ${show} ${unit}">${s}</svg><p class="note">${extra}</p></section>`;
+  }
   function facPanelHtml(sc, B) {
     const a = st.fa, rec = B.best.per[a]; if (!rec) return "";
     const wi = st.wi && st.wi.sc === sc && st.wi.a === a ? st.wi : null, dz = wi ? wi.dz : rec.dz, cur = wi ? wiRow(sc, a, dz) : rec;
-    const core = briefCore(sc), meas = MEASURES(sc), ch = meas.filter((p) => dz[p] !== rec.dz[p]);
-    // v8: a choice that changes the cooling result is marked on its button
+    const meas = MEASURES(sc).filter((p) => LVsw(p).length > 1), ch = meas.filter((p) => dz[p] !== rec.dz[p]), isOpt = st.swMode === "opt", L0 = locksOf(sc, a);
+    // a choice that changes the cooling result is marked on its button
     const F = st.fac[sc][a], vNow = cur ? coolVerdict(cur, sc, a).v : null;
     const flipTag = (p, v) => { if (!vNow || vNow === "wait" || v === dz[p] || !F) return ""; const x = F.byKey.get(FS.keyOf(Object.assign({}, dz, { [p]: v }))); if (!x) return "";
-      const v2 = coolVerdict({ dz: x.dz, r: x.r }, sc, a).v; if (v2 === "wait" || v2 === vNow) return ""; return `<span class="flip${RANKV[v2] < RANKV[vNow] ? " gd" : ""}">${FLIPT[v2] || VSHORT[v2]}</span>`; };
-    let h = `<div class="v4h"><h2>${orientFull(sc, a)} ${sc === "cellular" ? "facade" : "facades"}, ${SCLAB[sc].toLowerCase()}</h2><span class="small">${swHead(sc, a, wi)} A label under a choice shows where it changes the cooling result.</span><span class="xbtn tabshot" data-html2canvas-ignore><button type="button" class="ghost xb" data-x="sec:v4fac|png" title="The design of this facade as on screen: design buttons, switches, 3D view and results">Save as image (PNG)</button></span></div>${cur && cur.t && !cur.t.all ? `<p class="missnote"><b>No design found meets every target here.</b> Shown: the one that comes closest. ${cap(missTxt(cur))}. Change the targets under Reading, or allow more strategies in the inputs.</p>` : ""}${B.rob && B.rob.wait ? robNote() : ""}${B.mixed ? `<p class="missnote">No single choice of glass, insulation and mass was found that suits every facade of this room type; each facade shows its own best design.</p>` : ""}${statesBarHtml(sc, a)}${modeBarHtml(sc, a)}<div class="fpg">`;
+      const v2 = coolVerdict({ dz: x.dz, r: x.r }, sc, a).v; if (v2 === "wait" || v2 === vNow) return ""; return `<small>${FLIPT[v2] || VSHORT[v2]}</small>`; };
     const DS4 = designSet(sc, a, rec), kNow = FS.keyOf(dz);
-    const btn = ([id, lab, r, note, , same]) => { const on = FS.keyOf(r.dz) === kNow;
-      return `<button type="button" data-ds="${id}" aria-pressed="${on}" class="${on ? "on" : ""}${r.t && r.t.all ? "" : " miss"}" title="${escA(cap(note) + ". " + pkgNumbers(rec, r) + (r.t && r.t.all ? "." : ". Misses: " + missTxt(r) + "."))}"><b>${lab}</b><small>${same ? "same as " + same : pkgEffect(rec, r)}</small></button>`; };
+    const btn = ([id, lab, r, note, , same]) => { const on = FS.keyOf(r.dz) === kNow && !same;
+      return `<button type="button" data-ds="${id}" aria-pressed="${on}" class="opt${on ? (id === "rec" ? " rec" : " mine") : ""}" title="${escA(cap(note) + ". " + pkgNumbers(rec, r) + (r.t && r.t.all ? "." : ". Misses: " + missTxt(r) + "."))}"><span>${lab}</span><small>${same ? "same as " + same : pkgEffect(rec, r)}</small></button>`; };
     const main = DS4.filter((d) => !d[4]), more = DS4.filter((d) => d[4]);
-    // named designs in both modes, as starting points: in Suggest optimum a click goes to Manual changes with that design (#39)
-    const isOpt = st.swMode === "opt";
-    h += `${isOpt ? `<p class="small dslead">Named designs, as starting points. Choosing one goes to Manual changes; your choices in Suggest optimum are kept.</p>` : ""}<div class="dsel" role="group" aria-label="Designs to compare at this facade">${main.map(btn).join("")}${DS4.some(([, , r]) => FS.keyOf(r.dz) === kNow) ? "" : `<button type="button" class="on wi" aria-pressed="true" disabled>${isOpt ? `<b>Suggested optimum</b><small>shown below</small>` : `<b>Your design</b><small>changed by hand</small>`}</button>`}</div>`;
-    if (more.length) h += `<details class="dmore" id="moredet"${st.moreOpen || more.some((d) => FS.keyOf(d[2].dz) === kNow) ? " open" : ""}><summary>More options <span class="small">${more.length} other designs, each also ${rec.t.all ? "meeting every target" : "about as close to the targets"}</span></summary><div class="dsel" role="group" aria-label="More designs at this facade">${more.map(btn).join("")}</div></details>`;
+    let h = `<header class="fh"><h2>${SCLAB[sc]} facing ${orientFull(sc, a).toLowerCase()}</h2><p class="say" aria-live="polite">${swHead(sc, a, wi)}${cur && cur.t ? (cur.t.all ? " It meets every target." : ` It misses a target: ${missTxt(cur)}.`) : ""}</p>${B.rob && B.rob.wait ? robNote() : ""}${B.mixed ? `<p class="note">No single choice of glass, insulation and mass was found that suits every room of this type; each room shows its own best design.</p>` : ""}${cur && cur.t && !cur.t.all && !wi ? `<p class="note">No design found meets every target here; this one comes closest. Change the targets, or allow more options in the inputs.</p>` : ""}<span class="xbtn" data-html2canvas-ignore><button type="button" class="link xb" data-x="sec:v4fac|png" title="Choices, drawing and results in one picture">Save this sheet as PNG</button></span></header>${statesBarHtml(sc, a)}<div class="fpg"><div class="sw">`;
+    // options
     const measO = meas.filter((p) => !FS.SHARED.includes(p)).concat(meas.filter((p) => FS.SHARED.includes(p))), nOwn = meas.filter((p) => !FS.SHARED.includes(p)).length;
-    h += `<div class="sw">${measO.map((p, iP) => (iP === 0 ? `<div class="swg">This room</div>` : iP === nOwn ? `<div class="swg">Whole building</div>` : "") + (() => { const L = LVsw(p), it = core && core.items[p], k = it ? (it.tie ? 7 : it.k) : 7;
-      return `<div class="swr"><div class="swh"><b>${NAME4[p]}</b><span class="small">${FS.SHARED.includes(p) ? "building-wide: every facade" : "this facade only"}${p === "wwr" && wwrRange(sc, a) ? `; ${rangeTxt(wwrRange(sc, a))} differ little` : ""}${(p === "dayAch" || p === "nightAch") && dz[p] ? `; ${openTxt(p, dz, sc)}` : ""}</span></div><div class="swo" role="group" aria-label="${NAME4[p]}">${L.map((v) => {
-        const isRec = v === rec.dz[p], on = v === dz[p];
-        return `<button type="button" data-p="${p}" data-v="${typeof v === "number" ? "n" + v : v}" aria-pressed="${on}" class="${swCls(sc, a, p, v, on, isRec)}" style="${isRec ? `box-shadow:0 0 0 ${k >= 5 ? 3 : 2}px ${GREEN(k)}` : ""}">${SHORT4[p](v)}${flipTag(p, v)}${p === "uglass" && coldWin(v) && !coldWin(v).ok ? `<span class="flip">cold in winter</span>` : ""}${swTag(sc, a, p, v, on, isRec)}</button>`; }).join("")}</div></div>`; })()).join("")}</div>`;
-    // results
+    h += modeBarHtml(sc, a) + measO.map((p, iP) => (iP === nOwn ? `<p class="note grp">For the whole building</p>` : "") + `<div class="swr"><h4>${NAME4[p]}${p === "opaque" ? `<small>U, W/m²K</small>` : ""}${isOpt && L0[p] == null && dz[p] !== rec.dz[p] ? `<small>was ${esc(lcF(SHORT4[p](rec.dz[p])))}</small>` : ""}</h4><div class="opts" role="group" aria-label="${NAME4[p]}">${LVsw(p).map((v) => { const isRec = v === rec.dz[p], on = v === dz[p];
+      return `<button type="button" data-p="${p}" data-v="${typeof v === "number" ? "n" + v : v}" aria-pressed="${on}" class="opt ${isOpt ? (L0[p] === v ? "mine" : on ? "rec" : "") : on && !isRec ? "mine" : isRec ? "rec" : ""}" title="${escA(choice4(p, v))}"><span>${p === "opaque" ? S.OPAQUE[v].uWall.toFixed(2) : p === "uglass" ? (v >= 1 ? "Double" : "Triple") : p === "gglass" ? v.toFixed(2) : SHORT4[p](v)}</span>${flipTag(p, v)}${p === "uglass" && coldWin(v) && !coldWin(v).ok ? `<small>cold in winter</small>` : ""}</button>`; }).join("")}</div>${(p === "dayAch" || p === "nightAch") && dz[p] ? `<p class="note">${cap(openTxt(p, dz, sc))}</p>` : ""}</div>`).join("");
+    h += `<div class="legend"><span><i class="k-mine"></i>Your choice</span><span><i class="k-rec"></i>Chosen by the tool</span></div></div>`;
+    // the drawing
     const show = cur || rec;
-    h += `<div class="fpr"><div class="tohead"><span class="small">Drag to turn</span><span class="xbtn"><button type="button" class="ghost xb" data-x="fp3d|svg">SVG</button><button type="button" class="ghost xb" data-x="fp3d|png">PNG</button></span></div><div id="fp3d" class="fp3d"></div>`;
+    h += `<div class="fpd">${dr4({ id: "room", title: `${roomLine(sc, a)}`, states: designStates(sc, a, wi ? { dz } : rec), pick: `<label class="chk"><input type="checkbox" id="lighton"${st.noLight ? "" : " checked"}> Daylight on the floor</label>`, body: `<div id="fp3d"></div>` })}
+      <div class="dsets"><h4>Other designs to look at</h4><div class="opts dsel">${main.map(btn).join("")}</div>${more.length ? `<details class="dmore" id="moredet"${st.moreOpen || more.some((d) => FS.keyOf(d[2].dz) === kNow) ? " open" : ""}><summary>${more.length} more</summary><div class="opts dsel">${more.map(btn).join("")}</div></details>` : ""}</div></div>`;
+    // results
+    h += `<div class="fpr">`;
     if (wi && !cur) h += `<p class="wait">Simulating this design: a few seconds.</p>`;
     else {
-      const d = wi ? { dS: pts(cur.m.S) - pts(rec.m.S), dC: cur.m.C - rec.m.C, dE: cur.m.E - rec.m.E } : null;
-      const row = (lab, val, unit, dtxt, good, none) => `<div class="fr"><span>${lab}</span><b>${val} <small>${unit}</small></b>${d ? `<span style="color:${none ? "var(--mute)" : good ? "var(--cool)" : "var(--warm)"}">${none ? "no change" : dtxt}</span>` : ""}</div>`;
-      h += row("Daylight", dlVal(show.m.S), DLU[st.dlm].replace(/^[^,]*, %\s*/, ""), d && dlDelta(d.dS), d && d.dS > 0, d && Math.abs(d.dS) < 1)
-        + row("Overheating", fmt(Math.round(show.m.C)), "K·h/a", d && `${d.dC > 0 ? "+" : "−"}${fmt(Math.round(Math.abs(d.dC)))} K·h/a`, d && d.dC < 0, d && Math.abs(d.dC) < 1)
-        + row("Energy", fmt(show.m.E), UE, d && `${d.dE > 0 ? "+" : "−"}${fmt(Math.abs(d.dE))} ${UE}`, d && d.dE < 0, d && Math.abs(d.dE) < 0.1)
-        + (() => { const K = carbonOf(show), dK = wi ? K.tot - carbonOf(rec).tot : 0; return row("Carbon, " + Register.val("carbon.years") + " years", fmt(Math.round(K.tot)), "kg CO₂e/m²", d && `${dK > 0 ? "+" : "−"}${fmt(Math.round(Math.abs(dK)))} kg`, d && dK < 0, d && Math.abs(dK) < 5); })()
-        + (() => { const xc = coolVerdict(show, sc, a), xr = wi ? coolVerdict(rec, sc, a) : null, chg = xr && xr.v !== xc.v && xc.v !== "wait" && xr.v !== "wait";
-          return `<div class="fr"><span>Cooling</span><b><span class="cvd ${xc.v}">${VSHORT[xc.v]}</span> <small>${xc.v === "none" ? noCoolTxt(xc) : "peak " + fmt(xc.peak) + " W/m²"}</small></b>${d ? `<span style="color:${!chg ? "var(--mute)" : RANKV[xc.v] < RANKV[xr.v] ? "var(--cool)" : "var(--warm)"}">${chg ? "was: " + VSHORT[xr.v].toLowerCase() : "no change"}</span>` : ""}</div>`; })();
-      const c = show.r.cool; h += `<p class="small">${st.mode === "cool" ? `Delivered energy: heating ${fmt(c.qh / st.copH)}${coolVerdict(show, sc, a).v === "none" ? "" : `, cooling ${fmt(S.coolParts(c).es)}, removing moisture ${fmt(S.coolParts(c).el)} (COP ${S.coolParts(c).cop} for its cooling class)`}${c.fanE ? `, ceiling fans ${fmt(c.fanE)} (${fmt(c.fanH)} h at ${fmt(st.fanWRun)} W/m²)` : ""}${c.lightE ? `, lighting ${fmt(c.lightE)}` : ""} ${UE}.` : `Heating need ${fmt(show.r.heat.qh)} ${UE}, delivered ${fmt(show.m.E)} ${UE}.`}${show.short ? ` <span class="bad">Above the comfort limit of ${fmt(limitNow())} K·h/a.</span>` : ""}</p>`; h += coldWinTxt(show.dz);
-      h += robBoxHtml(sc, a, show); if (B.rob && B.rob.done && !wi) { const t = robCost(sc, a, show); if (t) h += `<p class="small">${t}</p>`; }
+      const EN = st.dlm === "EN", d = wi ? { dS: pts(cur.m.S) - pts(rec.m.S), dC: Math.round(cur.m.C - rec.m.C), dE: r1(cur.m.E - rec.m.E), dK: Math.round(carbonOf(cur).tot - carbonOf(rec).tot) } : null, K = carbonOf(show), K0 = carbonOf(rec);
+      const dt = (x, txt, dflt) => (d ? (x ? txt + " against the recommendation" : "as the recommendation") : dflt), sg = (x, u) => `${x > 0 ? "+" : "−"}${fmt(Math.abs(x))} ${u}`;
+      const body = resHtml("Daylight", EN ? "EN 17037" : "%", EN ? show.m.S * 3 : show.m.S * 100, wi ? (EN ? rec.m.S * 3 : rec.m.S * 100) : null, EN ? 4 : 100, EN ? 1 : Math.round(dlTNow() * 100), true, EN ? dlVal(show.m.S) : fmt(Math.round(show.m.S * 100)), dt(d && d.dS, d && dlDelta(d.dS), cap(DLU[st.dlm].split(",")[0]) + ". More is better"))
+        + resHtml("Overheating", "K·h a year", show.m.C, wi ? rec.m.C : null, Math.max(2 * limitNow(), show.m.C, rec.m.C), limitNow(), false, fmt(Math.round(show.m.C)), dt(d && d.dC, d && sg(d.dC, "K·h"), "Without cooling. Less is better"))
+        + resHtml("Energy", UE, show.m.E, wi ? rec.m.E : null, Math.max(1.6 * upperNow(), show.m.E, rec.m.E), upperNow(), false, fmt(show.m.E), dt(d && d.dE, d && sg(d.dE, UE), "Delivered. Less is better"))
+        + resHtml("Whole-life carbon", "kg CO₂e/m²", K.tot, wi ? K0.tot : null, Math.max(400, 1.25 * Math.max(K.tot, K0.tot)), null, false, fmt(Math.round(K.tot)), dt(d && d.dK, d && sg(d.dK, "kg"), `Over ${Register.val("carbon.years")} years. Less is better`));
+      h += dr4({ id: "results", title: "Results", states: designStates(sc, a, wi ? { dz } : rec), body: body + `<div class="legend"><span><i style="background:#000"></i>${wi ? "This design" : "The recommendation"}</span>${wi ? `<span><i style="background:#fff"></i>The recommendation</span>` : ""}</div>` });
+      const xc = coolVerdict(show, sc, a), xr = wi ? coolVerdict(rec, sc, a) : null, chg = xr && xr.v !== xc.v && xc.v !== "wait" && xr.v !== "wait";
+      h += `<div class="cooln"><h4>Cooling</h4><p>${VSHORT[xc.v]}${xc.v === "none" ? "" : xc.peak != null ? `, peak ${fmt(xc.peak)} W/m²` : ""}</p><p class="note">${xc.v === "none" ? noCoolTxt(xc) + ". " : ""}${chg ? `The recommendation: ${VSHORT[xr.v].toLowerCase()}.` : ""}</p>`;
+      const c = show.r.cool; h += `<p class="note">${st.mode === "cool" ? `Delivered energy: heating ${fmt(c.qh / st.copH)}${xc.v === "none" ? "" : `, cooling ${fmt(S.coolParts(c).es)}, removing moisture ${fmt(S.coolParts(c).el)} (COP ${S.coolParts(c).cop} for its cooling class)`}${c.fanE ? `, ceiling fans ${fmt(c.fanE)} (${fmt(c.fanH)} h at ${fmt(st.fanWRun)} W/m²)` : ""}${c.lightE ? `, lighting ${fmt(c.lightE)}` : ""} ${UE}.` : `Heating need ${fmt(show.r.heat.qh)} ${UE}, delivered ${fmt(show.m.E)} ${UE}.`}</p>${coldWinTxt(show.dz)}</div>`;
+      h += robBoxHtml(sc, a, show); if (B.rob && B.rob.done && !wi) { const t = robCost(sc, a, show); if (t) h += `<p class="note">${t}</p>`; }
     }
     // building-wide changes: the other facades with the same change
     const shCh = ch.filter((p) => FS.SHARED.includes(p));
     if (wi && shCh.length && !wi.opt) {
       const others = B.A.filter((x) => x !== a).map((x) => { const b = B.best.per[x], dz2 = Object.assign({}, b.dz, Object.fromEntries(shCh.map((p) => [p, dz[p]]))), r2 = wiRow(sc, x, dz2);
-        return `<li><b>${orientLabel(sc, x)}</b>: ${r2 ? deltaTxt({ dS: pts(r2.m.S) - pts(b.m.S), dC: r2.m.C - b.m.C, dE: r2.m.E - b.m.E }) : "simulating…"}</li>`; }).join("");
-      h += `<div class="oth"><b>${cap(shCh.map((p) => NAME4[p].toLowerCase()).join(" and "))} ${shCh.length > 1 ? "apply" : "applies"} to every facade.</b> At the other facades, against their recommended design:<ul>${others}</ul></div>`;
+        return `<li>${orientLabel(sc, x)}: ${r2 ? deltaTxt({ dS: pts(r2.m.S) - pts(b.m.S), dC: r2.m.C - b.m.C, dE: r2.m.E - b.m.E }) : "simulating"}</li>`; }).join("");
+      if (others) h += `<div class="oth"><h4>${cap(shCh.map((p) => NAME4[p].toLowerCase()).join(" and "))} ${shCh.length > 1 ? "apply" : "applies"} to the whole building</h4><ul class="plain note">${others}</ul></div>`;
     }
-    if (wi && st.swMode !== "opt") h += `<button type="button" class="ghost" id="wireset">Back to the recommended design</button>`;
-    h += `</div></div>`;
-    return h;
+    if (wi && !isOpt) h += `<button type="button" class="btn" id="wireset">Back to the recommended design</button>`;
+    return h + `</div></div>`;
   }
   function bindFacPanel(sc, B) {
     const a = st.fa, rec = B.best.per[a]; if (!rec) return;
-    const pk = $("pkgdet"); if (pk) pk.ontoggle = () => { st.pkgOpen = pk.open; };
     const mo = $("moredet"); if (mo) mo.ontoggle = () => { st.moreOpen = mo.open; };
-    document.querySelectorAll("#v4fac .swo button").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("#v4fac .sw .opt[data-p]").forEach((b) => b.onclick = () => {
       const p = b.dataset.p, v = /^n-?[0-9.]+$/.test(b.dataset.v) ? +b.dataset.v.slice(1) : b.dataset.v;
       if (st.swMode === "opt") { toggleLock(sc, a, p, v); return; }
       const dz = Object.assign({}, st.wi && st.wi.sc === sc && st.wi.a === a ? st.wi.dz : rec.dz, { [p]: v });
@@ -2652,9 +2586,11 @@ self.onmessage=(e)=>{const m=e.data;
     document.querySelectorAll("#v4fac .dsel button[data-ds]").forEach((b) => b.onclick = () => { const x = DS4.find((d) => d[0] === b.dataset.ds); if (!x) return;
       st.swMode = "manual"; st.wi = x[0] === "rec" ? null : { sc, a, dz: Object.assign({}, x[2].dz) }; if (st.sel && st.sel.auto) st.sel = null; renderAll(); });
     const dz = st.wi && st.wi.sc === sc && st.wi.a === a ? st.wi.dz : rec.dz, fm = fmapOf(sc, dz, a);
-    if (fm) draw3d(fm, S.PARAMS.azimuth[a], "fp3d"); else $("fp3d").innerHTML = `<span class="c3wait">Drawing the room…</span>`;
+    const paint = () => { const on = !st.noLight; $("fp3d").innerHTML = fm ? root.RoomAxon.draw(fm, dz, { light: on, az: S.PARAMS.azimuth[a], lines: buildUp(sc, dz) }) + (on ? `<div class="legend"><span>Useful daylight, % of the hours in use:</span>${root.RoomAxon.LIGHT.map((c, i) => `<span><i style="background:${c}"></i>${root.RoomAxon.NAMES[i].replace(" %", "")}</span>`).join("")}</div>` : "") : `<p class="c3wait">Drawing the room.</p>`; fitSvg($("fp3d")); };
+    paint(); const lt = $("lighton"); if (lt) lt.onchange = () => { st.noLight = !lt.checked; paint(); };
     bindModeBar(sc, a); bindStates(sc, a);
   }
+  const fitSvg = (el) => { if (el) el.querySelectorAll("svg[viewBox]").forEach((v) => { v.style.maxWidth = v.viewBox.baseVal.width + "px"; }); };
 
   // ============================================================ v5 additions (27 October 2026)
   function autoSel() {
@@ -2804,26 +2740,25 @@ self.onmessage=(e)=>{const m=e.data;
       <li><b>Time above the comfort band without cooling</b>${dinRule() ? " (information)" : ""}: ${st.model === "din" ? `hours above ${ref} °C, as the DIN model is chosen` : esc(mlab)}; occupied hours above the upper edge, at most ${fmt(st.maxOut)}%.</li>
       <li><b>If either fails, is a chilled ceiling enough, without air conditioning?</b> Room cooled to ${coolTxt()} in occupied hours. With dew-point control the ceiling must cover the peak load of dry weather (room at most 12 g/kg) at its rated capacity (10 K between room and mean water; less when the water must run warmer, at least 16 °C and at least the room's dew point + 1 K). In humid hours it throttles back and the room may drift: those hours, and the hours with room air above 12 g/kg, which a ceiling cannot remove, must each stay within ${fmt(st.maxOut)}% of occupied hours. Otherwise air conditioning is needed.</li></ol></details>`;
     if (V.some((x) => x.v === "wait")) h += `<p class="small">The DIN 4108-2 check runs with the standard's gains for each design shown; it takes a moment.</p>`;
-    h += `<div class="v4h"><h3 class="v4k">${orientLabel(sc, fa)}: hours of cooling by load</h3><span class="xbtn"><button type="button" class="ghost xb" data-x="cool|svg">SVG</button><button type="button" class="ghost xb" data-x="cool|png">PNG</button></span></div>`;
+    h += ``;
     { const dz = recFa.dz, v = ["dayAch", "nightAch"].filter((p) => dz[p]); if (v.length) h += `<p class="small">Window ventilation in this design at ${orientLabel(sc, fa)}: ${v.map((p) => `${PNAME[p].toLowerCase()}: ${openTxt(p, dz, sc)}`).join("; ")}; single-sided, without wind (EN 16798-7).</p>`; }
-    h += `<div class="cchart" id="coolchart">${coolSvg(sc, B)}</div>`;
-    h += `<p class="small">Bars: hours with cooling, by the load a ceiling alone would have to deliver at its rating (10 K), humidity included; orange beyond the ceiling.${recFa.dz.shading ? ` The loads assume the ${lcF(choice4("shading", recFa.dz.shading))} come down automatically ${st.blindRuleRun === "din" ? `when the sun on the facade is above ${S.SHADE_IRR[st.use][S.shadeSide(st.wx.lat, S.PARAMS.azimuth[fa]) ? 0 : 1]} W/m² (DIN 4108-2)` : `when the room air is above 23 °C and the sun on the window is above ${S.orientThr(st.wx.lat, S.PARAMS.azimuth[fa], st.use)} W/m²`}; left up, sunny facades need more cooling.` : ""} The loads come from ideal cooling: a first estimate, not a sizing. They include the fresh air at outdoor temperature, which a supply air system that pre-cools it would take off the ceiling. Reference capacity: clay ceiling with capillary tube mats 71 W/m² of ceiling at 10 K (argillatherm), plaster ceiling 76 W/m² (EN 14240); with part of the ceiling inactive, 50 W/m² of floor is a cautious default.</p>`;
+    h += dr4({ id: "cool", title: `${roomLine(sc, fa)}, hours of cooling by load`, sub: "Occupied hours per year with cooling, by the load a ceiling alone would have to deliver at its rating (10 K), W/m² of floor", states: designStates(sc, fa, recFa), body: coolSvg(sc, B) + `<div class="legend"><span><i style="background:#3f6bbd"></i>Within the ceiling</span><span><i style="background:#cb3a2e"></i>Beyond it</span></div>` });
+    h += `<p class="small">Humidity is included in the load.${recFa.dz.shading ? ` The loads assume the ${lcF(choice4("shading", recFa.dz.shading))} come down automatically ${st.blindRuleRun === "din" ? `when the sun on the facade is above ${S.SHADE_IRR[st.use][S.shadeSide(st.wx.lat, S.PARAMS.azimuth[fa]) ? 0 : 1]} W/m² (DIN 4108-2)` : `when the room air is above 23 °C and the sun on the window is above ${S.orientThr(st.wx.lat, S.PARAMS.azimuth[fa], st.use)} W/m²`}; left up, sunny facades need more cooling.` : ""} The loads come from ideal cooling: a first estimate, not a sizing. They include the fresh air at outdoor temperature, which a supply air system that pre-cools it would take off the ceiling. Reference capacity: clay ceiling with capillary tube mats 71 W/m² of ceiling at 10 K (argillatherm), plaster ceiling 76 W/m² (EN 14240); with part of the ceiling inactive, 50 W/m² of floor is a cautious default.</p>`;
     return h;
   }
   const c8 = (x) => x.histD;
   function coolSvg(sc, B) { // hours of cooling by sensible load at the facade selected, with the ceiling capacity
     const a = B.A.includes(st.fa) ? st.fa : B.A[0], r = B.best.per[a], Hh = (coolVerdict(r, sc, a).hist || r.r.cool.cHist || []).slice(), Bn = S.CBIN;
     let last = Hh.length - 1; while (last > 0 && !Hh[last]) last--; const nb = Math.max(last + 1, Math.ceil((st.ceilCap + 10) / Bn));
-    const W = 720, H = 260, L = 56, R = 16, T = 34, Bt = 44, mx = Math.max(1, ...Hh.slice(0, nb)), bw = (W - L - R) / nb;
+    const W = Math.max(300, Math.min(960, ($("v5cool").clientWidth || 720) - 32)), H = 280, L = 44, R = 4, T = 28, Bt = 28, mx = Math.max(1, ...Hh.slice(0, nb)), bw = (W - L - R) / nb;
     const X = (v) => L + (W - L - R) * v / (nb * Bn), Y = (v) => T + (H - T - Bt) * (1 - v / mx);
-    let s = `<svg viewBox="0 0 ${W} ${H}" class="cool" role="img" aria-label="Hours of cooling by load"><text x="${L}" y="18" class="ctt">Hours of cooling by load on the ceiling, ${SCLAB[sc].toLowerCase()}, ${orientLabel(sc, a)}</text>`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="cool" role="img" aria-label="Hours of cooling by load"><text x="${L}" y="18">h</text>`;
     const step = Math.max(1, Math.pow(10, Math.floor(Math.log10(mx / 2)))), ys = [1, 2, 5].map((k) => k * step).find((k) => mx / k <= 6) || step * 10;
     for (let v = 0; v <= mx; v += ys) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="cg"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="cax">${fmt(v)}</text>`;
     for (let i = 0; i < nb; i++) { const v = Hh[i] || 0; if (!v) continue; const over = (i + 1) * Bn > st.ceilCap; s += `<rect x="${(L + i * bw + 1).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(H - Bt - Y(v)).toFixed(1)}" class="${over ? "cbo" : "cbi"}"><title>${i * Bn} to ${(i + 1) * Bn} W/m²: ${v} h</title></rect>`; }
     const tk = nb * Bn <= 60 ? 10 : nb * Bn <= 150 ? 20 : 50;
     for (let v = 0; v <= nb * Bn; v += tk) s += `<text x="${X(v).toFixed(1)}" y="${H - Bt + 16}" text-anchor="middle" class="cax">${v}</text>`;
     s += `<line x1="${X(st.ceilCap).toFixed(1)}" x2="${X(st.ceilCap).toFixed(1)}" y1="${T - 6}" y2="${H - Bt}" class="ccap"/><text x="${(X(st.ceilCap) + 5).toFixed(1)}" y="${T + 6}" class="ccapt">ceiling ${fmt(st.ceilCap)} W/m²</text>`;
-    s += `<text x="${L + (W - L - R) / 2}" y="${H - 8}" text-anchor="middle" class="cax">Sensible load at the ceiling's rating (10 K), W per m² of floor</text><text transform="translate(14 ${T + (H - T - Bt) / 2}) rotate(-90)" text-anchor="middle" class="cax">Occupied hours per year</text>`;
     return s + `</svg>`;
   }
   function bindCool() { const i = $("ceilcap"); if (i) i.onchange = () => { const v = +i.value; if (v >= 5 && v <= 300) { st.ceilCap = v; renderV4(); } };
@@ -2847,31 +2782,16 @@ self.onmessage=(e)=>{const m=e.data;
     const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
   }
   const safeName = (t) => t.replace(/[^A-Za-z0-9 +._-]/g, "").replace(/\s+/g, "_").replace(/\+/g, "").replace(/_+/g, "_").slice(0, 120);
-  const srcLine = () => `Room Clima, Clima Toolbox ${release()} · ${st.wx.name}${st.modsRun && modLabel(st.modsRun) ? " (" + modLabel(st.modsRun) + ")" : ""} · ${S.USE[st.use] ? st.use : ""} · ${new Date().toISOString().slice(0, 10)}`;
-  // a standalone SVG: computed styles inlined, white background, title and source line
-  function standaloneSvg(svg, title, outW) {
-    const vb = (svg.getAttribute("viewBox") || `0 0 ${svg.clientWidth} ${svg.clientHeight}`).split(/\s+/).map(Number), [vx, vy, vw, vh] = vb;
-    const cl = svg.cloneNode(true), src = svg.querySelectorAll("*"), dst = cl.querySelectorAll("*");
-    const P = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "opacity", "font-family", "font-size", "font-weight", "text-anchor", "dominant-baseline"];
-    src.forEach((el, i) => { const cs = getComputedStyle(el), d = dst[i]; P.forEach((p) => { const v = cs.getPropertyValue(p); if (v && v !== "normal" && v !== "auto") d.style.setProperty(p, v); }); d.removeAttribute("class"); });
-    const pad = 16, th = 40, sh = 26, W = vw + 2 * pad, H = vh + th + sh + pad, s = outW / W;
-    const inner = cl.innerHTML;
-    return { w: Math.round(W * s), h: Math.round(H * s), svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W * s)}" height="${Math.round(H * s)}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#ffffff"/>`
-      + `<text x="${pad}" y="26" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#18201f">${esc(title)}</text>`
-      + `<g transform="translate(${pad - vx} ${th - vy})">${inner}</g>`
-      + `<text x="${pad}" y="${H - 10}" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#5b6663">${esc(srcLine())}</text></svg>` };
-  }
-  function svgToPng(st0) {
-    return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = st0.w; c.height = st0.h; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); c.toBlob((b) => b ? res(b) : rej(new Error("No image")), "image/png"); };
-      img.onerror = () => rej(new Error("This browser could not draw the image.")); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(st0.svg); });
-  }
-  function canvasPng(cv, title) { // canvas chart with a title and source line, at twice its size
-    const k = 2, pad = 16 * k, th = 40 * k, sh = 26 * k, c = document.createElement("canvas"), w = cv.width / (window.devicePixelRatio || 1) * k, h = cv.height / (window.devicePixelRatio || 1) * k;
-    c.width = w + 2 * pad; c.height = h + th + sh; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = "#18201f"; g.font = `700 ${15 * k}px Helvetica, Arial, sans-serif`; g.fillText(title, pad, 26 * k); g.drawImage(cv, pad, th, w, h);
-    g.fillStyle = "#5b6663"; g.font = `${10 * k}px Helvetica, Arial, sans-serif`; g.fillText(srcLine(), pad, c.height - 10 * k);
-    return new Promise((res) => c.toBlob(res, "image/png"));
-  }
+  const srcLine = () => `Clima Room, Clima Toolbox ${release()}, climatoolbox.org/room, ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+  const exSource = () => [`Weather: ${st.wx.source || st.wx.file || st.wx.name}. Comfort: ${MODELS[st.model].label}${MODELS[st.model].cats.length ? ", " + MODELS[st.model].catLabel(st.cat[st.model]) : ""}. Targets: ${dlName()} ${st.dlm === "EN" ? "EN 17037 minimum" : Math.round(dlTNow() * 100) + " %"}, overheating ${fmt(limitNow())} K·h/a, energy ${fmt(upperNow())} ${UE}.`, srcLine() + "."];
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-exp]"); if (!b) return; e.preventDefault();
+    const id = b.dataset.d, EX = root.ClimaExport, sc = st.scen, a = st.fa; let el = document.getElementById("d-" + id), tmp = null;
+    try {
+      if (id === "pc") { const cv = $("pc"), w = parseInt(cv.style.width), h = parseInt(cv.style.height); tmp = document.createElement("div"); tmp.className = "offscreen"; tmp.innerHTML = dr4({ id: "tmp", title: `${roomLine(sc, a)}, every design tested`, sub: `${facade(sc, a).rows.length} designs, one line each. Heavy: the ten best`, states: designStates(sc, a), body: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><image href="${cv.toDataURL("image/png")}" width="${w}" height="${h}"/></svg>` }); document.body.appendChild(tmp); el = tmp.firstElementChild; }
+      await EX.save(b.dataset.exp, el, { name: EX.name("room " + el.querySelector("h3").textContent.replace(/,/g, "") + (id === "results" ? " " + roomLine(sc, a).replace(/,/g, "") : "")), source: exSource() });
+    } catch (x) { console.error(x); setStatus("The picture could not be saved: " + (x.message || x)); } finally { if (tmp) tmp.remove(); }
+  });
   function csvOptions(sc, a) {
     const fa = facade(sc, a); if (!fa) return "";
     const M = MEASURES(sc), q = (v) => /[",;\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
@@ -2907,14 +2827,14 @@ self.onmessage=(e)=>{const m=e.data;
         [...c.querySelectorAll("svg")].forEach((sv, i) => { const o = svgs0[i]; if (!o) return; const src = [o, ...o.querySelectorAll("*")], dst = [sv, ...sv.querySelectorAll("*")];
           src.forEach((el, j) => { const d = dst[j]; if (!d || !d.style) return; const cs = getComputedStyle(el); P.forEach((q) => { const v = cs.getPropertyValue(q); if (v) d.style.setProperty(q, v); }); });
           const r = o.getBoundingClientRect(); sv.setAttribute("width", Math.round(r.width)); sv.setAttribute("height", Math.round(r.height)); });
-        c.querySelectorAll(".xbtn, .tohead > .small").forEach((e) => e.remove());
+        c.querySelectorAll(".xbtn, .save, .pick").forEach((e) => e.remove());
         // closed sections stay closed in the image: their content out, their summary without a list marker
         c.querySelectorAll("details").forEach((d) => { if (!d.open) [...d.children].forEach((e) => { if (e.tagName !== "SUMMARY") e.remove(); }); });
         c.querySelectorAll("summary").forEach((m) => { m.style.listStyle = "none"; m.style.display = "block"; });
-        const hd = doc.createElement("div"); hd.style.cssText = "padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid #d6dbd8;font-family:var(--f-body,Helvetica,Arial,sans-serif)";
-        hd.innerHTML = `<div style="font-weight:600;font-size:17px;color:#18201f">Room Clima · ${esc(lines[1])}</div>` + lines.filter((x, i) => i !== 1).map((x) => `<div style="font-size:13px;color:#5b6663;margin-top:3px">${esc(x)}</div>`).join("");
-        const ft = doc.createElement("div"); ft.style.cssText = "margin-top:14px;padding-top:8px;border-top:1px solid #d6dbd8;font-size:11px;color:#5b6663;font-family:var(--f-body,Helvetica,Arial,sans-serif)";
-        ft.textContent = `Clima Toolbox ${release()} · Room Clima · ${new Date().toISOString().slice(0, 10)} · climatoolbox.org`;
+        const hd = doc.createElement("div"); hd.style.cssText = "padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid #000;font-family:var(--f-body,Arial,sans-serif)";
+        hd.innerHTML = `<div style="font:var(--title)">Room, ${esc(lines[1])}</div>` + lines.filter((x, i) => i !== 1).map((x) => `<div style="font:var(--note);margin-top:4px">${esc(x)}</div>`).join("");
+        const ft = doc.createElement("div"); ft.style.cssText = "margin-top:14px;padding-top:8px;border-top:1px solid #000;font:var(--note)";
+        ft.textContent = srcLine();
         const top = c.tagName === "DETAILS" ? c.querySelector(":scope > summary") || c : c; top.insertBefore(hd, top.firstChild); c.appendChild(ft);
       } }).then((cv) => new Promise((res, rej) => cv.toBlob((b) => b ? res(b) : rej(new Error("No image")), "image/png")));
   }
@@ -2948,14 +2868,14 @@ self.onmessage=(e)=>{const m=e.data;
   }
   function reportHtml(pages) {
     const mods = st.modsRun && modLabel(st.modsRun), day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    const css = `body{font:14px/1.45 Helvetica,Arial,sans-serif;color:#18201f;max-width:1100px;margin:28px auto;padding:0 20px}h1{font-size:24px;margin:0 0 6px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:22px 0 4px}.mute,small{color:#5b6663}section{break-before:page;padding-top:18px;border-top:1px solid #d6dbd8;margin-top:28px}img{width:100%;border:1px solid #d6dbd8;border-radius:6px}
-      table.cmpt{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0 4px}.cmpt th,.cmpt td{border-bottom:1px solid #e3e7e5;padding:6px 8px;text-align:left;vertical-align:top}.cmpt small{display:block;font-size:11px;color:#5b6663;font-weight:400}.cmpt .cbest{font-weight:700}.cmpt th.cst{color:#b35d1a}.cmpt td.cfx{font-size:12px;color:#5b6663}
+    const css = `body{font:16px/24px Ronzino,Arial,sans-serif;color:#000;max-width:1100px;margin:24px auto;padding:0 16px}h1{font-size:36px;line-height:40px;margin:0 0 8px;font-weight:500;letter-spacing:-.03em}h2{font-size:24px;line-height:32px;margin:0 0 8px;font-weight:500}h3{font-size:16px;margin:24px 0 0;font-weight:500}.mute,small,table{font:12px/16px B612,Verdana,sans-serif}section{break-before:page;padding-top:16px;border-top:5px solid #000;margin-top:24px}img{width:100%;border:1px solid #000}
+      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}
       @media print{body{margin:0;max-width:none}section{margin-top:0;border-top:0}img{break-inside:avoid}}`;
-    const head = `<h1>Room Clima report</h1><p class="mute">${esc(st.wx.name)}${mods ? " (" + esc(mods) + ")" : ""} · ${esc(cap(st.use))} · priority ${esc(prioName())} · Clima Toolbox ${esc(release())} · ${day}</p>
-      <p>For each facade: the states compared, then the design of each state (switches, the room in 3D, results). Optimum is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. Optimised states fix some choices and let the rest find the best combination; manual states fix every switch. ★ marks the state shown in the Overview.</p>`;
+    const head = `<h1>Room report</h1><p class="mute">${esc(st.wx.name)}${mods ? " (" + esc(mods) + ")" : ""} · ${esc(cap(st.use))} · priority ${esc(prioName())} · Clima Toolbox ${esc(release())} · ${day}</p>
+      <p>For each facade: the states compared, then the design of each state (switches, the room in 3D, results). Optimum is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. Optimised states fix some choices and let the rest find the best combination; manual states fix every switch. ★ marks the state shown under All rooms.</p>`;
     const body = pages.map((pg) => `<section><h2>${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}</h2>${pg.table}
       ${pg.imgs.map(({ x, url }) => `<h3>${(pg.star ? pg.star.id === x.id : x.kind === "rec") ? "★ " : ""}${esc(x.name)}</h3><p class="mute">${esc(stateDesc(pg.sc, pg.a, x))}</p><img src="${url}" alt="${escA(x.name)}">`).join("")}</section>`).join("");
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room Clima report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${body}<p class="mute" style="margin-top:28px">Clima Toolbox ${esc(release())} · Room Clima · climatoolbox.org</p></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${body}<p class="mute" style="margin-top:28px">Clima Toolbox ${esc(release())}, climatoolbox.org/room</p></body></html>`;
   }
   async function doExport(kind, fmt0) {
     const sc = st.scen, a = st.fa, base = `${st.wx.name}_${SCLAB[sc]}_${orientLabel(sc, a)}`;
@@ -2964,18 +2884,12 @@ self.onmessage=(e)=>{const m=e.data;
       if (kind === "guide") { const t = `<!doctype html><meta charset="utf-8"><title>Room Clima, ${esc(st.wx.name)}</title><body style="font-family:Helvetica,Arial,sans-serif;max-width:800px;margin:24px auto;line-height:1.45">${st.types.map((t) => `<h1>${SCLAB[t]}</h1>${briefHtml(t)}`).join("")}<p style="color:#666;font-size:12px">${esc(srcLine())}</p></body>`;
         await saveFile(safeName(`${st.wx.name}_written_guide`) + ".html", new Blob([t], { type: "text/html" })); return; }
       if (kind.startsWith("sec:")) { const id = kind.slice(4); setStatus("Drawing the image…"); await saveFile(safeName(base + "_" + (SECN[id] || id)) + ".png", await tabPng(sc, a, id)); setStatus(""); return; }
-      if (kind === "pc") { const b = await canvasPng($("pc"), `All options, ${SCLAB[sc].toLowerCase()}, ${orientLabel(sc, a)}`); await saveFile(safeName(base + "_all_options") + ".png", b); return; }
-      if (kind.startsWith("cv:")) { const id = kind.slice(3), b = await canvasPng($(id), $(id).getAttribute("aria-label") || id); await saveFile(safeName(base + "_" + id) + ".png", b); return; }
-      const map = { tradeoff: ["#tradeoff svg", st.yAx === "C" ? "Daylight against overheating" : "Daylight against energy"], cool: ["#coolchart svg", "Hours of cooling by sensible load"], fp3d: ["#fp3d svg", "The room in 3D, floor shaded by useful daylight"], week: ["#detail svg.week", "Hottest week"] };
-      const [sel, ttl] = map[kind], el = document.querySelector(sel); if (!el) throw new Error("Nothing to export yet.");
-      const title = `${ttl}, ${SCLAB[sc].toLowerCase()}, ${orientLabel(sc, a)}`, sv = standaloneSvg(el, title, 1600);
-      if (fmt0 === "svg") await saveFile(safeName(base + "_" + kind) + ".svg", new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + sv.svg], { type: "image/svg+xml" }));
-      else { const big = standaloneSvg(el, title, 3200); await saveFile(safeName(base + "_" + kind) + ".png", await svgToPng(big)); }
     } catch (e) { setStatus("Export failed: " + (e.message || e)); }
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".xb"); if (!b) return; if (b.closest("summary")) e.preventDefault(); /* a button on a section heading does not open or close it */ const [k, f] = b.dataset.x.split("|"); doExport(k, f); });
 
   window.App = { loadFile, selectBuiltin, builtins: () => st.wxList.slice(0, WXDATA.length), current: () => st.wx, state: st, audit: { briefCore, briefHtml, facade, buildResult, facList, orientLabel, lvWord, TH, BIG, sev, mag, queueLen: () => queue.length, busy: () => workers.some((w) => !w.idle) } };
+  $("emptydraw").innerHTML = "";
   init();
 })();
 </script>

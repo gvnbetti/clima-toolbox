@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1]).resolve() / 'new'
 assert OUT.parent != ROOT and (OUT.parent / 'CNAME').exists(), 'give the folder of a checkout of main'
 DONE = A.NEW                                    # tools in the new design
-PAGES = [p for k, _, p in A.SHORT if k not in DONE] + ['methods.html', 'validation.html', 'questions.html', 'about.html', 'impressum.html']
+PAGES = [p for k, _, p in A.SHORT if k not in DONE]
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir()
 
@@ -24,14 +24,17 @@ def page(src, up):
     (OUT / src).parent.mkdir(parents=True, exist_ok=True); (OUT / src).write_text(s)
 
 page('index.html', '')
-for k in DONE:
+for f in ['methods.html', 'validation.html', 'questions.html', 'about.html', 'impressum.html'] + [str(p.relative_to(ROOT)) for p in sorted((ROOT / 'methods').glob('*.html'))]: page(f, '../' * f.count('/'))
+if 'room' in DONE: shutil.copytree(ROOT / 'room/build', OUT / 'room/build', ignore=shutil.ignore_patterns('index.html')); page('room/build/index.html', '../../')
+for k in sorted(DONE - {'room'}):
     shutil.copytree(ROOT / k, OUT / k, ignore=shutil.ignore_patterns('index.html', 'epw', 'stations.js')); page(f'{k}/index.html', '../')
 # the weather files and the station list stay where the live site has them
 for f in OUT.rglob('*'):
     if f.suffix not in ('.js', '.html') or f.name == 'export.js': continue
     s = f.read_text(); t = s
     for q in '"\'`': t = t.replace(q + 'data/epw/', q + '../../macro/data/epw/').replace(q + 'data/stations.js', q + '../../macro/data/stations.js').replace(q + '../macro/data/epw/', q + '../../macro/data/epw/').replace(q + '../macro/data/stations.js', q + '../../macro/data/stations.js')
-    if t != s: f.write_text(t); print('  data addresses:', f.relative_to(OUT))
+    t = re.sub(r'https://climatoolbox\.org/(?=(?:methods|validation|about|impressum|questions)[./])', 'https://climatoolbox.org/new/', t)
+    if t != s: f.write_text(t); print('  addresses:', f.relative_to(OUT))
 for d in ('ui', 'home'): shutil.copytree(ROOT / 'shared' / d, OUT / 'shared' / d, ignore=shutil.ignore_patterns('axon.js', '*.json'))
 (OUT / 'shared/icons').mkdir(); shutil.copy(ROOT / 'shared/icons/toolbox.svg', OUT / 'shared/icons/'); shutil.copy(ROOT / 'shared/climamods.js', OUT / 'shared/')
 (OUT / 'README.md').write_text('# Copy of the branch `new-design`, written by `shared/mknew.py` there. Do not edit here.\n\nThe new design of Clima Toolbox, at climatoolbox.org/new/ until it replaces the present site.\n')
