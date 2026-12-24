@@ -9,7 +9,7 @@
   const NS = "http://www.w3.org/2000/svg", PAD = 24, WORD = "Ronzino, Arial, sans-serif", FIG = "B612, Verdana, sans-serif";
   const HERE = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const clean = (el) => el.textContent.replace(/\s+/g, " ").trim();
+  const clean = (el) => { const c = el.cloneNode(true); c.querySelectorAll("button").forEach((b) => b.remove()); c.querySelectorAll("br").forEach((b) => b.replaceWith(" ")); return c.textContent.replace(/\s+/g, " ").trim(); };
   let fontCss = null;
   async function fonts() {
     if (fontCss != null) return fontCss;

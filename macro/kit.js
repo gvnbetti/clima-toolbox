@@ -32,7 +32,8 @@
   const LONE = ["°C", "kWh/m² of panel", "kWh/m² of roof", "kWh per m²", "kWh/m² a year", "kWh/m² per day", "kWh/m² per month", "kWh/m²", "W/m²", "m/s", "g/kg", "hPa", "klx", "Kd", "mm", "l/m² a year", "l/m²"];
   const RX1 = new RegExp(`(?<![\\w/])(${LONE.map(reEsc).join("|")})(?![A-Za-zÀ-ÿ²³])`, "g");
   const conv1 = (str, unit, dd) => { const c = U.c(unit), d = (dd != null ? dd : (str.split(".")[1] || "").length) + c[3], v = parseFloat(str.replace(/,/g, "")); return fmt(c[1] * v + c[2], d); };
-  U.text = (html) => {
+  U.text = (html) => String(html).split(/(data:image\/[^"]+)/).map((x, i) => (i % 2 ? x : toUnits(x))).join(""); // pictures inside the page are left alone
+  const toUnits = (html) => {
     if (U.sys !== "ip" && U.wind !== "kmh") return html;
     html = html.replace(RX, (m, a, sep, b, sp, unit) => { if (!U.c(unit)) return m;
       if (a[0] === "+") { const u2 = unit === "°C" ? "K" : unit; a = a.slice(1); const d1 = Math.max(1, (a.split(".")[1] || "").length); return "+" + conv1(a, u2, d1) + (b != null ? sep + conv1(b, u2, d1) : "") + (sp || " ") + U.lab(unit); } // a signed temperature is a difference
@@ -196,7 +197,7 @@
   /* ---------- twelve monthly daily profiles ---------- */
   K.profiles = function (o) {
     // one row of twelve months; on a phone three rows of four, so each panel stays readable
-    const narrow = (K.curW || 760) < 480, cols = narrow ? 4 : 12, nrow = 12 / cols, W = K.curW || 760, x0 = 40, gap = narrow ? 4 : 0, h = narrow ? 120 : 170, rowH = h + 34, H = 16 + nrow * rowH, pw = (W - x0 - 1 - gap * (cols - 1)) / cols;
+    const narrow = (K.curW || 760) < 480, cols = narrow ? 4 : 12, nrow = 12 / cols, W = K.curW || 760, x0 = 46, gap = narrow ? 4 : 0, h = narrow ? 120 : 170, rowH = h + 34, H = 16 + nrow * rowH, pw = (W - x0 - 1 - gap * (cols - 1)) / cols;
     let lo = o.lo, hi = o.hi; if (axOv(o.unit)) { lo = axOv(o.unit).lo; hi = axOv(o.unit).hi; } const vals = o.vals, mask = o.mask;
     const stats = []; for (let m = 0; m < 12; m++) { const mn = new Array(24).fill(0), cnt = new Array(24).fill(0), mi = new Array(24).fill(Infinity), ma = new Array(24).fill(-Infinity); for (let d = C.MSTART[m]; d < C.MSTART[m] + C.MDAYS[m]; d++) for (let hr = 0; hr < 24; hr++) { const i = d * 24 + hr; if (mask && !mask[i]) continue; const v = vals[i]; if (!isFinite(v)) continue; mn[hr] += v; cnt[hr]++; mi[hr] = Math.min(mi[hr], v); ma[hr] = Math.max(ma[hr], v); } stats.push({ mean: mn.map((s, k) => (cnt[k] ? s / cnt[k] : NaN)), min: mi.map((v) => (isFinite(v) ? v : NaN)), max: ma.map((v) => (isFinite(v) ? v : NaN)) }); }
     if (lo == null || hi == null) { lo = Infinity; hi = -Infinity; for (const s of stats) for (const a of [s.min, s.max]) for (const v of a) if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const pad = (hi - lo) * 0.05 || 1; lo -= pad; hi += pad; }
@@ -262,7 +263,7 @@
     for (let a = 0; a < 360; a += 30) { const [x, y] = pol(cx, cy, R, a), [x2, y2] = pol(cx, cy, R + 14, a); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--hair, #c8c8c8)"/><text x="${x2}" y="${y2 + 4}" text-anchor="middle" ${a % 90 ? "" : 'class="b"'}>${a % 90 ? a + "°" : ["N", "E", "S", "W"][a / 90]}</text>`; }
     // analemma-like hour lines and day arcs
     s += dayArcs(o.lines.days, (alt, az) => P(alt, az), o.emphasis);
-    for (const L of o.lines.hours) { let p = "", pen = false; for (const [alt, az] of L.pts) { if (alt < 0) { pen = false; continue; } const [x, y] = P(alt, az); p += (pen ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); pen = true; } if (p) s += `<path d="${p}" fill="none" stroke="var(--hair, #c8c8c8)" stroke-width="1"/>`; const hi = L.pts.reduce((a, b) => (b[0] > a[0] ? b : a)); if (hi[0] > 2) { const [x, y] = P(hi[0], hi[1]); s += `<text x="${x}" y="${y - 4}" text-anchor="middle">${L.h}h</text>`; } }
+    for (const L of o.lines.hours) { let p = "", pen = false; for (const [alt, az] of L.pts) { if (alt < 0) { pen = false; continue; } const [x, y] = P(alt, az); p += (pen ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); pen = true; } if (p) s += `<path d="${p}" fill="none" stroke="var(--hair, #c8c8c8)" stroke-width="1"/>`; const hi = L.pts.reduce((a, b) => (b[0] > a[0] ? b : a)); if (hi[0] > 2 && (size > 420 || L.h % 3 === 0)) { const [x, y] = P(hi[0], hi[1]); s += `<text x="${x}" y="${y - 4}" text-anchor="middle">${L.h}h</text>`; } }
     for (const q of o.points) { const [x, y] = P(q.alt, q.az); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${q.c}"/>`; }
     if (o.tip) { const hid = K.hover((lx, ly) => { let best = null, bd = 64; for (const q of o.points) { const [x, y] = P(q.alt, q.az), dd = (x - lx) ** 2 + (y - ly) ** 2; if (dd < bd) { bd = dd; best = q; } } return best ? o.tip(best.i) : null; }); s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="transparent" data-hov="${hid}"/>`; }
     if (o.scale) s += colorbar(size + 20, 60, size - 140, o.scale, o.unit);
@@ -288,7 +289,7 @@
 
   /* ---------- scatter ---------- */
   K.scatter = function (o) {
-    const W = o.W || K.curW || 760, H = 380, x0 = 52, y0 = 14, w = W - x0 - (o.scale && !K.headScale ? 90 : 16), h = H - y0 - 40;
+    const W = o.W || K.curW || 760, H = 386, x0 = 52, y0 = 20, w = W - x0 - (o.scale && !K.headScale ? 90 : 16), h = H - y0 - 40;
     const xs = o.x, ys = o.y; let xl = Infinity, xh = -Infinity, yl = Infinity, yh = -Infinity;
     for (let i = 0; i < xs.length; i++) { if (o.mask && !o.mask[i]) continue; if (isFinite(xs[i])) { xl = Math.min(xl, xs[i]); xh = Math.max(xh, xs[i]); } if (isFinite(ys[i])) { yl = Math.min(yl, ys[i]); yh = Math.max(yh, ys[i]); } }
     if (o.xr) [xl, xh] = o.xr; if (o.yr) [yl, yh] = o.yr; if (axOv(o.yUnit)) { yl = axOv(o.yUnit).lo; yh = axOv(o.yUnit).hi; } if (!(xh > xl)) xh = xl + 1; if (!(yh > yl)) yh = yl + 1;
@@ -297,7 +298,7 @@
     for (let i = 0; i < xs.length; i++) { if (o.mask && !o.mask[i]) continue; if (!isFinite(xs[i]) || !isFinite(ys[i])) continue; g.fillStyle = o.colorOf ? o.colorOf(i) || "#8b9592" : "#262626"; g.globalAlpha = 0.75; g.beginPath(); g.arc((X(xs[i]) - x0) * 2, (Y(ys[i]) - y0) * 2, 3, 0, 7); g.fill(); }
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "")}"><image href="${cv.toDataURL("image/png")}" x="${x0}" y="${y0}" width="${w}" height="${h}"/>`;
     s += axisY(x0, y0, h, yl, yh, niceTicks(yl, yh, 6), o.yUnit, w);
-    s += `<g class="ax"><line x1="${x0}" x2="${x0 + w}" y1="${y0 + h}" y2="${y0 + h}"/>`; for (const [t, lab] of U.ticks(xl, xh, 8, o.xUnit)) { const x = X(t); if (x < x0 - 0.5 || x > x0 + w + 0.5) continue; s += `<line x1="${x}" x2="${x}" y1="${y0 + h}" y2="${y0 + h + 4}"/><text x="${x}" y="${y0 + h + 16}" text-anchor="middle">${fmt(lab, Math.abs(lab) < 10 && lab % 1 ? 1 : 0)}</text>`; } s += `<text x="${x0 + w}" y="${y0 + h + 32}" text-anchor="end">${esc(o.xLabel || "")}</text></g>`;
+    s += `<g class="ax"><line x1="${x0}" x2="${x0 + w}" y1="${y0 + h}" y2="${y0 + h}"/>`; for (const [t, lab] of U.ticks(xl, xh, W < 500 ? 4 : 8, o.xUnit)) { const x = X(t); if (x < x0 - 0.5 || x > x0 + w + 0.5) continue; s += `<line x1="${x}" x2="${x}" y1="${y0 + h}" y2="${y0 + h + 4}"/><text x="${x}" y="${y0 + h + 16}" text-anchor="middle">${fmt(lab, Math.abs(lab) < 10 && lab % 1 ? 1 : 0)}</text>`; } s += `<text x="${x0 + w}" y="${y0 + h + 32}" text-anchor="end">${esc(o.xLabel || "")}</text></g>`;
     if (o.scale) s += colorbar(x0 + w + 24, y0 + 20, h - 40, o.scale, o.cUnit);
     return s + `</svg>`;
   };
@@ -368,7 +369,7 @@
 
   /* ---------- sun path section: the north-south plane through the dome, with noon sun angles ---------- */
   K.sunSection = function (o) {
-    const W = Math.max(320, Math.min(540, K.curW || 540)), cx = W / 2, R = Math.min(170, W / 2 - 96), H = R + 80, cy = R + 50, eqRight = o.lat >= 0;
+    const W = Math.max(320, Math.min(540, K.curW || 540)), cx = W / 2, R = Math.min(162, W / 2 - 108), H = R + 80, cy = R + 50, eqRight = o.lat >= 0;
     // south is always on the right; th is the angle from the southern horizon, so a noon sun to the north has th = 180 - altitude
     const P = (th, r) => { const a = th * Math.PI / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
     const TH = (c) => (c.north ? 180 - c.alt : c.alt);
@@ -381,7 +382,7 @@
       const sd = o.lines.days.find((d) => d.m === (o.lat >= 0 ? 5 : 11)).pts, rise = sd.findIndex((p) => p[0] > 0) / 6, noon = sd.reduce((b, p, k) => (p[0] > sd[b][0] ? k : b), 0) / 6;
       for (const L of o.lines.hours) { if (L.h < rise || L.h > noon + 0.01) continue; const d = path(L.pts); if (d) s += `<path d="${d}" fill="none" stroke="var(--out)" stroke-width="0.8" opacity="0.55"/>`; }
       for (const L of o.lines.days) { const d = path(L.pts); if (d) s += `<path d="${d}" fill="none" stroke="var(--out)" stroke-width="${L.m === 5 || L.m === 11 ? 1.2 : 0.8}" ${L.m === 5 || L.m === 11 || L.m === 2 || L.m === 8 ? "" : 'stroke-dasharray="3 3"'} opacity="0.7"/>`; }
-      const top = o.lines.hours.find((L) => L.h === 12); if (top) { const hi = top.pts.reduce((x, y) => (y[0] > x[0] ? y : x)); const [x, y] = Q(hi[0], hi[1]); s += `<text x="${x}" y="${y - 6}" text-anchor="middle">12h</text>`; }
+      const top = o.lines.hours.find((L) => L.h === 12); if (top && !K.headScale) { const hi = top.pts.reduce((x, y) => (y[0] > x[0] ? y : x)); const [x, y] = Q(hi[0], hi[1]); s += `<text x="${x}" y="${y - 6}" text-anchor="middle">12h</text>`; }
     }
     // dome section and altitude ticks every 10 degrees
     s += `<path d="M${cx - R},${cy} A${R},${R} 0 0 1 ${cx + R},${cy}" fill="none" stroke="var(--line)"/>`;
@@ -410,7 +411,7 @@
     const placed = [[], []], lab = new Map();
     for (const r of [...o.refs].sort((a, b) => Math.abs(a.v - o.v) - Math.abs(b.v - o.v))) { const x = X(r.v); for (const row of [0, 1]) if (placed[row].every((p) => Math.abs(p - x) >= 24)) { placed[row].push(x); lab.set(r, row); break; } }
     for (const r of o.refs) { const x = X(r.v), row = lab.get(r); s += `<line x1="${x}" x2="${x}" y1="13" y2="27" stroke="var(--out)" stroke-width="2" data-tip="${esc(`${r.name}: ${o.fmt(r.v)}`)}"/>` + (row === undefined ? "" : `<text x="${x}" y="${38 + row * 10}" text-anchor="middle">${esc(r.short || r.name.slice(0, 3))}</text>`); }
-    s += `<circle cx="${X(o.v)}" cy="20" r="6.5" fill="#000" stroke="#fff" stroke-width="2" data-tip="${esc(`This file: ${o.fmt(o.v)}`)}"/><text x="${X(o.v)}" y="9" text-anchor="middle" class="b">${esc(o.fmt(o.v))}</text>`;
+    s += `<circle cx="${X(o.v)}" cy="20" r="6.5" fill="#000" stroke="#fff" stroke-width="2" data-tip="${esc(`This file: ${o.fmt(o.v)}`)}"/><text x="${Math.max(o.fmt(o.v).length * 3.4, Math.min(W - o.fmt(o.v).length * 3.4, X(o.v)))}" y="9" text-anchor="middle" class="b">${esc(o.fmt(o.v))}</text>`;
     return s + `</svg>`;
   };
 

@@ -6,8 +6,8 @@
   const G = {};
 
   G.start = [
-    ["What Macro Clima is", `<p>Macro Clima describes the climate held in one EPW weather file, for the early stages of design and for teaching. It reads the file, computes what can be derived from it, and writes a short reading for each topic. It does not recommend. It is the largest of three scales: Macro Clima reads the climate of a place as the weather file records it, Micro Clima tests outdoor spaces on a site, Room Design Guide tests a room.</p>
-<p>It rebuilds CBE Clima (Center for the Built Environment, UC Berkeley) as fourteen sheets of drawings: every drawing can be inspected, changed and saved, and every number in the text links to the chart it comes from.</p>`],
+    ["What Macro Clima is", `<p>Macro Clima describes the climate held in one EPW weather file, for the early stages of design and for teaching. It reads the file, computes what can be derived from it, and writes a short reading for each topic. It does not recommend. It is the largest of three scales: Macro Clima reads the climate of a place as the weather file records it, Micro Clima tests outdoor spaces on a site, Room Clima tests a room.</p>
+<p>It rebuilds CBE Clima (Center for the Built Environment, UC Berkeley) as fourteen sheets of drawings: every drawing can be inspected, changed and saved, and every number in the text links to the drawing it comes from.</p>`],
     ["Choosing a weather file", `<p>There are three ways in. "Change the weather file" brings you back to them:</p>
 <ul><li><b>Bundled files.</b> Eleven typical-year files from Climate.OneBuilding.Org, from Moscow to Singapore. They are also the reference climates on the sheet "Overview".</li>
 <li><b>Clima Map.</b> Search or click any of about 65,000 stations. It links to the file on Climate.OneBuilding.Org; download it, then drop it on the page.</li>
@@ -84,7 +84,7 @@
     "c-psy": "Each cell counts hours with that temperature (across) and water content of the air (up). Curves are relative humidity. Outlined zones show where each passive strategy can bring indoor conditions into the comfort zone. Ventilation and fans reach up to 17 g/kg of water in the air, 19 g/kg in tropical climates, after Givoni (1992).",
     "c-zones": "Share of hours in the comfort zone and in each strategy zone. Zones overlap, so shares do not add up.",
     "c-zcarpet": "The zones hour by hour, to see when in the day and year each strategy would act.",
-    "c-nv": "Hours when outdoor air lies within the chosen temperature and dew point limits, as in CBE Clima's natural ventilation filter. Change the limits in the card.",
+    "c-nv": "Hours when outdoor air lies within the chosen temperature and dew point limits, as in CBE Clima's natural ventilation filter. Change the limits above the drawing.",
     "c-prec": "Precipitation by month. Many typical-year files hold no reliable precipitation; the reading says when the data look doubtful.",
     "c-rain": "Wind-driven rain on each facade orientation over the year, by the ISO 15927-3 airfield index.",
     "c-snow": "Snow depth through the year, where the file records it.",

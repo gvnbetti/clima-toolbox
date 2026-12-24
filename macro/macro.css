@@ -62,5 +62,5 @@ svg .ax line, svg .ax path { stroke: #000 } svg .gl { stroke: #c8c8c8 } svg .ax 
 }
 @media print { #aside, .drawer, .save, .pick { display: none !important } .app { display: block } .part { display: block !important } .drawing { break-inside: avoid } }
 svg .halo { font: 500 12px/16px var(--word); fill: #000; stroke-linejoin: round; paint-order: stroke; stroke: #fff; stroke-width: 4px }
-#c-zones td:first-child, #c-zones th:first-child { width: 32px }
+#c-zones .body > table td:first-child, #c-zones .body > table th:first-child { width: 32px } table.t .r { white-space: nowrap }
 #main b { font-weight: 500 } table b { font-weight: 400 !important }
