@@ -123,7 +123,6 @@ function ticks(max) { const s = max > 1500 ? 500 : max > 700 ? 200 : max > 300 ?
 let MAX = 1;
 const layers = () => S.view === 'use' ? D.uses.map(u => u.key).filter(k => R.res?.byUse.some(q => q.use === k)) : LAYERS;
 const color = k => S.view === 'use' ? UCOL[k] : COL[k];
-const pale = c => '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * 0.4).toString(16).padStart(2, '0')).join('');
 const label = k => S.view === 'use' ? useLabel[k] : (k === 'op' ? 'Operation, 50 years' : NAME[k]);
 const val = (r, k) => S.view === 'use' ? (r.u[k] || 0) : r[k];
 function bars() {
@@ -139,8 +138,8 @@ function bars() {
   ser.forEach((r, i) => {
     const x = L + 2 + i * slot + (slot - bw) / 2, sel = r.year === S.year;
     let b = 0, seg = '';
-    for (const k of layers()) { const v = val(r, k); if (v > 0) seg += `<rect data-k="${k}" x="${x}" y="${y(b + v)}" width="${bw}" height="${y(b) - y(b + v)}" fill="${sel ? color(k) : pale(color(k))}" stroke="#000"/>`; b += v; }
-    g += `<g data-year="${r.year}" style="cursor:pointer"><rect x="${L + 2 + i * slot}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>${seg}</g>`;
+    for (const k of layers()) { const v = val(r, k); if (v > 0) seg += `<rect data-k="${k}" x="${x}" y="${y(b + v)}" width="${bw}" height="${y(b) - y(b + v)}" fill="${color(k)}" stroke="#000"/>`; b += v; }
+    g += `<g data-year="${r.year}" style="cursor:pointer" opacity="${sel ? 1 : 0.45}"><rect x="${L + 2 + i * slot}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>${seg}</g>`;
     if (sel) g += `<text x="${x + bw / 2}" y="${y(r.total) - 9}" text-anchor="middle" class="b">${f0(r.total)}</text>`;
     if (r.year % 5 === 0 || sel) g += `<text x="${Math.min(x + bw / 2, W - 16)}" y="${H - 8}" text-anchor="middle"${sel ? ' class="b"' : ''}>${r.year}</text>`;
   });

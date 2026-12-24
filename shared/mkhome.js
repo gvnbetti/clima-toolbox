@@ -24,10 +24,10 @@ const LIGHT = JSON.parse(rd("shared/home/room-light.json")), rooms = [[0, 0, "li
 const reg = C.regionOf(B.meta.lat, B.meta.lon, window.CLIMA_REGIONS), per = B.meta.comments.join(" ").match(/Period of Record\s*=?\s*(\d{4})\s*-\s*(\d{4})/i), warm = C.morphWeather(B, C.futureDelta(window.CLIMA_FUTURE, reg.id, 3, (+per[1] + +per[2]) / 2)).dbt;
 // carbon budget: greys for embodied, blue for operational, as in Budget; the same 1 px black line as the bars in the tools
 const BU = JSON.parse(rd("budget/preview.json")), PART = { structure: "#4d4d4d", envelope: "#808080", mep: "#adadad", interiors: "#dadada", op: "#3f6bbd" }, ORDER = ["op", "structure", "envelope", "mep", "interiors"], BY = 2030, TOP = 960, bw = 1392 / BU.length, by = (v) => f1(100 - v / TOP * 100);
-const pale = (c) => "#" + [1, 3, 5].map((i) => Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * 0.4).toString(16).padStart(2, "0")).join(""), fine = 'vector-effect="non-scaling-stroke"';
-// drawn as in Budget: grey grid, one year chosen, the others pale
+const fine = 'vector-effect="non-scaling-stroke"';
+// drawn as in Budget: grey grid, one year chosen, the others see-through
 let bars = [200, 400, 600, 800].map((v) => `<path d="M0 ${by(v)}H1392" stroke="#c8c8c8" ${fine}/>`).join(""), chosen = "";
-BU.forEach((b, i) => { let a = 0; for (const k of ORDER) { bars += `<rect x="${f1(i * bw + bw * 0.14)}" y="${by(a + b[k])}" width="${f1(bw * 0.72)}" height="${f1(b[k] / TOP * 100)}" fill="${b.year === BY ? PART[k] : pale(PART[k])}" stroke="#000" ${fine}/>`; a += b[k]; } if (b.year === BY) chosen = `<b style="left:${((i + 0.5) / BU.length * 100).toFixed(2)}%;bottom:${(a / TOP * 100).toFixed(1)}%">${Math.round(a)}</b>`; });
+BU.forEach((b, i) => { let a = 0; bars += `<g opacity="${b.year === BY ? 1 : 0.45}">`; for (const k of ORDER) { bars += `<rect x="${f1(i * bw + bw * 0.14)}" y="${by(a + b[k])}" width="${f1(bw * 0.72)}" height="${f1(b[k] / TOP * 100)}" fill="${PART[k]}" stroke="#000" ${fine}/>`; a += b[k]; } bars += "</g>"; if (b.year === BY) chosen = `<b style="left:${((i + 0.5) / BU.length * 100).toFixed(2)}%;bottom:${(a / TOP * 100).toFixed(1)}%">${Math.round(a)}</b>`; });
 chosen += [200, 400, 600, 800].map((v) => `<i style="bottom:${(v / TOP * 100).toFixed(1)}%">${v}</i>`).join("");
 // the station list as small maps in true proportion: a strip is too narrow for the whole world, but a continent can be recognised by its outline
 const sj = rd("macro/data/stations.js"), sites = JSON.parse(zlib.gunzipSync(Buffer.from(sj.slice(sj.indexOf('"') + 1, sj.lastIndexOf('"')), "base64"))).sites, LAND = JSON.parse(rd("shared/home/land.json")).rings, KG = { A: "#8c1d2f", B: "#e3a92b", C: "#5f9e6e", D: "#2f629e", E: "#828c96" };
