@@ -15,7 +15,7 @@ const PARTS = C.PARTS, LAYERS = ['op', ...PARTS];
 const NAME = { op: 'Operation', structure: 'Structure', envelope: 'Envelope', mep: 'Building services', interiors: 'Interiors' };
 const UCOL = { office: '#7a5aa6', residential: '#f38b3d', retail: '#cb3a2e', education: '#42aaa8', science: '#7cb342', health: '#f2c230', culture: '#8d6876', industry: '#6d3714', parking: '#d8c7a0' };
 // every mention of the three papers links to them
-const PAPER = { Betti: 'https://doi.org/10.5334/bc.664', Woytowicz: 'https://doi.org/10.1088/1755-1315/1554/1/012121', Forster: 'https://doi.org/10.5194/essd-18-3889-2026' };
+const PAPER = { Betti: 'https://journal-buildingscities.org/articles/10.5334/bc.664', Woytowicz: 'https://doi.org/10.1088/1755-1315/1554/1/012121', Forster: 'https://doi.org/10.5194/essd-18-3889-2026' };
 const cite = t => esc(t).replace(/Betti et al\.(?: \(2025\)|,? 2025)|Woytowicz et al\.(?: \(2025\)|,? 2025)?|Forster(?: et al\.)?(?: \(2026\)|,? 2026)/g, m => `<a href="${PAPER[m.split(' ')[0]]}" target="_blank" rel="noopener">${m}</a>`);
 const MNAME = { ceiling: 'Sector pathway budget', fair: 'Allocated budget' }, MSUB = { ceiling: 'bottom-up, after Betti et al. (2025)', fair: 'top-down, after Woytowicz et al. (2025)' };
 // plain colours, not CSS variables: the exported SVG and PNG stand alone, without the page's style sheet
@@ -76,7 +76,7 @@ const selOrIn = (id, o) => o ? `<select id="${id}">${o.map(([v, t]) => `<option 
 $('ptab').innerHTML = '<tbody>' + P_ROWS.map(([k, l, o]) => `<tr><td><label for="a_${k}">${esc(l)}</label></td><td>${selOrIn('a_' + k, o)}</td></tr>`).join('') + '</tbody>';
 $('ltab').innerHTML = '<thead><tr><th>Project LCA</th><th>kg CO₂e/m²</th></tr></thead><tbody>' + LCA_ROWS.map(([k, l, o]) => `<tr><td><label for="${k}">${esc(l)}</label></td><td>${selOrIn(k, o)}</td></tr>`).join('') + '</tbody>';
 $('anotes').innerHTML = Object.values(D.allocation.notes).map(n => `<li>${cite(n)}</li>`).join('') + Object.entries(D.country_data).filter(([, v]) => v.alloc_note).map(([k, v]) => `<li>${esc(D.countries.find(c => c.key === k)?.name || k)}: ${cite(v.alloc_note)} <a href="${esc(v.alloc_ref)}">Source</a></li>`).join('') + '<li>Between uses, embodied follows the factors of the sector pathway budget and operational follows the CRREM intensity of each use relative to the stock.</li><li>Country data: Our World in Data (population 2025; CO₂, consumption CO₂ and GHG excluding land use, 2024).</li>';
-$('prov').innerHTML = D.provenance.map(p => `<li><a href="${esc(p.ref)}">${esc(p.title)}</a>. <span class="small">${esc(p.used_for)}</span></li>`).join('');
+$('prov').innerHTML = D.provenance.map(p => `<li><a href="${esc(p.id === 'paper' ? PAPER.Betti : p.ref)}">${esc(p.title)}</a>. <span class="small">${esc(p.used_for)}</span></li>`).join('');
 
 function sideUses() {
   const keys = D.uses.map(u => u.key).filter(k => S.areas[k] > 0 || S.areas[k] === 0);
@@ -329,7 +329,7 @@ function yearsCsv() {
   const A = { ...D.allocation.defaults, ...S.alloc };
   const head = [['# Clima Budget export'], ['# Project', S.pname || ''], ['# Country', cname()], ['# Region', rname() || ''], ['# Operational pathway', D.countries.find(c => c.key === S.country)?.op_source || ''], ['# Selected completion year', S.year],
     ...uses.map(k => ['# NFA m2', useLabel[k], S.areas[k]]),
-    ['# Sector pathway budget', 'bottom-up, after Betti et al. (2025), https://doi.org/10.5334/bc.664, release v2.1'],
+    ['# Sector pathway budget', 'bottom-up, after Betti et al. (2025), https://journal-buildingscities.org/articles/10.5334/bc.664, release v2.1'],
     ['# Allocated budget', `top-down, after Woytowicz et al. (2025), https://doi.org/10.1088/1755-1315/1554/1/012121; ${A.temp} C, ${A.prob}% probability, principle ${A.principle}, buildings share ${A.sector}, constant annual reduction from ${A.start}`],
     ['# Units', 'kg CO2e per m2 NFA over 50 years; by-use columns are weighted contributions (NFA share x budget of the use)'], []];
   const cols = ['method', 'year', 'total', 'operations_B6.1', 'structure', 'envelope', 'mep', 'interiors', ...uses.map(k => 'use_' + k)];
