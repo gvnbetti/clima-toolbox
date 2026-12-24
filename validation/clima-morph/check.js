@@ -78,7 +78,7 @@ for (const fn of FILES) {
   const oi = Mods.morphedInfo([old]);
   const t = (res.note = {
     release: both.provenance.includes(`Clima Toolbox ${VER} - climatoolbox.org/morph`),
-    pageShowsRelease: page.includes('class="csb-ver"') && page.includes(`>${VER}<`) && app.includes('querySelector(".csb-ver")'),
+    pageShowsRelease: page.includes(`data-release="${VER}"`) && app.includes("dataset.release") && fs.readFileSync(ROOT + "/index.html", "utf8").includes(`Release ${VER}`),
     noReleaseRefused: (() => { try { X.morph(text, fn, { level: 2, uhi: null, version: "" }, deps); return false; } catch (e) { return true; } })(),
     skyInfrared: /clear-sky emissivity \(Clark and Allen 1978\)/.test(fut.provenance) && !/Clark/.test(heat.provenance),
     unmarkedFile: info(text) === null,

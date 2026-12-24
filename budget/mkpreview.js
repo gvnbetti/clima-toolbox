@@ -1,4 +1,4 @@
-// Writes budget/preview.json for the landing page (shared/mklanding.py): a German office, sector pathway budget by
+// Writes budget/preview.json for the landing page (shared/mkhome.js): a German office, sector pathway budget by
 // component and allocated budget, for each completion year 2026 to 2050, at the app's defaults.
 // Usage (from the repository root): node budget/mkpreview.js
 const fs = require('node:fs'), path = require('node:path');

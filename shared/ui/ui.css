@@ -1,0 +1,63 @@
+/* Clima Toolbox: the one style sheet of the new design.
+   Two typefaces: Ronzino for words, B612 for figures, scales and small notes.
+   Five sizes, no others: 12, 16, 24, 36 and the display size. Two weights: 400 and 500.
+   One step for all spacing: 8 px (8, 16, 24, 48).
+   Lines: 1 px divides, 5 px separates what leads from what follows. Black is a choice; colour is measurement. */
+@font-face { font-family: Ronzino; font-weight: 400; src: url(ronzino-400.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Ronzino; font-weight: 500; src: url(ronzino-500.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: B612; font-weight: 400; src: url(b612-400.woff2) format("woff2"); font-display: swap }
+:root {
+  color-scheme: light;
+  --word: Ronzino, Arial, sans-serif; --figure: B612, Verdana, sans-serif;
+  --note: 400 12px/16px var(--figure); --text: 400 16px/24px var(--word); --title: 500 24px/32px var(--word); --name: 500 36px/40px var(--word);
+  --display: 500 clamp(64px, 7.8vw, 112px)/.92 var(--word);
+  --ink: #000; --paper: #fff; --quiet: #595959; --hair: #c8c8c8; --thin: 1px solid #000; --heavy: 5px solid #000;
+}
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--text) }
+h1, h2, h3, h4, p, ul, figure { margin: 0; padding: 0 } ul { list-style: none }
+h1, h2, h3, h4, b, strong, th { font-weight: 500 }
+h1 { font: var(--display); letter-spacing: -.045em } h2 { font: var(--name); letter-spacing: -.03em } h3 { font: var(--title); letter-spacing: -.02em } h4 { font: var(--text); font-weight: 500 }
+a { color: inherit; text-underline-offset: 2px }
+small, .note, code { font: var(--note) }
+button, select, input { font: var(--text); color: inherit; border-radius: 0 }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left }
+button:disabled { opacity: .4; cursor: not-allowed }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+.page { max-width: 1440px; min-height: 100vh; margin: 0 auto; padding: 16px; display: flex }
+.frame { flex: 1; min-width: 0; border: var(--thin); display: flex; flex-direction: column }
+.link { text-decoration: underline; text-underline-offset: 2px }
+/* bar */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; border-bottom: var(--thin); padding: 8px 16px }
+.bar a { text-decoration: none; padding: 4px 8px } .bar a[aria-current] { background: var(--ink); color: var(--paper) } .bar a:not([aria-current]):hover { text-decoration: underline }
+.bar .home { font-weight: 500; padding-left: 0; margin-right: 8px } .bar i { flex: 1 }
+/* choice between a few options: the filled one is chosen */
+.seg { display: flex; border: var(--thin) }
+.seg button { flex: 1; text-align: center; padding: 4px 8px } .seg button + button { border-left: var(--thin) }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.solid { display: block; width: 100%; background: var(--ink); color: var(--paper); padding: 12px 16px }
+select, input[type=number], input[type=text] { height: 32px; border: var(--thin); background: var(--paper); padding: 0 8px; max-width: 100% }
+/* a drawing: title, what it shows, its scale, the drawing, its key. shared/ui/export.js saves all of it */
+.drawing { min-width: 0; background: var(--paper); padding: 16px; display: flex; flex-direction: column }
+.drawing .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding-bottom: 8px }
+.drawing .sub { font: var(--note); grid-column: 1 } .drawing .scale { grid-column: 2; align-self: end }
+.drawing .state { grid-column: 1 / -1; justify-self: start; font: var(--note); background: var(--ink); color: var(--paper); padding: 0 8px; margin-top: 8px }
+.drawing .pick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px }
+.drawing .body { position: relative; min-height: 48px } .drawing .body svg { display: block; width: 100%; height: auto }
+.save { display: flex; font: var(--note); align-self: start }
+.save button { font: inherit; height: 24px; padding: 0 8px; border: 1px solid var(--ink) } .save button + button { border-left: 0 } .save button:hover { background: var(--ink); color: var(--paper) }
+.legend { display: flex; flex-wrap: wrap; gap: 0 16px; font: var(--note); padding-top: 8px } .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -2px; box-shadow: inset 0 0 0 1px #000 }
+.drawing .note { padding-top: 8px; max-width: 720px }
+svg text { font: var(--note); fill: #000 } svg .b { font: 500 12px/16px var(--word) }
+@media (max-width: 900px) {
+  .page { padding: 8px } .bar { padding: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .bar a { flex: none } .bar i { display: none }
+  .drawing { padding: 16px 8px } .drawing .scale { grid-column: 1 / -1; justify-self: stretch; padding-top: 8px } .save button { height: 32px }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+@media print { .bar, .save, .pick { display: none !important } }
+
+/* the two typefaces have no italic: titles in references stay upright instead of slanted by the browser */
+em, i, cite { font-style: normal }
+h1 .note, h2 .note, h3 .note, summary .note, h1 .small, h2 .small, h3 .small, summary .small, summary span { letter-spacing: 0 }

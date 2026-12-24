@@ -26,7 +26,7 @@ async def render_all(pg):
 
 async def diffs(pg):
     """Every B − A cell of every card, by card, in order."""
-    return await pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('.card')].map(c => [c.id, [...c.querySelectorAll('td.d')].map(td => td.textContent.trim())]))")
+    return await pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('.drawing')].map(c => [c.id, [...c.querySelectorAll('td.d')].map(td => td.textContent.trim())]))")
 
 def num(t):
     t = t.replace("−", "-").replace("±", "").replace(",", "").split()[0]
@@ -35,16 +35,16 @@ def num(t):
 async def macro_csv(br, fname, fut, uhi, cards):
     """Macro Clima's own CSV downloads for the given file and settings."""
     pg = await br.new_page(viewport={"width": 1400, "height": 1000}, accept_downloads=True)
-    await pg.goto(BASE + "macro/index.html"); await pg.wait_for_selector(".card", timeout=60000)
+    await pg.goto(BASE + "macro/index.html#summary"); await pg.wait_for_selector(".drawing svg", timeout=60000)
     opts = await pg.eval_on_selector_all("#bundled option", "os => os.map(o => o.textContent)")
     city = fname.split("_")[2].split(".")[0].split("-")[0]
     idx = [i for i, v in enumerate(opts) if v.startswith(city)][0]
-    await pg.select_option("#bundled", index=idx); await pg.wait_for_timeout(3000)
+    await pg.click("#settingsBtn"); await pg.wait_for_timeout(400); await pg.select_option("#bundled", index=idx); await pg.wait_for_timeout(3000)
     if fut: await pg.click(f'#futSeg button[data-v="{fut}"]'); await pg.wait_for_timeout(3000)
     if uhi: await pg.click(f'#uhiSeg button[data-v="{uhi}"]'); await pg.wait_for_timeout(3000)
-    out = {}
+    await pg.click("#settingsClose"); out = {}
     for c in cards:
-        el = await pg.query_selector(f"#{c}"); await el.scroll_into_view_if_needed(); await pg.wait_for_timeout(400)
+        await pg.evaluate("c => { location.hash = c }", c); await pg.wait_for_timeout(600)   # opens the sheet that holds the drawing
         async with pg.expect_download() as d: await pg.click(f'#{c} [data-exp="csv"]')
         dl = await d.value; out[c] = list(csv.reader(io.StringIO(pathlib.Path(await dl.path()).read_text(encoding="utf-8-sig"))))
     await pg.close(); return out
@@ -120,7 +120,7 @@ async def main():
         pg5 = await compare_page(br)
         await load(pg5, "A", BERLIN); await load(pg5, "B", "SOUTH_Berlin-twin_test.epw", text=text)
         off = await pg5.evaluate("""() => { const CC = window.ClimaCompare, ma = CC.view(CC.F.A), mb = CC.view(CC.F.B), a = window.Sections.monthlyMean(ma.h(CC.F.A.W.dbt)), b = window.Sections.monthlyMean(mb.h(CC.F.B.W.dbt)); return { shifted: CC.shifted(), maxMonthlyDiff: Math.max(...a.map((x, k) => Math.abs(b[k] - x))), warmA: a.indexOf(Math.max(...a)), warmB: b.indexOf(Math.max(...b)), meanB: CC.F.B.R.mean }; }""")
-        await pg5.click("#season"); await pg5.wait_for_timeout(800)
+        await pg5.click("#settingsBtn"); await pg5.wait_for_timeout(500); await pg5.click("#season"); await pg5.wait_for_timeout(800)
         on = await pg5.evaluate("""() => { const CC = window.ClimaCompare, ma = CC.view(CC.F.A), mb = CC.view(CC.F.B), a = window.Sections.monthlyMean(ma.h(CC.F.A.W.dbt)), b = window.Sections.monthlyMean(mb.h(CC.F.B.W.dbt)); let h = 0; const v = mb.h(CC.F.B.W.dbt); for (let i = 0; i < 8760; i++) if (v[i] !== CC.F.A.W.dbt[i]) h++; return { shifted: CC.shifted(), maxMonthlyDiff: Math.max(...a.map((x, k) => Math.abs(b[k] - x))), hoursDiffering: h, warmA: a.indexOf(Math.max(...a)), warmB: b.indexOf(Math.max(...b)), meanB: CC.F.B.R.mean, note: document.getElementById('seasonnote').innerText }; }""")
         OUT["season_shift"] = {"off": off, "on": on, "pass": off["shifted"] is None and on["shifted"] == "B" and on["hoursDiffering"] == 0 and on["warmA"] == on["warmB"] and abs(on["meanB"] - off["meanB"]) < 1e-9,
                                "note": "No southern-hemisphere file is bundled; the test uses Berlin's data rolled by 182 days with the latitude negated, so after the shift both files must match hour by hour."}
@@ -128,7 +128,7 @@ async def main():
         # 6. readings: every number links to an existing card; numbers linked to the glance table appear in it
         await pg.click("#swapBtn"); await pg.wait_for_timeout(1500); await render_all(pg)
         chk = await pg.evaluate("""() => { const CC = window.ClimaCompare, ns = [...document.querySelectorAll('.reading .n')], bad = [], miss = []; const g = document.querySelector('#c-glance').innerText;
-          for (const s of ns) { if (!CC.CARD[s.dataset.card]) bad.push(s.dataset.card); if (s.dataset.card === 'c-glance') { const t = s.textContent.replace(/ (°C|K|h|%|kWh\\/m²)$/, ''); if (!g.includes(t)) miss.push(s.textContent); } } return { numbers: ns.length, badLinks: bad, notInGlance: miss }; }""")
+          for (const s of ns) { if (!CC.CARD[s.dataset.card]) bad.push(s.dataset.card); if (s.dataset.card === 'c-glance') { const t = s.textContent.replace(/\\s(°C|K|h|%|kWh\\/m²)$/, '').replace('−', '-'); if (!g.replace(/−/g, '-').includes(t)) miss.push(s.textContent); } } return { numbers: ns.length, badLinks: bad, notInGlance: miss }; }""")
         OUT["readings"] = dict(chk, **{"pass": chk["numbers"] > 20 and not chk["badLinks"] and not chk["notInGlance"]})
 
         OUT["page_errors"] = pg.errs + pg2.errs + pg4.errs + pg5.errs

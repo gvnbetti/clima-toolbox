@@ -6,7 +6,7 @@
 
   /* ---------------- variables ---------------- */
   const V = {
-    dbt: { label: "Dry bulb temperature", unit: "°C", get: (W) => W.dbt, sc: { ramp: "temp", lo: -40, hi: 50 }, dec: 1 },
+    dbt: { label: "Air temperature", unit: "°C", get: (W) => W.dbt, sc: { ramp: "temp", lo: -40, hi: 50 }, dec: 1 },
     dpt: { label: "Dew point temperature", unit: "°C", get: (W) => W.dpt, sc: { ramp: "temp", lo: -50, hi: 35 }, dec: 1 },
     twb: { label: "Wet bulb temperature", unit: "°C", get: (W, X) => X.twb, sc: { ramp: "temp", lo: -40, hi: 35 }, dec: 1 },
     rh: { label: "Relative humidity", unit: "%", get: (W) => W.rh, sc: { ramp: "humid", lo: 0, hi: 100 }, dec: 0 },
@@ -19,7 +19,7 @@
     gil: { label: "Global horizontal illuminance", unit: "klx", get: (W, X) => X.gilk || (X.gilk = W.gil.map((v) => v / 1000)), sc: { ramp: "light", lo: 0, hi: 120 }, dec: 1 },
     dil: { label: "Diffuse horizontal illuminance", unit: "klx", get: (W, X) => X.dilk || (X.dilk = W.dil.map((v) => v / 1000)), sc: { ramp: "light", lo: 0, hi: 120 }, dec: 1 },
     tsc: { label: "Total sky cover", unit: "tenths", get: (W) => W.tsc, sc: { ramp: "sky", lo: 0, hi: 10 }, dec: 0 },
-    ws: { label: "Wind speed", unit: "m/s", get: (W) => W.ws, sc: { ramp: "wind", lo: 0, hi: 20 }, dec: 1 },
+    ws: { label: "Wind speed", unit: "m/s", get: (W) => W.ws, sc: { ramp: "wind", lo: 0, hi: 14 }, dec: 1 },
     wd: { label: "Wind direction", unit: "°", get: (W) => W.wd, sc: { ramp: "dir", lo: 0, hi: 360 }, dec: 0 },
     prec: { label: "Liquid precipitation", unit: "mm", get: (W) => W.prec, sc: { ramp: "rain", lo: 0, hi: 10 }, dec: 1 },
     snow: { label: "Snow depth", unit: "cm", get: (W) => W.snow, sc: { ramp: "rain", lo: 0, hi: 60 }, dec: 0 },
@@ -35,20 +35,20 @@
     utci_sn: { label: "UTCI, sun, no wind", unit: "°C", get: (W, X) => X.utci.sunStill, sc: { ramp: "temp", lo: -70, hi: 70 }, dec: 1, utci: true },
     utci_hw: { label: "UTCI, shade and wind", unit: "°C", get: (W, X) => X.utci.shadeWind, sc: { ramp: "temp", lo: -70, hi: 70 }, dec: 1, utci: true },
     utci_hn: { label: "UTCI, shade, no wind", unit: "°C", get: (W, X) => X.utci.shadeStill, sc: { ramp: "temp", lo: -70, hi: 70 }, dec: 1, utci: true },
-    surfS: { label: "Irradiance on the south façade", unit: "W/m²", get: (W, X) => X.surf.S.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
-    surfSE: { label: "Irradiance on the south-east façade", unit: "W/m²", get: (W, X) => X.surf.SE.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
-    surfE: { label: "Irradiance on the east façade", unit: "W/m²", get: (W, X) => X.surf.E.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
-    surfNE: { label: "Irradiance on the north-east façade", unit: "W/m²", get: (W, X) => X.surf.NE.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
-    surfN: { label: "Irradiance on the north façade", unit: "W/m²", get: (W, X) => X.surf.N.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
-    surfNW: { label: "Irradiance on the north-west façade", unit: "W/m²", get: (W, X) => X.surf.NW.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
-    surfW: { label: "Irradiance on the west façade", unit: "W/m²", get: (W, X) => X.surf.W.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
-    surfSW: { label: "Irradiance on the south-west façade", unit: "W/m²", get: (W, X) => X.surf.SW.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
+    surfS: { label: "Irradiance on the south facade", unit: "W/m²", get: (W, X) => X.surf.S.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
+    surfSE: { label: "Irradiance on the south-east facade", unit: "W/m²", get: (W, X) => X.surf.SE.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
+    surfE: { label: "Irradiance on the east facade", unit: "W/m²", get: (W, X) => X.surf.E.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
+    surfNE: { label: "Irradiance on the north-east facade", unit: "W/m²", get: (W, X) => X.surf.NE.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
+    surfN: { label: "Irradiance on the north facade", unit: "W/m²", get: (W, X) => X.surf.N.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
+    surfNW: { label: "Irradiance on the north-west facade", unit: "W/m²", get: (W, X) => X.surf.NW.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
+    surfW: { label: "Irradiance on the west facade", unit: "W/m²", get: (W, X) => X.surf.W.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
+    surfSW: { label: "Irradiance on the south-west facade", unit: "W/m²", get: (W, X) => X.surf.SW.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" },
     pvBest: { label: "PV output, best fixed plane", unit: "W/kWp", get: (W, X) => X.pv.planes.best.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
     pvFlat: { label: "PV output, flat panel", unit: "W/kWp", get: (W, X) => X.pv.planes.flat.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
-    pvS: { label: "PV output, south façade", unit: "W/kWp", get: (W, X) => X.pv.planes.S.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
-    pvE: { label: "PV output, east façade", unit: "W/kWp", get: (W, X) => X.pv.planes.E.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
-    pvW: { label: "PV output, west façade", unit: "W/kWp", get: (W, X) => X.pv.planes.W.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
-    pvN: { label: "PV output, north façade", unit: "W/kWp", get: (W, X) => X.pv.planes.N.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
+    pvS: { label: "PV output, south facade", unit: "W/kWp", get: (W, X) => X.pv.planes.S.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
+    pvE: { label: "PV output, east facade", unit: "W/kWp", get: (W, X) => X.pv.planes.E.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
+    pvW: { label: "PV output, west facade", unit: "W/kWp", get: (W, X) => X.pv.planes.W.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
+    pvN: { label: "PV output, north facade", unit: "W/kWp", get: (W, X) => X.pv.planes.N.hourly, sc: { ramp: "sun", lo: 0, hi: 900 }, dec: 0, group: "pv" },
     surfRoof: { label: "Irradiance on the roof (horizontal)", unit: "W/m²", get: (W, X) => X.surf.Roof.hourly, sc: { ramp: "sun", lo: 0, hi: 1200 }, dec: 0, group: "surf" }
   };
   S.V = V;
@@ -58,7 +58,8 @@
   S.scaleFor = function (key, ctx) {
     const v = V[key], gk = v.group || key, g = Object.assign({ key: gk }, v.sc), ov = ctx.st.scaleOv[gk];
     if (ov) { g.lo = ov.lo; g.hi = ov.hi; }
-    else if (ctx.st.range === "local") { let lo = Infinity, hi = -Infinity; const keys = v.group ? Object.keys(V).filter((k) => V[k].group === v.group) : [key]; for (const k of keys) { const a = V[k].get(ctx.W, ctx.X); for (let i = 0; i < a.length; i++) if (isFinite(a[i])) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } } if (hi > lo) { g.lo = lo; g.hi = hi; } if (v.sym) { const m = Math.max(Math.abs(g.lo), Math.abs(g.hi)); g.lo = -m; g.hi = m; } }
+    else if (ctx.st.range !== "local") { const c = K.CLASS[g.ramp]; if (g.ramp === "temp" || (c.lo === g.lo && c.hi === g.hi)) g.own = true; } // the fixed classes
+    else { let lo = Infinity, hi = -Infinity; const keys = v.group ? Object.keys(V).filter((k) => V[k].group === v.group) : [key]; for (const k of keys) { const a = V[k].get(ctx.W, ctx.X); for (let i = 0; i < a.length; i++) if (isFinite(a[i])) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } } if (hi > lo) { g.lo = lo; g.hi = hi; } if (v.sym) { const m = Math.max(Math.abs(g.lo), Math.abs(g.hi)); g.lo = -m; g.hi = m; } }
     return K.scale(g);
   };
   S.missingVar = (key, ctx) => { const a = V[key].get(ctx.W, ctx.X); let n = 0; for (let i = 0; i < a.length; i++) if (!isFinite(a[i])) n++; return n === a.length; };
@@ -87,19 +88,22 @@
 
   /* ---------------- family colours for the strategy carpet ---------------- */
   S.FAMILIES = [
-    ["comfort", "Inside the comfort zone", "#1baf7a", ["comfort"]],
-    ["pheat", "Passive heating: internal gains or sun", "#eda100", ["internal", "solarLow", "solarHigh"]],
-    ["vent", "Ventilation or thermal mass", "#2a78d6", ["fan", "natVent", "mass", "massNight"]],
-    ["evap", "Evaporative cooling", "#6250d6", ["evap", "evap2"]],
-    ["heat", "Heating needed", "#eb6834", ["heat", "humid"]],
-    ["cool", "Cooling or dehumidification needed", "#e87ba4", ["cool", "dehumid"]]];
+    ["comfort", "Inside the comfort zone", "#7cb342", ["comfort"]],
+    ["pheat", "Passive heating: internal gains or sun", "#f2c230", ["internal", "solarLow", "solarHigh"]],
+    ["vent", "Ventilation or thermal mass", "#6fbcd1", ["fan", "natVent", "mass", "massNight"]],
+    ["evap", "Evaporative cooling", "#1f8c8f", ["evap", "evap2"]],
+    ["heat", "Heating needed", "#e4642f", ["heat", "humid"]],
+    ["cool", "Cooling or dehumidification needed", "#3759ae", ["cool", "dehumid"]]];
   S.familyOf = function (Z, i) { for (let f = 0; f < 4; f++) for (const k of S.FAMILIES[f][3]) if (Z.S[k][i]) return f; return Z.S.heat[i] || Z.S.humid[i] ? 4 : 5; };
   S.CC_FAMILY = {}; S.FAMILIES.forEach((f, idx) => f[3].forEach((k) => (S.CC_FAMILY[k] = idx))); S.CC_FAMILY.shade = -1; S.CC_FAMILY.windProt = -1;
+  // one colour for each strategy, the same in the chart, the table and the year plates; strategies of one kind share a hue
+  S.CC_COLOR = { comfort: "#7cb342", internal: "#f7dd6e", solarLow: "#f2c230", solarHigh: "#c98f0c", fan: "#b3dbe4", natVent: "#6fbcd1", mass: "#c39a6b", massNight: "#7a4f2a", evap: "#5fc0ae", evap2: "#157a72",
+    humid: "#f7b58a", heat: "#e4642f", dehumid: "#9fb4e6", cool: "#3759ae", shade: "#8d6876", windProt: "#7d868e" };
 
 
   /* ---------------- strategy zone outlines on the psychrometric chart (Macro Clima and Clima Compare) ---------------- */
-  S.zoneOutlines = function (Z, P, keys) {
-    const out = [], p = 101325, tLo = -15, tHi = 45, wHi = 30, x0 = 48, y0 = 14, w = 640, h = 410;
+  S.zoneOutlines = function (Z, P, keys, geo) {
+    const { tLo, tHi, wHi, x0, y0, w, h } = Object.assign({ tLo: -15, tHi: 45, wHi: 30, x0: 48, y0: 14, w: 640, h: 410 }, geo), out = [], p = 101325;
     const Xp = (t) => x0 + w * (Math.max(tLo, Math.min(tHi, t)) - tLo) / (tHi - tLo), Yp = (wg) => y0 + h - h * wg / wHi;
     const wbAt = (t, wk) => C.wetBulb(t, wk, p);
     const tForWb = (wb, wk) => { let lo = wb, hi = 60; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (wbAt(m, wk) > wb) hi = m; else lo = m; } return (lo + hi) / 2; };
@@ -114,7 +118,7 @@
       natVent: (wk, cv) => (wk <= Z.wVent ? [cv.hi, cv.hi + P.natVent.dT] : null),
       mass: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, cv.hi + P.mass.dT] : null), massNight: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, cv.hi + P.massNight.dT] : null),
       evap: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, Math.min(P.evap.tMax, tForWb(P.evap.wbMax, wk))] : null), evap2: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, Math.min(P.evap2.tMax, tForWb(P.evap2.wbMax, wk))] : null),
-      shade: () => [P.shade.tMin, 45], windProt: () => [-15, P.windProt.tMax]
+      shade: () => [P.shade.tMin, tHi], windProt: () => [tLo, P.windProt.tMax]
     };
     const SHORT = { comfort: "Comfort", dehumid: "Dehumidify", humid: "Humidify", internal: "Internal gains", solarLow: "Solar, low mass", solarHigh: "Solar, high mass", fan: "Fan", natVent: "Natural vent.", mass: "Mass", massNight: "Mass + night vent.", evap: "Direct evap.", evap2: "Two-stage evap.", shade: "Shading", windProt: "Wind protection", heat: "", cool: "" };
     const names = Object.fromEntries(C.CC_KEYS);
@@ -123,8 +127,8 @@
       for (let wg = 0; wg <= wHi; wg += 0.25) { const wk = wg / 1000, cv = C.curveAt(Z.grid, wk), r = iv[k](wk, cv); if (!r) continue; let [a, b] = r; const td = C.dewFromPw(Math.max(1, C.pwFromW(wk, p))); a = Math.max(a, td); if (b <= a) continue; left.push([Xp(a), Yp(wg)]); right.push([Xp(b), Yp(wg)]); }
       if (left.length < 2) continue;
       const pts = left.concat(right.reverse()); const d = "M" + pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L") + "Z";
-      const fam = S.CC_FAMILY[k], col = fam >= 0 ? S.FAMILIES[fam][2] : "#5b6663";
-      const mid = left[Math.floor(left.length * 0.25)]; out.push({ k, d, col, name: names[k], short: SHORT[k], lx: (mid[0] + right[right.length - 1 - Math.floor(left.length * 0.25)][0]) / 2 - 20, ly: mid[1] });
+      const col = S.CC_COLOR[k];
+      const mid = left[Math.floor(left.length * 0.25)]; out.push({ k, d, col, left, right: right.slice().reverse(), name: names[k], short: SHORT[k], lx: (mid[0] + right[right.length - 1 - Math.floor(left.length * 0.25)][0]) / 2 - 20, ly: mid[1] });
     }
     return out;
   };
@@ -307,10 +311,10 @@
     const order = C.ORIENT.map((o) => o[0]).sort((a, b) => s[b].annual - s[a].annual);
     out.push(`Annual irradiation, kWh/m²: ${order.map((k) => `${k} ${n(fmt(root.K.U.v(s[k].annual, "kWh/m²")), "c-orient")}`).join(", ")}; roof ${n(fmt(root.K.U.v(s.Roof.annual, "kWh/m²")), "c-orient")}.`);
     const by = {}; for (const k of ["E", "W"]) { by[k] = []; for (let m = 0; m < 12; m++) if (s[k].monthly[m] > s[eq].monthly[m]) by[k].push(m); }
-    const parts = ["W", "E"].filter((k) => by[k].length).map((k) => `the ${OR_NAMES[k]} façade in ${monthSpan(by[k])}`);
-    if (parts.length) out.push(`Month by month, ${list(parts)} receive${parts.length === 1 ? "s" : ""} more than the ${OR_NAMES[eq]} façade.`);
+    const parts = ["W", "E"].filter((k) => by[k].length).map((k) => `the ${OR_NAMES[k]} facade in ${monthSpan(by[k])}`);
+    if (parts.length) out.push(`Month by month, ${list(parts)} receive${parts.length === 1 ? "s" : ""} more than the ${OR_NAMES[eq]} facade.`);
     const fr = (k) => `${n(fmt(100 * s[k].skyShare) + " %", "c-orient")} is diffuse from the sky and ${n(fmt(100 * s[k].gndShare) + " %", "c-orient")} reflected from the ground`;
-    out.push(`Of the radiation on the ${OR_NAMES[pole]} façade, ${fr(pole)}; on the ${OR_NAMES[eq]} façade, ${fr(eq).replace(" is ", " ")}. Ground reflectance: ${fmt(s[eq].albedo, 2)}${Math.abs(s[eq].albedo - 0.2) < 0.005 ? " (assumed)" : ", from the file"}.`);
+    out.push(`Of the radiation on the ${OR_NAMES[pole]} facade, ${fr(pole)}; on the ${OR_NAMES[eq]} facade, ${fr(eq).replace(" is ", " ")}. Ground reflectance: ${fmt(s[eq].albedo, 2)}${Math.abs(s[eq].albedo - 0.2) < 0.005 ? " (assumed)" : ", from the file"}.`);
     return out;
   };
   // compass words for an azimuth
@@ -318,13 +322,13 @@
   S.compass = (az) => COMPASS[Math.round((((az % 360) + 360) % 360) / 22.5) % 16];
   S.readings.pv = function (ctx) {
     const { X, W } = ctx, pv = X.pv, b = pv.map.best, P = pv.planes, out = [], eq = W.meta.lat >= 0 ? "S" : "N", pole = W.meta.lat >= 0 ? "N" : "S", pc = (k) => n(fmt(100 * P[k].annual / b.annual) + " %", "c-pvMap");
-    out.push(`${b.tilt < 6 ? `A nearly flat panel, tilted ${n(fmt(b.tilt) + "°", "c-pvMap")} towards the ${S.compass(b.az)}, gives the most:` : `A fixed panel facing ${S.compass(b.az)} (${fmt(b.az)}°) at a tilt of ${n(fmt(b.tilt) + "°", "c-pvMap")} gives the most:`} ${n(fmt(b.annual) + " kWh per kWp", "c-pvMap")} a year, or ${n(fmt(b.annual * 0.2) + " kWh per m² of panel", "c-pvMonthly")} with 20 % efficient panels. A flat panel gives ${pc("flat")} of that, the ${OR_NAMES[eq]} façade ${pc(eq)}, the east and west façades ${pc("E")} and ${pc("W")}, the ${OR_NAMES[pole]} façade ${pc(pole)}.`);
+    out.push(`${b.tilt < 6 ? `A nearly flat panel, tilted ${n(fmt(b.tilt) + "°", "c-pvMap")} towards the ${S.compass(b.az)}, gives the most:` : `A fixed panel facing ${S.compass(b.az)} (${fmt(b.az)}°) at a tilt of ${n(fmt(b.tilt) + "°", "c-pvMap")} gives the most:`} ${n(fmt(b.annual) + " kWh per kWp", "c-pvMap")} a year, or ${n(fmt(b.annual * 0.2) + " kWh per m² of panel", "c-pvMonthly")} with 20 % efficient panels. A flat panel gives ${pc("flat")} of that, the ${OR_NAMES[eq]} facade ${pc(eq)}, the east and west facades ${pc("E")} and ${pc("W")}, the ${OR_NAMES[pole]} facade ${pc(pole)}.`);
     const mo = P.best.monthly, hi = argmax(mo), lo = argmin(mo);
-    out.push(`On the best plane, monthly yield runs from ${n(fmt(mo[lo] * 0.2, 1) + " kWh per m²", "c-pvMonthly")} of panel in ${C.MONTHS_LONG[lo]} to ${n(fmt(mo[hi] * 0.2, 1) + " kWh per m²", "c-pvMonthly")} in ${C.MONTHS_LONG[hi]}; the ${OR_NAMES[eq]} façade gives ${n(fmt(P[eq].annual * 0.2) + " kWh per m²", "c-pvMonthly")} of panel a year.`);
+    out.push(`On the best plane, monthly yield runs from ${n(fmt(mo[lo] * 0.2, 1) + " kWh per m²", "c-pvMonthly")} of panel in ${C.MONTHS_LONG[lo]} to ${n(fmt(mo[hi] * 0.2, 1) + " kWh per m²", "c-pvMonthly")} in ${C.MONTHS_LONG[hi]}; the ${OR_NAMES[eq]} facade gives ${n(fmt(P[eq].annual * 0.2) + " kWh per m²", "c-pvMonthly")} of panel a year.`);
     const s = P.best.st, heat = 100 * (1 - s.temp / s.iam), mh = Array.from(P.best.mIam, (v, k) => (v > 0 ? 100 * (1 - P.best.mDc[k] / v) : 0)), hm = argmax(mh);
     const refl = (k) => 100 * (1 - P[k].st.iam / P[k].st.poa);
     let t = heat >= 0.5 ? `Panel heat costs ${n(fmt(heat, 1) + " %", "c-pvLoss")} over the year, ${n(fmt(mh[hm], 1) + " %", "c-pvLoss")} in ${C.MONTHS_LONG[hm]}.` : heat <= -0.5 ? `Panels run cooler than 25 °C for much of the year and gain ${n(fmt(-heat, 1) + " %", "c-pvLoss")} from it; the loss peaks at ${n(fmt(mh[hm], 1) + " %", "c-pvLoss")} in ${C.MONTHS_LONG[hm]}.` : `Over the year, gains in cool hours and losses in warm ones roughly cancel; the loss peaks at ${n(fmt(mh[hm], 1) + " %", "c-pvLoss")} in ${C.MONTHS_LONG[hm]}.`;
-    t += ` Reflection at low sun angles costs ${n(fmt(refl("best"), 1) + " %", "c-pvLoss")} on the best plane and ${n(fmt(refl(eq), 1) + " %", "c-pvLoss")} on the ${OR_NAMES[eq]} façade.`;
+    t += ` Reflection at low sun angles costs ${n(fmt(refl("best"), 1) + " %", "c-pvLoss")} on the best plane and ${n(fmt(refl(eq), 1) + " %", "c-pvLoss")} on the ${OR_NAMES[eq]} facade.`;
     out.push(t);
     if (S.pvRoofCases) {
       const cs = S.pvRoofCases(), f = cs[0], rows = cs[1], ew = cs.find((c) => /tents/.test(c.name));
@@ -354,7 +358,7 @@
   };
   S.readings.psychro = function (ctx) {
     const { R } = ctx, h = R.zoneHours, out = [];
-    out.push(`Comfort zone (ASHRAE 55 PMV model, as used by Climate Consultant): ${pctTxt(pct(h.comfort, N), "c-psy")} of hours. Humidity ratio above the zone's 12 g/kg limit: ${pctTxt(pct(R.wAbove12, N), "c-psy")}.`);
+    out.push(`Comfort zone (ASHRAE 55 PMV model, as used by Climate Consultant): ${pctTxt(pct(h.comfort, N), "c-strat")} of hours. Humidity ratio above the zone's 12 g/kg limit: ${pctTxt(pct(R.wAbove12, N), "c-strat")}.`);
     const keys = ["internal", "solarLow", "solarHigh", "fan", "natVent", "mass", "massNight", "evap", "evap2"], names = Object.fromEntries(C.CC_KEYS);
     const ranked = keys.map((k) => [k, h[k]]).filter((x) => pct(x[1], N) >= 1).sort((a, b) => b[1] - a[1]).slice(0, 3);
     if (ranked.length) out.push(`Each zone marks hours in which that measure alone would reach the comfort zone; zones overlap, so their shares do not add up. Largest: ${list(ranked.map(([k, v]) => `${names[k].toLowerCase()} ${pctTxt(pct(v, N), "c-zones")}`))}.`);
@@ -373,7 +377,7 @@
       if (R.precDoubt) p += ` These values look doubtful: typical-year files often carry incomplete precipitation, assembled month by month from different years. The driving rain figures below inherit this.`;
       out.push(p);
       const r = X.rain, ks = Object.keys(r).sort((a, b) => r[b].annual - r[a].annual);
-      out.push(`Wind-driven rain (ISO 15927-3 airfield index): most on the ${OR_NAMES[ks[0]]} façade, ${n(fmt(r[ks[0]].annual) + " l/m²", "c-rain")} a year; least on the ${OR_NAMES[ks[ks.length - 1]]} façade, ${n(fmt(r[ks[ks.length - 1]].annual) + " l/m²", "c-rain")}.`);
+      out.push(`Wind-driven rain (ISO 15927-3 airfield index): most on the ${OR_NAMES[ks[0]]} facade, ${n(fmt(r[ks[0]].annual) + " l/m²", "c-rain")} a year; least on the ${OR_NAMES[ks[ks.length - 1]]} facade, ${n(fmt(r[ks[ks.length - 1]].annual) + " l/m²", "c-rain")}.`);
     }
     out.push(R.snowOK ? `Snow depth is recorded on ${n(fmt(R.snowDays) + " days", "c-snow")}; snow records in typical-year files are often sparse.` : `The file has no snow depth.`);
     return out;
