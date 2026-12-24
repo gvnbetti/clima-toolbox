@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.25.0 beta">
+<head>
+<meta charset="utf-8">
+<title>Room Clima: how the robust recommendation was made · Clima Toolbox</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../shared/ui/ui.css">
+<link rel="stylesheet" href="../shared/ui/text.css">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../map/index.html">Map</a><a href="../morph/index.html">Morph</a><a href="../compare/index.html">Compare</a><a href="../macro/index.html">Macro</a><a href="../micro/index.html">Micro</a><a href="../room/build/index.html">Room</a><a href="../budget/index.html">Budget</a><i></i><a href="../methods.html" aria-current=page>Methods</a><a href="../validation.html">Validation</a><a href="../about.html">About</a></nav><script>(function(c){if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120})(document.querySelector(".bar [aria-current]"))</script><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="text">
+<aside><h1>Methods</h1><nav aria-label="Methods"><a href="../methods.html">Overview</a><a href="../methods/map.html">Map</a><a href="../methods/morph.html">Morph</a><a href="../methods/compare.html">Compare</a><a href="../methods/macro.html">Macro</a><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/micro.html">Micro</a><a href="../methods/room.html">Room</a><a href="../methods/room-carbon.html">Room, carbon</a><a href="../methods/room-decisions.html" aria-current=page>Room, decisions</a><a href="../methods/budget.html">Budget</a></nav></aside>
+<main>
+<h2 class="name">Room Clima: how the recommendation was developed</h2>
+<p>This page records why Room Clima recommends what it does: the question asked, the test made, the result and the decision, in order. It covers
+22 and 23 December 2026, releases 0.22.0 to 0.24.0. How the recommendation works today is described in one place only, the
+<a href="../methods/room.html">Room Clima method</a>; the full results are in the reports linked here.</p>
+<h2>In short</h2>
+<p>Room Clima first recommended the design with the highest score. The tests showed that the search finds that design reliably, but that the best designs lie close together
+and pass or fail the comfort target depending on how windows and blinds are used. A design that is best only under perfect use is not a good recommendation.
+Since release 0.24.0 the app recommends the design near the best one that suffers least when the room is used differently from the plan.</p>
+<h2>The steps</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Question</th>
+<th>Result</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Why are the rooms cooler than in EnergyPlus?</td>
+<td>Windows lost too much heat to the sky: reveal, overhang and fins hide part of it, and the app ignored that. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal">Report</a></td>
+<td>Corrected in 0.22.0. The cool bias falls from 0.45 to 0.30 K</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Is the cooling result right?</td>
+<td>Need 3 % low, same capacity class in 95 % of rooms. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/cooling">Report</a></td>
+<td>No change</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Does the search miss better designs?</td>
+<td>It found the best design in 42 of 42 tests against every possible design. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/search">Report</a></td>
+<td>No change to the search</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Does EnergyPlus agree on the ten best designs?</td>
+<td>At first hardly in Mannheim: only 2 of 30 designs passed every target. But EnergyPlus had to repeat the app's windows and blinds hour by hour and could not react</td>
+<td>Test again, with EnergyPlus applying the app's rules itself</td>
+</tr>
+<tr>
+<td>5</td>
+<td>And if EnergyPlus may react?</td>
+<td>39 of 40 designs pass when windows and blinds react every 10 minutes, 21 to 23 when they react once an hour. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">Report</a></td>
+<td>The search is sound. "Meets every target" depends on use</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Mark such results as a close call?</td>
+<td>A label would warn, but still recommend a room that needs automatic windows, blinds and sensors</td>
+<td>Not done. Recommend a robust design instead</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Do robust designs exist, and what do they cost?</td>
+<td>Yes for the dwelling, partly for the corner office, not for the south office. Most of them lie within 5 % of the best score</td>
+<td>Robust choice with an allowance of 5 %, which the user can change</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Which cases of different use to test?</td>
+<td>See below</td>
+<td>No night ventilation, blinds never lowered, 30 % more internal heat</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Does the app find the most robust design, and does EnergyPlus agree?</td>
+<td>Same design as a full test in 6 of 6 comparisons; the worst cases rank almost alike in EnergyPlus. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/robustness">Report</a></td>
+<td>Released in 0.24.0</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Which cases to test</h2>
+<p>The first version tested four cases. They were revised after a look at published studies.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Outcome</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No night ventilation</td>
+<td>kept</td>
+<td>Windows may stay shut at night for security, noise or air pollution</td>
+</tr>
+<tr>
+<td>Blinds forgotten every second day</td>
+<td>replaced by blinds never lowered</td>
+<td>Too mild. In a field study of 7,080 window groups in six US offices about 94 % of the blinds were not moved on an average day, and half never (IECON 2018, doi 10.1109/IECON.2018.8591835)</td>
+</tr>
+<tr>
+<td>30 % more internal heat</td>
+<td>kept</td>
+<td>Occupancy and equipment vary; the size is an assumption</td>
+</tr>
+<tr>
+<td>Windows opened half as much</td>
+<td>dropped</td>
+<td>No measured basis for "half". Leaving it out also saves runs</td>
+</tr>
+<tr>
+<td>Windows and blinds reacting an hour late</td>
+<td>dropped</td>
+<td>Never the hardest case in the first test</td>
+</tr>
+<tr>
+<td>A hotter climate</td>
+<td>not a case of use</td>
+<td>Tested separately as the climate scenario</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without night ventilation or without blinds a design equals another design of the search. Its result can be reused, which keeps the check short: 10 of 205 seconds in a run
+for a dwelling with two facades.</p>
+<h2>Which rule to choose by</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Outcome</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mildest worst case</td>
+<td>chosen</td>
+<td>Answers "how bad can it get?" and is easy to explain</td>
+</tr>
+<tr>
+<td>Minimax regret: smallest shortfall against the best design of each case</td>
+<td>not chosen</td>
+<td>Less cautious; suits clients who accept some variation</td>
+</tr>
+<tr>
+<td>Probabilities of behaviour</td>
+<td>not chosen</td>
+<td>Not known at the design stage, slower, and harder to explain</td>
+</tr>
+</tbody>
+</table></div>
+<p>The method of testing scenarios where probabilities are unknown follows Kotireddy, Hoes and Hensen (2018); the rules are compared in Kotireddy et al. (2019). Both were consulted by their
+abstracts.</p>
+<p>Two rules were added after the first runs in the app:</p>
+<ul>
+<li><strong>Worst cases about as mild count as equal, and then the design with less carbon is taken.</strong> Before, the app chose a design with 47 kg CO₂e/m² more for practically the same worst case.</li>
+<li><strong>Under Lowest overall carbon the allowance applies to the carbon.</strong> Applied to the score it would have allowed about 250 kg CO₂e/m² more.</li>
+</ul>
+<h2>Wall insulation</h2>
+<p>The wall U-values were changed in the same days (release 0.23.0), from 0.24, 0.15 and 0.10 to 0.28, 0.21 and 0.15 W/m²K. The rule: from the German legal level for new
+buildings to the Passive House limit, with one step between. Values and sources are on the <a href="../methods/room.html">method page</a>.</p>
+<h2>Open points</h2>
+<ul>
+<li>The size of 30 % more internal heat is an assumption.</li>
+<li>Offices in Mannheim do not become robust with the measures tested. Night air across storeys and ceiling fans were not part of these tests.</li>
+<li>The robust choice was tested for single facades in Mannheim. The choice of glass, insulation and mass for a whole building was not compared with a full test.</li>
+<li>All comparisons are between models. No measured building was used.</li>
+</ul>
+<h2>References</h2>
+<!-- refs: kotireddy2018 kotireddy2019 -->
+
+<p class="ref">Kotireddy, R., Hoes, P., &amp; Hensen, J. L. M. (2018). A methodology for performance robustness assessment of low-energy buildings using scenario analysis. <em>Applied Energy, 212</em>, 428–442. <a href="https://doi.org/10.1016/j.apenergy.2017.12.066">https://doi.org/10.1016/j.apenergy.2017.12.066</a></p>
+<p class="ref">Kotireddy, R., Loonen, R., Hoes, P., &amp; Hensen, J. L. M. (2019). Building performance robustness assessment: Comparative study and demonstration using scenario analysis. <em>Energy and Buildings, 202</em>, 109362.</p>
+<p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/room-clima-decisions.md">docs/methods/room-clima-decisions.md</a></p>
+<div class="next"><a href="../methods/room-carbon.html">Room, carbon</a><a href="../methods/budget.html">Budget</a></div>
+<footer><a href="../questions.html">Common questions</a><a href="../impressum.html">Impressum and privacy</a><a href="https://github.com/gvnbetti/clima-toolbox">Source on GitHub</a></footer>
+</main>
+</div>
+</div></div>
+</body>
+</html>

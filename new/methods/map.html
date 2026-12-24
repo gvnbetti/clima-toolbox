@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.25.0 beta">
+<head>
+<meta charset="utf-8">
+<title>Clima Map: weather files and stations, method · Clima Toolbox</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../shared/ui/ui.css">
+<link rel="stylesheet" href="../shared/ui/text.css">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../map/index.html">Map</a><a href="../morph/index.html">Morph</a><a href="../compare/index.html">Compare</a><a href="../macro/index.html">Macro</a><a href="../micro/index.html">Micro</a><a href="../room/build/index.html">Room</a><a href="../budget/index.html">Budget</a><i></i><a href="../methods.html" aria-current=page>Methods</a><a href="../validation.html">Validation</a><a href="../about.html">About</a></nav><script>(function(c){if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120})(document.querySelector(".bar [aria-current]"))</script><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="text">
+<aside><h1>Methods</h1><nav aria-label="Methods"><a href="../methods.html">Overview</a><a href="../methods/map.html" aria-current=page>Map</a><a href="../methods/morph.html">Morph</a><a href="../methods/compare.html">Compare</a><a href="../methods/macro.html">Macro</a><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/micro.html">Micro</a><a href="../methods/room.html">Room</a><a href="../methods/room-carbon.html">Room, carbon</a><a href="../methods/room-decisions.html">Room, decisions</a><a href="../methods/budget.html">Budget</a></nav></aside>
+<main>
+<h2 class="name">Clima Map: method</h2>
+<h2>What it is for</h2>
+<p>Finding a representative weather file for a given location.</p>
+<p>Clima Map does not calculate or simulate climate conditions. Its purpose is to help identify the weather station whose
+climate is most relevant to the site, and to select and download a suitable weather file for use in the other apps.</p>
+<h2>How it works</h2>
+<p><strong>Weather stations.</strong> The station catalogue combines data from Climate.OneBuilding.org (Lawrie &amp; Crawley, 2022) and the
+EnergyPlus weather collection (U.S. Department of Energy, n.d.), as used in Macro Clima (<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/macro/data/stations.js"><code>macro/data/stations.js</code></a>). It currently contains 29,787 stations and 67,686
+weather files. Entries referring to the same station across different source folders are merged when their names
+match and their locations are within approximately 2 km.</p>
+<p><strong>Climate classification.</strong> Each station is associated with a Köppen-Geiger climate classification, as provided in the
+source catalogue.</p>
+<p><strong>Distance and elevation.</strong> Clima Map calculates the great-circle distance between the selected location and each
+station. Station elevation is also displayed, helping identify stations with similar geographical conditions.</p>
+<p><strong>Place search.</strong> Location searches use OpenStreetMap's Nominatim service (OpenStreetMap contributors, n.d.). Requests are only sent when the user
+explicitly submits a search, in accordance with its usage policy.</p>
+<p><strong>Weather files.</strong> Files are downloaded directly from their original source as ZIP archives. The other apps can read
+these archives directly, without requiring the user to unpack them.</p>
+<p><strong>Map.</strong> The map uses OpenStreetMap tiles and requires no account or API key.</p>
+<h2>Assumptions</h2>
+<p>The closest station is not necessarily the most representative one. Elevation, distance from the coast and local
+surroundings, such as an airport, an urban area or a valley, can all influence the relevance of a weather file. Clima
+Map makes these factors visible, but leaves the final choice to the user.</p>
+<p>Where several files are available for the same station, such as different TMYx periods (Lawrie &amp; Crawley, 2022), TMY3 (Wilcox &amp; Marion, 2008), IWEC or national
+weather datasets, the most recent TMYx period is generally a good starting point, as it draws on the most recent
+available years.</p>
+<h2>Limits</h2>
+<p>The station catalogue was compiled in 2026 and may not include the latest TMYx periods for every station.</p>
+<p>Typical-year weather files represent typical conditions rather than extreme events. Heat waves, cold spells and other
+unusual weather conditions are therefore under-represented by design. They should not be used to assess
+extreme-weather risk.</p>
+<h2>Validation</h2>
+<p>Clima Map does not perform climate calculations or simulations that require numerical validation. Its output is based
+on the published station catalogue and the original weather files, with station entries consolidated as described
+above.</p>
+<p>The reliability of the selection therefore depends on the accuracy and completeness of the source data, as well as
+the user's assessment of how representative a station is for the site.</p>
+<h2>References</h2>
+<!-- refs: lawrie2022 usdoe_weather osm wilcox2008 -->
+
+<p class="ref">Lawrie, L. K., &amp; Crawley, D. B. (2022). <em>Development of global typical meteorological years (TMYx)</em>. Climate.OneBuilding.Org. <a href="https://climate.onebuilding.org">https://climate.onebuilding.org</a></p>
+<p class="ref">OpenStreetMap contributors. (n.d.). <em>OpenStreetMap</em> and <em>Nominatim</em>. OpenStreetMap Foundation. <a href="https://www.openstreetmap.org">https://www.openstreetmap.org</a>, <a href="https://nominatim.org">https://nominatim.org</a></p>
+<p class="ref">U.S. Department of Energy. (n.d.). <em>EnergyPlus weather data</em> [Data set]. <a href="https://energyplus.net/weather">https://energyplus.net/weather</a></p>
+<p class="ref">Wilcox, S., &amp; Marion, W. (2008). <em>Users manual for TMY3 data sets</em> (NREL/TP-581-43156). National Renewable Energy Laboratory.</p>
+<p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/clima-map.md">docs/methods/clima-map.md</a></p>
+<div class="next"><a href="../methods.html">Overview</a><a href="../methods/morph.html">Morph</a></div>
+<footer><a href="../questions.html">Common questions</a><a href="../impressum.html">Impressum and privacy</a><a href="https://github.com/gvnbetti/clima-toolbox">Source on GitHub</a></footer>
+</main>
+</div>
+</div></div>
+</body>
+</html>

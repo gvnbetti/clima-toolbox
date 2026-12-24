@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.25.0 beta">
+<head>
+<meta charset="utf-8">
+<title>Common questions: EPW files, future climate, UTCI · Clima Toolbox</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="shared/ui/ui.css">
+<link rel="stylesheet" href="shared/ui/text.css">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="index.html">Clima Toolbox</a><a href="map/index.html">Map</a><a href="morph/index.html">Morph</a><a href="compare/index.html">Compare</a><a href="macro/index.html">Macro</a><a href="micro/index.html">Micro</a><a href="room/build/index.html">Room</a><a href="budget/index.html">Budget</a><i></i><a href="methods.html">Methods</a><a href="validation.html">Validation</a><a href="about.html" aria-current=page>About</a></nav><script>(function(c){if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120})(document.querySelector(".bar [aria-current]"))</script><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="text">
+<aside><h1>Questions</h1><nav aria-label="Questions"><a href="#what-is-clima-toolbox">What is Clima Toolbox?</a><a href="#why-clima-and-not-climate">Why "Clima" and not "Climate"?</a><a href="#is-it-free-do-i-need-an-account">Is it free? Do I need an account?</a><a href="#is-this-the-same-as-the-climate-toolbox">Is this the same as the Climate Toolbox?</a><a href="#how-does-it-relate-to-the-cbe-clima-tool">How does it relate to the CBE Clima Tool?</a><a href="#where-can-i-download-an-epw-weather-file">Where can I download an EPW weather file?</a><a href="#how-do-i-make-a-weather-file-for-a-future-climate">How do I make a weather file for a future climate?</a><a href="#how-do-i-add-the-urban-heat-island-to-a-weather-file">How do I add the urban heat island to a weather file?</a><a href="#how-can-i-compare-the-climate-of-two-cities">How can I compare the climate of two cities?</a><a href="#which-design-strategies-suit-my-climate">Which design strategies suit my climate?</a><a href="#how-can-i-test-outdoor-comfort-in-a-square-street-or-courtyard">How can I test outdoor comfort in a square, street or courtyard?</a><a href="#how-large-should-the-windows-be">How large should the windows be?</a><a href="#how-much-carbon-may-a-new-building-emit-to-stay-in-line-with-15-c">How much carbon may a new building emit to stay in line with 1.5 °C?</a><a href="#can-i-trust-the-results">Can I trust the results?</a><a href="#how-do-i-cite-clima-toolbox">How do I cite Clima Toolbox?</a></nav></aside>
+<main>
+<h2 id="what-is-clima-toolbox">What is Clima Toolbox?</h2>
+<p>Clima Toolbox is a set of seven free, open-source browser apps for climate analysis and early-stage architectural design. They cover weather files, future climate, climate comparison, outdoor comfort, rooms and facades, and the carbon budget of a building. It is made by <a href="about.html">Giovanni Betti</a> in Berlin.</p>
+<h2 id="why-clima-and-not-climate">Why "Clima" and not "Climate"?</h2>
+<p><em>Clima</em> is the Italian word for climate. The name goes back to the CBE Clima Tool. Three Italians worked on it, Giovanni Betti, Stefano Schiavon and Federico Tartarini, at the time one in Berlin, one in Berkeley and one in Singapore. Clima Toolbox keeps the Italian word.</p>
+<h2 id="is-it-free-do-i-need-an-account">Is it free? Do I need an account?</h2>
+<p>It is free, and there is nothing to install or sign up for. The code is under the MIT licence, the texts under CC BY 4.0. Weather files you load stay on your computer.</p>
+<h2 id="is-this-the-same-as-the-climate-toolbox">Is this the same as the Climate Toolbox?</h2>
+<p>No. The <a href="https://climatetoolbox.org/">Climate Toolbox</a> at climatetoolbox.org shows past and projected climate and hydrology of the contiguous United States. Clima Toolbox, without the "te", is for designing buildings and outdoor spaces, with weather files from all over the world. The two projects are not related.</p>
+<h2 id="how-does-it-relate-to-the-cbe-clima-tool">How does it relate to the CBE Clima Tool?</h2>
+<p>The <a href="https://clima.cbe.berkeley.edu/">CBE Clima Tool</a> is a web app for the analysis of EPW weather files, developed at the Center for the Built Environment, UC Berkeley. Giovanni Betti is one of its authors. Clima Toolbox is a separate project with its own code. It goes from the weather file on to outdoor comfort, rooms and facades, and carbon budgets.</p>
+<h2 id="where-can-i-download-an-epw-weather-file">Where can I download an EPW weather file?</h2>
+<p>Open <a href="map/">Clima Map</a>, search for a place or click on the map, and download the file. It lists nearly 30,000 weather stations and 67,000 typical-year files from Climate.OneBuilding.org and the EnergyPlus collection, with elevation and climate type for the nearest stations.</p>
+<h2 id="how-do-i-make-a-weather-file-for-a-future-climate">How do I make a weather file for a future climate?</h2>
+<p>Open an EPW file in <a href="morph/">Clima Morph</a>, choose +1.5, +2 or +3 °C of global warming, and download the new EPW file. The change for each month comes from the IPCC AR6 Atlas for the region of the file. The result can be read by EnergyPlus, Ladybug and other simulation tools. <a href="methods/morph.html">How it works</a>.</p>
+<h2 id="how-do-i-add-the-urban-heat-island-to-a-weather-file">How do I add the urban heat island to a weather file?</h2>
+<p>Clima Morph can also warm the hourly air temperature of an EPW file for an urban site. You describe the neighbourhood by how much sky is visible and how much of it is green. The equation was made for cities in northwestern Europe; elsewhere it is an estimate. <a href="methods/climate.html">How it works</a>.</p>
+<h2 id="how-can-i-compare-the-climate-of-two-cities">How can I compare the climate of two cities?</h2>
+<p>Open both weather files in <a href="compare/">Clima Compare</a>. It sets them side by side on the same scales, in solar time and with the seasons aligned, and describes which design strategies carry over from one place to the other.</p>
+<h2 id="which-design-strategies-suit-my-climate">Which design strategies suit my climate?</h2>
+<p><a href="macro/">Macro Clima</a> reads an EPW file and shows temperature, humidity, sun, wind, rain and comfort through the year. It counts for how many hours strategies such as shading, thermal mass or night ventilation help, today and in a warmer climate.</p>
+<h2 id="how-can-i-test-outdoor-comfort-in-a-square-street-or-courtyard">How can I test outdoor comfort in a square, street or courtyard?</h2>
+<p><a href="micro/">Micro Clima</a> compares trees, canopies, paving, walls, courtyards and streets by the hours of comfort they add or take away. It uses the Universal Thermal Climate Index (UTCI), hour by hour for a whole year.</p>
+<h2 id="how-large-should-the-windows-be">How large should the windows be?</h2>
+<p>It depends on climate, orientation and use. <a href="room/build/">Room Clima</a> tests combinations of window size, glazing, shading, ventilation and thermal mass for a room, and shows which of them meet targets for daylight, overheating and energy, with their whole-life carbon.</p>
+<h2 id="how-much-carbon-may-a-new-building-emit-to-stay-in-line-with-15-c">How much carbon may a new building emit to stay in line with 1.5 °C?</h2>
+<p><a href="budget/">Clima Budget</a> gives the budget in kg CO₂e per m² for 39 countries, by year of completion and use, for construction and fifty years of operation. It follows the method of Betti et al. (2025) and splits the budget by building component. <a href="methods/budget.html">How it works</a>.</p>
+<h2 id="can-i-trust-the-results">Can I trust the results?</h2>
+<p>The models are checked against established tools, among them EnergyPlus, Radiance, Ladybug and pvlib. The <a href="validation.html">validation page</a> lists results and known limits. The apps are meant for early design; check results that matter with a detailed simulation.</p>
+<h2 id="how-do-i-cite-clima-toolbox">How do I cite Clima Toolbox?</h2>
+<p>Betti, G. (2026). <em>Clima Toolbox</em> [Computer software]. <a href="https://climatoolbox.org/">https://climatoolbox.org/</a>. The <a href="https://github.com/gvnbetti/clima-toolbox">repository</a> has a citation file with the current version.</p>
+<footer><a href="questions.html">Common questions</a><a href="impressum.html">Impressum and privacy</a><a href="https://github.com/gvnbetti/clima-toolbox">Source on GitHub</a></footer>
+</main>
+</div>
+</div></div>
+</body>
+</html>

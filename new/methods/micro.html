@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.25.0 beta">
+<head>
+<meta charset="utf-8">
+<title>Micro Clima: outdoor comfort (UTCI) method · Clima Toolbox</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../shared/ui/ui.css">
+<link rel="stylesheet" href="../shared/ui/text.css">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../map/index.html">Map</a><a href="../morph/index.html">Morph</a><a href="../compare/index.html">Compare</a><a href="../macro/index.html">Macro</a><a href="../micro/index.html">Micro</a><a href="../room/build/index.html">Room</a><a href="../budget/index.html">Budget</a><i></i><a href="../methods.html" aria-current=page>Methods</a><a href="../validation.html">Validation</a><a href="../about.html">About</a></nav><script>(function(c){if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120})(document.querySelector(".bar [aria-current]"))</script><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="text">
+<aside><h1>Methods</h1><nav aria-label="Methods"><a href="../methods.html">Overview</a><a href="../methods/map.html">Map</a><a href="../methods/morph.html">Morph</a><a href="../methods/compare.html">Compare</a><a href="../methods/macro.html">Macro</a><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/micro.html" aria-current=page>Micro</a><a href="../methods/room.html">Room</a><a href="../methods/room-carbon.html">Room, carbon</a><a href="../methods/room-decisions.html">Room, decisions</a><a href="../methods/budget.html">Budget</a></nav></aside>
+<main>
+<h2 class="name">Micro Clima: method</h2>
+<h2>What it is for</h2>
+<p>Testing design choices for an outdoor space: a square, a courtyard, a street or a terrace.</p>
+<p>Micro Clima explores how the design of a space changes the thermal conditions people experience within it. It
+calculates hours of heat and cold stress at a reference point in the centre of the space, using UTCI, and compares
+different design options: trees or a canopy, paving or grass, an open space or an enclosed courtyard, more or less wind
+shelter.</p>
+<p>The weather file describes the climate at an open site. Micro Clima models how the geometry, materials, vegetation and
+shelter of the designed space modify those conditions.</p>
+<h2>How it works</h2>
+<p>The calculation engine is implemented in the script within <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/micro/index.html"><code>micro/index.html</code></a>. It evaluates the outdoor environment
+hour by hour across the weather file, combining surface heat balances, solar radiation, vegetation, geometry and wind
+exposure to calculate thermal comfort. Sun position, solar radiation on walls, saturation vapour pressure, SolarCal,
+UTCI, future climate and the urban heat island come from the calculation core shared with Macro Clima and Room Clima
+(<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/shared/climamods.js"><code>shared/climamods.js</code></a>).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Method</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neighbourhood air temperature</td>
+<td>Weather-file temperature adjusted for the urban heat island. Additional daytime cooling from tree canopy is applied only above 40% canopy cover; it reaches 1 K at 80 % cover (see Values and their sources).</td>
+<td>Theeuwes et al. (2017); Ziter et al. (2019)</td>
+</tr>
+<tr>
+<td>Ground surface</td>
+<td>One-dimensional implicit heat balance extending to 4 m depth, accounting for solar radiation, longwave exchange, convection and evaporation according to surface moisture availability.</td>
+<td>Oke (1987); material properties documented in the guide, "Ground materials"</td>
+</tr>
+<tr>
+<td>Walls</td>
+<td>Separate surface heat balances for each orientation, using a fixed indoor temperature.</td>
+<td>Surface heat balance model</td>
+</tr>
+<tr>
+<td>Mean radiant temperature</td>
+<td>Longwave radiation exchange calculated using view factors for the sky, ground, canopy and walls, combined with SolarCal for direct and diffuse solar exposure of the body, in standing or seated positions.</td>
+<td>Arens et al. (2015)</td>
+</tr>
+<tr>
+<td>Trees</td>
+<td>Big-leaf energy balance model of the tree canopy, including solar transmission for leaf-on and leaf-off conditions.</td>
+<td>Campbell &amp; Norman (1998); Leuning (1995); further sources in the guide</td>
+</tr>
+<tr>
+<td>Built canopy</td>
+<td>Thin-sheet heat balance, using a white membrane with 10% solar transmission and 15% absorption.</td>
+<td>Material assumptions documented in the guide</td>
+</tr>
+<tr>
+<td>Enclosures</td>
+<td>Four spatial configurations: open field, single wall, courtyard and street canyon, with height-to-width ratios (H/W) of 0.5, 1 and 2. Sky view factors and solar access are calculated geometrically at the centre point.</td>
+<td>Geometric calculations</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>Weather-station wind speed at 10 m, adjusted using wind shelter and enclosure factors (see Values and their sources).</td>
+<td>Masson (2000); assumptions</td>
+</tr>
+<tr>
+<td>Outdoor comfort</td>
+<td>UTCI calculated using the operational polynomial and its associated thermal stress categories.</td>
+<td>Bröde et al. (2012)</td>
+</tr>
+<tr>
+<td>Future and urban climate</td>
+<td>Adjustments for global warming scenarios and urban heat island effects. See <a href="../methods/climate.html">Future and urban climate</a>.</td>
+<td>See dedicated method</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Assumptions</h2>
+<p><strong>One reference point.</strong> The model evaluates conditions at a single point in the centre of the space. Conditions near
+walls, at the edges of tree canopies or in other parts of the space may be different. The results therefore represent
+the conditions at this reference point, not a spatial average.</p>
+<p><strong>Solar exposure and shading.</strong> Solar position and sky exposure are calculated geometrically for the centre point.
+However, walls do not shade one another in the surface heat balance: each wall is modelled as though it were exposed
+to the sun independently.</p>
+<p><strong>Constant moisture.</strong> Grass and permeable paving evaporate with the same moisture availability all year; rain and irrigation are not modelled.</p>
+<h2>Values and their sources</h2>
+<p>Four groups of values were without a source until release 0.24.0. Since release 0.25.0 each one has a source or is marked as an assumption with a
+range. Changed one at a time within their ranges, they leave the recommended design for a given space the same in 91 % of cases and within 1 point of the best in 99.6 %
+(<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/outdoor-comfort/sensitivity.md">sensitivity study</a>).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Before</th>
+<th>Now</th>
+<th>Range tested</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind in streets, H/W 0.5 / 1 / 2</td>
+<td>0.80 / 0.65 / 0.50</td>
+<td>0.32 / 0.28 / 0.22</td>
+<td>× 0.7 to × 2.3</td>
+<td>Masson (2000)</td>
+</tr>
+<tr>
+<td>Wind in courtyards, H/W 0.5 / 1 / 2</td>
+<td>0.60 / 0.45 / 0.30</td>
+<td>0.32 / 0.28 / 0.22</td>
+<td>× 0.5 to × 1.6</td>
+<td>assumption: as a street of the same proportions</td>
+</tr>
+<tr>
+<td>Wind beside a single wall</td>
+<td>0.85</td>
+<td>0.83</td>
+<td>0.65 to 1</td>
+<td>derived from Hagen and Skidmore (1971)</td>
+</tr>
+<tr>
+<td>Partial and full wind shelter</td>
+<td>0.65 and 0.35</td>
+<td>unchanged</td>
+<td>0.5 to 0.8 and 0.2 to 0.5</td>
+<td>assumption, compared with Hagen and Skidmore (1971)</td>
+</tr>
+<tr>
+<td>Moisture of permeable paving</td>
+<td>0.08</td>
+<td>unchanged</td>
+<td>0.04 to 0.12</td>
+<td>Schaffitel et al. (2021)</td>
+</tr>
+<tr>
+<td>Moisture of loose gravel</td>
+<td>0.02</td>
+<td>unchanged</td>
+<td>0 to 0.05</td>
+<td>assumption</td>
+</tr>
+<tr>
+<td>Daytime canopy cooling at 80 % canopy</td>
+<td>2 K</td>
+<td>1 K</td>
+<td>0.5 to 1.5 K</td>
+<td>Ziter et al. (2019)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wind in streets.</strong> All wind factors multiply the station's wind at 10 m. The wind over the roofs follows from two logarithmic profiles that meet
+at 60 m above ground: open country with a roughness of 0.03 m, and a town of buildings H = 10 m high with a roughness of H/10 and a displacement of
+2H/3. At 10 m above the roofs this gives 85 % of the station's wind. Masson's (2000) street canyon formula, the mean over all wind directions, takes it down into
+the street: the logarithmic profile down to the roofs, times 2/π, times exp(−¼ H/W). The result is the wind on people. UTCI and the convection on surfaces expect the wind at 10 m and reduce it to
+body height with 0.7, so the street wind is divided by 0.7. Buildings 6 to 20 m high change the factors by −12 to +26 %. The formula leaves out the swirl of wind blowing across the
+street and gusts, so the upper end of the range is the earlier value.</p>
+<p><strong>Wind in courtyards.</strong> We found no formula for the wind at the centre of a courtyard. In the wind tunnel (Hall et al., 1999) deep courtyards
+have nearly no mean wind at the bottom, and shallower ones a weak return flow. A courtyard is therefore taken to be as calm as a street of the same proportions, and may be calmer.</p>
+<p><strong>Wind beside a wall and behind a screen.</strong> Close behind a fence the wind drops by about 70 % if it is solid and 50 % if it is 60 % open (Hagen
+&amp; Skidmore, 1971). Beside a single wall the point is taken to be behind it (0.30) for a quarter of the wind directions and open for the rest: 0.83.
+Full shelter (0.35) is close to a solid fence that protects from every side; partial shelter (0.65) lies between a fence and open ground.</p>
+<p><strong>Moisture of permeable paving.</strong> In 14 permeable pavements in Freiburg, 166 to 469 mm evaporated over two years, median 307 mm (Schaffitel et al.,
+2021; grass pavers left out): 83 to 235 mm a year, median 154 mm. With 0.08 the model evaporates 162 mm a year in Mannheim, with 0.04 87 mm and with 0.12 228 mm. In dry
+climates the same value evaporates more than it rains (Phoenix about 710 mm a year), as grass does (about 2,000 mm): read both as watered there.</p>
+<p><strong>Canopy cooling.</strong> Ziter et al. (2019) measured about 1 °C of daytime cooling between 40 and 80 % canopy within 90 m in a residential area, and 0.8 °C where little ground is
+sealed. The earlier 2 K was twice that.</p>
+<p><strong>What the new values change in the results.</strong> Streets and courtyards are calmer than before release 0.25.0. In cool climates this adds comfortable hours (streets in Mannheim 5 to 7 points of all hours), in hot and humid
+ones it takes some away (streets in Ho Chi Minh City 1 to 5 points). For a given space the recommended design stays the same in 68 of 90 cases; outside San Francisco the difference is at most 0.7 points. Canopy cooling
+matters only where trees cover at least 40 % of the neighbourhood. Results from earlier releases should be run again before they are compared with new ones.</p>
+<h2>Limits</h2>
+<p><strong>Wind.</strong> Wind speed is adjusted using shelter and enclosure factors, rather than calculated through computational
+fluid dynamics (CFD). Gusts, corner effects, local wind acceleration and channelled flows are therefore not
+represented.</p>
+<p><strong>Geometry.</strong> The model uses a fixed set of enclosure configurations. A real outdoor space is approximated by the
+closest available geometry, rather than modelled in all its architectural detail.</p>
+<h2>Validation</h2>
+<p>The main calculation components have been checked against established reference implementations and analytical
+solutions.</p>
+<p>UTCI matches pythermalcomfort (Tartarini &amp; Schiavon, 2020). SolarCal (Arens et al., 2015) matches it within 0.06 K; the difference comes from the radiation heat transfer
+coefficient, 6.012 W/m²K as in ASHRAE 55 (ASHRAE, 2020b) and Ladybug, which pythermalcomfort rounds to 6. Solar position agrees with
+pvlib (Holmgren et al., 2018) within 0.02°. Ground and wall heat balances have been checked against exact solutions (Carslaw &amp; Jaeger, 1959).</p>
+<p>The overall performance ranking of 70 design configurations has also been compared with Ladybug Tools (Sadeghipour Roudsari &amp; Pak, 2013), achieving a
+rank correlation of 0.96. SOLWEIG (Lindberg et al., 2008), which computes geometry, shadows and surface temperatures itself, gives hourly UTCI within 1.0 K on average (root mean square).</p>
+<p>Ground and wall temperatures agree with EnergyPlus (U.S. Department of Energy, 2025) within 0.36 to 0.72 K (root mean square, hourly), and the hours of sun at the centre of each enclosure within 33 hours a year. No model checks the wind factors.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it covers</th>
+<th>Report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference implementations and exact solutions</td>
+<td>sun, UTCI, sun on the body, heat conduction, time step</td>
+<td><a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/outdoor-comfort/verification.md">code verification</a></td>
+</tr>
+<tr>
+<td>Ladybug Tools</td>
+<td>radiation on the body and ranking of 70 designs</td>
+<td><a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/outdoor-comfort/ladybug.md">Ladybug</a></td>
+</tr>
+<tr>
+<td>SOLWEIG</td>
+<td>the whole radiant environment, in 24 designs; the 14 enclosures in Phoenix again with the new wind values</td>
+<td><a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/outdoor-comfort/solweig.md">SOLWEIG</a></td>
+</tr>
+<tr>
+<td>EnergyPlus</td>
+<td>ground and wall temperatures, hours of sun in each enclosure</td>
+<td><a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/outdoor-comfort/energyplus.md">EnergyPlus</a></td>
+</tr>
+<tr>
+<td>Sensitivity</td>
+<td>what the uncertain values can change</td>
+<td><a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/outdoor-comfort/sensitivity.md">sensitivity</a></td>
+</tr>
+<tr>
+<td>None</td>
+<td>wind factors, evaporation</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>These checks assess the consistency of the calculations and the relative ranking of design alternatives. They do not
+constitute validation against measured conditions in real outdoor spaces. See
+<a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/outdoor-comfort">outdoor comfort</a>.</p>
+<h2>References</h2>
+<!-- refs: theeuwes2017 ziter2019 oke1987 arens2015 campbell1998 leuning1995 brode2012 tartarini2020 ashrae55 holmgren2018 carslaw1959 roudsari2013 masson2000 hagen1971 hall1999 schaffitel2021 lindberg2008 usdoe2025 -->
+
+<p class="ref">Arens, E., Hoyt, T., Zhou, X., Huang, L., Zhang, H., &amp; Schiavon, S. (2015). Modeling the comfort effects of short-wave solar radiation indoors. <em>Building and Environment, 88</em>, 3–9. <a href="https://doi.org/10.1016/j.buildenv.2014.09.004">https://doi.org/10.1016/j.buildenv.2014.09.004</a></p>
+<p class="ref">ASHRAE. (2020b). <em>ANSI/ASHRAE Standard 55-2020: Thermal environmental conditions for human occupancy</em>. American Society of Heating, Refrigerating and Air-Conditioning Engineers.</p>
+<p class="ref">Bröde, P., Fiala, D., Błażejczyk, K., Holmér, I., Jendritzky, G., Kampmann, B., Tinz, B., &amp; Havenith, G. (2012). Deriving the operational procedure for the Universal Thermal Climate Index (UTCI). <em>International Journal of Biometeorology, 56</em>(3), 481–494. <a href="https://doi.org/10.1007/s00484-011-0454-1">https://doi.org/10.1007/s00484-011-0454-1</a></p>
+<p class="ref">Campbell, G. S., &amp; Norman, J. M. (1998). <em>An introduction to environmental biophysics</em> (2nd ed.). Springer.</p>
+<p class="ref">Carslaw, H. S., &amp; Jaeger, J. C. (1959). <em>Conduction of heat in solids</em> (2nd ed.). Clarendon Press.</p>
+<p class="ref">Hagen, L. J., &amp; Skidmore, E. L. (1971). Turbulent velocity fluctuations and vertical flow as affected by windbreak porosity. <em>Transactions of the ASAE, 14</em>(4), 634–637.</p>
+<p class="ref">Hall, D. J., Walker, S., &amp; Spanton, A. M. (1999). Dispersion from courtyards and other enclosed spaces. <em>Atmospheric Environment, 33</em>, 1187–1203. <a href="https://doi.org/10.1016/S1352-2310(98)00284-2">https://doi.org/10.1016/S1352-2310(98)00284-2</a></p>
+<p class="ref">Holmgren, W. F., Hansen, C. W., &amp; Mikofski, M. A. (2018). pvlib python: A python package for modeling solar energy systems. <em>Journal of Open Source Software, 3</em>(29), 884. <a href="https://doi.org/10.21105/joss.00884">https://doi.org/10.21105/joss.00884</a></p>
+<p class="ref">Leuning, R. (1995). A critical appraisal of a combined stomatal-photosynthesis model for C3 plants. <em>Plant, Cell &amp; Environment, 18</em>(4), 339–355. <a href="https://doi.org/10.1111/j.1365-3040.1995.tb00370.x">https://doi.org/10.1111/j.1365-3040.1995.tb00370.x</a></p>
+<p class="ref">Lindberg, F., Holmer, B., &amp; Thorsson, S. (2008). SOLWEIG 1.0: Modelling spatial variations of 3D radiant fluxes and mean radiant temperature in complex urban settings. <em>International Journal of Biometeorology, 52</em>(7), 697–713. <a href="https://doi.org/10.1007/s00484-008-0162-7">https://doi.org/10.1007/s00484-008-0162-7</a></p>
+<p class="ref">Masson, V. (2000). A physically-based scheme for the urban energy budget in atmospheric models. <em>Boundary-Layer Meteorology, 94</em>, 357–397. <a href="https://www.cnrm-game-meteo.fr/IMG/pdf/masson_2000_blm.pdf">https://www.cnrm-game-meteo.fr/IMG/pdf/masson_2000_blm.pdf</a></p>
+<p class="ref">Oke, T. R. (1987). <em>Boundary layer climates</em> (2nd ed.). Methuen.</p>
+<p class="ref">Sadeghipour Roudsari, M., &amp; Pak, M. (2013). Ladybug: A parametric environmental plugin for Grasshopper to help designers create an environmentally-conscious design. In <em>Proceedings of BS2013: 13th Conference of the International Building Performance Simulation Association</em>, Chambéry, France. IBPSA.</p>
+<p class="ref">Schaffitel, A., Schuetz, T., &amp; Weiler, M. (2021). Fluxes from soil moisture measurements (FluSM v1.0): A data-driven water balance framework for permeable pavements. <em>Geoscientific Model Development, 14</em>, 2127–2142. <a href="https://doi.org/10.5194/gmd-14-2127-2021">https://doi.org/10.5194/gmd-14-2127-2021</a></p>
+<p class="ref">Tartarini, F., &amp; Schiavon, S. (2020). pythermalcomfort: A Python package for thermal comfort research. <em>SoftwareX, 12</em>, 100578. <a href="https://doi.org/10.1016/j.softx.2020.100578">https://doi.org/10.1016/j.softx.2020.100578</a></p>
+<p class="ref">Theeuwes, N. E., Steeneveld, G. J., Ronda, R. J., &amp; Holtslag, A. A. M. (2017). A diagnostic equation for the daily maximum urban heat island effect for cities in northwestern Europe. <em>International Journal of Climatology, 37</em>(1), 443–454. <a href="https://doi.org/10.1002/joc.4717">https://doi.org/10.1002/joc.4717</a></p>
+<p class="ref">U.S. Department of Energy. (2025). <em>EnergyPlus version 25.2 documentation: Engineering reference</em>. <a href="https://energyplus.net/documentation">https://energyplus.net/documentation</a></p>
+<p class="ref">Ziter, C. D., Pedersen, E. J., Kucharik, C. J., &amp; Turner, M. G. (2019). Scale-dependent interactions between tree canopy cover and impervious surfaces reduce daytime urban heat during summer. <em>Proceedings of the National Academy of Sciences, 116</em>(15), 7575–7580. <a href="https://doi.org/10.1073/pnas.1817561116">https://doi.org/10.1073/pnas.1817561116</a></p>
+<p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/micro-clima.md">docs/methods/micro-clima.md</a></p>
+<div class="next"><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/room.html">Room</a></div>
+<footer><a href="../questions.html">Common questions</a><a href="../impressum.html">Impressum and privacy</a><a href="https://github.com/gvnbetti/clima-toolbox">Source on GitHub</a></footer>
+</main>
+</div>
+</div></div>
+</body>
+</html>

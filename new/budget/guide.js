@@ -1,7 +1,7 @@
 /* Clima Budget guide: content only. Each entry: id, t title, h html body; card: true for the entries opened by a "?" mark. */
 (function (root) {
   "use strict";
-  const M = "https://climatoolbox.org/methods/budget.html", V = "https://github.com/gvnbetti/clima-toolbox/tree/main/validation/clima-budget";
+  const M = "https://climatoolbox.org/new/methods/budget.html", V = "https://github.com/gvnbetti/clima-toolbox/tree/main/validation/clima-budget";
   // sources: DOIs where there is one, otherwise the publisher's own file or repository
   const L = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
   const BETTI = L("https://doi.org/10.5334/bc.664", "Betti et al. (2025)"), ZEN = L("https://doi.org/10.5281/zenodo.18184411", "published workbook"),

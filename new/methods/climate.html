@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.25.0 beta">
+<head>
+<meta charset="utf-8">
+<title>Future climate and urban heat island in EPW files · Clima Toolbox</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../shared/ui/ui.css">
+<link rel="stylesheet" href="../shared/ui/text.css">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../map/index.html">Map</a><a href="../morph/index.html">Morph</a><a href="../compare/index.html">Compare</a><a href="../macro/index.html">Macro</a><a href="../micro/index.html">Micro</a><a href="../room/build/index.html">Room</a><a href="../budget/index.html">Budget</a><i></i><a href="../methods.html" aria-current=page>Methods</a><a href="../validation.html">Validation</a><a href="../about.html">About</a></nav><script>(function(c){if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120})(document.querySelector(".bar [aria-current]"))</script><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="text">
+<aside><h1>Methods</h1><nav aria-label="Methods"><a href="../methods.html">Overview</a><a href="../methods/map.html">Map</a><a href="../methods/morph.html">Morph</a><a href="../methods/compare.html">Compare</a><a href="../methods/macro.html">Macro</a><a href="../methods/climate.html" aria-current=page>Future and urban climate</a><a href="../methods/micro.html">Micro</a><a href="../methods/room.html">Room</a><a href="../methods/room-carbon.html">Room, carbon</a><a href="../methods/room-decisions.html">Room, decisions</a><a href="../methods/budget.html">Budget</a></nav></aside>
+<main>
+<h2 class="name">Future and urban climate: method</h2>
+<h2>A shared module</h2>
+<p>Future and Urban Climate is a shared module used by Macro Clima, Micro Clima, Room Clima and Clima Morph. It applies the same
+climate adjustments consistently across all of them. Clima Morph writes the adjusted weather into an EPW file for other
+simulation tools. Clima Map is the exception: it helps select and download the original weather file but does not modify it.</p>
+<p>The module provides two ways to adjust a weather file: to account for future global warming and to represent the
+additional heat associated with the urban environment.</p>
+<p>Both modifiers are calculated centrally in Macro Clima (<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/macro/core.js"><code>macro/core.js</code></a>) and shared with the other apps through the
+calculation core <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/shared/climamods.js"><code>shared/climamods.js</code></a>, produced by <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/shared/mkmods.py"><code>shared/mkmods.py</code></a>. Room Clima and Micro Clima both embed this
+generated core, and Clima Morph loads it directly, so all four give identical results.</p>
+<h2>What it is for</h2>
+<p>A typical-year weather file describes recent climatic conditions at a particular location, usually an open site such
+as an airport. But a building designed today will operate in a warmer climate, and most buildings stand within
+cities, where the surrounding urban fabric adds further heat.</p>
+<p>These two modifiers make it possible to explore both effects directly in the design process, without requiring a
+separate climate study.</p>
+<h2>Future climate</h2>
+<p><strong>Warming levels, not future years.</strong> The weather file is adjusted to represent +1.5, +2 or +3 °C of global warming
+above the pre-industrial period (1850–1900). These are warming levels, not projections for specific calendar years.</p>
+<p>The timing of each warming level depends on future emissions, while regional climate changes at a given level depend
+much less on the pathway taken to reach it. This approach follows the IPCC Sixth Assessment Report (AR6) Atlas (Gutiérrez et al., 2021; Iturbide et al.,
+2021).</p>
+<h3>How it works</h3>
+<p>The calculation follows five steps:</p>
+<ol>
+<li><strong>Identify the region.</strong> The latitude and longitude of the weather file are used to identify the corresponding
+   IPCC AR6 reference region (Iturbide et al., 2020), prioritising land regions.</li>
+<li><strong>Establish the file's reference period.</strong> The middle year of the period represented by the typical weather file
+   is identified from its comments (Period of Record) or filename (TMYx.YYYY-YYYY). If neither is available, 2010 is
+   assumed.</li>
+<li><strong>Calculate the climate change.</strong> For each month, the calculation uses the median change across 35 CMIP6 climate
+   models (Eyring et al., 2016), comparing the 1995–2014 baseline with the 20-year period around the year each model reaches the selected
+   warming level. All four SSP scenarios are included. The 10th and 90th percentiles show the range of model results.</li>
+<li><strong>Account for warming already present.</strong> The warming that has already occurred between the 1995–2014 baseline and
+   the middle year of the weather file is subtracted. Older weather files therefore receive a larger adjustment than
+   more recent ones.</li>
+<li><strong>Adjust the weather file.</strong> Using the morphing method of Belcher et al. (2005), monthly temperature changes are
+   interpolated between mid-month values and applied day by day. Relative humidity is held constant, allowing dew
+   point and absolute humidity to increase with temperature. Sky infrared radiation from the file is scaled by the
+   change of the clear-sky emissivity and of the fourth power of absolute temperature, ε(T_d') T'⁴ / (ε(T_d) T⁴), with ε
+   from the dew point after Clark and Allen (1978), as EnergyPlus does: the moister air radiates more, and the cloud
+   information in the file is kept. Precipitation is adjusted according to the monthly percentage change.</li>
+<li><strong>One table for all apps.</strong> The monthly changes are written by <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/future-climate/atlas.py"><code>validation/future-climate/atlas.py</code></a> directly from
+   the Atlas data (Iturbide et al., 2021), so every value in the apps can be traced to its source.</li>
+</ol>
+<h3>Assumptions</h3>
+<ul>
+<li><strong>One adjustment for the whole file.</strong> The typical months are assumed to represent the full period from which the
+  weather file was constructed.</li>
+<li><strong>Changes in the mean, not in variability.</strong> The adjustment shifts temperatures but does not stretch or compress
+  their daily range. The day-night temperature swing and the variability of hot and cold spells remain as recorded in
+  the original file. The IPCC Atlas provides changes in mean climate conditions, not equivalent changes in daily
+  extremes.</li>
+</ul>
+<h3>Limits</h3>
+<p>The morphing method preserves the original sequence of weather conditions. It therefore cannot reproduce the timing,
+duration or intensity of future heat waves, and may underestimate future extreme heat.</p>
+<p>The climate changes are based on regional land averages. Coastal and mountain locations may experience different
+changes from the regional mean.</p>
+<h2>Urban heat island</h2>
+<h3>How it works</h3>
+<p>The urban heat island modifier estimates the additional warming associated with the built environment. It uses the
+diagnostic equation proposed by Theeuwes et al. (2017):</p>
+<p align="center">UHI<sub>max</sub> = (2 − SVF − F<sub>veg</sub>) × (S × DTR³ / U)<sup>1/4</sup></p>
+
+<p>The calculation combines two characteristics of the neighbourhood, the sky view factor (SVF) and vegetation fraction
+(F<sub>veg</sub>), with three daily weather conditions from the weather file: solar radiation (S), diurnal temperature
+range (DTR) and wind speed (U).</p>
+<p>The resulting maximum daily heat island is distributed across the hours of the day and added to the original air
+temperature. Vapour pressure is held constant.</p>
+<h3>Assumptions</h3>
+<p><strong>Which day a value belongs to.</strong> Theeuwes et al. (2017) define the heat island per day, but not over a calendar day. Daily solar radiation (S) is the mean over the calendar day, from 00:00 to 24:00. The diurnal temperature range (DTR) and the mean wind speed (U) are taken over the 24 hours from 08:00 to 07:00 the next morning, as in the original study. The resulting UHI<sub>max</sub> applies to the same window: the day's sun builds the heat island, and it is released in the evening and night that follow. The first hours of the file, before 08:00 on 1 January, take the value of 31 December. Global radiation is rebuilt from the file's direct normal and diffuse radiation. Wind below 0.5 m/s is set to 0.5 m/s, to keep the equation finite in calm conditions.</p>
+<p><strong>Daily temperature profile.</strong> The equation gives only the highest value of the day. The hours follow the profile that Koopmans et al. (2020) made for this equation, for the national heat maps of the Netherlands. The heat island is near zero 4 hours after sunrise, grows through the afternoon, reaches its maximum 4 hours after sunset and fades through the night.</p>
+<p>Their supplement lists hourly factors for seven combinations of sunrise and sunset between April and September. When time is counted as the share of the rise and of the decay, all seven fall on one curve, within 0.01 on average. The apps use this curve, with straight lines between the points of the table. The rise lasts as long as the day and the decay as long as the night, so the profile adapts to every latitude and season. Day length is held between 4 and 20 hours, which covers polar day and night. A day's maximum applies from its own minimum to the minimum of the next day. The slight dip below zero after sunrise never takes the air below its dew point.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Share of the time</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">0.1</th>
+<th style="text-align: right;">0.2</th>
+<th style="text-align: right;">0.3</th>
+<th style="text-align: right;">0.4</th>
+<th style="text-align: right;">0.5</th>
+<th style="text-align: right;">0.6</th>
+<th style="text-align: right;">0.7</th>
+<th style="text-align: right;">0.8</th>
+<th style="text-align: right;">0.9</th>
+<th style="text-align: right;">1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rise, from 4 h after sunrise to 4 h after sunset</td>
+<td style="text-align: right;">−0.02</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.07</td>
+<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">0.69</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>Decay, from 4 h after sunset to 4 h after the next sunrise</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.91</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">0.68</td>
+<td style="text-align: right;">0.59</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.32</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">−0.01</td>
+<td style="text-align: right;">−0.02</td>
+</tr>
+</tbody>
+</table></div>
+<p>The factors describe calm, clear summer days in the Netherlands. On cloudy or windy days the maximum itself is smaller, but the timing may differ. Until release 0.21.0 the apps held the full maximum all night, which made the annual mean heat island about a third too high compared with this profile.</p>
+<p><strong>What changes in the weather data.</strong> The hourly heat island is added to the air temperature. Vapour pressure is held, so dew point and humidity ratio stay as recorded and relative humidity falls, limited to between 1% and 100%. Sky longwave radiation, solar radiation and wind are not changed: the file's sky radiation describes the atmosphere above the station, while the model gives only the air near the ground. Where the file has no sky radiation, every app estimates it from dew point and cloud cover (Clark &amp; Allen, 1978) with the air temperature before the heat island is added. Cloud cover is taken from the opaque sky cover; where that is missing, from the total sky cover; where both are missing, half cover is assumed. The app says which one it used, and shows a warning wherever the sky temperature matters if half cover is assumed.</p>
+<p><strong>Neighbourhood presets.</strong> Three representative urban conditions are available, defined by their sky view factor and
+vegetation fraction:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th style="text-align: right;">SVF</th>
+<th style="text-align: right;">Vegetation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Suburban</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.35</td>
+</tr>
+<tr>
+<td>Urban</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+<tr>
+<td>Dense urban</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Limits</h3>
+<p>The original equation was developed using data from 14 cities in north-western Europe. Its calibration covers sky
+view factors from 0.2 to 0.9 and vegetation fractions up to 0.4. Applying it outside these geographical and parameter
+ranges is an extrapolation, which the apps explicitly flag.</p>
+<p>The result represents an average neighbourhood heat island, not the conditions of an individual street, courtyard or
+outdoor space. These more local effects, including shading, ground materials and wind shelter, are explored in Micro
+Clima.</p>
+<h2>Validation</h2>
+<p>Both modifiers are checked against their cited reference data and models, rather than against direct measurements of
+future or urban conditions.</p>
+<p>Future climate adjustments are checked against IPCC Atlas data, official reference regions and the pyepwmorph
+implementation of weather-file morphing (McCarty, n.d.): see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/future-climate">future climate</a>.</p>
+<p>The urban heat island calculation is checked against an independent implementation of the diagnostic equation
+published by Theeuwes et al. (2017): see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/urban-heat-island">urban heat island</a>.</p>
+<h2>References</h2>
+<!-- refs: gutierrez2021 iturbide2021 iturbide2020 eyring2016 belcher2005 clark1978 theeuwes2017 koopmans2020 mccarty -->
+
+<p class="ref">Belcher, S. E., Hacker, J. N., &amp; Powell, D. S. (2005). Constructing design weather data for future climates. <em>Building Services Engineering Research and Technology, 26</em>(1), 49–61. <a href="https://doi.org/10.1191/0143624405bt112oa">https://doi.org/10.1191/0143624405bt112oa</a></p>
+<p class="ref">Clark, G., &amp; Allen, C. P. (1978). The estimation of atmospheric radiation for clear and cloudy skies. In <em>Proceedings of the 2nd National Passive Solar Conference</em> (pp. 675–678). AS/ISES.</p>
+<p class="ref">Eyring, V., Bony, S., Meehl, G. A., Senior, C. A., Stevens, B., Stouffer, R. J., &amp; Taylor, K. E. (2016). Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. <em>Geoscientific Model Development, 9</em>(5), 1937–1958. <a href="https://doi.org/10.5194/gmd-9-1937-2016">https://doi.org/10.5194/gmd-9-1937-2016</a></p>
+<p class="ref">Gutiérrez, J. M., Jones, R. G., Narisma, G. T., Alves, L. M., Amjad, M., Gorodetskaya, I. V., Grose, M., Klutse, N. A. B., Krakovska, S., Li, J., Martínez-Castro, D., Mearns, L. O., Mernild, S. H., Ngo-Duc, T., van den Hurk, B., &amp; Yoon, J.-H. (2021). Atlas. In V. Masson-Delmotte et al. (Eds.), <em>Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em> (pp. 1927–2058). Cambridge University Press. <a href="https://doi.org/10.1017/9781009157896.021">https://doi.org/10.1017/9781009157896.021</a></p>
+<p class="ref">Iturbide, M., Fernández, J., Gutiérrez, J. M., Bedia, J., Cimadevilla, E., Díez-Sierra, J., Manzanas, R., Casanueva, A., Baño-Medina, J., Milovac, J., Herrera, S., Cofiño, A. S., San Martín, D., García-Díez, M., Hauser, M., Huard, D., &amp; Yelekçi, Ö. (2021). <em>Repository supporting the implementation of FAIR principles in the IPCC-WGI Atlas</em> (Version v2.0-final) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.5171760">https://doi.org/10.5281/zenodo.5171760</a></p>
+<p class="ref">Iturbide, M., Gutiérrez, J. M., Alves, L. M., Bedia, J., Cerezo-Mota, R., Cimadevilla, E., Cofiño, A. S., Di Luca, A., Faria, S. H., Gorodetskaya, I. V., Hauser, M., Herrera, S., Hennessy, K., Hewitt, H. T., Jones, R. G., Krakovska, S., Manzanas, R., Martínez-Castro, D., Narisma, G. T., … Vera, C. S. (2020). An update of IPCC climate reference regions for subcontinental analysis of climate model data: Definition and aggregated datasets. <em>Earth System Science Data, 12</em>(4), 2959–2970. <a href="https://doi.org/10.5194/essd-12-2959-2020">https://doi.org/10.5194/essd-12-2959-2020</a></p>
+<p class="ref">Koopmans, S., Heusinkveld, B. G., &amp; Steeneveld, G. J. (2020). A standardized Physical Equivalent Temperature urban heat map at 1-m spatial resolution to facilitate climate stress tests in the Netherlands. <em>Building and Environment, 181</em>, 106984. <a href="https://doi.org/10.1016/j.buildenv.2020.106984">https://doi.org/10.1016/j.buildenv.2020.106984</a></p>
+<p class="ref">McCarty, J. (n.d.). <em>pyepwmorph</em> (Version 3.6.1) [Computer software]. <a href="https://github.com/justinfmccarty/pyepwmorph">https://github.com/justinfmccarty/pyepwmorph</a></p>
+<p class="ref">Theeuwes, N. E., Steeneveld, G. J., Ronda, R. J., &amp; Holtslag, A. A. M. (2017). A diagnostic equation for the daily maximum urban heat island effect for cities in northwestern Europe. <em>International Journal of Climatology, 37</em>(1), 443–454. <a href="https://doi.org/10.1002/joc.4717">https://doi.org/10.1002/joc.4717</a></p>
+<p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/climate-scenarios.md">docs/methods/climate-scenarios.md</a></p>
+<div class="next"><a href="../methods/macro.html">Macro</a><a href="../methods/micro.html">Micro</a></div>
+<footer><a href="../questions.html">Common questions</a><a href="../impressum.html">Impressum and privacy</a><a href="https://github.com/gvnbetti/clima-toolbox">Source on GitHub</a></footer>
+</main>
+</div>
+</div></div>
+</body>
+</html>
