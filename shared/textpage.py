@@ -16,6 +16,9 @@ def sections(body):
 def write(out, cur, name, links, body, here=None):
     """out: address on the site; cur: entry of the bar; name: the word in the column; links: [(href, text)]; here: the current one"""
     up = '../' * out.count('/')
+    # every mention of the three carbon budget papers links to them, unless it stands in a link already
+    paper = {'Betti': 'https://doi.org/10.5334/bc.664', 'Woytowicz': 'https://doi.org/10.1088/1755-1315/1554/1/012121', 'Forster': 'https://doi.org/10.5194/essd-18-3889-2026'}
+    body = ''.join(x if x.startswith('<a ') else re.sub(r'Betti et al\.(?: \(2025\)|,? 2025(?![\da-z]))|Woytowicz et al\.(?: \(2025\)|,? 2025)?|Forster et al\.(?: \(2026\)|,? 2026)', lambda m: f'<a href="{paper[m[0].split()[0]]}">{m[0]}</a>', x) for x in re.split(r'(<a .*?</a>)', body, flags=re.S))
     nav = ''.join(f'<a href="{h}"{" aria-current=page" if h == here else ""}>{t}</a>' for h, t in links)
     page = f'''<!DOCTYPE html>
 <html lang="en">

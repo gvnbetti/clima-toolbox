@@ -25,7 +25,7 @@
 floor area (NFA), over its construction and fifty years of use, to stay in line with 1.5 °C of warming. The
 inputs are the country (or region), the completion year and the floor area of each use. The result is a reference for
 design decisions and for reading a life cycle assessment (LCA), not a limit in law.</p>
-<p>The app extends the method of Betti et al. (2025) and its public tool, carbonbudget.eu (CarbonBudget, n.d.),
+<p>The app extends the method of <a href="https://doi.org/10.5334/bc.664">Betti et al. (2025)</a> and its public tool, carbonbudget.eu (CarbonBudget, n.d.),
 developed further by the paper's first author. It adds:</p>
 <ul>
 <li>a second, <strong>allocated</strong> budget, derived top-down from the remaining global carbon budget;</li>
@@ -68,15 +68,15 @@ differ from the original tool.</p>
 CO₂e/m², as in SBTi Table 6.1 (the workbook repeats 2049, 26.1), and so are the uses derived from office; the factors
 between uses above; Education added. The original release is kept in the validation.</p>
 <h2>Allocated budget (top-down)</h2>
-<p>After Woytowicz et al. (2025). Each step is shown in the app and every value is editable.</p>
+<p>After <a href="https://doi.org/10.1088/1755-1315/1554/1/012121">Woytowicz et al. (2025)</a>. Each step is shown in the app and every value is editable.</p>
 <ol>
-<li><strong>Global budget.</strong> Default: 1.5 °C with 50 % probability, 130 Gt CO₂ from the start of 2026 (Forster et al., 2026,
+<li><strong>Global budget.</strong> Default: 1.5 °C with 50 % probability, 130 Gt CO₂ from the start of 2026 (<a href="https://doi.org/10.5194/essd-18-3889-2026">Forster et al., 2026</a>,
    Table 8; 80 Gt at 67 %, 30 Gt at 83 %; 500 Gt for 1.7 °C and 1,050 Gt for 2.0 °C at 50 %). Alternatives: IPCC AR6 (IPCC, 2021, Table SPM.2) minus about 250 Gt emitted from 2020 to 2025, for 1.5, 1.7 or
    2.0 °C, or a custom value.</li>
 <li><strong>Country share.</strong> Equal per capita (default, population 2025), grandfathering by consumption CO₂ (2024), or a blend
    (Our World in Data, 2025).</li>
 <li><strong>CO₂ to greenhouse gas.</strong> Divided by the country's ratio of CO₂ to total greenhouse gas emissions.</li>
-<li><strong>Buildings.</strong> 30 % of the national budget (consumption based, Germany; Woytowicz et al., 2025).</li>
+<li><strong>Buildings.</strong> 30 % of the national budget (consumption based, Germany; <a href="https://doi.org/10.1088/1755-1315/1554/1/012121">Woytowicz et al., 2025</a>).</li>
 <li><strong>Pathway.</strong> The building budget is spent from today's building emissions with the same reduction rate every year,
    from 2026.</li>
 <li><strong>Embodied and operational.</strong> The embodied share of building emissions rises from 25 % (2025) to 50 % (2050); 80 %
@@ -230,7 +230,7 @@ and the reduction rate is 43 % a year.</p>
 <li>The floor area per person and the rate of new construction are German values for every country without national
   data.</li>
 <li>North American operational pathways do not include refrigerant gases.</li>
-<li>The Forster et al. (2026) budgets count only the uncertainty of the climate response to CO₂ (TCRE); non-CO₂
+<li>The <a href="https://doi.org/10.5194/essd-18-3889-2026">Forster et al. (2026)</a> budgets count only the uncertainty of the climate response to CO₂ (TCRE); non-CO₂
   emissions can move them by about 200 Gt CO₂ either way.</li>
 </ul>
 <h2>Data and licence</h2>
@@ -240,7 +240,7 @@ licences of the toolbox: see <code>budget/DATA-NOTICE.md</code>. The published w
 <h2>Validation</h2>
 <p>Twenty-one checks: every cell of the published workbook; the check case of the paper (824.74 kg CO₂e/m²); the reference
 values and a project timeline of carbonbudget.eu; the CRREM v2.05 pathway files, from which every operational value is derived; SBTi Table 6.1; invariants; and
-results from the literature (Woytowicz et al., 2025; Talvitie &amp; Kuittinen, 2026). See
+results from the literature (<a href="https://doi.org/10.1088/1755-1315/1554/1/012121">Woytowicz et al., 2025</a>; Talvitie &amp; Kuittinen, 2026). See
 <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/clima-budget/README.md">validation/clima-budget</a>.</p>
 <h2>References</h2>
 <!-- refs: hoxha2021 betti2025 betti2025data carbonbudget_eu woytowicz2025 forster2026 ipcc2021spm crrem2023 crrem_v205 sbti_embodied owid_co2 clf_wblca2 leti2020 wsp2021 fi2025limits dgnb talvitie2026 -->
