@@ -7,7 +7,7 @@ tool, the check states the difference. The checks run on `budget/core.js` and `b
 
 **Result in short.** 21 of 21 checks pass.
 - Reproduction, release v2.0.1: all 8,640 cells of the published workbook (Betti et al., 2026) within
-  1 × 10⁻⁴ kg CO₂e/m²; the check case of the paper, Germany 2025, 20,000 m² office and 5,000 m² parking, 824.739 kg CO₂e/m² (Betti et al., 2025);
+  1 × 10⁻⁴ kg CO₂e/m²; the check case of the paper, Germany 2025, 20,000 m² office and 5,000 m² parking, 824.739 kg CO₂e/m² ([Betti et al., 2025](https://doi.org/10.5334/bc.664));
   7,687 reference values and the project timeline of carbonbudget.eu (CarbonBudget, n.d.) within 1 × 10⁻⁴.
 - Sources: the app's operational sums are derived from the CRREM v2.05 pathway files (CRREM, 2025) for all 30
   European countries (7,560 values) and all 75 countries and regions outside Europe (18,900 values), within

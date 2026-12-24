@@ -14,6 +14,9 @@ const KEY = 'clima-budget-v1', Y0 = 2026, Y1 = 2050;
 const PARTS = C.PARTS, LAYERS = ['op', ...PARTS];
 const NAME = { op: 'Operation', structure: 'Structure', envelope: 'Envelope', mep: 'Building services', interiors: 'Interiors' };
 const UCOL = { office: '#7a5aa6', residential: '#f38b3d', retail: '#cb3a2e', education: '#42aaa8', science: '#7cb342', health: '#f2c230', culture: '#8d6876', industry: '#6d3714', parking: '#d8c7a0' };
+// every mention of the three papers links to them
+const PAPER = { Betti: 'https://doi.org/10.5334/bc.664', Woytowicz: 'https://doi.org/10.1088/1755-1315/1554/1/012121', Forster: 'https://doi.org/10.5194/essd-18-3889-2026' };
+const cite = t => esc(t).replace(/Betti et al\.(?: \(2025\)|,? 2025)|Woytowicz et al\.(?: \(2025\)|,? 2025)?|Forster(?: et al\.)?(?: \(2026\)|,? 2026)/g, m => `<a href="${PAPER[m.split(' ')[0]]}" target="_blank" rel="noopener">${m}</a>`);
 const MNAME = { ceiling: 'Sector pathway budget', fair: 'Allocated budget' }, MSUB = { ceiling: 'bottom-up, after Betti et al. (2025)', fair: 'top-down, after Woytowicz et al. (2025)' };
 // plain colours, not CSS variables: the exported SVG and PNG stand alone, without the page's style sheet
 // embodied in greys (graue Energie), operational in blue
@@ -72,7 +75,7 @@ $('dset').innerHTML = Object.entries(D.discipline_sets).map(([k, r]) => `<option
 const selOrIn = (id, o) => o ? `<select id="${id}">${o.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>` : `<input id="${id}" type="number" step="any">`;
 $('ptab').innerHTML = '<tbody>' + P_ROWS.map(([k, l, o]) => `<tr><td><label for="a_${k}">${esc(l)}</label></td><td>${selOrIn('a_' + k, o)}</td></tr>`).join('') + '</tbody>';
 $('ltab').innerHTML = '<thead><tr><th>Project LCA</th><th>kg CO₂e/m²</th></tr></thead><tbody>' + LCA_ROWS.map(([k, l, o]) => `<tr><td><label for="${k}">${esc(l)}</label></td><td>${selOrIn(k, o)}</td></tr>`).join('') + '</tbody>';
-$('anotes').innerHTML = Object.values(D.allocation.notes).map(n => `<li>${esc(n)}</li>`).join('') + Object.entries(D.country_data).filter(([, v]) => v.alloc_note).map(([k, v]) => `<li>${esc(D.countries.find(c => c.key === k)?.name || k)}: ${esc(v.alloc_note)} <a href="${esc(v.alloc_ref)}">Source</a></li>`).join('') + '<li>Between uses, embodied follows the factors of the sector pathway budget and operational follows the CRREM intensity of each use relative to the stock.</li><li>Country data: Our World in Data (population 2025; CO₂, consumption CO₂ and GHG excluding land use, 2024).</li>';
+$('anotes').innerHTML = Object.values(D.allocation.notes).map(n => `<li>${cite(n)}</li>`).join('') + Object.entries(D.country_data).filter(([, v]) => v.alloc_note).map(([k, v]) => `<li>${esc(D.countries.find(c => c.key === k)?.name || k)}: ${cite(v.alloc_note)} <a href="${esc(v.alloc_ref)}">Source</a></li>`).join('') + '<li>Between uses, embodied follows the factors of the sector pathway budget and operational follows the CRREM intensity of each use relative to the stock.</li><li>Country data: Our World in Data (population 2025; CO₂, consumption CO₂ and GHG excluding land use, 2024).</li>';
 $('prov').innerHTML = D.provenance.map(p => `<li><a href="${esc(p.ref)}">${esc(p.title)}</a>. <span class="small">${esc(p.used_for)}</span></li>`).join('');
 
 function sideUses() {
@@ -114,7 +117,7 @@ function figs() {
   const who = `${(S.pname || 'Project').trim()}, ${place()}`;
   $('ctitle').textContent = `${who}, carbon budget ${S.view === 'use' ? 'by use' : 'by component'}, kg CO₂e/m²`;
   $('csub').textContent = res ? `Bars: every year of completion. At the side: ${S.year}, ${f0((on === 'fair' ? fs : res)?.perM2.total)} kg CO₂e/m², ${f0((on === 'fair' ? fs : res)?.absolute_t.total)} t in all. ${D.uses.filter(u => S.areas[u.key] > 0).map(u => `${u.label} ${f0(S.areas[u.key])} m²`).join(', ')}.` : '';
-  $('cstate').innerHTML = `<div class="state">${esc(on === 'fair' ? mname('fair') : MNAME.ceiling + ', after Betti et al. (2025)')}</div>`;
+  $('cstate').innerHTML = `<div class="state">${cite(on === 'fair' ? mname('fair') : MNAME.ceiling + ', after Betti et al. (2025)')}</div>`;
   $('d-uses').querySelector('h3').textContent = `${who}, budget by use in ${S.year}, kg CO₂e/m²`; $('d-lres').querySelector('h3').textContent = `${who}, LCA against the budgets of ${S.year}, kg CO₂e/m²`; $('d-chain').querySelector('h3').textContent = `${place()}, from the global budget to its buildings`;
 }
 
@@ -194,9 +197,9 @@ const ro = new ResizeObserver(() => { try { bars(); big(); } catch {} }); ro.obs
 
 function basis() {
   const A = { ...D.allocation.defaults, ...alloc() };
-  $('basis').textContent = S.method === 'ceiling'
+  $('basis').innerHTML = cite(S.method === 'ceiling'
     ? 'Sector pathway budget (bottom-up), after the method of Betti et al. (2025): the 1.5 °C pathways of the building sector added together. CRREM v2.05 operational pathway (B6.1, falling emission factors, 50 years from completion) plus SBTi upfront embodied pathway (A1 to A5); about 50% probability, global budget from 2020. A building above it is not aligned with 1.5 °C; a building below it may still not be.'
-    : `Allocated budget (top-down), after Woytowicz et al. (2025): the remaining global CO₂ budget for ${A.temp} °C at ${A.prob}% probability (${A.source === 'forster2026' ? 'Forster et al. (2026)' : A.source === 'custom' ? 'custom value' : 'IPCC AR6'}), allocated to the country ${A.principle === 'gf' ? 'by grandfathering' : A.principle === 'blend' ? 'by a blend of per capita and grandfathering' : 'equally per capita'}, ${Math.round(A.sector * 100)}% to buildings, spent with the same reduction rate every year from ${A.start}${R.fs ? ` (${pct(R.fs.allocation.reduction_rate)} per year)` : ''}. Same scope and floor area as the sector pathway budget. Its settings are on the sheet "Allocation".` + (R.fsErr ? ' ' + R.fsErr : '');
+    : `Allocated budget (top-down), after Woytowicz et al. (2025): the remaining global CO₂ budget for ${A.temp} °C at ${A.prob}% probability (${A.source === 'forster2026' ? 'Forster et al. (2026)' : A.source === 'custom' ? 'custom value' : 'IPCC AR6'}), allocated to the country ${A.principle === 'gf' ? 'by grandfathering' : A.principle === 'blend' ? 'by a blend of per capita and grandfathering' : 'equally per capita'}, ${Math.round(A.sector * 100)}% to buildings, spent with the same reduction rate every year from ${A.start}${R.fs ? ` (${pct(R.fs.allocation.reduction_rate)} per year)` : ''}. Same scope and floor area as the sector pathway budget. Its settings are on the sheet "Allocation".` + (R.fsErr ? ' ' + R.fsErr : ''));
 }
 
 function useTable() {
@@ -223,7 +226,7 @@ function lca() {
   $('lres').innerHTML = `<thead><tr><th>Result, kg CO₂e/m²</th><th>Project</th><th>Sector pathway</th><th>Allocated</th><th style="text-align:left">Status</th></tr></thead><tbody>` +
     row('Embodied (A1-A5)', a.emb, b?.emb) + row('Operational (B6.1)', a.op, b?.op) + row('Total', a.total, b?.total) + (a.parts || []).map((p, i) => row(NAME[p.part], p, b?.parts?.[i])).join('') +
     a.outOfScope.map(o => `<tr><td>${esc(o.name)}</td><td>${f0(o.value)}</td><td colspan="3" style="text-align:left" class="small">outside the budget scope, not added</td></tr>`).join('') + '</tbody>';
-  $('lnotes').innerHTML = a.notes.map(t => `<p>${esc(t)}</p>`).join('');
+  $('lnotes').innerHTML = a.notes.map(t => `<p>${cite(t)}</p>`).join('');
 }
 function ratioTab() {
   const ens = D.ratio_ensemble, rel = D.releases;
@@ -245,7 +248,7 @@ function verTab() {
   if (!V) return;
   $('vsum').textContent = `Verification: ${V.passed} of ${V.total} checks pass`;
   $('vtab').innerHTML = `<thead><tr><th>Check</th><th style="text-align:left">Description</th><th>Result</th><th style="text-align:left">Detail</th></tr></thead><tbody>` +
-    V.results.map(r => `<tr><td>${esc(r.id)}</td><td class="wrap">${esc(r.desc)}</td><td class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'Pass' : 'Fail'}</td><td class="wrap small">${esc(r.detail)}</td></tr>`).join('') + '</tbody>';
+    V.results.map(r => `<tr><td>${esc(r.id)}</td><td class="wrap">${cite(r.desc)}</td><td class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'Pass' : 'Fail'}</td><td class="wrap small">${cite(r.detail)}</td></tr>`).join('') + '</tbody>';
 }
 
 const right = () => { for (const t of document.querySelectorAll('table.t')) for (const r of t.rows) for (const c of [...r.cells].slice(1)) if (!c.style.textAlign && !c.classList.contains('wrap')) c.classList.add('r'); };
@@ -326,8 +329,8 @@ function yearsCsv() {
   const A = { ...D.allocation.defaults, ...S.alloc };
   const head = [['# Clima Budget export'], ['# Project', S.pname || ''], ['# Country', cname()], ['# Region', rname() || ''], ['# Operational pathway', D.countries.find(c => c.key === S.country)?.op_source || ''], ['# Selected completion year', S.year],
     ...uses.map(k => ['# NFA m2', useLabel[k], S.areas[k]]),
-    ['# Sector pathway budget', 'bottom-up, after Betti et al. (2025), release v2.1'],
-    ['# Allocated budget', `top-down, after Woytowicz et al. (2025); ${A.temp} C, ${A.prob}% probability, principle ${A.principle}, buildings share ${A.sector}, constant annual reduction from ${A.start}`],
+    ['# Sector pathway budget', 'bottom-up, after Betti et al. (2025), https://doi.org/10.5334/bc.664, release v2.1'],
+    ['# Allocated budget', `top-down, after Woytowicz et al. (2025), https://doi.org/10.1088/1755-1315/1554/1/012121; ${A.temp} C, ${A.prob}% probability, principle ${A.principle}, buildings share ${A.sector}, constant annual reduction from ${A.start}`],
     ['# Units', 'kg CO2e per m2 NFA over 50 years; by-use columns are weighted contributions (NFA share x budget of the use)'], []];
   const cols = ['method', 'year', 'total', 'operations_B6.1', 'structure', 'envelope', 'mep', 'interiors', ...uses.map(k => 'use_' + k)];
   const rows = [];
