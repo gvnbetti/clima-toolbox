@@ -11,7 +11,7 @@ for p in sorted(set(pages)):
         path = os.path.normpath(os.path.join(base, m[2]))
         if not os.path.exists(path): bad.append((os.path.relpath(p, R), m[2])); return m[0]
         return f'{m[1]}{m[2]}?v={hashlib.sha1(open(path, "rb").read()).hexdigest()[:8]}{m[4]}'
-    t = re.sub(r'(<(?:script|link)\b[^>]*?(?:src|href)=")((?!https?:|//|data:)[^"?]+\.(?:js|css))(\?v=[^"]*)?(")', f, s)
+    t = re.sub(r'(<(?:script|link)\b[^>]*?(?:src|href)=")((?!https?:|/|data:)[^"?]+\.(?:js|css))(\?v=[^"]*)?(")', f, s)
     if t != s:
         n += 1
         if '--check' not in sys.argv: open(p, 'w', encoding='utf-8').write(t)

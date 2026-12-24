@@ -51,7 +51,7 @@ shared/       climamods.js: the calculation core shared by Macro, Micro and Room
               mkhome.js: writes index.html, its strip of drawings from the repository's data;
               mkvalidation.py: writes validation.html from validation/README.md;
               textpage.py: the frame of every page of text; mktexts.py: writes about.html and impressum.html from docs/;
-              mknew.py: writes the folder new/ of main, the preview at climatoolbox.org/new/;
+              stamp.py: marks every script and style sheet in the pages with its content; run last, after any change;
               mkmethods.py: writes methods.html and methods/*.html from docs/methods/*.md;
               bib.py: every reference, in APA style; mkrefs.py: writes the reference list of each method and
               validation page from the keys in its "<!-- refs: ... -->" line (run before mkmethods/mkvalidation);
@@ -76,7 +76,7 @@ python3 tests/names_test.py           # names in a user's files are never run as
 ## Versions
 
 One release number covers the whole toolbox: the seven apps, the shared calculation core and the validation. It is in
-`VERSION`, shown in the bar and in each app's header (written there by `shared/addbar.py`), in `CITATION.cff`, and
+`VERSION`, shown at the foot of the home page and in every saved picture (each page carries it, written by `shared/addbar.py`), in `CITATION.cff`, and
 each release is a git tag (`v0.9.0`). 0.x releases are betas; 1.0.0 will be the first finished release. The minor
 number goes up with new features, the last with fixes. The earlier histories (Room Clima v1 to v17, Micro Clima v1 to
 v8) are kept in the apps' version notes.
