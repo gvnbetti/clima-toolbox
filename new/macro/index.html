@@ -7,11 +7,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../shared/ui/ui.css">
-<link rel="stylesheet" href="macro.css">
+<link rel="stylesheet" href="../shared/ui/tool.css">
 </head>
 <body>
 <div class="page"><div class="frame">
-<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../../map/index.html">Map</a><a href="../../morph/index.html">Morph</a><a href="../../compare/index.html">Compare</a><a href="../macro/index.html" aria-current=page>Macro</a><a href="../../micro/index.html">Micro</a><a href="../../room/build/index.html">Room</a><a href="../../budget/index.html">Budget</a><i></i><a href="../../methods.html">Methods</a><a href="../../validation.html">Validation</a><a href="../../about.html">About</a></nav><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar --><div class="app">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../map/index.html">Map</a><a href="../morph/index.html">Morph</a><a href="../compare/index.html">Compare</a><a href="../macro/index.html" aria-current=page>Macro</a><a href="../../micro/index.html">Micro</a><a href="../../room/build/index.html">Room</a><a href="../budget/index.html">Budget</a><i></i><a href="../../methods.html">Methods</a><a href="../../validation.html">Validation</a><a href="../../about.html">About</a></nav><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar --><div class="app">
   <aside id="aside">
     <h1>Macro</h1>
     <div id="placeBox" hidden>
@@ -31,7 +31,7 @@
       <header><h2>Read the climate of a place</h2><p>Fourteen sheets of drawings from one weather file: temperature, humidity, sun, wind, rain, outdoor comfort, passive strategies and the future climate.</p></header>
       <div class="ways">
         <section><h3>Use your own file</h3><div class="drop" id="drop"><p>Drop an EPW or ZIP file here.</p><label class="solid" for="file">Choose a file</label><input id="file" type="file" accept=".epw,.zip,application/zip,application/octet-stream,text/plain"></div><p class="note">The file stays in your browser.</p></section>
-        <section><h3>Find a file</h3><p>About 65,000 stations, with the file that suits each place.</p><a href="../../map/index.html">Open Map</a></section>
+        <section><h3>Find a file</h3><p>About 65,000 stations, with the file that suits each place.</p><a href="../map/index.html">Open Map</a></section>
       </div>
       <section class="ready"><h3>Or start with one of these</h3><p class="note">Air temperature. Each column is a day of the year, each row an hour of the day.</p><div id="climates"></div></section>
     </div>

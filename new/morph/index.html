@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.25.0 beta">
+<head>
+<meta charset="utf-8">
+<title>Clima Morph: create future and urban EPW weather files</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../shared/ui/ui.css">
+<link rel="stylesheet" href="../shared/ui/tool.css">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../map/index.html">Map</a><a href="../morph/index.html" aria-current=page>Morph</a><a href="../compare/index.html">Compare</a><a href="../macro/index.html">Macro</a><a href="../../micro/index.html">Micro</a><a href="../../room/build/index.html">Room</a><a href="../budget/index.html">Budget</a><i></i><a href="../../methods.html">Methods</a><a href="../../validation.html">Validation</a><a href="../../about.html">About</a></nav><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar --><div class="app wideside">
+  <aside id="aside">
+    <h1>Morph</h1>
+    <section><h3>Weather file</h3><div class="drop" id="drop"><p>Drop an EPW or ZIP file here.</p><label class="solid" for="file">Choose a file</label><input id="file" type="file" accept=".epw,.zip,application/zip,application/octet-stream,text/plain"></div>
+      <p class="note" id="wxinfo"></p><p class="err" id="loaderr" role="alert" hidden></p><button type="button" class="link" id="again" hidden>Choose a bundled file</button></section>
+    <section><h3>Future climate</h3><div class="seg" id="futSeg"><button data-v="0" aria-pressed="true">Present</button><button data-v="1.5" aria-pressed="false">+1.5 °C</button><button data-v="2" aria-pressed="false">+2 °C</button><button data-v="3" aria-pressed="false">+3 °C</button></div>
+      <p class="note">Global warming since 1850 to 1900: +1.5 °C around 2030, +2 °C around 2050, +3 °C around 2080 to 2100, earlier on high emissions.</p><div class="note notes" id="futnote"></div></section>
+    <section><h3>Urban context</h3><div class="seg two" id="uhiSeg"><button data-v="off" aria-pressed="true">As recorded</button><button data-v="suburban" aria-pressed="false">Suburban</button><button data-v="urban" aria-pressed="false">Urban</button><button data-v="dense" aria-pressed="false">Dense</button></div>
+      <div id="uhibox" hidden><div class="row"><label for="svf">Sky view factor</label><input id="svf" type="range" min="0.2" max="1" step="0.05"><output id="svfo"></output></div><div class="row"><label for="fveg">Vegetation fraction</label><input id="fveg" type="range" min="0" max="0.8" step="0.05"><output id="fvego"></output></div></div>
+      <div class="note notes" id="uhinote"></div></section>
+    <section><button type="button" class="solid" id="dlBtn" disabled>Download the EPW file</button><p class="note" id="dlnote">Choose a weather file, then a future climate, an urban context or both.</p>
+      <div class="foot"><button type="button" class="link" id="linkBtn">Copy a link to these settings</button><button type="button" class="link" id="guideBtn">Guide</button></div></section>
+  </aside>
+  <div class="right">
+    <div id="open"><header><h2>Take a weather file into a warmer future, or into the city</h2><p>The result is an EPW file for EnergyPlus, Ladybug and other simulation tools. The file stays in your browser. No file yet? <a href="../map/index.html">Find one on Map</a>.</p></header>
+      <section class="ready"><h3>Or start with one of these</h3><p class="note">Air temperature. Each column is a day of the year, each row an hour of the day.</p><div id="climates"></div></section></div>
+    <main id="main" hidden></main>
+  </div>
+</div>
+</div></div>
+<div id="tip" role="status"></div>
+<div id="scrim" hidden></div>
+<aside id="guide" class="drawer" aria-label="Guide" aria-hidden="true"></aside>
+<script src="../macro/vendor/fflate-0.8.2/index.js?v=202612241300"></script>
+<script src="../macro/core.js?v=202612241300"></script>
+<script src="../macro/kit.js?v=202612241300"></script>
+<script>window.K.headScale = true;</script>
+<script src="../macro/future.js?v=202612241300"></script>
+<script src="../macro/regions.js?v=202612241300"></script>
+<script src="../shared/climamods.js?v=202612241300"></script>
+<script src="../shared/ui/export.js?v=202612241300"></script>
+<script src="epwout.js?v=202612241300"></script>
+<script src="guide.js?v=202612241300"></script>
+<script src="app.js?v=202612241300"></script>
+</body>
+</html>

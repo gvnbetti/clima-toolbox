@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.25.0 beta">
+<head>
+<meta charset="utf-8">
+<title>Clima Map: find and download EPW weather files worldwide</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+<link rel="stylesheet" href="../shared/ui/ui.css">
+<link rel="stylesheet" href="../shared/ui/tool.css">
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../map/index.html" aria-current=page>Map</a><a href="../morph/index.html">Morph</a><a href="../compare/index.html">Compare</a><a href="../macro/index.html">Macro</a><a href="../../micro/index.html">Micro</a><a href="../../room/build/index.html">Room</a><a href="../budget/index.html">Budget</a><i></i><a href="../../methods.html">Methods</a><a href="../../validation.html">Validation</a><a href="../../about.html">About</a></nav><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar --><div class="app wideside">
+  <aside id="aside">
+    <h1>Map</h1>
+    <section><h3><label for="q">Find a weather file</label></h3><input type="text" inputmode="search" id="q" placeholder="Place, city or station" autocomplete="off"><div class="res" id="res" hidden></div><p class="note" id="count">Loading stations</p></section>
+    <section class="site" id="site" hidden></section>
+    <section class="near" id="near" hidden></section>
+    <section><h3>Climate</h3><p class="note">Köppen main group. Press one to hide or show it.</p><div class="kg" id="legend"></div></section>
+    <section><h3>Then</h3><ol class="steps"><li>Download the ZIP of the file you want.</li><li>Open a tool and drop the ZIP there. It reads the file inside.</li></ol><p class="open" id="open"></p><p class="note">The tools cannot fetch files from other servers, so the download goes through your computer. Nothing is uploaded.</p></section>
+    <section><p class="note">Weather files: Climate.OneBuilding.org (Lawrie and Crawley, TMYx and other sets; most files from NOAA ISD and ERA5) and the EnergyPlus weather collection (US DOE). The files keep their sources' terms. Base map and place search: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (tiles and Nominatim).</p></section>
+  </aside>
+  <div class="right mapbox"><div class="save"><button type="button" data-exp="svg" aria-label="Save the map as SVG">SVG</button><button type="button" data-exp="png" aria-label="Save the map as PNG">PNG</button></div><div id="map" role="application" aria-label="Map of weather stations"></div></div>
+</div>
+</div></div>
+<script src="vendor/leaflet-1.9.4/leaflet.js?v=202612241300"></script>
+<script src="../shared/ui/export.js?v=202612241300"></script>
+<script src="app.js?v=202612241300"></script>
+</body>
+</html>
