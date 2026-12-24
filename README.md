@@ -47,8 +47,10 @@ shared/       climamods.js: the calculation core shared by Macro, Micro and Room
               mkmods.py; addcore.py puts it into Micro Clima's engine; wxrecord.py: turns an EPW file into a bundled
               weather record; addbar.py: the Clima Toolbox bar at the top of every app (rerun after
               editing it: map, macro, micro, and room/src/shell.html, then rebuild Room);
-              mklanding.py: writes index.html, previews drawn from the repository's data;
+              mkhome.js: writes index.html, its strip of drawings from the repository's data;
               mkvalidation.py: writes validation.html from validation/README.md;
+              textpage.py: the frame of every page of text; mktexts.py: writes about.html and impressum.html from docs/;
+              mknew.py: writes the folder new/ of main, the preview at climatoolbox.org/new/;
               mkmethods.py: writes methods.html and methods/*.html from docs/methods/*.md;
               bib.py: every reference, in APA style; mkrefs.py: writes the reference list of each method and
               validation page from the keys in its "<!-- refs: ... -->" line (run before mkmethods/mkvalidation);
