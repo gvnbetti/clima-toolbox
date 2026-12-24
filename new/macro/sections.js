@@ -92,15 +92,18 @@
     ["pheat", "Passive heating: internal gains or sun", "#f2c230", ["internal", "solarLow", "solarHigh"]],
     ["vent", "Ventilation or thermal mass", "#6fbcd1", ["fan", "natVent", "mass", "massNight"]],
     ["evap", "Evaporative cooling", "#1f8c8f", ["evap", "evap2"]],
-    ["heat", "Heating needed", "#e87a2a", ["heat", "humid"]],
+    ["heat", "Heating needed", "#e4642f", ["heat", "humid"]],
     ["cool", "Cooling or dehumidification needed", "#3759ae", ["cool", "dehumid"]]];
   S.familyOf = function (Z, i) { for (let f = 0; f < 4; f++) for (const k of S.FAMILIES[f][3]) if (Z.S[k][i]) return f; return Z.S.heat[i] || Z.S.humid[i] ? 4 : 5; };
   S.CC_FAMILY = {}; S.FAMILIES.forEach((f, idx) => f[3].forEach((k) => (S.CC_FAMILY[k] = idx))); S.CC_FAMILY.shade = -1; S.CC_FAMILY.windProt = -1;
+  // one colour for each strategy, the same in the chart, the table and the year plates; strategies of one kind share a hue
+  S.CC_COLOR = { comfort: "#7cb342", internal: "#f7dd6e", solarLow: "#f2c230", solarHigh: "#c98f0c", fan: "#b3dbe4", natVent: "#6fbcd1", mass: "#c39a6b", massNight: "#7a4f2a", evap: "#5fc0ae", evap2: "#157a72",
+    humid: "#f7b58a", heat: "#e4642f", dehumid: "#9fb4e6", cool: "#3759ae", shade: "#8d6876", windProt: "#7d868e" };
 
 
   /* ---------------- strategy zone outlines on the psychrometric chart (Macro Clima and Clima Compare) ---------------- */
-  S.zoneOutlines = function (Z, P, keys) {
-    const out = [], p = 101325, tLo = -15, tHi = 45, wHi = 30, x0 = 48, y0 = 14, w = 640, h = 410;
+  S.zoneOutlines = function (Z, P, keys, geo) {
+    const { tLo, tHi, wHi, x0, y0, w, h } = Object.assign({ tLo: -15, tHi: 45, wHi: 30, x0: 48, y0: 14, w: 640, h: 410 }, geo), out = [], p = 101325;
     const Xp = (t) => x0 + w * (Math.max(tLo, Math.min(tHi, t)) - tLo) / (tHi - tLo), Yp = (wg) => y0 + h - h * wg / wHi;
     const wbAt = (t, wk) => C.wetBulb(t, wk, p);
     const tForWb = (wb, wk) => { let lo = wb, hi = 60; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (wbAt(m, wk) > wb) hi = m; else lo = m; } return (lo + hi) / 2; };
@@ -115,7 +118,7 @@
       natVent: (wk, cv) => (wk <= Z.wVent ? [cv.hi, cv.hi + P.natVent.dT] : null),
       mass: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, cv.hi + P.mass.dT] : null), massNight: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, cv.hi + P.massNight.dT] : null),
       evap: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, Math.min(P.evap.tMax, tForWb(P.evap.wbMax, wk))] : null), evap2: (wk, cv) => (wk <= P.comfort.wMax ? [cv.hi, Math.min(P.evap2.tMax, tForWb(P.evap2.wbMax, wk))] : null),
-      shade: () => [P.shade.tMin, 45], windProt: () => [-15, P.windProt.tMax]
+      shade: () => [P.shade.tMin, tHi], windProt: () => [tLo, P.windProt.tMax]
     };
     const SHORT = { comfort: "Comfort", dehumid: "Dehumidify", humid: "Humidify", internal: "Internal gains", solarLow: "Solar, low mass", solarHigh: "Solar, high mass", fan: "Fan", natVent: "Natural vent.", mass: "Mass", massNight: "Mass + night vent.", evap: "Direct evap.", evap2: "Two-stage evap.", shade: "Shading", windProt: "Wind protection", heat: "", cool: "" };
     const names = Object.fromEntries(C.CC_KEYS);
@@ -124,8 +127,8 @@
       for (let wg = 0; wg <= wHi; wg += 0.25) { const wk = wg / 1000, cv = C.curveAt(Z.grid, wk), r = iv[k](wk, cv); if (!r) continue; let [a, b] = r; const td = C.dewFromPw(Math.max(1, C.pwFromW(wk, p))); a = Math.max(a, td); if (b <= a) continue; left.push([Xp(a), Yp(wg)]); right.push([Xp(b), Yp(wg)]); }
       if (left.length < 2) continue;
       const pts = left.concat(right.reverse()); const d = "M" + pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L") + "Z";
-      const fam = S.CC_FAMILY[k], col = fam >= 0 ? S.FAMILIES[fam][2] : "#595959";
-      const mid = left[Math.floor(left.length * 0.25)]; out.push({ k, d, col, name: names[k], short: SHORT[k], lx: (mid[0] + right[right.length - 1 - Math.floor(left.length * 0.25)][0]) / 2 - 20, ly: mid[1] });
+      const col = S.CC_COLOR[k];
+      const mid = left[Math.floor(left.length * 0.25)]; out.push({ k, d, col, left, right: right.slice().reverse(), name: names[k], short: SHORT[k], lx: (mid[0] + right[right.length - 1 - Math.floor(left.length * 0.25)][0]) / 2 - 20, ly: mid[1] });
     }
     return out;
   };
@@ -355,7 +358,7 @@
   };
   S.readings.psychro = function (ctx) {
     const { R } = ctx, h = R.zoneHours, out = [];
-    out.push(`Comfort zone (ASHRAE 55 PMV model, as used by Climate Consultant): ${pctTxt(pct(h.comfort, N), "c-psy")} of hours. Humidity ratio above the zone's 12 g/kg limit: ${pctTxt(pct(R.wAbove12, N), "c-psy")}.`);
+    out.push(`Comfort zone (ASHRAE 55 PMV model, as used by Climate Consultant): ${pctTxt(pct(h.comfort, N), "c-strat")} of hours. Humidity ratio above the zone's 12 g/kg limit: ${pctTxt(pct(R.wAbove12, N), "c-strat")}.`);
     const keys = ["internal", "solarLow", "solarHigh", "fan", "natVent", "mass", "massNight", "evap", "evap2"], names = Object.fromEntries(C.CC_KEYS);
     const ranked = keys.map((k) => [k, h[k]]).filter((x) => pct(x[1], N) >= 1).sort((a, b) => b[1] - a[1]).slice(0, 3);
     if (ranked.length) out.push(`Each zone marks hours in which that measure alone would reach the comfort zone; zones overlap, so their shares do not add up. Largest: ${list(ranked.map(([k, v]) => `${names[k].toLowerCase()} ${pctTxt(pct(v, N), "c-zones")}`))}.`);
