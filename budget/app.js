@@ -12,11 +12,11 @@ const f2 = x => ok(x) ? x.toLocaleString('en-GB', { minimumFractionDigits: 2, ma
 const pct = x => ok(x) ? Math.round(x * 100) + '%' : '';
 const KEY = 'clima-budget-v1', Y0 = 2026, Y1 = 2050;
 const PARTS = C.PARTS, LAYERS = ['op', ...PARTS];
-const NAME = { op: 'Operations', structure: 'Structure', envelope: 'Envelope', mep: 'MEP', interiors: 'Interiors' };
-const UCOL = { office: '#4e79a7', residential: '#f28e2b', retail: '#e15759', education: '#76b7b2', science: '#59a14f', health: '#edc948', culture: '#b07aa1', industry: '#9c755f', parking: '#bab0ac' };
+const NAME = { op: 'Operation', structure: 'Structure', envelope: 'Envelope', mep: 'Building services', interiors: 'Interiors' };
+const UCOL = { office: '#3f6bbd', residential: '#f38b3d', retail: '#cb3a2e', education: '#42aaa8', science: '#7cb342', health: '#f2c230', culture: '#8d6876', industry: '#6d3714', parking: '#a9afb5' };
 const MNAME = { ceiling: 'Sector pathway budget', fair: 'Allocated budget' }, MSUB = { ceiling: 'bottom-up, after Betti et al. (2025)', fair: 'top-down, after Woytowicz et al. (2025)' };
 // plain colours, not CSS variables: the exported SVG and PNG stand alone, without the page's style sheet
-const COL = { op: '#3f6f9a', structure: '#b2452c', envelope: '#eb6834', mep: '#e87ba4', interiors: '#eda100' };
+const COL = { op: '#f38b3d', structure: '#262626', envelope: '#6e6e6e', mep: '#a6a6a6', interiors: '#dadada' };
 const EXAMPLE = {
   country: 'de', pname: 'Example project', year: 2030, est: '', method: 'ceiling', view: 'comp',
   areas: { residential: 9000, office: 3000, education: 1200, parking: 2500 },
@@ -69,8 +69,8 @@ function regionUI() {
 }
 $('dset').innerHTML = Object.entries(D.discipline_sets).map(([k, r]) => `<option value="${esc(k)}">${esc(r.label)}</option>`).join('');
 const selOrIn = (id, o) => o ? `<select id="${id}">${o.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>` : `<input id="${id}" type="number" step="any">`;
-$('ptab').innerHTML = '<tbody>' + P_ROWS.map(([k, l, o]) => `<tr><td><label for="a_${k}" style="margin:0;color:inherit;font-size:14px">${esc(l)}</label></td><td>${selOrIn('a_' + k, o)}</td></tr>`).join('') + '</tbody>';
-$('ltab').innerHTML = '<thead><tr><th>Project LCA</th><th>kg CO₂e/m²</th></tr></thead><tbody>' + LCA_ROWS.map(([k, l, o]) => `<tr><td><label for="${k}" style="margin:0;color:inherit;font-size:14px">${esc(l)}</label></td><td>${selOrIn(k, o)}</td></tr>`).join('') + '</tbody>';
+$('ptab').innerHTML = '<tbody>' + P_ROWS.map(([k, l, o]) => `<tr><td><label for="a_${k}">${esc(l)}</label></td><td>${selOrIn('a_' + k, o)}</td></tr>`).join('') + '</tbody>';
+$('ltab').innerHTML = '<thead><tr><th>Project LCA</th><th>kg CO₂e/m²</th></tr></thead><tbody>' + LCA_ROWS.map(([k, l, o]) => `<tr><td><label for="${k}">${esc(l)}</label></td><td>${selOrIn(k, o)}</td></tr>`).join('') + '</tbody>';
 $('anotes').innerHTML = Object.values(D.allocation.notes).map(n => `<li>${esc(n)}</li>`).join('') + Object.entries(D.country_data).filter(([, v]) => v.alloc_note).map(([k, v]) => `<li>${esc(D.countries.find(c => c.key === k)?.name || k)}: ${esc(v.alloc_note)} <a href="${esc(v.alloc_ref)}">Source</a></li>`).join('') + '<li>Between uses, embodied follows the factors of the sector pathway budget and operational follows the CRREM intensity of each use relative to the stock.</li><li>Country data: Our World in Data (population 2025; CO₂, consumption CO₂ and GHG excluding land use, 2024).</li>';
 $('prov').innerHTML = D.provenance.map(p => `<li><a href="${esc(p.ref)}">${esc(p.title)}</a>. <span class="small">${esc(p.used_for)}</span></li>`).join('');
 
@@ -78,7 +78,7 @@ function sideUses() {
   const keys = D.uses.map(u => u.key).filter(k => S.areas[k] > 0 || S.areas[k] === 0);
   $('uses').innerHTML = keys.map(k => `<div class="use"><span id="ul_${k}">${esc(useLabel[k])}</span><input id="a_${k}" data-area="${k}" type="number" min="0" step="10" inputmode="numeric" value="${S.areas[k] || 0}" aria-labelledby="ul_${k}"><button type="button" class="x" data-del="${k}" aria-label="Remove ${esc(useLabel[k])}">×</button></div>`).join('');
   const rest = D.uses.filter(u => !(u.key in S.areas));
-  $('adduse').innerHTML = `<option value="">Add a use…</option>` + rest.map(u => `<option value="${u.key}">${esc(u.label)}</option>`).join('');
+  $('adduse').innerHTML = `<option value="">Add a use</option>` + rest.map(u => `<option value="${u.key}">${esc(u.label)}</option>`).join('');
   $('adduse').style.display = rest.length ? '' : 'none';
 }
 function fill() {
@@ -106,11 +106,15 @@ function compute() {
 
 function figs() {
   const { res, fs } = R; const on = S.method;
-  const t = (k, r) => `<div class="${on === k ? 'on' : ''}">${MNAME[k]}, ${MSUB[k]}<b>${r ? f0(r.perM2.total) : 'n/a'}</b>kg CO₂e/m² · ${r ? f0(r.absolute_t.total) + ' t' : ''}${k === 'fair' ? `<i class="tp">${tp()}</i>` : ''}</div>`;
-  $('figs').innerHTML = res ? t('ceiling', res) + t('fair', fs) : '<div>Enter a floor area to see the budget.</div>';
-  $('m_ceiling').setAttribute('aria-pressed', on === 'ceiling'); $('m_fair').setAttribute('aria-pressed', on === 'fair');
+  const t = (k, r) => `<button type="button" data-m="${k}" aria-pressed="${on === k}">${MNAME[k]}<b>${r ? f0(r.perM2.total) : 'n/a'}</b><span class="u">kg CO₂e/m²${r ? ', ' + f0(r.absolute_t.total) + ' t in all' : ''}</span><i>${k === 'fair' ? tp() : 'From the 1.5 °C pathways of the building sector'}</i></button>`;
+  $('figs').innerHTML = res ? t('ceiling', res) + t('fair', fs) : '<p class="wait">Enter a floor area to see the budget.</p>';
   $('v_comp').setAttribute('aria-pressed', S.view !== 'use'); $('v_use').setAttribute('aria-pressed', S.view === 'use');
-  $('ctitle').textContent = `${MNAME[S.method]} by completion year${S.view === 'use' ? ', by use' : ', by component'}`;
+  $('headline').textContent = `Completed in ${S.year}`;
+  const who = `${(S.pname || 'Project').trim()}, ${place()}`;
+  $('ctitle').textContent = `${who}, carbon budget ${S.view === 'use' ? 'by use' : 'by component'}, kg CO₂e/m²`;
+  $('csub').textContent = res ? `Bars: every year of completion. At the side: ${S.year}, ${f0((on === 'fair' ? fs : res)?.perM2.total)} kg CO₂e/m², ${f0((on === 'fair' ? fs : res)?.absolute_t.total)} t in all. ${D.uses.filter(u => S.areas[u.key] > 0).map(u => `${u.label} ${f0(S.areas[u.key])} m²`).join(', ')}.` : '';
+  $('cstate').innerHTML = `<div class="state">${esc(on === 'fair' ? mname('fair') : MNAME.ceiling + ', after Betti et al. (2025)')}</div>`;
+  $('d-uses').querySelector('h3').textContent = `${who}, budget by use in ${S.year}, kg CO₂e/m²`; $('d-lres').querySelector('h3').textContent = `${who}, LCA against the budgets of ${S.year}, kg CO₂e/m²`; $('d-chain').querySelector('h3').textContent = `${place()}, from the global budget to its buildings`;
 }
 
 function yScale(max, H, T, B) { return v => T + (1 - v / max) * (H - T - B); }
@@ -118,7 +122,7 @@ function ticks(max) { const s = max > 1500 ? 500 : max > 700 ? 200 : max > 300 ?
 let MAX = 1;
 const layers = () => S.view === 'use' ? D.uses.map(u => u.key).filter(k => R.res?.byUse.some(q => q.use === k)) : LAYERS;
 const color = k => S.view === 'use' ? UCOL[k] : COL[k];
-const label = k => S.view === 'use' ? useLabel[k] : (k === 'op' ? 'Operations (B6.1)' : NAME[k]);
+const label = k => S.view === 'use' ? useLabel[k] : (k === 'op' ? 'Operation, 50 years' : NAME[k]);
 const val = (r, k) => S.view === 'use' ? (r.u[k] || 0) : r[k];
 function bars() {
   const svg = $('bars'); if (!R.res) { svg.innerHTML = ''; return; }
@@ -126,50 +130,34 @@ function bars() {
   const ser = R.series[S.method];
   MAX = Math.max(...R.series.ceiling.map(r => r.total), ...R.series.fair.map(r => r.total), ok(S.est) ? +S.est : 0) * 1.08 || 1;
   const y = yScale(MAX, H, T, B), n = ser.length, slot = (W - L - 4) / n, bw = Math.max(4, slot * 0.72);
-  let g = ticks(MAX).map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e9e4"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5b6663">${v}</text>`).join('');
-  g += `<text x="${L}" y="12" font-size="11" fill="#5b6663">kg CO₂e/m² NFA</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let g = ticks(MAX).map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#c8c8c8"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  g += `<text x="${L}" y="12">kg CO₂e/m² NFA</text>`;
   ser.forEach((r, i) => {
     const x = L + 2 + i * slot + (slot - bw) / 2, sel = r.year === S.year;
     let b = 0, seg = '';
-    for (const k of layers()) { const v = val(r, k); if (v > 0) seg += `<rect data-k="${k}" x="${x}" y="${y(b + v)}" width="${bw}" height="${y(b) - y(b + v)}" fill="${color(k)}"/>`; b += v; }
-    g += `<g data-year="${r.year}" style="cursor:pointer" opacity="${sel ? 1 : 0.4}"><rect x="${L + 2 + i * slot}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>${seg}</g>`;
-    if (sel) g += `<rect x="${x - 2}" y="${y(r.total) - 2}" width="${bw + 4}" height="${y(0) - y(r.total) + 2}" fill="none" stroke="#18201f" stroke-width="1.5"/><text x="${x + bw / 2}" y="${y(r.total) - 7}" text-anchor="middle" font-size="12" font-weight="700">${f0(r.total)}</text>`;
-    if (r.year % 5 === 0 || sel) g += `<text x="${Math.min(x + bw / 2, W - 16)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${sel ? '#18201f' : '#5b6663'}" font-weight="${sel ? 700 : 400}">${r.year}</text>`;
+    for (const k of layers()) { const v = val(r, k); if (v > 0) seg += `<rect data-k="${k}" x="${x}" y="${y(b + v)}" width="${bw}" height="${y(b) - y(b + v)}" fill="${color(k)}" stroke="#000" stroke-width="1"/>`; b += v; }
+    g += `<g data-year="${r.year}" style="cursor:pointer" opacity="${sel ? 1 : 0.45}"><rect x="${L + 2 + i * slot}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>${seg}</g>`;
+    if (sel) g += `<rect x="${x - 2}" y="${y(r.total) - 2}" width="${bw + 4}" height="${y(0) - y(r.total) + 2}" fill="none" stroke="#000" stroke-width="3"/><text x="${x + bw / 2}" y="${y(r.total) - 9}" text-anchor="middle" class="b">${f0(r.total)}</text>`;
+    if (r.year % 5 === 0 || sel) g += `<text x="${Math.min(x + bw / 2, W - 16)}" y="${H - 8}" text-anchor="middle"${sel ? ' class="b"' : ''}>${r.year}</text>`;
   });
-  if (ok(S.est)) g += `<line x1="${L}" x2="${W}" y1="${y(+S.est)}" y2="${y(+S.est)}" stroke="#b2452c" stroke-dasharray="5 4"/><text x="${W - 2}" y="${y(+S.est) - 5}" text-anchor="end" font-size="11" fill="#b2452c">Your estimate ${f0(+S.est)}</text>`;
+  if (ok(S.est)) g += `<line x1="${L}" x2="${W}" y1="${y(+S.est)}" y2="${y(+S.est)}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/><text x="${W - 2}" y="${y(+S.est) - 5}" text-anchor="end">Your estimate ${f0(+S.est)}</text>`;
   svg.innerHTML = g;
 }
-let HK = null; // the part under the pointer, highlighted in the doughnut
+let HK = null; // the part under the pointer
 function big() {
-  // the selected year as a doughnut: total in the middle, each part labelled with its value and share
+  // the chosen year as one bar; its parts are written beside it, lined on one side
   const svg = $('big'); if (!R.res) { svg.innerHTML = ''; return; }
-  const W = svg.clientWidth || 300, r = R.series[S.method].find(q => q.year === S.year);
+  const W = svg.clientWidth || 300, H = 360, T = 22, B = 26, r = R.series[S.method].find(q => q.year === S.year), bw = 72;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const parts = layers().map(k => ({ k, v: val(r, k) })).filter(q => q.v > 0), tot = parts.reduce((s, q) => s + q.v, 0);
-  const cx = W / 2, cy = 128, R0 = Math.min(96, W / 2 - 14), R1 = R0 * 0.62;
-  const hk = parts.some(q => q.k === HK) ? HK : null;
-  let g = `<text x="${cx}" y="12" text-anchor="middle" font-size="12" font-weight="600" fill="#18201f">${MNAME[S.method]}, kg CO₂e/m²</text>` + (S.method === 'fair' ? `<text x="${cx}" y="26" text-anchor="middle" font-size="11" fill="#18201f">${tp()}</text>` : '');
-  const pt = (a, rr, d = [0, 0]) => [cx + d[0] + rr * Math.sin(a), cy + d[1] - rr * Math.cos(a)];
-  let a0 = 0;
-  for (const q of parts) {
-    const a1 = a0 + 2 * Math.PI * q.v / tot, on = q.k === hk, op = hk && !on ? 0.35 : 1;
-    const am = (a0 + a1) / 2, d = on && parts.length > 1 ? [6 * Math.sin(am), -6 * Math.cos(am)] : [0, 0], ro = on ? R0 + 3 : R0;
-    if (parts.length === 1) g += `<circle data-k="${q.k}" cx="${cx}" cy="${cy}" r="${(ro + R1) / 2}" fill="none" stroke="${color(q.k)}" stroke-width="${ro - R1}"/>`;
-    else {
-      const big = a1 - a0 > Math.PI ? 1 : 0, [x0, y0] = pt(a0, ro, d), [x1, y1] = pt(a1, ro, d), [x2, y2] = pt(a1, R1, d), [x3, y3] = pt(a0, R1, d);
-      g += `<path data-k="${q.k}" d="M${x0} ${y0}A${ro} ${ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${R1} ${R1} 0 ${big} 0 ${x3} ${y3}Z" fill="${color(q.k)}" opacity="${op}" stroke="#fbfbf9" stroke-width="1.5" style="cursor:default;transition:opacity .15s"/>`;
-    }
-    a0 = a1;
-  }
-  const hq = parts.find(q => q.k === hk);
-  if (hq) g += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="24" font-weight="600" fill="#18201f">${f0(hq.v)}</text><text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" fill="#5b6663">${esc(label(hq.k))}</text><text x="${cx}" y="${cy + 29}" text-anchor="middle" font-size="11" fill="#5b6663">${pct(hq.v / tot)} of ${f0(tot)}</text>`;
-  else if (tot > 0) g += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="26" font-weight="600" fill="#18201f">${S.year}</text><text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="11" fill="#5b6663">completion</text>`;
-  else g += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" fill="#5b6663">No budget left in this year</text>`;
-  let y = cy + R0 + 26;
-  for (const q of parts.slice().reverse()) {
-    const fw = q.k === hk ? 700 : 400;
-    g += `<g data-k="${q.k}" opacity="${hk && q.k !== hk ? 0.5 : 1}"><rect x="0" y="${y - 13}" width="${W}" height="18" fill="transparent"/><rect x="8" y="${y - 9}" width="10" height="10" rx="2" fill="${color(q.k)}"/><text x="24" y="${y}" font-size="12" font-weight="${fw}" fill="#18201f">${esc(label(q.k))}</text><text x="${W - 46}" y="${y}" text-anchor="end" font-size="12" font-weight="600" fill="#18201f">${f0(q.v)}</text><text x="${W - 4}" y="${y}" text-anchor="end" font-size="12" fill="#5b6663">${pct(q.v / tot)}</text></g>`;
-    y += 19;
-  }
+  let g = `<text x="0" y="${H - 8}" class="b">${S.year}</text>`;
+  if (!(tot > 0)) { svg.innerHTML = g + `<text x="0" y="40">No budget left in this year</text>`; return; }
+  const h = H - T - B, row = 36, X = bw + 28, seg = []; let b = 0;
+  for (const q of parts) { const y1 = T + h * (1 - (b + q.v) / tot), y0 = T + h * (1 - b / tot); seg.push({ ...q, y1, y0, m: (y0 + y1) / 2 }); b += q.v; }
+  // labels from top to bottom, each beside its part, never closer than one row
+  const lab = seg.slice().reverse(); let y = T; for (const q of lab) { q.ly = Math.max(y, q.m - row / 2); y = q.ly + row; } y = H - B; for (const q of lab.slice().reverse()) { q.ly = Math.min(q.ly, y - row); y = q.ly; }
+  for (const q of seg) g += `<g data-k="${q.k}" opacity="${HK && q.k !== HK ? 0.45 : 1}"><rect x=".5" y="${q.y1.toFixed(1)}" width="${bw}" height="${(q.y0 - q.y1).toFixed(1)}" fill="${color(q.k)}" stroke="#000"/><path d="M${bw + 1} ${q.m.toFixed(1)}H${bw + 10}L${X - 12} ${(q.ly + row / 2).toFixed(1)}H${X - 4}" fill="none" stroke="#000" stroke-width=".7"/><text x="${X}" y="${(q.ly + 15).toFixed(1)}" class="b">${esc(label(q.k))}</text><text x="${X}" y="${(q.ly + 30).toFixed(1)}">${f0(q.v)}, ${pct(q.v / tot)}</text></g>`;
   svg.innerHTML = g;
 }
 
@@ -206,7 +194,7 @@ function basis() {
   const A = { ...D.allocation.defaults, ...alloc() };
   $('basis').textContent = S.method === 'ceiling'
     ? 'Sector pathway budget (bottom-up), after the method of Betti et al. (2025): the 1.5 °C pathways of the building sector added together. CRREM v2.05 operational pathway (B6.1, falling emission factors, 50 years from completion) plus SBTi upfront embodied pathway (A1 to A5); about 50% probability, global budget from 2020. A building above it is not aligned with 1.5 °C; a building below it may still not be.'
-    : `Allocated budget (top-down), after Woytowicz et al. (2025): the remaining global CO₂ budget for ${A.temp} °C at ${A.prob}% probability (${A.source === 'forster2026' ? 'Forster et al. (2026)' : A.source === 'custom' ? 'custom value' : 'IPCC AR6'}), allocated to the country ${A.principle === 'gf' ? 'by grandfathering' : A.principle === 'blend' ? 'by a blend of per capita and grandfathering' : 'equally per capita'}, ${Math.round(A.sector * 100)}% to buildings, spent with the same reduction rate every year from ${A.start}${R.fs ? ` (${pct(R.fs.allocation.reduction_rate)} per year)` : ''}. Same scope and floor area as the sector pathway budget. Settings below.` + (R.fsErr ? ' ' + R.fsErr : '');
+    : `Allocated budget (top-down), after Woytowicz et al. (2025): the remaining global CO₂ budget for ${A.temp} °C at ${A.prob}% probability (${A.source === 'forster2026' ? 'Forster et al. (2026)' : A.source === 'custom' ? 'custom value' : 'IPCC AR6'}), allocated to the country ${A.principle === 'gf' ? 'by grandfathering' : A.principle === 'blend' ? 'by a blend of per capita and grandfathering' : 'equally per capita'}, ${Math.round(A.sector * 100)}% to buildings, spent with the same reduction rate every year from ${A.start}${R.fs ? ` (${pct(R.fs.allocation.reduction_rate)} per year)` : ''}. Same scope and floor area as the sector pathway budget. Its settings are on the sheet "Allocation".` + (R.fsErr ? ' ' + R.fsErr : '');
 }
 
 function useTable() {
@@ -258,8 +246,9 @@ function verTab() {
     V.results.map(r => `<tr><td>${esc(r.id)}</td><td class="wrap">${esc(r.desc)}</td><td class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'Pass' : 'Fail'}</td><td class="wrap small">${esc(r.detail)}</td></tr>`).join('') + '</tbody>';
 }
 
+const right = () => { for (const t of document.querySelectorAll('table.t')) for (const r of t.rows) for (const c of [...r.cells].slice(1)) if (!c.style.textAlign && !c.classList.contains('wrap')) c.classList.add('r'); };
 function render() {
-  compute(); figs(); bars(); big(); basis(); useTable(); chain(); lca();
+  compute(); figs(); bars(); big(); basis(); useTable(); chain(); lca(); right();
   $('atot').textContent = f0(Object.values(S.areas).reduce((s, a) => s + (a || 0), 0)) + ' m²';
 }
 const setYear = y => { S.year = Math.min(Y1, Math.max(Y0, Math.round(+y || 2030))); $('year').value = S.year; $('yrange').value = S.year; save(); render(); };
@@ -306,13 +295,12 @@ $('est').addEventListener('input', () => { S.est = $('est').value === '' ? '' : 
 $('uses').addEventListener('input', e => { const k = e.target.dataset.area; if (k) { S.areas[k] = Math.max(0, +e.target.value || 0); save(); render(); } });
 $('uses').addEventListener('click', e => { const k = e.target.dataset.del; if (k) { delete S.areas[k]; save(); sideUses(); render(); } });
 $('adduse').addEventListener('change', e => { const k = e.target.value; if (k) { S.areas[k] = 0; save(); sideUses(); render(); $('a_' + k)?.focus(); } });
-$('m_ceiling').addEventListener('click', () => { S.method = 'ceiling'; save(); render(); });
-$('m_fair').addEventListener('click', () => { S.method = 'fair'; save(); render(); });
+$('figs').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { S.method = b.dataset.m; save(); render(); } });
 $('v_comp').addEventListener('click', () => { S.view = 'comp'; save(); render(); });
 $('v_use').addEventListener('click', () => { S.view = 'use'; save(); render(); });
 $('bars').addEventListener('click', e => { const g = e.target.closest('[data-year]'); if (g) setYear(g.dataset.year); });
 $('ptab').addEventListener('input', () => { const dd = cdef(); for (const [k] of P_ROWS) { const v = $('a_' + k).value, d = dd[k]; S.alloc[k] = v === '' || String(d) === v ? undefined : (typeof d === 'number' || k === 'rcb_custom') ? +v : v; } save(); render(); });
-$('ltab').addEventListener('input', () => { for (const [k, , o] of LCA_ROWS) { const v = $(k).value; S.lca[k] = o ? v : v === '' ? '' : +v; } save(); lca(); });
+$('ltab').addEventListener('input', () => { for (const [k, , o] of LCA_ROWS) { const v = $(k).value; S.lca[k] = o ? v : v === '' ? '' : +v; } save(); lca(); right(); });
 $('rtab').addEventListener('change', e => { const u = e.target.dataset.r; if (u) { S.ratios[u] = Math.max(0.1, +e.target.value || 1); save(); render(); } });
 $('stab').addEventListener('change', e => { const t = e.target; if (!t.dataset.u) return; if (S.shares?.set !== S.dset) S.shares = { set: S.dset, v: {} }; const cur = shares()[t.dataset.u]; cur[t.dataset.k] = Math.max(0, +t.value || 0); S.shares.v[t.dataset.u] = cur; save(); render(); });
 $('dset').addEventListener('change', () => { S.dset = $('dset').value; save(); shareTab(); render(); });
@@ -322,30 +310,15 @@ $('rreset').addEventListener('click', () => { S.ratios = {}; save(); ratioTab();
 $('sreset').addEventListener('click', () => { S.shares = null; save(); shareTab(); render(); });
 
 if (S.year < Y0) S.year = Y0;
-// ---- export for reports ----
-const fname = ext => `${(S.pname || 'clima-budget').replace(/[^\w\-]+/g, '_')}_${region() || S.country}_${S.year}_${S.method === 'fair' ? 'allocated' : 'sector-pathway'}_${S.view === 'use' ? 'by-use' : 'by-component'}.${ext}`;
-const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
-function composeSVG() {
-  const b = $('bars'), g = $('big'), wb = b.clientWidth || 600, wg = g.clientWidth || 300, H = 360, gap = 24, pad = 16;
-  const lw = wb + gap + wg;
-  const W = lw + 2 * pad, top = 58, TH = top + H + 34;
-  const ff = getComputedStyle(document.body).fontFamily.replace(/"/g, "'");
-  const figs = (S.method === 'fair' ? R.fs : R.res);
-  const title = `${esc(S.pname || 'Project')}, ${esc(place())}: ${MNAME[S.method]} (${MSUB[S.method]}${S.method === 'fair' ? '; ' + tp() : ''})`;
-  const sub = figs ? `Completion ${S.year}: ${f0(figs.perM2.total)} kg CO₂e/m² NFA over 50 years, ${f0(figs.absolute_t.total)} t CO₂e` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${TH}" viewBox="0 0 ${W} ${TH}" font-family="${ff}" fill="#18201f"><rect width="100%" height="100%" fill="#fff"/>` +
-    `<text x="${pad}" y="22" font-size="15" font-weight="700">${title}</text><text x="${pad}" y="42" font-size="12">${sub}</text>` +
-    `<g transform="translate(${pad},${top})">${b.innerHTML}</g><g transform="translate(${pad + wb + gap},${top})">${g.innerHTML}</g>` +
-    `<text x="${pad}" y="${TH - 10}" font-size="10" fill="#666">Upfront embodied A1 to A5 plus operational B6.1, kg CO₂e per m² NFA, 50-year reference period. Data: CRREM (www.crrem.org), SBTi Buildings, OWID. Clima Budget, climatoolbox.org.</text></svg>`;
-}
-$('x_svg').addEventListener('click', () => download(new Blob([composeSVG()], { type: 'image/svg+xml' }), fname('svg')));
-$('x_png').addEventListener('click', () => {
-  const src = composeSVG(), w = +src.match(/width="(\d+(?:\.\d+)?)"/)[1], h = +src.match(/height="(\d+(?:\.\d+)?)"/)[1], k = 2;
-  const img = new Image();
-  img.onload = () => { const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const x = c.getContext('2d'); x.scale(k, k); x.drawImage(img, 0, 0); c.toBlob(bl => download(bl, fname('png')), 'image/png'); };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+// ---- saving for reports (shared/ui/export.js) ----
+const EX = window.ClimaExport;
+const sourceLines = () => { const d = new Date(), P = S.method === 'fair' ? 'Allocated budget: ' + tp() + '. ' : ''; return [P + 'Operational pathways: CRREM v2.05 (www.crrem.org), non-commercial use. Embodied pathways: SBTi Buildings. Country data: Our World in Data.', `Clima Budget, Clima Toolbox ${document.documentElement.dataset.release || ''}, climatoolbox.org/budget, ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`]; };
+const tableCsv = el => [...el.querySelectorAll('table')].map(t => [...t.rows].map(r => [...r.cells].map(c => { const i = c.querySelector('input, select'); return `"${(i ? (i.selectedOptions ? i.selectedOptions[0].text : i.value) : c.textContent).trim().replace(/"/g, '""')}"`; }).join(',')).join('\n')).join('\n\n');
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-exp]'); if (!b) return; const id = b.dataset.d, el = $('d-' + id), name = EX.name(el.querySelector('h3').textContent.replace(/,/g, '') + (id === 'main' ? ' ' + S.year + (S.method === 'fair' ? ' allocated' : ' sector pathway') : ''));
+  try { if (b.dataset.exp === 'csv') EX.download(name + '.csv', new Blob(['\ufeff' + (id === 'main' ? yearsCsv() : tableCsv(el))], { type: 'text/csv;charset=utf-8' })); else await EX.save(b.dataset.exp, el, { name, source: sourceLines() }); } catch (x) { console.error(x); alert(x.message); }
 });
-$('x_csv').addEventListener('click', () => {
+function yearsCsv() {
   const q = v => { const t = String(v ?? ''); return /[",\n;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   const uses = D.uses.map(u => u.key).filter(k => S.areas[k] > 0);
   const A = { ...D.allocation.defaults, ...S.alloc };
@@ -358,13 +331,13 @@ $('x_csv').addEventListener('click', () => {
   const rows = [];
   for (const m of ['ceiling', 'fair']) for (const r of R.series[m]) rows.push([MNAME[m], r.year, r.total, r.op, r.structure, r.envelope, r.mep, r.interiors, ...uses.map(k => r.u?.[k] ?? '')].map((v, i) => i > 1 && typeof v === 'number' ? v.toFixed(2) : v));
   const txt = [...head, cols, ...rows].map(r => r.map(q).join(',')).join('\n');
-  download(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' }), fname('csv'));
-});
+  return txt;
+}
 
 // ---- guide: the same drawer as the other Clima apps ----
 function buildGuide() {
   const G = window.BUDGET_GUIDE || [];
-  $('guide').innerHTML = `<div class="ghead"><h2>Guide</h2><button class="btn small" id="gclose">Close</button></div><div class="gbody"><nav class="gtoc">${G.filter(s => !s.card).map(s => `<a href="#g-${s.id}" data-goto="${s.id}">${esc(s.t)}</a>`).join('')}</nav>${G.map(s => `<section id="g-${s.id}"${s.card ? ' class="gcard"' : ''}>${s.card ? `<h4>${esc(s.t)}</h4>` : `<h3 class="gch">${esc(s.t)}</h3>`}${s.h}</section>`).join('')}</div>`;
+  $('guide').innerHTML = `<div class="ghead"><h2>Guide</h2><button class="btn" id="gclose">Close</button></div><div class="gbody"><nav class="gtoc">${G.filter(s => !s.card).map(s => `<a href="#g-${s.id}" data-goto="${s.id}">${esc(s.t)}</a>`).join('')}</nav>${G.map(s => `<section id="g-${s.id}"${s.card ? ' class="gcard"' : ''}>${s.card ? `<h4>${esc(s.t)}</h4>` : `<h3 class="gch">${esc(s.t)}</h3>`}${s.h}</section>`).join('')}</div>`;
   $('gclose').onclick = closeGuide;
   $('guide').addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); openGuide(g.dataset.goto); } });
 }
@@ -377,16 +350,11 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-gl]'
 $('guideBtn').onclick = () => openGuide('what'); $('scrim').onclick = closeGuide;
 addEventListener('keydown', e => { if (e.key === 'Escape') closeGuide(); });
 buildGuide();
-function spy() {
-  const nav = $('toc'), as = [...nav.children]; document.documentElement.style.setProperty('--navh', nav.offsetHeight + 'px');
-  const off = nav.offsetHeight + 40; let cur = 0;
-  as.forEach((a, i) => { const el = document.querySelector(a.getAttribute('href')); if (el && el.getBoundingClientRect().top <= off) cur = i; });
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = as.length - 1;
-  as.forEach((a, i) => { a.classList.toggle('on', i === cur); i === cur ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
-  if (cur !== spy.last) { spy.last = cur; const a = as[cur]; if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); }
-}
-addEventListener('scroll', () => { if (!spy.q) { spy.q = 1; requestAnimationFrame(() => { spy.q = 0; spy(); }); } }, { passive: true });
-addEventListener('resize', spy);
+// ---- sheets ----
+const SHEETS = [...$('tabs').children].map(b => b.dataset.s);
+function sheet(id, top) { for (const k of SHEETS) $(k).hidden = k !== id; for (const b of $('tabs').children) if (b.dataset.s === id) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else b.removeAttribute('aria-current'); if (top) { history.replaceState(null, '', id === 'budget' ? location.pathname : '#' + id); if (innerWidth <= 900) $('tabs').scrollIntoView(); else scrollTo(0, 0); } if (id === 'budget') { bars(); big(); } }
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) sheet(b.dataset.s, true); });
+addEventListener('hashchange', () => { const k = location.hash.slice(1); if (SHEETS.includes(k)) sheet(k); });
 
-fill(); ratioTab(); shareTab(); verTab(); render(); spy();
+fill(); ratioTab(); shareTab(); verTab(); render(); sheet(SHEETS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'budget');
 })();

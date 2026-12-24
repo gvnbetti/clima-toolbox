@@ -120,7 +120,7 @@ async def main():
         pg5 = await compare_page(br)
         await load(pg5, "A", BERLIN); await load(pg5, "B", "SOUTH_Berlin-twin_test.epw", text=text)
         off = await pg5.evaluate("""() => { const CC = window.ClimaCompare, ma = CC.view(CC.F.A), mb = CC.view(CC.F.B), a = window.Sections.monthlyMean(ma.h(CC.F.A.W.dbt)), b = window.Sections.monthlyMean(mb.h(CC.F.B.W.dbt)); return { shifted: CC.shifted(), maxMonthlyDiff: Math.max(...a.map((x, k) => Math.abs(b[k] - x))), warmA: a.indexOf(Math.max(...a)), warmB: b.indexOf(Math.max(...b)), meanB: CC.F.B.R.mean }; }""")
-        await pg5.click("#season"); await pg5.wait_for_timeout(800)
+        await pg5.click("#settingsBtn"); await pg5.wait_for_timeout(500); await pg5.click("#season"); await pg5.wait_for_timeout(800)
         on = await pg5.evaluate("""() => { const CC = window.ClimaCompare, ma = CC.view(CC.F.A), mb = CC.view(CC.F.B), a = window.Sections.monthlyMean(ma.h(CC.F.A.W.dbt)), b = window.Sections.monthlyMean(mb.h(CC.F.B.W.dbt)); let h = 0; const v = mb.h(CC.F.B.W.dbt); for (let i = 0; i < 8760; i++) if (v[i] !== CC.F.A.W.dbt[i]) h++; return { shifted: CC.shifted(), maxMonthlyDiff: Math.max(...a.map((x, k) => Math.abs(b[k] - x))), hoursDiffering: h, warmA: a.indexOf(Math.max(...a)), warmB: b.indexOf(Math.max(...b)), meanB: CC.F.B.R.mean, note: document.getElementById('seasonnote').innerText }; }""")
         OUT["season_shift"] = {"off": off, "on": on, "pass": off["shifted"] is None and on["shifted"] == "B" and on["hoursDiffering"] == 0 and on["warmA"] == on["warmB"] and abs(on["meanB"] - off["meanB"]) < 1e-9,
                                "note": "No southern-hemisphere file is bundled; the test uses Berlin's data rolled by 182 days with the latitude negated, so after the shift both files must match hour by hour."}
@@ -128,7 +128,7 @@ async def main():
         # 6. readings: every number links to an existing card; numbers linked to the glance table appear in it
         await pg.click("#swapBtn"); await pg.wait_for_timeout(1500); await render_all(pg)
         chk = await pg.evaluate("""() => { const CC = window.ClimaCompare, ns = [...document.querySelectorAll('.reading .n')], bad = [], miss = []; const g = document.querySelector('#c-glance').innerText;
-          for (const s of ns) { if (!CC.CARD[s.dataset.card]) bad.push(s.dataset.card); if (s.dataset.card === 'c-glance') { const t = s.textContent.replace(/ (°C|K|h|%|kWh\\/m²)$/, ''); if (!g.includes(t)) miss.push(s.textContent); } } return { numbers: ns.length, badLinks: bad, notInGlance: miss }; }""")
+          for (const s of ns) { if (!CC.CARD[s.dataset.card]) bad.push(s.dataset.card); if (s.dataset.card === 'c-glance') { const t = s.textContent.replace(/\\s(°C|K|h|%|kWh\\/m²)$/, '').replace('−', '-'); if (!g.replace(/−/g, '-').includes(t)) miss.push(s.textContent); } } return { numbers: ns.length, badLinks: bad, notInGlance: miss }; }""")
         OUT["readings"] = dict(chk, **{"pass": chk["numbers"] > 20 and not chk["badLinks"] and not chk["notInGlance"]})
 
         OUT["page_errors"] = pg.errs + pg2.errs + pg4.errs + pg5.errs

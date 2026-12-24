@@ -55,7 +55,7 @@ def bar(cur):
             f'<a class="csb-src" href="https://github.com/gvnbetti/clima-toolbox">Source</a><a href="{BASE}about.html">About</a><a href="{BASE}impressum.html">Impressum</a></span></nav>{COUNT}<!-- /clima-studio-bar -->')
 
 # pages in the new design: plain bar in the frame, relative links, one style sheet (shared/ui/ui.css)
-NEW = {'macro', 'compare'}
+NEW = {'macro', 'compare', 'morph', 'map', 'budget'}
 SHORT = [('map', 'Map', 'map/'), ('morph', 'Morph', 'morph/'), ('compare', 'Compare', 'compare/'), ('macro', 'Macro', 'macro/'), ('micro', 'Micro', 'micro/'), ('room', 'Room', 'room/build/'), ('budget', 'Budget', 'budget/')]
 def newbar(cur, up='../'):
     a = lambda k, n, p, c='': f'<a{c} href="{up}{p}"{" aria-current=page" if k == cur else ""}>{n}</a>'

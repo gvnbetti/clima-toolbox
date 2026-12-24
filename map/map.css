@@ -1,0 +1,14 @@
+/* Clima Map, on top of shared/ui */
+.mapbox { position: relative; min-height: 560px } #map { position: absolute; inset: 0; background: #f0f0f0; font: var(--note) } .mapbox > .save { position: absolute; z-index: 500; top: 16px; right: 16px; background: var(--paper) }
+.leaflet-tile-pane { filter: grayscale(1) contrast(.85) brightness(1.08) } .leaflet-container a { color: #000 } .leaflet-control-attribution { font: var(--note) !important }
+.leaflet-touch .leaflet-bar, .leaflet-bar { border: var(--thin) !important; border-radius: 0; box-shadow: none } .leaflet-bar a { border-radius: 0 !important; font: 400 16px/30px var(--word) !important } .leaflet-bar a:hover { background: #000; color: #fff }
+#q { width: 100%; height: 40px; margin-top: 8px } .res { border: var(--thin); border-top: 0; max-height: 320px; overflow-y: auto } .rh { font: var(--note); padding: 8px 8px 0 } .none { padding-bottom: 8px }
+.res button, .near button { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; width: 100%; padding: 4px 8px } .res button + button, .near button + button { border-top: 1px solid var(--hair) } .res button:hover, .near button:hover { background: #000; color: #fff } .res .place { grid-template-columns: minmax(0, 1fr) auto; text-decoration: underline }
+.near button { padding: 4px 0 } .near h3 + button, .near .note + button { margin-top: 8px; border-top: var(--thin) }
+.dot { display: inline-block; width: 12px; height: 12px; border: 1px solid #000 } .dot.pin { background: #000 }
+.kv { margin: 8px 0 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); font: var(--note); gap: 4px 8px } .kv dd { margin: 0 } .site h4 { margin-top: 16px }
+.file { display: block; padding: 8px; border: var(--thin); text-decoration: none; margin-top: -1px } .file:first-child { margin-top: 8px } .file b, .file span { display: block } .file span { font: var(--note); overflow-wrap: anywhere } .file:first-child { background: #000; color: #fff } .file:hover { outline: 3px solid #000 }
+.kg { margin-top: 8px; border-top: var(--thin) } .kg button { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; width: 100%; padding: 4px 0; border-bottom: 1px solid var(--hair) } .kg button small { font: var(--note) } .kg button[aria-pressed=false] { color: var(--quiet); text-decoration: line-through } .kg button[aria-pressed=false] .dot { background: none !important }
+.steps { margin: 8px 0 0; padding-left: 24px } .open { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 8px 0 } .new { font: var(--note); font-style: normal; float: right }
+@media (min-width: 901px) { .page { height: 100vh } .app { min-height: 0 } #aside { overflow-y: auto } }
+@media (max-width: 900px) { .app { display: flex !important; flex-direction: column } .mapbox { order: -1; min-height: 60vh; border-bottom: var(--heavy) } .mapbox > .save { top: 8px; right: 8px } }

@@ -21,7 +21,7 @@ h1, h2, h3, h4, p, ul, figure { margin: 0; padding: 0 } ul { list-style: none }
 h1, h2, h3, h4, b, strong, th { font-weight: 500 }
 h1 { font: var(--display); letter-spacing: -.045em } h2 { font: var(--name); letter-spacing: -.03em } h3 { font: var(--title); letter-spacing: -.02em } h4 { font: var(--text); font-weight: 500 }
 a { color: inherit; text-underline-offset: 2px }
-small, .note { font: var(--note) }
+small, .note, code { font: var(--note) }
 button, select, input { font: var(--text); color: inherit; border-radius: 0 }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left }
 button:disabled { opacity: .4; cursor: not-allowed }
