@@ -58,7 +58,7 @@
   const st = {
     wxList: WXDATA.map(fromRecord), wxIdx: 0, ctx: { urban: true, svf: 1, fveg: 1, canopy: 0 }, preset: "open", level: 0, leafFrom: 3, leafTo: 9,
     sel: { s: [0, 1, 2, 3, 4, 5], g: [0, 1, 2, 3, 4, 5, 6], w: [0, 1, 2, 3], e: [0] }, encK: ["open"], encHW: [1], T1: 1, T2: 5,
-    P: null, R: null, A: null, tab: "matter", running: false, det: null, detPinned: false, cur: null, curPinned: false, detMonth: 6, cvar: "utci", sort: { k: "rank", d: 1 }, filt: {}, showAll: false, cmpPlaza: false };
+    P: null, R: null, A: null, tab: "measures", from: "plaza", running: false, det: null, detPinned: false, cur: null, curPinned: false, detMonth: 6, cvar: "utci", sort: { k: "rank", d: 1 }, filt: {}, showAll: false, cmpPlaza: false };
   const APPV = "v7";
   const nweu = (w) => w.lat >= 45 && w.lat <= 62 && w.lon >= -11 && w.lon <= 20;
   function setUse(k) {
@@ -106,7 +106,7 @@
       !s.c ? "100%" : s.tbOff ? `${Math.round(100 * s.tb)}% with leaves, ${Math.round(100 * s.tbOff)}% bare` : Math.round(100 * s.tb) + "%",
       !s.c ? "–" : s.built ? "white membrane, about 4 K above air at sunny midday" : "leaf energy balance, within about 2 K of air",
       s.id === "none" ? "–" : s.seasonal === "leaf" ? "all year; leaves in the leaf-on months" : s.seasonal === "deploy" ? "only in the leaf-on months" : s.virtual ? "hour by hour, when it helps" : "all year"])) +
-      `<p class="small">Sun let through: measured values for trees and a white membrane (see Where the values come from). Sky covered follows from typical sizes. Leaf-on months default to April to October and can be changed under Your space; they shift by six months south of the equator.</p>`,
+      `<p class="small">Sun let through: measured values for trees and a white membrane (see Where the values come from). Sky covered follows from typical sizes. Leaf-on months default to April to October and can be changed under Options to compare; they shift by six months south of the equator.</p>`,
     materials: () => tbl(["Surface", "Albedo", "Emissivity", "Heat capacity MJ/m³K", "Conductivity W/mK", "Admittance J/m²s½K", "Moisture", "Below"],
       MC.GROUND.map((g) => [g.name, g.alb.toFixed(2), g.eps.toFixed(2), (g.rc / 1e6).toFixed(2), g.k.toFixed(2), N0(Math.sqrt(g.k * g.rc)), g.beta ? g.beta.toFixed(2)  : "0", MC.SOIL[g.sub].name]),
       ["", "Share of sunlight reflected", "How well the surface radiates its heat", "Heat stored per m³ per kelvin", "How fast heat moves through the material", "Square root of conductivity times heat capacity: how strongly the surface resists heating and cooling", "Share of potential evaporation reached", "Soil from 10 cm to 1 m depth"]) +
@@ -384,12 +384,12 @@ self.onmessage = (m) => { const d = m.data;
     if (ni.urban && ni.uhiMax > 0) L.push(`Urban heat island added: sky view factor ${c.svf.toFixed(2)}, vegetation ${c.fveg.toFixed(2)}, tree canopy ${c.canopy}\u00a0%`);
     L.push(`${MA.USES[st.P.use].name}, ${periodWords()}, ${st.P.seated ? "seated" : "standing"}`);
     if (i != null) L.push(`${i === st.A.best ? "Best combination" : "Your combination"}: ${combo(i)}`);
-    return L.map((t) => `<div class="state">${esc(t)}</div>`).join("");
+    return L.map((t) => `<div class="state" data-keep>${esc(t)}</div>`).join("");
   }
   // o: id, title, sub, gl (guide section), body, pick (controls), i (combination shown), csv, wide, scale
   function drawing(o) {
     const b = ["svg", "png"].concat(o.csv ? ["csv"] : []).map((k) => `<button type="button" data-exp="${k}" data-d="${o.id}">${k.toUpperCase()}</button>`).join("");
-    return `<article class="drawing${o.half ? "" : " wide"}" id="d-${o.id}"><div class="head"><h3>${esc(place())}, ${o.title}</h3><div class="save">${b}${o.gl ? `<button type="button" data-gl="${o.gl}" aria-label="About this, in the guide">?</button>` : ""}</div>${o.sub ? `<div class="sub">${o.sub}</div>` : ""}<div class="states">${states(o.i)}</div>${o.scale ? `<div class="scale">${o.scale}</div>` : ""}${o.pick ? `<div class="pick">${o.pick}</div>` : ""}</div><div class="body">${o.body}</div></article>`;
+    return `<article class="drawing${o.half ? "" : " wide"}" id="d-${o.id}"><div class="head"><h3>${esc(place())}, ${o.title}</h3><div class="save">${b}${o.gl ? `<button type="button" data-gl="${o.gl}" aria-label="About this, in the guide">?</button>` : ""}</div>${o.sub ? `<div class="sub">${o.sub}</div>` : ""}<div class="states only-saved">${states(o.i)}</div>${o.scale ? `<div class="scale">${o.scale}</div>` : ""}${o.pick ? `<div class="pick">${o.pick}</div>` : ""}</div><div class="body">${o.body}</div></article>`;
   }
   const CSV = {};
   const tableCsv = (el) => [...el.querySelectorAll("table")].map((t) => [...t.rows].map((r) => [...r.cells].map((c) => `"${c.textContent.trim().replace(/"/g, '""')}"`).join(",")).join("\n")).join("\n\n");
@@ -410,34 +410,39 @@ self.onmessage = (m) => { const d = m.data;
 
   function renderAll() {
     for (const k in HX) delete HX[k]; K.resetHover();
-    const A = st.A, R = st.R, tb = A.tot[A.bi], tbest = A.tot[A.best];
-    $("lead").innerHTML = `${N0(tbest.n)} hours in use are evaluated. The hard plaza is acceptable in <b>${pct(tb.share)}</b> of them, the best of ${R.scen.length} combinations in <b>${pct(tbest.share)}</b>.`;
-    $("placeName").textContent = `${R.wx.name}, ${MA.USES[st.P.use].name.toLowerCase()}`;
+    $("wait").hidden = true;
     renderNotes(); show();
   }
-  const RENDER = { matter: renderMatter, design: renderDesign, year: renderYear, month: renderMonth, all: renderScen, eff: renderEff };
+  const RENDER = { measures: renderMeasures, matter: renderMatter, year: renderYear, month: renderMonth, all: renderAllScen };
+  const OLDTAB = { design: "measures", eff: "all" }, tabOf = (h) => OLDTAB[h] || (RENDER[h] ? h : ""); // addresses of earlier versions
   function show() { if (!st.A) return; K.curW = width(); K.lastScale = null; RENDER[st.tab](); fit($("p-" + st.tab)); }
-  const head = (t, p) => `<header><h2>${t}</h2><p>${p}</p></header>`;
+  const head = (p) => `<header><h2>${esc(st.R.wx.name)}, ${esc(MA.USES[st.P.use].name.toLowerCase())}</h2><p>${p}</p><div class="states">${states(shownIdx())}</div></header>`;
   const cards = (h) => `<div class="cards">${h}</div>`;
 
   // ------------------------------------------------------------ the space, drawn: shade, ground, shelter, walls
-  function spaceSvg(x) {
-    const s = SH()[x.s], g = GR()[x.g], w = WI()[x.w], e = EN()[x.e], W = 520, H = 372, ox = 200, oy = 262, u = 22, cs = Math.cos(Math.PI / 6), sn = 0.5;
+  function spaceSvg(x, only) { // only: the kind of measure ("s", "g", "w", "e"), drawn small and alone
+    const s = SH()[x.s], g = GR()[x.g], w = WI()[x.w], e = EN()[x.e], W = Math.min(520, width(phone() ? 1 : 2)), slim = W < 440, H = slim ? 380 : 438, ox = only ? 28 : slim ? W / 2 : 230, oy = only ? 44 : slim ? 212 : 262, u = only ? 3.5 : slim ? 18 : 22, cs = Math.cos(Math.PI / 6), sn = 0.5;
     // x to the east, y to the north, z up; seen from the south-west
     const P = (a, b, c) => `${(ox + (a - b) * cs * u).toFixed(1)} ${(oy - (a + b) * sn * u - (c || 0) * u).toFixed(1)}`;
     const poly = (pts, at) => `<path d="M${pts.map((p) => P(...p)).join("L")}Z" ${at}/>`, line = (a, b, at) => `<path d="M${P(...a)}L${P(...b)}" fill="none" stroke="#000" ${at || ""}/>`;
     const R = 4, FILL = { asph: "#6e6e6e", grey: "#c8c8c8", light: "#ececec", white: "#fff", gravel: "#e4e0d6", perm: "#d8d8d8", grass: "#c9dcb4" }[g.id];
-    let o = poly([[-R, -R], [R, -R], [R, R], [-R, R]], `fill="${FILL}" stroke="#000"`), k = 0; const rnd = () => { k = (k * 9301 + 49297) % 233280; return k / 233280 * 2 * R - R; };
-    if (["grey", "light", "white", "perm"].includes(g.id)) { const st0 = g.id === "perm" ? 0.5 : 1; for (let a = -R + st0; a < R; a += st0) o += line([a, -R], [a, R], 'stroke-width=".5"') + line([-R, a], [R, a], 'stroke-width=".5"'); }
-    if (g.id === "gravel") for (let i = 0; i < 260; i++) { const p = P(rnd(), rnd()).split(" "); o += `<circle cx="${p[0]}" cy="${p[1]}" r="1.1" fill="#000"/>`; }
-    if (g.id === "grass") for (let i = 0; i < 200; i++) { const a = rnd(), b = rnd(), p = P(a, b).split(" ").map(Number); o += `<path d="M${p[0]} ${p[1]}v-4" stroke="#3c5a24" stroke-width=".8"/>`; }
+    let o = poly([[-R, -R], [R, -R], [R, R], [-R, R]], `fill="${only && only !== "g" ? "#fff" : FILL}" stroke="#000"`), k = 0; const rnd = () => { k = (k * 9301 + 49297) % 233280; return k / 233280 * 2 * R - R; };
+    if ((!only || only === "g") && ["grey", "light", "white", "perm"].includes(g.id)) { const st0 = only ? (g.id === "perm" ? 1.6 : 2.667) : g.id === "perm" ? 0.5 : 1; for (let a = -R + st0; a < R; a += st0) o += line([a, -R], [a, R], 'stroke-width=".5"') + line([-R, a], [R, a], 'stroke-width=".5"'); }
+    if ((!only || only === "g") && g.id === "gravel") for (let i = 0; i < (only ? 34 : 260); i++) { const p = P(rnd(), rnd()).split(" "); o += `<circle cx="${p[0]}" cy="${p[1]}" r="${only ? 0.7 : 1.1}" fill="#000"/>`; }
+    if ((!only || only === "g") && g.id === "grass") for (let i = 0; i < (only ? 26 : 200); i++) { const a = rnd(), b = rnd(), p = P(a, b).split(" ").map(Number); o += `<path d="M${p[0]} ${p[1]}v${only ? -3 : -4}" stroke="#3c5a24" stroke-width=".8"/>`; }
     const wall = (a, b, h, near) => (near ? poly([[...a, 0], [...b, 0], [...b, h], [...a, h]], 'fill="none" stroke="#000" stroke-dasharray="4 3"') : poly([[...a, 0], [...b, 0], [...b, h], [...a, h]], 'fill="#fff" stroke="#000" stroke-width="1.5"'));
-    const c0 = [-R, -R], cE = [R, -R], cN = [-R, R], c1 = [R, R]; let back = "", front = ""; const h = e.hw ? Math.min(12, e.hw * 2 * R) : e.kind === "wall" ? R : 0;
+    const c0 = [-R, -R], cE = [R, -R], cN = [-R, R], c1 = [R, R]; let back = "", front = ""; const h = e.hw ? Math.min(only ? 8 : 12, e.hw * 2 * R) : e.kind === "wall" ? R : 0;
     const N = () => { back += wall(cN, c1, h); }, E = () => { back += wall(c1, cE, h); }, S = () => { front += wall(c0, cE, h, 1); }, Wt = () => { front += wall(c0, cN, h, 1); };
     if (e.id === "wN" || e.kind === "court" || e.kind === "canyonEW") N(); if (e.id === "wE" || e.kind === "court" || e.kind === "canyonNS") E(); if (e.id === "wS" || e.kind === "court" || e.kind === "canyonEW") S(); if (e.id === "wW" || e.kind === "court" || e.kind === "canyonNS") Wt();
     o += back;
     // shelter: a low screen on the west side, dashed when it stands in winter only
-    if (x.w) { const sh = x.w === 1 ? 1 : 1.8, d = w.seasonal ? ' stroke-dasharray="4 3"' : ""; o += poly([[-R + 0.6, -R + 1, 0], [-R + 0.6, R - 1, 0], [-R + 0.6, R - 1, sh], [-R + 0.6, -R + 1, sh]], `fill="${w.seasonal ? "none" : "#fff"}" stroke="#000"${d}`); for (let b = -R + 1.5; b < R - 1; b += 0.5) o += line([-R + 0.6, b, 0], [-R + 0.6, b, sh], `stroke-width=".5"${d}`); }
+    if (x.w) { const sh = x.w === 1 ? 1 : 1.8, d = w.seasonal ? ' stroke-dasharray="4 3"' : ""; o += poly([[-R + 0.6, -R + 1, 0], [-R + 0.6, R - 1, 0], [-R + 0.6, R - 1, sh], [-R + 0.6, -R + 1, sh]], `fill="${w.seasonal ? "none" : "#fff"}" stroke="#000"${d}`); for (let b = -R + 1.5; b < R - 1; b += only ? 2 : 0.5) o += line([-R + 0.6, b, 0], [-R + 0.6, b, sh], `stroke-width=".5"${d}`); }
+    if (only) {
+      if (only === "w") for (const b of [-2, 0.4, 2.8]) { const a0 = P(-R - 1.6, b, 2.6), len = 9 * w.f, tip0 = P(-R - 1.6 + len, b, 2.6), q = tip0.split(" ").map(Number); o += `<path d="M${a0}L${tip0}M${(q[0] - 4.2).toFixed(1)} ${(q[1] + 0.2).toFixed(1)}L${tip0}L${(q[0] - 1.8).toFixed(1)} ${(q[1] + 3.6).toFixed(1)}" fill="none" stroke="#3f6bbd"/>`; }
+      if (only === "s" && s.built) { const a = 2.6, z = 4.6, dash = s.virtual || s.seasonal ? ' stroke-dasharray="3 2"' : "", c = s.virtual ? 0 : a; for (const [p, q] of [[a, a], [-a, a], [a, -a], [-a, -a]]) o += line([p, q, 0], [p, q, z]); o += poly([[-a, -a, z], [a, -a, z], [a, a, z], [-a, a, z]], `fill="#fff" fill-opacity=".7" stroke="#000"${dash}`); if (s.virtual) o += poly([[-a, -a, z], [c, -a, z], [c, a, z], [-a, a, z]], 'fill="#000" stroke="#000"'); else if (!s.seasonal) o += poly([[-a, -a, z], [a, -a, z], [a, a, z], [-a, a, z]], 'fill="#000" stroke="#000"'); }
+      else if (only === "s" && s.c) { const p = P(0, 0, 0).split(" ").map(Number); o += `<path d="M${p[0]} ${p[1]}v-16" stroke="#000"/><circle cx="${p[0]}" cy="${p[1] - 24}" r="10" fill="${s.id === "ever" ? "#a9c08f" : "#dbe8cb"}" stroke="#000"${s.seasonal ? ' stroke-dasharray="3 2"' : ""}/>`; }
+      return o + front;
+    }
     // a person, 1.7 m
     const m = P(0.8, -0.8, 0).split(" ").map(Number), px = u * 1.7; const man = `<path d="M${m[0]} ${m[1] - px * 0.45}v${-px * 0.32}M${m[0] - 4} ${m[1]}L${m[0]} ${m[1] - px * 0.45}L${m[0] + 4} ${m[1]}M${m[0] - 6} ${m[1] - px * 0.5}L${m[0]} ${m[1] - px * 0.74}L${m[0] + 6} ${m[1] - px * 0.5}" fill="none" stroke="#000" stroke-width="2"/><circle cx="${m[0]}" cy="${m[1] - px * 0.88}" r="4" fill="#000"/>`;
     if (s.built) { const a = 2, z = 3, d = s.virtual || s.seasonal ? ' stroke-dasharray="6 3"' : ""; for (const [p, q] of [[a, a], [-a, a], [a, -a]]) o += line([p, q, 0], [p, q, z]); o += man + line([-a, -a, 0], [-a, -a, z]) + poly([[-a, -a, z], [a, -a, z], [a, a, z], [-a, a, z]], `fill="#fff" fill-opacity=".6" stroke="#000" stroke-width="2"${d}`); }
@@ -445,11 +450,11 @@ self.onmessage = (m) => { const d = m.data;
     else o += man;
     o += front + `<g><path d="M20 ${H - 14}l${(cs * 26).toFixed(1)} ${-13}" stroke="#000" fill="none"/><text x="${22 + cs * 26}" y="${H - 24}">E</text><path d="M20 ${H - 14}l${(-cs * 16).toFixed(1)} ${-8}" stroke="#000" fill="none"/><text x="2" y="${H - 26}">N</text></g>`;
     const list = [s.name, g.name, w.name, e.name.replace(/, H\/W/, ", H/W")]; // a plain list, lined on one side
-    list.forEach((t, i) => { o += `<text x="368" y="${H - 14 - (list.length - 1 - i) * 18}">${esc(t)}</text>`; });
+    list.forEach((t, i) => { o += `<text x="88" y="${H - 14 - (list.length - 1 - i) * 18}">${esc(t)}</text>`; });
     const top = h > 4 ? Math.min(0, oy - 2 * R * sn * u - h * u - 8) : 48; return `<svg viewBox="0 ${top.toFixed(0)} ${W} ${(H - top).toFixed(0)}" role="img" aria-label="${esc("The space: " + list.join(", "))}">${o}</svg>`;
   }
 
-  // ------------------------------------------------------------ sheet 1: what matters
+  // ------------------------------------------------------------ sheet 2: the best combination and what matters in it
   const PNAMES = { s: "Shading", g: "Ground", w: "Wind exposure", e: "Enclosure" };
   const PGL = { s: "shading", g: "materials", w: "wind", e: "enclosure" };
   const CONF = { s: ["Medium", "Shade and surface radiation: well established physics; canopy properties from measurements."], g: ["Medium", "Ground surface balance with sourced material values; moisture constant through the year."],
@@ -499,7 +504,7 @@ self.onmessage = (m) => { const d = m.data;
       pick: `<label class="note">About as good within <input type="number" id="thr1" min="0.1" max="20" step="0.1" value="${st.T1}"> %</label><label class="note">Avoid from <input type="number" id="thr2" min="0.5" max="50" step="0.5" value="${st.T2}"> %</label>`,
       body: `<div class="tscroll"><table class="t mt"><tbody><tr><th>Choice</th><th>Take</th><th class="r">Loss if changed</th><th></th><th>What else to know</th><th>Confidence</th></tr>${rows}</tbody></table></div>` });
     const sp = drawing({ id: "space", half: 1, title: "the best combination", gl: "matrix", i: A.best, body: spaceSvg(R.scen[A.best]) });
-    $("p-matter").innerHTML = head("What matters here", `The best combination is ${lc(label(R.scen[A.best]))}: acceptable in ${pct(tbest.share)} of the hours in use, against ${pct(tb.share)} for the hard plaza.`) + cards(t + sp + seasonDrawing(A.best, "season1"));
+    $("p-matter").innerHTML = head(`The best combination is ${lc(label(R.scen[A.best]))}: acceptable in ${pct(tbest.share)} of the hours in use, against ${pct(tb.share)} for the hard plaza.`) + cards(t + sp + seasonDrawing(A.best, "season1"));
     const thr = (id, k, lo, hi) => { $(id).onchange = () => { let v = +$(id).value; if (!isFinite(v)) return; v = Math.max(lo, Math.min(hi, v)); st[k] = v; if (st.T2 < st.T1) st.T2 = st.T1; try { localStorage.setItem("mc_thr", JSON.stringify([st.T1, st.T2])); } catch (e) { /* storage unavailable */ } show(); }; };
     thr("thr1", "T1", 0.1, 20); thr("thr2", "T2", 0.5, 50);
   }
@@ -512,31 +517,65 @@ self.onmessage = (m) => { const d = m.data;
     return drawing({ id, half: 1, title: "acceptable hours by season, %", gl: "accept", i, body: s + `<path d="M${x0} ${y0 + h}h${w}" stroke="#000"/></svg><div class="legend"><span><i style="background:#fff"></i>Hard plaza</span><span><i style="background:#000"></i>${i === A.best ? "Best combination" : "Your combination"}</span></div>` });
   }
 
-  // ------------------------------------------------------------ sheet 2: change a choice
+  // ------------------------------------------------------------ sheet 1: what each measure changes, and the space
   const dhr = (x) => sgn(x) + " h";
-  function renderDesign() {
-    const A = st.A, R = st.R, c = st.cur, ci = A.idx(c.s, c.g, c.w, c.e), isBest = ci === A.best, tb = A.tot[A.bi], tc = A.tot[ci], tbest = A.tot[A.best], n = tc.n, x = R.scen[ci];
+  // what a combination changes hour by hour against another one: 0 became unacceptable, 1 worse, 2 unchanged, 3 improved, 4 became acceptable
+  function changes(i, j) {
+    const A = st.A, key = i + "|" + j, C = A.chg || (A.chg = {}); if (C[key]) return C[key];
+    const u = st.R.scen[i][A.F], v = st.R.scen[j][A.F], n = [0, 0, 0, 0, 0];
+    for (let h = 0; h < 8760; h++) if (A.hmM[h]) n[MA.change(v[h] / 10, u[h] / 10) + 2]++;
+    return (C[key] = n);
+  }
+  // one row a measure: small picture, bar of the hours that get better (right) and worse (left), and what that adds up to
+  function measuresSvg(W) {
+    const A = st.A, R = st.R, c = st.cur, own = st.from === "plaza", ref = own ? A.base : c, ri = A.idx(ref.s, ref.g, ref.w, ref.e), tr = A.tot[ri], bo = R.scen[A.best], ci = A.idx(c.s, c.g, c.w, c.e), n = tr.n, list = [];
+    used().forEach((p) => { list.push({ p }); R.vals[p].forEach((v) => { const o = { s: ref.s, g: ref.g, w: ref.w, e: ref.e, [p]: v }, i = A.idx(o.s, o.g, o.w, o.e); if (i >= 0) list.push({ p, v, i, same: i === ri, ch: changes(i, ri), t: A.tot[i] }); }); });
+    const q = list.filter((r) => r.ch && !r.same), L = Math.max(1, ...q.map((r) => r.ch[0] + r.ch[1])), G1 = Math.max(1, ...q.map((r) => r.ch[3] + r.ch[4])), x0 = 72, bw = W - x0 - 2, k = bw / (L + G1), zero = x0 + 1 + L * k, step = [50, 100, 200, 250, 500, 1000, 2000].find((d) => (L + G1) / d <= (W < 460 ? 5 : 8)) || 4000;
+    const RH = 64, GH = 40; let y = 24, s = "", rows = "", grid = ""; const H = 24 + list.reduce((a, r) => a + (r.ch ? RH : GH), 0) + 4;
+    const lab = hx((d) => { const r = list[+d], m = r.ch; return `<b>${esc(LIST[r.p]()[r.v].name)}</b><br>${own ? "Alone, on the hard plaza" : "In your space, the rest unchanged"}, in ${N0(n)} hours in use:<br>${N0(m[4])} h become acceptable<br>${N0(m[3])} h improve, still stressed<br>${N0(m[2])} h unchanged<br>${N0(m[1])} h get worse<br>${N0(m[0])} h become unacceptable<br>Press to take it into your space.`; });
+    list.forEach((r, i) => {
+      if (!r.ch) { rows += `<text x="0" y="${y + 28}" class="gt">${PNAMES[r.p]}</text>`; y += GH; return; }
+      const it = LIST[r.p]()[r.v], mine = c[r.p] === r.v, best = bo[r.p] === r.v, x = { s: 0, g: G_ASPH, w: 0, e: 0, [r.p]: r.v }, nx = x0 + (mine || best ? 20 : 0), d = r.t.acc - tr.acc, m = r.ch, yb = y + 24;
+      let o = `<path d="M0 ${y}H${W}" stroke="#c8c8c8"/><rect x="0" y="${y + 1}" width="${W}" height="${RH - 1}" fill="transparent"/><g transform="translate(0 ${y + 2})">${spaceSvg(x, r.p)}</g>`;
+      if (mine && !(best && ci === A.best)) o += `<rect x="${x0}" y="${y + 7}" width="12" height="12" fill="#000"/>`; else if (best) o += `<rect x="${x0 + 1.5}" y="${y + 8.5}" width="9" height="9" fill="#fff" stroke="#000" stroke-width="3"/>`;
+      o += `<text x="${nx}" y="${y + 18}" class="nm">${esc(it.name)}</text>`;
+      if (r.same) o += `<text x="${x0}" y="${yb + 14}">${own ? "The hard plaza itself" : "In your space"}</text>`;
+      else {
+        o += `<text x="${W}" y="${y + 18}" text-anchor="end" class="b">${sgn(d)} h</text>`;
+        let a = zero; for (const [j, f] of [[1, "#e9a9a3"], [0, LOSS]]) if (m[j]) { a -= m[j] * k; o += `<rect x="${a.toFixed(1)}" y="${yb}" width="${(m[j] * k).toFixed(1)}" height="14" fill="${f}" stroke="#000"/>`; }
+        a = zero; for (const [j, f] of [[3, "#9fd0d1"], [4, GAIN]]) if (m[j]) { o += `<rect x="${a.toFixed(1)}" y="${yb}" width="${(m[j] * k).toFixed(1)}" height="14" fill="${f}" stroke="#000"/>`; a += m[j] * k; }
+        o += `<path d="M${zero.toFixed(1)} ${yb - 3}v20" stroke="#000"/><text x="${x0}" y="${yb + 30}">Heat ${sgn(r.t.heat - tr.heat)} h, cold ${sgn(r.t.cold - tr.cold)} h</text>`;
+      }
+      rows += `<g class="ms" role="button" tabindex="0" aria-pressed="${mine}" aria-label="${esc(`${it.name}: ${r.same ? "as compared" : `${sgn(d)} acceptable hours`}`)}" data-hx="${lab}" data-k="${i}" data-c="${r.p}" data-v="${r.v}">${o}</g>`; y += RH;
+    });
+    for (let v = -Math.floor(L / step) * step; v <= G1; v += step) { const x = zero + v * k; if (v && (x < x0 + 12 || x > W - 14)) continue; grid += `<text x="${x.toFixed(1)}" y="12" text-anchor="middle">${v ? N0(Math.abs(v)) : 0}</text><path d="M${x.toFixed(1)} 17v${v ? 5 : 7}" stroke="#000"/>`; }
+    return `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="What each measure changes">${grid}<path d="M${x0} 17H${W - 1}" stroke="#000"/>${rows}</svg>`;
+  }
+  function renderMeasures() {
+    const A = st.A, R = st.R, c = st.cur, ci = A.idx(c.s, c.g, c.w, c.e), isBest = ci === A.best, isPlaza = ci === A.bi, tb = A.tot[A.bi], tc = A.tot[ci], tbest = A.tot[A.best], n = tc.n, x = R.scen[ci], nm = isBest ? "the best combination" : isPlaza ? "the hard plaza" : "your space";
     const alt = (p, v) => { const o = Object.assign({}, c, { [p]: v }), k = A.idx(o.s, o.g, o.w, o.e); return k < 0 ? null : A.tot[k]; };
-    const groups = used().map((p) => { const lst = LIST[p](), bv = R.scen[A.best][p];
-      return `<section><h4>${PNAMES[p]}</h4><div class="opts" role="group" aria-label="${PNAMES[p]}">${R.vals[p].map((v) => { const t = alt(p, v), d = t ? t.acc - tc.acc : 0, near = t && v !== bv && tbest.share - t.share <= st.T1 / 100;
-        return `<button type="button" class="opt${v === c[p] ? (v === bv ? " rec" : " mine") : v === bv ? " rec" : ""}" data-c="${p}" data-v="${v}" aria-pressed="${v === c[p]}" data-tip="${esc(TOGTIP[p](lst[v]) + (v === bv ? " Part of the best combination." : near ? ` With this option the combination is within ${st.T1} % of the best: about as good.` : ""))}"><span>${esc(lst[v].name)}</span><small>${v === c[p] ? "shown" : hpc(d, n)}</small></button>`; }).join("")}</div></section>`; }).join("");
     const rows = used().map((p) => { const lst = LIST[p](), ref = alt(p, A.base[p]); let ba = null; R.vals[p].forEach((v) => { if (v === c[p]) return; const t = alt(p, v); if (t && (!ba || t.acc > ba.t.acc)) ba = { v, t }; });
       return `<tr><td>${PNAMES[p]}</td><td>${esc(lst[c[p]].name)}</td>${c[p] === A.base[p] ? '<td class="r">as the hard plaza</td><td></td><td></td>' : `<td class="r">${hpc(tc.acc - ref.acc, n)}</td><td class="r">${dhr(tc.heat - ref.heat)}</td><td class="r">${dhr(tc.cold - ref.cold)}</td>`}<td>${ba ? `${esc(lst[ba.v].name)}, ${hpc(ba.t.acc - tc.acc, n)}` : ""}</td><td>${CONF[p][0]}</td></tr>`; }).join("");
-    let tm = 0, tmb = 0, nn = 0, tgx = -99, tgxb = -99; const tmk = TM(), b = R.scen[A.bi];
+    let tm = 0, tmb = 0, nn = 0, tgx = -999, tgxb = -999; const tmk = TM(), b = R.scen[A.bi];
     for (let h = 0; h < 8760; h++) { if (x.tg[h] > tgx) tgx = x.tg[h]; if (b.tg[h] > tgxb) tgxb = b.tg[h]; if (A.hmM[h]) { tm += x[tmk][h]; tmb += b[tmk][h]; nn++; } }
-    const ds = deployedShare(ci), tile = (v, k, tipT) => `<div class="tile" data-tip="${esc(tipT)}"><div class="v">${v}</div><div class="k">${k}</div></div>`;
-    const tiles = tile(`${(100 * tc.share).toFixed(1)}\u00a0%`, `acceptable hours, hard plaza ${(100 * tb.share).toFixed(1)}\u00a0%`, COLTIP.acc) + tile(`${sgn(tc.acc - tb.acc)} h`, `acceptable, against the hard plaza${isBest ? "" : `; ${sgn(tc.acc - tbest.acc)} h against the best`}`, "Hours in use with UTCI between 9 and 26 °C.") +
-      tile(`${N0(tc.heat)} h`, `heat stress, ${sgn(tc.heat - tb.heat)}`, COLTIP.heat) + tile(`${N0(tc.cold)} h`, `cold stress, ${sgn(tc.cold - tb.cold)}`, COLTIP.cold) + tile(`${(tm / 10 / Math.max(1, nn)).toFixed(1).replace("-", "−")} °C`, `mean radiant temperature in use, ${sgn((tm - tmb) / 10 / Math.max(1, nn), 1)} K`, "Mean over the hours in use.") +
-      tile(`${(tgx / 10).toFixed(0)} °C`, `hottest ground, hard plaza ${(tgxb / 10).toFixed(0)} °C`, "Highest hourly ground surface temperature of the year.") + (ds != null ? tile(pct(ds), "of the hours in use with the shade deployed", "Responsive shade: deployed only when it improves comfort.") : "");
-    const gb = gridOf(A.bi), gs = gridOf(ci), gB = gridOf(A.best), maps = [["Hard plaza", heatSvg(gb)], [isBest ? "Best combination" : "Your combination", heatSvg(gs)], ["Change against the hard plaza", heatSvg(gs, true, gb)]]; if (!isBest) maps.push(["Change against the best", heatSvg(gs, true, gB)]);
-    $("p-design").innerHTML = head("Change a choice", `Each number is what you gain or lose if you take that option and keep the rest. ${isBest ? "The page opens on the best combination." : `Your combination is number ${A.order.indexOf(ci) + 1} of ${R.scen.length}${tbest.share - tc.share <= st.T1 / 100 ? ", about as good as the best" : ""}. <button type="button" class="link" id="rbest">Back to the best</button>`}`) +
-      `<div class="choose">${groups}<div class="legend"><span><i class="k-mine"></i>Your choice</span><span><i class="k-rec"></i>In the best combination</span></div></div><div class="tiles still">${tiles}</div>` +
-      cards(drawing({ id: "space2", half: 1, title: isBest ? "the best combination" : "your combination", i: ci, body: spaceSvg(x) }) + seasonDrawing(ci, "season2") +
-        drawing({ id: "effect", title: "what each choice brings", csv: 1, gl: "recs", i: ci, sub: `Each choice against the same combination with that one choice as in the hard plaza, in hours and in % of ${N0(n)} hours in use.`,
-          body: `<div class="tscroll"><table class="t"><tbody><tr><th>Choice</th><th>Shown</th><th class="r">Acceptable</th><th class="r">Heat stress</th><th class="r">Cold stress</th><th>Best other option</th><th>Confidence</th></tr>${rows}</tbody></table></div>` }) +
-        drawing({ id: "maps", title: "mean UTCI by month and hour, °C", gl: "carpets", i: ci, body: `<div class="${isBest ? "g3" : "g4"} maps">${maps.map(([t, v]) => `<div><h4>${t}</h4>${v}</div>`).join("")}</div>${classLegend("Faded: not in use")}<div class="legend"><span>Change in acceptable hours:</span>${CHG_LEG.filter((q) => q[2] !== "unchanged").filter((q, k) => k === 0 || k === 3).map(([col], k) => `<span><i style="background:${col}"></i>${k ? "fewer" : "more"}</span>`).join("")}</div>` }));
-    $("p-design").querySelectorAll("button.opt").forEach((el) => { el.onclick = () => { st.cur[el.dataset.c] = +el.dataset.v; const o = st.cur; st.curPinned = A.idx(o.s, o.g, o.w, o.e) !== A.best; tipHide(); keep(); }; });
-    if ($("rbest")) $("rbest").onclick = () => { st.curPinned = false; analyse(); keep(); };
+    const ds = deployedShare(ci), C1 = (v) => v.toFixed(1).replace("-", "−"), fig = [["Acceptable hours", N0(tb.acc), N0(tc.acc), COLTIP.acc], ["Share of the hours in use, %", C1(100 * tb.share), C1(100 * tc.share), COLTIP.acc], ["Heat stress, h", N0(tb.heat), N0(tc.heat), COLTIP.heat], ["Cold stress, h", N0(tb.cold), N0(tc.cold), COLTIP.cold],
+      ["Mean radiant temperature, °C", C1(tmb / 10 / Math.max(1, nn)), C1(tm / 10 / Math.max(1, nn)), "Mean over the hours in use."], ["Hottest ground, °C", (tgxb / 10).toFixed(0), (tgx / 10).toFixed(0), "Highest hourly ground surface temperature of the year."]].concat(ds != null ? [["Shade deployed, % of the hours", "", (100 * ds).toFixed(0), "Responsive shade: deployed only when it improves comfort."]] : []);
+    const gb = gridOf(A.bi), gs = gridOf(ci), gB = gridOf(A.best), maps = [["Hard plaza", heatSvg(gb)]].concat(isPlaza ? [] : [[nm[0].toUpperCase() + nm.slice(1), heatSvg(gs)], ["Change against the hard plaza", heatSvg(gs, true, gb)]]); if (!isBest) maps.push(["Change against the best", heatSvg(gs, true, gB)]);
+    const own = st.from === "plaza", W = width(phone() ? 1 : 2), seg = [["plaza", "On the hard plaza"], ["space", "In your space"]].map(([k, t]) => `<button type="button" data-from="${k}" aria-pressed="${st.from === k}">${t}</button>`).join("");
+    $("p-measures").innerHTML = head(`The hard plaza is acceptable in <b>${pct(tb.share)}</b> of ${N0(n)} hours in use, the best of ${R.scen.length} combinations in <b>${pct(tbest.share)}</b>. Press a measure to take it into your space.`) +
+      cards(drawing({ id: "measures", half: 1, title: "what each measure changes, hours in use a year", csv: 1, gl: "effects", i: own ? null : ci, sub: own ? `Each measure alone, against the ${HARD}.` : "Each option in your space, the other choices unchanged.", pick: `<div class="seg" role="group" aria-label="Start from">${seg}</div>`,
+          body: measuresSvg(W) + `<div class="legend">${CHG_LEG.filter((q) => q[2] !== "unchanged").map(([col, , t]) => `<span><i style="background:${col}"></i>${t[0].toUpperCase() + t.slice(1)}</span>`).join("")}</div><div class="legend"><span><i style="background:#000"></i>Your choice</span><span><i class="k-rec"></i>In the best combination</span></div><p class="note">At the right: change in acceptable hours. Heat, cold: change in hours of heat and cold stress.</p>` }) +
+        drawing({ id: "space2", half: 1, title: nm, i: ci, gl: "matrix", pick: `<button type="button" class="btn" data-set="plaza"${isPlaza ? " disabled" : ""}>Hard plaza</button><button type="button" class="btn" data-set="best"${isBest ? " disabled" : ""}>Best combination</button>`,
+          body: spaceSvg(x) + `<table class="t figs2"><tbody><tr><th></th><th class="r">Hard plaza</th><th class="r">${isPlaza ? "" : nm[0].toUpperCase() + nm.slice(1)}</th></tr>${fig.map(([t, p, v, h]) => `<tr data-tip="${esc(h)}"><td>${t}</td><td class="r">${p}</td><td class="r">${isPlaza ? "" : `<b>${v}</b>`}</td></tr>`).join("")}</tbody></table>${isBest || isPlaza ? "" : `<p class="note">Number ${A.order.indexOf(ci) + 1} of ${R.scen.length} combinations${tbest.share - tc.share <= st.T1 / 100 ? ", about as good as the best" : ""}.</p>`}` }) + seasonDrawing(ci, "season2") +
+        drawing({ id: "maps", title: "mean UTCI by month and hour, °C", gl: "carpets", i: ci, body: `<div class="${maps.length > 3 ? "g4" : "g3"} maps">${maps.map(([t, v]) => `<div><h4>${t}</h4>${v}</div>`).join("")}</div>${classLegend("Faded: not in use")}${isPlaza ? "" : `<div class="legend"><span>Change in acceptable hours:</span>${CHG_LEG.filter((q) => q[2] !== "unchanged").filter((q, k) => k === 0 || k === 3).map(([col], k) => `<span><i style="background:${col}"></i>${k ? "fewer" : "more"}</span>`).join("")}</div>`}` }) +
+        drawing({ id: "effect", title: `what each choice brings in ${nm}`, csv: 1, gl: "recs", i: ci, sub: `Each choice against the same combination with that one choice as in the hard plaza, in hours and in % of ${N0(n)} hours in use.`,
+          body: `<div class="tscroll"><table class="t"><tbody><tr><th>Choice</th><th>Shown</th><th class="r">Acceptable</th><th class="r">Heat stress</th><th class="r">Cold stress</th><th>Best other option</th><th>Confidence</th></tr>${rows}</tbody></table></div>` }));
+    const root = $("p-measures"), pin = () => { const o = st.cur; st.curPinned = A.idx(o.s, o.g, o.w, o.e) !== A.best; tipHide(); keep(); };
+    root.querySelectorAll(".ms").forEach((el) => { const go = () => { st.cur[el.dataset.c] = +el.dataset.v; const q = `.ms[data-c="${el.dataset.c}"][data-v="${el.dataset.v}"]`; pin(); const f = $("p-measures").querySelector(q); if (f) f.focus({ preventScroll: true }); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+    root.querySelectorAll("[data-from]").forEach((b) => { b.onclick = () => { st.from = b.dataset.from; keep(); }; });
+    root.querySelectorAll("[data-set]").forEach((b) => { b.onclick = () => { const o = b.dataset.set === "best" ? R.scen[A.best] : A.base; st.cur = { s: o.s, g: o.g, w: o.w, e: o.e }; pin(); }; });
+    CSV.measures = () => { const ref = own ? A.base : c, ri = A.idx(ref.s, ref.g, ref.w, ref.e), tr = A.tot[ri], L = ["choice,option,became_acceptable_h,improved_h,unchanged_h,worse_h,became_unacceptable_h,acceptable_change_h,heat_change_h,cold_change_h"];
+      used().forEach((p) => R.vals[p].forEach((v) => { const o = { s: ref.s, g: ref.g, w: ref.w, e: ref.e, [p]: v }, i = A.idx(o.s, o.g, o.w, o.e); if (i < 0) return; const m = changes(i, ri), t = A.tot[i]; L.push([PNAMES[p], `"${LIST[p]()[v].name}"`, m[4], m[3], m[2], m[1], m[0], t.acc - tr.acc, t.heat - tr.heat, t.cold - tr.cold].join(",")); })); return L.join("\n"); };
   }
   const keep = () => { const y = window.scrollY; show(); window.scrollTo(0, y); };
 
@@ -575,7 +614,7 @@ self.onmessage = (m) => { const d = m.data;
     const one = v === "utci" ? plate({ vals: u, colorOf: (q, i) => f(UC[MA.cat(q)], i) }) + classLegend("Faded: not in use") : plate({ vals, colorOf: (q, i) => f(sc.color(q), i) }) + '<p class="note">Faded: not in use.</p>';
     const cc = { 2: 0, 1: 1, 0: 2, "-1": 3, "-2": 4 }, chg = plate({ vals: u, colorOf: (q, i) => f(CHG_LEG[cc[MA.change(ub[i], q)]][0], i) }) + `<div class="legend">${CHG_LEG.map(([c, , t]) => `<span><i style="background:${c}"></i>${t[0].toUpperCase() + t.slice(1)}</span>`).join("")}<span>Faded: not in use</span></div>`;
     const plaza = plate({ vals: ub, colorOf: (q, i) => f(UC[MA.cat(q)], i) }) + classLegend("Faded: not in use");
-    $("p-year").innerHTML = head("Every hour of the year", "Each column is a day, each row an hour. The plates show the combination of the sheet Change a choice.") + cards(
+    $("p-year").innerHTML = head("Each column is a day, each row an hour. The plates show the space of the sheet Measures.") + cards(
       drawing({ id: "plate", title: VARS[v] + ", °C", gl: "carpets", csv: 1, i: ci, scale: v === "utci" ? "" : K.scaleBar(sc, "°C", Math.min(K.curW, 520)), body: one, pick: `<select id="cvar" aria-label="Variable">${Object.keys(VARS).map((k) => `<option value="${k}"${k === v ? " selected" : ""}>${VARS[k]}</option>`).join("")}</select>` }) +
       drawing({ id: "plaza", title: "UTCI on the hard plaza, °C", gl: "reading", csv: 1, body: plaza }) + drawing({ id: "change", title: "change against the hard plaza", gl: "carpets", csv: 1, i: ci, body: chg }));
     $("cvar").onchange = () => { st.cvar = $("cvar").value; keep(); };
@@ -585,7 +624,7 @@ self.onmessage = (m) => { const d = m.data;
   // ------------------------------------------------------------ sheet 4: months and an average day
   function renderMonth() {
     const A = st.A, R = st.R, ci = shownIdx(), x = R.scen[ci], b = R.scen[A.bi], nm = ci === A.best ? "Best combination" : "Your combination";
-    $("p-month").innerHTML = head("Months and days", "How the hours in use divide into the classes of thermal stress, and how one day runs.") + cards(
+    $("p-month").innerHTML = head("How the hours in use divide into the classes of thermal stress, and how one day runs, in the space of the sheet Measures.") + cards(
       drawing({ id: "months", title: "hours in use by class of thermal stress, %", gl: "utci", i: ci, body: monthSvg(A.mo[A.bi], A.mo[ci], st.cmpPlaza) + classLegend(st.cmpPlaza ? `Left bar: hard plaza. Right bar: ${nm.toLowerCase()}, its acceptable share below` : "Below each bar: acceptable share"), pick: `<label class="chk note"><input type="checkbox" id="cmpP"${st.cmpPlaza ? " checked" : ""}> Hard plaza beside it</label>` }) +
       drawing({ id: "day", title: `average day in ${MONTHS[st.detMonth]}, °C`, gl: "detail", i: ci, body: dayChart(x, b, st.detMonth, nm), pick: `<select id="dmon" aria-label="Month">${MONTHS.map((m, k) => `<option value="${k}"${k === st.detMonth ? " selected" : ""}>${m}</option>`).join("")}</select>` }));
     $("cmpP").onchange = () => { st.cmpPlaza = $("cmpP").checked; keep(); }; $("dmon").onchange = () => { st.detMonth = +$("dmon").value; keep(); };
@@ -628,26 +667,27 @@ self.onmessage = (m) => { const d = m.data;
     const fsel = (k) => `<select data-f="${k}" aria-label="${PNAMES[k]}"><option value="">${PNAMES[k]}: all</option>${R.vals[k].map((v) => `<option value="${v}"${String(st.filt[k]) === String(v) ? " selected" : ""}>${LIST[k]()[v].name}</option>`).join("")}</select>`;
     const cells = (r) => [r.rank, SH()[r.x.s].name, GR()[r.x.g].name, WI()[r.x.w].name].concat(enc ? [EN()[r.x.e].name] : []).concat([(100 * r.t.share).toFixed(1), r.i === A.bi ? "the plaza" : sgn(100 * (r.t.share - tb.share), 1), N0(r.t.heat), N0(r.t.h32), N0(r.t.h38), N0(r.t.cold), r.t.mean.toFixed(1).replace("-", "−")]);
     const flt = Object.keys(st.filt).filter((k) => st.filt[k] !== "").map((k) => LIST[k]()[+st.filt[k]].name.toLowerCase());
-    $("p-all").innerHTML = head("All combinations", "Press a row to see it on the other sheets, a heading to sort.") + cards(drawing({ id: "all", title: `${shown.length < rows.length ? `the first ${shown.length} of ` : ""}${rows.length} combinations`, csv: 1, gl: "allscen",
+    $("p-all").innerHTML = head("Press a row to see it on the other sheets, a heading to sort.") + cards(drawing({ id: "all", title: `${shown.length < rows.length ? `the first ${shown.length} of ` : ""}${rows.length} combinations`, csv: 1, gl: "allscen",
       sub: `Hard plaza: ${pct(tb.share)} acceptable.${flt.length ? ` Only: ${flt.join(", ")}.` : ""}`, pick: used().map(fsel).join(""),
       body: `<div class="tscroll"><table class="t scen"><tbody><tr>${cols.map(([k, t]) => `<th class="sort${NUM.includes(k) ? " r" : ""}" data-k="${k}" data-tip="${esc(COLTIP[k])}"${st.sort.k === k ? ` aria-sort="${st.sort.d > 0 ? "ascending" : "descending"}"` : ""}>${t}${st.sort.k === k ? (st.sort.d > 0 ? " ↑" : " ↓") : ""}</th>`).join("")}</tr>${shown.map((r) => `<tr class="click${r.i === cur ? " on" : ""}" tabindex="0" data-i="${r.i}">${cells(r).map((v, k) => `<td${NUM.includes(cols[k][0]) ? ' class="r"' : ""}>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${rows.length > 40 ? `<button type="button" class="link more" id="showall">${st.showAll ? "Show the first 40" : `Show all ${rows.length}`}</button>` : ""}` }));
     const root = $("p-all");
     root.querySelectorAll("th.sort").forEach((th) => { th.onclick = () => { const k = th.dataset.k; st.sort = { k, d: st.sort.k === k ? -st.sort.d : (["rank", "heat", "h32", "h38", "cold"].includes(k) ? 1 : -1) }; keep(); }; });
     root.querySelectorAll("[data-f]").forEach((s) => { s.onchange = () => { st.filt[s.dataset.f] = s.value; keep(); }; });
-    root.querySelectorAll("tr.click").forEach((tr) => { const go = () => { const x = R.scen[+tr.dataset.i]; st.cur = { s: x.s, g: x.g, w: x.w, e: x.e }; st.curPinned = x !== R.scen[A.best]; showTab("design", true); }; tr.onclick = go; tr.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
+    root.querySelectorAll("tr.click").forEach((tr) => { const go = () => { const x = R.scen[+tr.dataset.i]; st.cur = { s: x.s, g: x.g, w: x.w, e: x.e }; st.curPinned = x !== R.scen[A.best]; showTab("measures", true); }; tr.onclick = go; tr.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
     if ($("showall")) $("showall").onclick = () => { st.showAll = !st.showAll; keep(); };
     CSV.all = () => [cols.map((c) => `"${c[1]}"`).join(",")].concat(rows.map((r) => cells(r).map((v) => `"${String(v).replace(/−/g, "-").replace(/(\d),(\d)/g, "$1$2")}"`).join(","))).join("\n");
   }
 
-  // ------------------------------------------------------------ sheet 6: effects
+  // ------------------------------------------------------------ on the same sheet: average effects
+  function renderAllScen() { renderScen(); renderEff(); }
   function renderEff() {
     const A = st.A, all = []; A.params.forEach((p) => A.main[p.key].forEach((m) => { all.push(Math.abs(m.year)); m.seasons.forEach((v) => all.push(Math.abs(v))); }));
     const mx = Math.max(5, ...all), ref = { s: SH()[0].name, g: GR()[A.base.g].name, w: WI()[0].name, e: EN()[0].name };
     const bar = (v) => { const w = 28 * Math.min(1, Math.abs(v) / mx); return `<svg width="108" height="16" viewBox="0 0 108 16"><text x="44" y="12" text-anchor="end">${sgn(v, 1)}</text><path d="M80.5 0v16" stroke="#000"/><rect x="${v >= 0 ? 80.5 : (80.5 - w).toFixed(1)}" y="3" width="${w.toFixed(1)}" height="10" fill="${v >= 0 ? GAIN : LOSS}"/></svg>`; };
     const rows = A.params.map((p) => `<tr class="grp"><td>${PNAMES[p.key]}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>` + A.main[p.key].map((m) => { const it = p.list()[m.v];
       return m.v === A.base[p.key] ? `<tr><td>${esc(it.name)}</td><td>reference</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>` : `<tr><td data-tip="${esc(TOGTIP[p.key](it))}">${esc(it.name)}</td><td>${bar(m.year)}</td>${m.seasons.map((v) => `<td>${bar(v)}</td>`).join("")}<td class="r">${sgn(m.heat)}</td><td class="r">${sgn(m.cold)}</td></tr>`; }).join("")).join("");
-    $("p-eff").innerHTML = head("Effects", "What each option does on average, over every combination of the other choices. An average hides how choices act together: a tree adds little where a canopy already shades the spot. For that, use Change a choice.") + cards(drawing({ id: "eff", title: "effect of each option on acceptable hours, points", csv: 1, gl: "effects",
-      sub: `Percentage points of the hours in use, against ${A.params.map((p) => ref[p.key].toLowerCase()).join(", ")}. Last two columns: change in hours of heat and cold stress.`,
+    $("p-all").querySelector(".cards").insertAdjacentHTML("beforeend", drawing({ id: "eff", title: "average effect of each option on acceptable hours, points", csv: 1, gl: "effects",
+      sub: `The mean over every combination of the other choices, which hides how choices act together: a tree adds little where a canopy already shades the spot. Percentage points of the hours in use, against ${A.params.map((p) => ref[p.key].toLowerCase()).join(", ")}. Last two columns: change in hours of heat and cold stress.`,
       body: `<div class="tscroll"><table class="t"><tbody><tr><th>Option</th><th>Chosen months</th>${MA.SEASONS.map((s) => `<th>${s.name}</th>`).join("")}<th class="r">Heat, h</th><th class="r">Cold, h</th></tr>${rows}</tbody></table></div><div class="legend"><span><i style="background:${GAIN}"></i>More acceptable hours</span><span><i style="background:${LOSS}"></i>Fewer</span></div>` }));
   }
 
@@ -660,8 +700,8 @@ self.onmessage = (m) => { const d = m.data;
 
   // ------------------------------------------------------------ start: run the first city so the page opens with results
   initControls();
-  { const h = location.hash.slice(1); showTab(RENDER[h] ? h : "matter"); }
-  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (RENDER[h] && h !== st.tab) showTab(h); });
+  { const h = location.hash.slice(1); showTab(tabOf(h) || "measures"); }
+  addEventListener("hashchange", () => { const h = tabOf(location.hash.slice(1)); if (h && h !== st.tab) showTab(h); });
   window.MicroClima = { st, run, analyse: () => st.A, openGuide };
   setTimeout(run, 30);
 })();

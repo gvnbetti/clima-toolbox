@@ -7,8 +7,8 @@
   const A = Math.cos(Math.PI / 6), r1 = (x) => Math.round(x * 10) / 10;
   const LIGHT = ["#5a5f66", "#8f8c80", "#c4b680", "#ecd672", "#fff0a0"], LIM = [0.4, 0.5, 0.6, 0.7], NAMES = ["below 40 %", "40 to 50", "50 to 60", "60 to 70", "above 70"];
   function draw(m, d, o) {
-    const c = m.room, W = c.W, D = c.D, H = c.H, small = !!o.small, k = small ? 0.6 : 1, px = Math.min(small ? 26 : 50, (small ? 210 : 414) / ((W + D) * A)), t = { light: 0.08, medium: 0.2, heavy: 0.36, vheavy: 0.5 }[d.mass] || 0.2;
-    const mg = small ? 6 : 64, ox = (D + 0.2) * A * px + mg, oy = H * px + 10;
+    const c = m.room, W = c.W, D = c.D, H = c.H, small = !!o.small, k = small ? 0.6 : 1, slim = !small && o.w && o.w < 480, px = small ? Math.min(26, 210 / ((W + D) * A)) : Math.min(50, 414 / ((W + D) * A), o.w ? (o.w - (slim ? 84 : 130)) / ((W + D + 0.2) * A) : 50), t = { light: 0.08, medium: 0.2, heavy: 0.36, vheavy: 0.5 }[d.mass] || 0.2;
+    const mg = small ? 6 : slim ? 20 : 64, ox = (D + 0.2) * A * px + mg, oy = H * px + 10;
     const Q = (x, y, z) => [ox + (x - y) * A * px, oy + (x + y) * 0.5 * px - z * px], q = (v) => { const p = Q(v[0], v[1], v[2]); return r1(p[0]) + " " + r1(p[1]); };
     const pl = (v, fill, sw, x) => `<path d="M${v.map(q).join("L")}Z" fill="${fill}" stroke="#000" stroke-width="${r1(sw * k)}" stroke-linejoin="round"${x || ""}/>`, ln = (v, sw, x) => `<path d="M${v.map(q).join("L")}" fill="none" stroke="#000" stroke-width="${r1(sw * k)}"${x || ""}/>`;
     let s = "";

@@ -311,10 +311,12 @@ self.onmessage=(e)=>{const m=e.data;
   }
   let rTimer = null, lastR = 0;
   function scheduleRender(now) {
-    if (now) { clearTimeout(rTimer); rTimer = null; lastR = performance.now(); renderAll(); return; }
-    if (rTimer) return;
-    const wait = Math.max(0, 900 - (performance.now() - lastR));
-    rTimer = setTimeout(() => { rTimer = null; lastR = performance.now(); renderAll(); }, wait);
+    if (now) { if (rTimer) clearTimeout(rTimer.id); rTimer = null; lastR = performance.now(); renderAll(); return; }
+    // outside a run the checks made in the background arrive one by one, and each changes the ranking: draw when a group of them is done, or every three seconds
+    const group = !st.running && dinPending.size + slipPending.size + scenPending.size > 0;
+    if (rTimer) { if (group || !rTimer.group) return; clearTimeout(rTimer.id); }
+    const wait = Math.max(group ? 300 : 60, (group ? 3000 : 900) - (performance.now() - lastR)), me = { group };
+    me.id = setTimeout(() => { rTimer = null; lastR = performance.now(); renderAll(); }, wait); rTimer = me;
   }
 
   // ------------------------------------------------------------ scoring
@@ -1101,7 +1103,7 @@ self.onmessage=(e)=>{const m=e.data;
   function reRank() { if (rrq) return; rrq = true; requestAnimationFrame(() => { rrq = false; readingLine(); renderV4(); renderFacade(); if ($("evpc").open) renderExplorer(); }); }
   // daylight score against delivered energy; colour by passive comfort; Pareto front solid; ten best ringed; corner picks named
   function tradeoffSvg(fa) {
-    const W = Math.max(300, Math.min(960, ($("evpc").clientWidth || 640) - 32)), H = 440, L = 48, R = 2, T = 24, B = 40;
+    const W = Math.max(300, Math.min(1200, ($("evpc").clientWidth || 640) - 32)), H = 440, L = 48, R = 2, T = 24, B = 40;
     const rows = fa.rows.filter((r) => r.m.A1), oks = new Set(fa.ok);
     if (!rows.length) return `<p class="why">No option at this facade meets the daylight minimum (${FLOORNAME[st.floor]}), so no option scores above 0.</p>`;
     const yC = st.yAx === "C", yv = (r) => yC ? r.m.C : r.m.E, lim = limitNow();
@@ -2586,7 +2588,7 @@ self.onmessage=(e)=>{const m=e.data;
     document.querySelectorAll("#v4fac .dsel button[data-ds]").forEach((b) => b.onclick = () => { const x = DS4.find((d) => d[0] === b.dataset.ds); if (!x) return;
       st.swMode = "manual"; st.wi = x[0] === "rec" ? null : { sc, a, dz: Object.assign({}, x[2].dz) }; if (st.sel && st.sel.auto) st.sel = null; renderAll(); });
     const dz = st.wi && st.wi.sc === sc && st.wi.a === a ? st.wi.dz : rec.dz, fm = fmapOf(sc, dz, a);
-    const paint = () => { const on = !st.noLight; $("fp3d").innerHTML = fm ? root.RoomAxon.draw(fm, dz, { light: on, az: S.PARAMS.azimuth[a], lines: buildUp(sc, dz) }) + (on ? `<div class="legend"><span>Useful daylight, % of the hours in use:</span>${root.RoomAxon.LIGHT.map((c, i) => `<span><i style="background:${c}"></i>${root.RoomAxon.NAMES[i].replace(" %", "")}</span>`).join("")}</div>` : "") : `<p class="c3wait">Drawing the room.</p>`; fitSvg($("fp3d")); };
+    const paint = () => { const on = !st.noLight; $("fp3d").innerHTML = fm ? root.RoomAxon.draw(fm, dz, { light: on, az: S.PARAMS.azimuth[a], w: $("fp3d").clientWidth, lines: buildUp(sc, dz) }) + (on ? `<div class="legend"><span>Useful daylight, % of the hours in use:</span>${root.RoomAxon.LIGHT.map((c, i) => `<span><i style="background:${c}"></i>${root.RoomAxon.NAMES[i].replace(" %", "")}</span>`).join("")}</div>` : "") : `<p class="c3wait">Drawing the room.</p>`; fitSvg($("fp3d")); };
     paint(); const lt = $("lighton"); if (lt) lt.onchange = () => { st.noLight = !lt.checked; paint(); };
     bindModeBar(sc, a); bindStates(sc, a);
   }
@@ -2750,7 +2752,7 @@ self.onmessage=(e)=>{const m=e.data;
   function coolSvg(sc, B) { // hours of cooling by sensible load at the facade selected, with the ceiling capacity
     const a = B.A.includes(st.fa) ? st.fa : B.A[0], r = B.best.per[a], Hh = (coolVerdict(r, sc, a).hist || r.r.cool.cHist || []).slice(), Bn = S.CBIN;
     let last = Hh.length - 1; while (last > 0 && !Hh[last]) last--; const nb = Math.max(last + 1, Math.ceil((st.ceilCap + 10) / Bn));
-    const W = Math.max(300, Math.min(960, ($("v5cool").clientWidth || 720) - 32)), H = 280, L = 44, R = 4, T = 28, Bt = 28, mx = Math.max(1, ...Hh.slice(0, nb)), bw = (W - L - R) / nb;
+    const W = Math.max(300, Math.min(1200, ($("v5cool").clientWidth || 720) - 32)), H = 280, L = 44, R = 4, T = 28, Bt = 28, mx = Math.max(1, ...Hh.slice(0, nb)), bw = (W - L - R) / nb;
     const X = (v) => L + (W - L - R) * v / (nb * Bn), Y = (v) => T + (H - T - Bt) * (1 - v / mx);
     let s = `<svg viewBox="0 0 ${W} ${H}" class="cool" role="img" aria-label="Hours of cooling by load"><text x="${L}" y="18">h</text>`;
     const step = Math.max(1, Math.pow(10, Math.floor(Math.log10(mx / 2)))), ys = [1, 2, 5].map((k) => k * step).find((k) => mx / k <= 6) || step * 10;

@@ -40,7 +40,7 @@ function map(lon0, lon1, lat0, lat1) {
 }
 const MAPS = [["North America", -168, -52, 12, 73], ["South America", -83, -33, -56, 13], ["Europe", -12, 42, 35, 71], ["Africa", -19, 53, -36, 38], ["West and South Asia", 33, 98, 5, 44], ["East Asia", 98, 147, 18, 54], ["Australia and New Zealand", 110, 180, -48, -9]];
 
-const scale = (() => { const X = (t) => (t + 45) * 5.2, b = [-45, ...T.at, 55]; return `<svg width="520" height="30" viewBox="0 0 520 30" role="img" aria-label="Temperature scale from below −40 to above 50 °C">${T.cols.map((c, i) => `<rect x="${f1(X(b[i]))}" width="${f1(X(b[i + 1]) - X(b[i]))}" height="10" fill="${c}"/>`).join("")}${[-40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map((t) => `<path d="M${X(t)} 10v4" stroke="#000"/><text x="${X(t)}" y="27" text-anchor="middle">${String(t).replace("-", "−")}</text>`).join("")}</svg>`; })();
+const scaleOf = (S, cls) => { const X = (t) => (t + 45) * S, b = [-45, ...T.at, 55]; return `<svg class="${cls}" width="${100 * S}" height="30" viewBox="0 0 ${100 * S} 30" role="img" aria-label="Temperature scale from below −40 to above 50 °C">${T.cols.map((c, i) => `<rect x="${f1(X(b[i]))}" width="${f1(X(b[i + 1]) - X(b[i]))}" height="10" fill="${c}"/>`).join("")}${[-40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map((t) => `<path d="M${X(t)} 10v4" stroke="#000"/><text x="${X(t)}" y="27" text-anchor="middle">${String(t).replace("-", "−")}</text>`).join("")}</svg>`; }, scale = scaleOf(5.2, "w") + scaleOf(3.4, "n");
 const months = MN.map((m, i) => [C.MSTART[i] / 3.65, m]), two = (a, b) => `<div class="two">${a}${b}</div>`;
 const S = [
   { tool: "Macro", t: "Berlin, air temperature, °C", s: YEAR + " 8,760 hours in total.", ax: months, b: temp(B.dbt), l: 1 },
@@ -53,7 +53,7 @@ const S = [
   { tool: "Budget", t: "Office in Germany, carbon budget, kg CO₂e/m²", s: `Each bar is a year of completion, from ${BU[0].year} to ${BU[BU.length - 1].year}; ${BY} is chosen. Greys: embodied, in structure, envelope, services and interiors. Blue: operational, fifty years of use.`, ax: BU.filter((b) => b.year % 5 === 0 && b.year < 2050).map((b) => [(BU.indexOf(b) + 0.12) / BU.length * 100, b.year]), b: svg("0 0 1392 100", bars, 'preserveAspectRatio="none"') + chosen },
   { tool: "Map", t: "The world's weather stations, by climate", s: "Each point is a place with a weather file. Red: tropical. Yellow: dry. Green: temperate. Blue: continental. Grey: polar.", b: cells(MAPS.map(([n, ...b]) => [n, map(...b)])) }
 ].map((s) => ({ tool: s.tool, t: s.t, s: s.s, l: s.l ? scale : "", h: `<div>${s.ax ? `<div class="pl">${s.b}</div><div class="ax">${s.ax.map((z, i) => `<span${i % 2 ? ' class="od"' : ""} style="left:${(+z[0]).toFixed(2)}%">${z[1]}</span>`).join("")}</div>` : s.b}</div>` }));
-fs.writeFileSync(path.join(root, "shared/home/strips.js?v=202612241340"), "/* written by shared/mkhome.js */\nwindow.STRIPS = [\n" + S.map((s) => JSON.stringify(s)).join(",\n") + "\n];\n");
+fs.writeFileSync(path.join(root, "shared/home/strips.js"), "/* written by shared/mkhome.js */\nwindow.STRIPS = [\n" + S.map((s) => JSON.stringify(s)).join(",\n") + "\n];\n");
 
 const TOOLS = [
   ["Map", "map/", "Find the right weather file", "Nearly 30,000 weather stations and 67,000 typical-year weather files worldwide. Search for a place, compare the nearest stations by elevation and climate, and download the file."],
@@ -72,7 +72,7 @@ const page = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="shared/icons/toolbox.svg" type="image/svg+xml">
 <link rel="preload" href="shared/ui/ronzino-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="shared/ui/ui.css"><link rel="stylesheet" href="shared/home/home.css?v=202612241340">
+<link rel="stylesheet" href="shared/ui/ui.css"><link rel="stylesheet" href="shared/home/home.css">
 </head>
 <body>
 <div class="page first"><div class="frame">
@@ -94,7 +94,7 @@ ${TOOLS.map(([n, p, d, x]) => `<section><h3><a href="${p}index.html">${n}</a></h
 <section><h3>Open</h3><p>Code under the MIT licence, notes and validation under CC BY 4.0. Source, history and citation on <a href="https://github.com/gvnbetti/clima-toolbox">GitHub</a>.</p></section>
 </main><footer class="note"><span>Release ${REL}. The tools are drafts in active development; check results that matter against a detailed simulation. Visits are counted without cookies.</span><a href="impressum.html#datenschutz">Datenschutz</a></footer></div></div>
 <!-- count -->
-<script src="shared/home/strips.js?v=202612241340" defer></script><script src="shared/home/home.js" defer></script>
+<script src="shared/home/strips.js" defer></script><script src="shared/home/home.js" defer></script>
 </body>
 </html>
 `;

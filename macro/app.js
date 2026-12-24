@@ -773,10 +773,12 @@
   let sheet = "summary";
   const sheetOf = (id) => { const s = SECTIONS.find((x) => x.id === id || x.cards.some((c) => c.id === id)); return s ? s.id : null; };
   function showSheetOf(id) { const s = sheetOf(id); if (s) { showSheet(s); history.replaceState(null, "", "#" + id); } }
+  // the text of a sheet is written when the sheet is opened, and again after a change of settings
+  function writeReading() { const r = document.querySelector(`#${CSS.escape(sheet)} [data-reading]`); if (r && !r.dataset.done) { r.dataset.done = 1; r.innerHTML = K.U.text(readingHtml(S.readings[r.dataset.reading](ctx))); } }
   function showSheet(id, top) {
     sheet = id; for (const s of SECTIONS) { const el = document.getElementById(s.id); if (el) el.hidden = s.id !== id; }
     for (const a of $("toc").children) if (a.dataset.sheet === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-    $("tocSel").value = id; observe(); if (top) scrollTo(0, 0);
+    $("tocSel").value = id; writeReading(); observe(); if (top) scrollTo(0, 0);
   }
   addEventListener("hashchange", () => { const id = target(location.hash.slice(1))[0]; if (!ctx) return; if (!id) { view("open"); return; } const s = sheetOf(id); if (s) { view("read"); showSheet(s, id === s); if (id !== s) document.getElementById(id).scrollIntoView(); } });
   // the opening sheet asks for a weather file; the other view reads it
@@ -811,7 +813,7 @@
     let h = "";
     for (const s of SECTIONS) {
       h += `<section class="part" id="${s.id}" hidden><header><h2>${esc(s.title)}</h2>`;
-      if (s.reading) { const ps = S.readings[s.reading](ctx); h += `<div class="reading">${readingHtml(ps)}</div>`; }
+      if (s.reading) h += `<div class="reading" data-reading="${s.reading}"></div>`; // written when the sheet is opened
       if (ctx.X.skyGuess && s.id === "outdoor") h += `<p class="note">${esc(C.skyWarning(ctx.X.skyGuess))} It affects the mean radiant temperature and the UTCI below, most of all at night.</p>`;
       h += "</header>";
       if (s.tiles) h += s.tiles();
@@ -946,12 +948,12 @@
     const fl = filterLabel(); $("filtsum").textContent = fl.replace("Filter: ", "") || "whole year";
     for (const sec of SECTIONS) {
       const el = document.getElementById(sec.id); if (!el) continue;
-      if (sec.reading) { const ps = S.readings[sec.reading](ctx); sec._plain = ps.map((p) => p.replace(/<[^>]+>/g, "")); const r = el.querySelector(".reading"); if (r) r.innerHTML = K.U.text(readingHtml(ps)); }
+      const r = el.querySelector("[data-reading]"); if (r) delete r.dataset.done;
       
       const ex = el.querySelector("#excount"); if (ex) { const m = exMask(); let c = 0; for (let i = 0; i < N; i++) if (!m || m[i]) c++; ex.textContent = `${fmt(c)} hours meet the conditions (${fmt(100 * c / N, 1)} % of the year)${ctx.mask ? ", inside the chosen months and hours" : ""}.`; }
     }
     const tsel = document.querySelector('#c-daily select[data-k="adm"]'); if (tsel) tsel.value = st.adm;
-    K.resetHover(); rerenderCards(); side();
+    writeReading(); K.resetHover(); rerenderCards(); side();
   }
 
   function initControls() {

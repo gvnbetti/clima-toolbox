@@ -749,14 +749,31 @@
     out.annual = out.st.ac;
     return out;
   }
+  // annual yield of an unshaded plane: the same sums as pvRun, without the monthly and hourly records; pvMap needs hundreds of planes
+  function pvAnnual(P, tilt, az) {
+    const tr = tilt * D2R, ct = Math.cos(tr), st = Math.sin(tr), ar = az * D2R, ca = Math.cos(ar), sa = Math.sin(ar), di = iamMRdiffuse(tilt), sk = di.sky, gk = di.gnd, up = 0.5 * (1 + ct), dn = (1 - ct) * 0.5;
+    const { n, cz, sz, dni, dhi, ghi, alb, iso, F1, F2, B, ta, ws } = P;
+    if (!P.sx) { P.sx = new Float64Array(n); P.sy = new Float64Array(n); for (let k = 0; k < n; k++) { P.sx[k] = sz[k] * Math.cos(P.saz[k]); P.sy[k] = sz[k] * Math.sin(P.saz[k]); } }
+    const sx = P.sx, sy = P.sy, qa = -1 / PV.ar, q0 = 1 / (1 - Math.exp(-1 / PV.ar)), loss = 1 - PV.loss, g = PV.gamma, u0 = PV.u0, u1 = PV.u1, pdc0 = 1000 / PV.dcac, pac0 = PV.etaNom * pdc0, er = PV.etaNom / PV.etaRef;
+    let sum = 0;
+    for (let k = 0; k < n; k++) {
+      const c = cz[k] * ct + st * (sx[k] * ca + sy[k] * sa), A = c > 0 ? c : 0, beam = dni[k] * A;
+      const s = iso[k] ? dhi[k] * up : dhi[k] * (1 - F1[k]) * up + dhi[k] * F1[k] * A / B[k] + dhi[k] * F2[k] * st, sky = s > 0 ? s : 0, gnd = ghi[k] * alb[k] * dn, tot = beam + sky + gnd;
+      if (!(tot > 0)) continue;
+      const eff = (beam > 0 ? beam * (1 - Math.exp(c * qa)) * q0 : 0) + sky * sk + gnd * gk, sys = eff * (1 + g * (ta[k] + tot / (u0 + u1 * ws[k]) - 25)) * loss;
+      if (!(sys > 0)) continue;
+      const z = sys / pdc0, ac = er * (-0.0162 * z - 0.0059 / z + 0.9858) * sys; sum += ac > pac0 ? pac0 : ac > 0 ? ac : 0;
+    }
+    return sum / 1000;
+  }
   // annual yield over tilt 0..90 (step 5) and orientation 0..350 (step 10), plus the best plane, refined to 1 degree tilt and 2 degrees orientation
   function pvMap(P) {
     const tilts = [], azs = []; for (let t = 0; t <= 90; t += 5) tilts.push(t); for (let a = 0; a < 360; a += 10) azs.push(a);
-    const grid = tilts.map((t) => azs.map((a) => (t === 0 && a > 0 ? NaN : pvRun(P, t, a).annual)));
+    const grid = tilts.map((t) => azs.map((a) => (t === 0 && a > 0 ? NaN : pvAnnual(P, t, a))));
     for (const row of grid) if (isNaN(row[1])) row.fill(row[0]);
     let best = { v: -1 };
     tilts.forEach((t, i) => azs.forEach((a, j) => { if (grid[i][j] > best.v) best = { v: grid[i][j], t, a }; }));
-    for (let t = Math.max(0, best.t - 5); t <= Math.min(90, best.t + 5); t++) for (let a = best.a - 10; a <= best.a + 10; a += 2) { const v = pvRun(P, t, ((a % 360) + 360) % 360).annual; if (v > best.v) best = { v, t, a: ((a % 360) + 360) % 360 }; }
+    for (let t = Math.max(0, best.t - 5); t <= Math.min(90, best.t + 5); t++) for (let a = best.a - 10; a <= best.a + 10; a += 2) { const v = pvAnnual(P, t, ((a % 360) + 360) % 360); if (v > best.v) best = { v, t, a: ((a % 360) + 360) % 360 }; }
     return { tilts, azs, grid, best: { tilt: best.t, az: best.a, annual: best.v } };
   }
   /* rows on a flat roof. cover = panel area / roof area. Equator-facing rows: gcr = cover. East-west tents: two panels
@@ -789,7 +806,7 @@
     const daily = dailyStats(W.dbt);
     const X = Object.assign({}, T, S, ps, { daily });
     X.surf = surfaceIrradiation(W, S);
-    X.pv = pvPotential(W, S);
+    let pv = null; Object.defineProperty(X, "pv", { get: () => pv || (pv = pvPotential(W, S)), enumerable: true, configurable: true }); // computed when first needed
     // MRT and UTCI in four scenarios; shade means MRT equal to air temperature, as in CBE Clima
     // MRT in the open: air temperature, plus solar gain (SolarCal with measured diffuse and reflected), plus longwave exchange with the sky.
     // Shade: the direct beam is blocked; sky and ground stay in view, so diffuse, reflected and longwave terms remain.
