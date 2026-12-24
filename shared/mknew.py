@@ -30,4 +30,5 @@ app = OUT / 'macro/app.js'; s = app.read_text(); n = s.count('"data/epw/') + s.c
 app.write_text(s.replace('"data/epw/', '"../../macro/data/epw/').replace('"data/stations.js"', '"../../macro/data/stations.js"')); assert n == 12, n
 for d in ('ui', 'home'): shutil.copytree(ROOT / 'shared' / d, OUT / 'shared' / d, ignore=shutil.ignore_patterns('axon.js', '*.json'))
 (OUT / 'shared/icons').mkdir(); shutil.copy(ROOT / 'shared/icons/toolbox.svg', OUT / 'shared/icons/')
+(OUT / 'README.md').write_text('# Copy of the branch `new-design`, written by `shared/mknew.py` there. Do not edit here.\n\nThe new design of Clima Toolbox, at climatoolbox.org/new/ until it replaces the present site.\n')
 print('new/ written:', sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) // 1024, 'KB')
