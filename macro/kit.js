@@ -374,6 +374,9 @@
     const P = (th, r) => { const a = th * Math.PI / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
     const TH = (c) => (c.north ? 180 - c.alt : c.alt);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sun path section">`;
+    // band of noon altitudes over the year, behind every line
+    const ths = o.cases.map(TH), [bx1, by1] = P(Math.min(...ths), R), [bx2, by2] = P(Math.max(...ths), R);
+    s += `<path d="M${cx},${cy} L${bx1},${by1} A${R},${R} 0 0 0 ${bx2},${by2} Z" fill="#fcf8da"/>`;
     // the 3D sun path seen from the west in parallel projection: south to the right, north to the left
     if (o.lines) {
       const Q = (alt, az) => [cx - R * Math.cos(alt * Math.PI / 180) * Math.cos(az * Math.PI / 180), cy - R * Math.sin(alt * Math.PI / 180)];
@@ -386,17 +389,17 @@
     }
     // dome section and altitude ticks every 10 degrees
     s += `<path d="M${cx - R},${cy} A${R},${R} 0 0 1 ${cx + R},${cy}" fill="none" stroke="var(--line)"/>`;
-    for (let a = 10; a < 180; a += 10) { const ang = a * Math.PI / 180, x1 = cx + R * Math.cos(ang), y1 = cy - R * Math.sin(ang), x2 = cx + (R + 6) * Math.cos(ang), y2 = cy - (R + 6) * Math.sin(ang); const alt = a <= 90 ? a : 180 - a; s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)"/>`; if (alt % 30 === 0) s += `<text x="${cx + (R - 22) * Math.cos(ang)}" y="${cy - (R - 22) * Math.sin(ang) + 5}" text-anchor="middle">${alt}°</text>`; }
+    for (let a = 10; a < 180; a += 10) { const ang = a * Math.PI / 180, x1 = cx + R * Math.cos(ang), y1 = cy - R * Math.sin(ang), x2 = cx + (R + 6) * Math.cos(ang), y2 = cy - (R + 6) * Math.sin(ang); const alt = a <= 90 ? a : 180 - a; s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)"/>`; if (alt % 30 === 0 && ths.every((t) => Math.abs(t - a) > 4)) s += `<text x="${cx + (R - 22) * Math.cos(ang)}" y="${cy - (R - 22) * Math.sin(ang) + 5}" text-anchor="middle">${alt}°</text>`; }
     s += `<line x1="${cx - R - 20}" x2="${cx + R + 20}" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-width="1.5"/>`;
     s += `<text x="${cx + (eqRight ? 1 : -1) * (R + 26)}" y="${cy + 18}" text-anchor="middle" class="ink">${o.lat >= 0 ? "S" : "N"}</text><text x="${cx - (eqRight ? 1 : -1) * (R + 26)}" y="${cy + 18}" text-anchor="middle" class="ink">${o.lat >= 0 ? "N" : "S"}</text>`;
-    // band of noon altitudes over the year
-    const ths = o.cases.map(TH), [bx1, by1] = P(Math.min(...ths), R), [bx2, by2] = P(Math.max(...ths), R);
-    s += `<path d="M${cx},${cy} L${bx1},${by1} A${R},${R} 0 0 0 ${bx2},${by2} Z" fill="#fcf8da"/>`;
+    // the names stand beside their sun, never closer than their own height to the next one on the same side
+    const ly = o.cases.map((c, k) => P(ths[k], R + 20)[1]);
+    for (const side of [true, false]) { const q = o.cases.map((c, k) => k).filter((k) => !o.cases[k].north === side).sort((a, b) => ly[a] - ly[b]); for (let i = q.length - 2; i >= 0; i--) if (ly[q[i + 1]] - ly[q[i]] < 36) ly[q[i]] = ly[q[i + 1]] - 36; q.forEach((k, i) => { ly[k] = Math.max(ly[k], i ? ly[q[i - 1]] + 36 : 22); }); }
     o.cases.forEach((c, k) => {
       const th = TH(c), right = !c.north, [x, y] = P(th, R), rr = R * (0.45 + k * 0.2), [ax, ay] = P(th, rr), [sx, sy] = P(right ? 0 : 180, rr);
       s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${c.color}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="12" fill="${c.color}" stroke="var(--panel)" stroke-width="2" data-tip="${esc(`${c.name}: ${fmt(c.alt, 1)}° to the ${c.north ? "north" : "south"} at ${c.time}`)}"/>`;
       s += right ? `<path d="M${sx},${sy} A${rr},${rr} 0 0 0 ${ax},${ay}" fill="none" stroke="${c.color}" stroke-width="1.2"/>` : `<path d="M${ax},${ay} A${rr},${rr} 0 0 0 ${sx},${sy}" fill="none" stroke="${c.color}" stroke-width="1.2"/>`;
-      const lab = P(th, R + 20); s += `<text x="${lab[0] + (right ? 10 : -10)}" y="${lab[1] - 8}" text-anchor="${right ? "start" : "end"}" class="lbl">${esc(c.name)}</text><text x="${lab[0] + (right ? 10 : -10)}" y="${lab[1] + 14}" text-anchor="${right ? "start" : "end"}" class="b">${fmt(c.alt, 1)}°</text>`;
+      const lab = [P(th, R + 20)[0], ly[k]]; s += `<text x="${lab[0] + (right ? 10 : -10)}" y="${lab[1] - 8}" text-anchor="${right ? "start" : "end"}" class="lbl">${esc(c.name)}</text><text x="${lab[0] + (right ? 10 : -10)}" y="${lab[1] + 14}" text-anchor="${right ? "start" : "end"}" class="b">${fmt(c.alt, 1)}°</text>`;
     });
     s += `<circle cx="${cx}" cy="${cy}" r="3.5" class="ink" style="fill:var(--ink)"/>`;
     return s + `</svg>`;
