@@ -72,7 +72,7 @@
     for (const p of parts) s += `<svg x="${(PAD + p.x - x0).toFixed(1)}" y="${(y + p.y - y0).toFixed(1)}" width="${p.w.toFixed(1)}" height="${p.h.toFixed(1)}" viewBox="${p.d.x} ${p.d.y} ${p.d.w} ${p.d.h}" overflow="visible">${p.d.inner}</svg>`; y += bh;
     for (const t of T) { y += 8; s += `<g transform="translate(${PAD} ${y})">${t.inner}</g>`; y += t.h; }
     const key = [...B.querySelectorAll(".legend > span")].filter(seen).map((k) => [k.querySelector("i") ? getComputedStyle(k.querySelector("i")).backgroundColor : null, clean(k)]);
-    if (key.length) { y += 12; let x = 0; pen.font = `400 12px ${FIG}`; for (const [c, t] of key) { const w = 20 + pen.measureText(t).width + 16; if (x && x + w > inner) { x = 0; y += 18; } s += `<rect x="${PAD + x + 0.5}" y="${y + 0.5}" width="11" height="11" fill="${c}" stroke="#000"/><text x="${PAD + x + 20}" y="${y + 10}" font-family="${FIG}" font-size="12">${esc(t)}</text>`; x += w; } y += 14; }
+    if (key.length) { y += 12; let x = 0; pen.font = `400 12px ${FIG}`; for (const [c, t] of key) { const q = c ? 20 : 0, w = q + pen.measureText(t).width + 16; if (x && x + w > inner) { x = 0; y += 18; } s += (c ? `<rect x="${PAD + x + 0.5}" y="${y + 0.5}" width="11" height="11" fill="${c}" stroke="#000"/>` : "") + `<text x="${PAD + x + q}" y="${y + 10}" font-family="${FIG}" font-size="12">${esc(t)}</text>`; x += w; } y += 14; }
     const notes = [...B.querySelectorAll(".note")].filter((n) => seen(n) && !n.closest("table, details")); if (notes.length) y += 4; for (const n of notes) { y += 4; line(clean(n), 12, 16, FIG, 400); }
     y += 16; s += `<path d="M${PAD} ${y}H${W - PAD}" stroke="#000"/>`; y += 4; for (const t of o.source || []) line(t, 12, 16, FIG, 400, "#595959");
     const H = Math.ceil(y + PAD - 8);
