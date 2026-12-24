@@ -58,6 +58,7 @@
     const B = el.querySelector(".body"), box = B.getBoundingClientRect(), top = (x) => !x.parentElement.closest("svg"), seen = (x) => x.getClientRects().length > 0;
     const svgs = [...B.querySelectorAll("svg")].filter((x) => top(x) && seen(x) && !x.closest("table")), tabs = [...B.querySelectorAll("table")].filter((t) => seen(t) && !t.closest("details"));
     const parts = []; for (const s of svgs) { const r = s.getBoundingClientRect(), d = await standalone(s); parts.push({ d, x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }); }
+    for (const t of B.querySelectorAll("h4")) if (seen(t) && !t.closest("details, table")) { const r = t.getBoundingClientRect(), s = clean(t); pen.font = `500 16px ${WORD}`; parts.push({ d: { inner: `<text x="0" y="17" font-family="${WORD}" font-size="16" font-weight="500">${esc(s)}</text>`, x: 0, y: 0, w: Math.ceil(pen.measureText(s).width) + 4, h: 24 }, x: r.left - box.left, y: r.top - box.top, w: Math.ceil(pen.measureText(s).width) + 4, h: 24 }); } // the headings of paired drawings
     // charts keep the arrangement they have on the page; a phone page is saved at its own width
     const x0 = Math.min(0, ...parts.map((p) => p.x)), y0 = parts.length ? Math.min(...parts.map((p) => p.y)) : 0, bw = Math.max(0, ...parts.map((p) => p.x + p.w)) - x0, bh = parts.length ? Math.max(...parts.map((p) => p.y + p.h)) - y0 : 0;
     const T = (await Promise.all(tabs.map(tableSvg))).filter(Boolean);

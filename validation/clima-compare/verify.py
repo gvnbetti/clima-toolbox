@@ -26,7 +26,7 @@ async def render_all(pg):
 
 async def diffs(pg):
     """Every B − A cell of every card, by card, in order."""
-    return await pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('.card')].map(c => [c.id, [...c.querySelectorAll('td.d')].map(td => td.textContent.trim())]))")
+    return await pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('.drawing')].map(c => [c.id, [...c.querySelectorAll('td.d')].map(td => td.textContent.trim())]))")
 
 def num(t):
     t = t.replace("−", "-").replace("±", "").replace(",", "").split()[0]
