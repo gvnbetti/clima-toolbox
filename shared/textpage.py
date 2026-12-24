@@ -40,4 +40,6 @@ def write(out, cur, name, links, body, here=None):
 </html>
 '''
     page = page.replace('<html lang="en">', f'<html lang="en" data-release="{A.VLAB}">')
-    (ROOT / out).parent.mkdir(exist_ok=True); (ROOT / out).write_text(seo.apply(page, out))
+    (ROOT / out).parent.mkdir(exist_ok=True); page = seo.apply(page, out)
+    if '<title>' not in page: page = page.replace('<meta charset="utf-8">\n', f'<meta charset="utf-8">\n<!-- seo --><title>{name} and privacy, Clima Toolbox</title>\n<meta name="robots" content="noindex"><!-- /seo -->\n', 1)   # not in the table of seo.py
+    (ROOT / out).write_text(page)
