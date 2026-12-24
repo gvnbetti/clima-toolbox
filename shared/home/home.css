@@ -20,7 +20,7 @@
 @media (max-width: 900px) {
   .top { display: flex; flex-direction: column } .name { border-right: 0; border-bottom: var(--heavy); padding: 16px 8px; gap: 24px } .lead { font: var(--text) } .lead + p { margin-top: 8px } .name nav { gap: 0 16px; margin-top: 8px } .name nav a { padding: 4px 0 }
   .row { min-height: 56px } .row > span { grid-template-columns: 112px minmax(0, 1fr); padding: 0 8px } .row b { font: var(--title) }
-  .strip { padding: 16px 8px } .cap { display: block; min-height: 176px } .lg { text-align: left; padding-top: 8px; min-height: 24px } .lg svg { overflow: visible } .lg .w { display: none } .lg .n { display: inline } .from { margin-top: 8px; align-items: center } .from button { padding: 8px 0 }
-  .cells { display: flex; overflow: hidden } .cells div { flex: 0 0 112px } .ax .od { display: none } .dots button { height: 32px } .dots button::after { top: 15px } .dots button[aria-current]::after { top: 13px }
+  .strip { padding: 16px 8px } .cap { display: block; min-height: 200px } .lg { text-align: left; padding-top: 8px; min-height: 24px } .lg svg { overflow: visible } .lg .w { display: none } .lg .n { display: inline } .from { margin-top: 8px; align-items: center } .from button { padding: 8px 0 }
+  .cells { display: flex; overflow: hidden } .cells div { flex: 0 0 112px } .cells .go { order: -1 } .ax .od { display: none } .dots button { height: 32px } .dots button::after { top: 15px } .dots button[aria-current]::after { top: 13px }
   .more { padding-top: 0 } .more main { grid-template-columns: minmax(0, 1fr) } .more section { padding: 16px 8px } footer { flex-direction: column; padding: 16px 8px; gap: 8px }
 }
