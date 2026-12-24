@@ -1,0 +1,26 @@
+/* Home page, on top of shared/ui/ui.css */
+.top { flex: 1; display: grid; grid-template-columns: 43% minmax(0, 1fr) }
+.name { padding: 24px; border-right: var(--heavy); display: flex; flex-direction: column; justify-content: space-between; gap: 48px }
+.lead { font: 400 24px/32px var(--word); letter-spacing: -.01em; max-width: 520px } .lead + p { margin-top: 16px } .name nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px }
+.tools { display: flex; flex-direction: column }
+.row { position: relative; flex: 1; display: block; min-height: 72px; border-top: var(--thin); text-decoration: none } .row:first-child { border-top: 0 }
+.row > span { position: absolute; inset: 0; display: grid; grid-template-columns: 224px minmax(0, 1fr); align-items: center; padding: 0 24px } .row b { font: var(--name); letter-spacing: -.03em } .row i { font-style: normal }
+.row .inv { background: var(--ink); color: var(--paper); clip-path: inset(0 100% 0 0); transition: clip-path .42s cubic-bezier(.22, .8, .2, 1) } .row b { transition: transform .42s cubic-bezier(.22, .8, .2, 1) }
+.row:focus-visible .inv, .row:active .inv { clip-path: inset(0) } .row:focus-visible { outline: 3px solid #fff; outline-offset: -8px }
+@media (hover: hover) { .row:hover .inv { clip-path: inset(0) } .row:hover b { transform: translateX(8px) } }
+.strip { border-top: var(--heavy); padding: 16px 24px }
+.cap { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; min-height: 56px } .lg { flex: 1; text-align: right } .lg svg { max-width: 100%; vertical-align: bottom } .from { flex: none; display: flex; gap: 16px }
+.st { position: relative; height: 136px; margin-top: 8px } .st > div { position: absolute; inset: 0; background: var(--paper) } .st .new { animation: draw 1.1s cubic-bezier(.4, 0, .2, 1) } @keyframes draw { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+.pl { height: 112px; border: var(--thin); overflow: hidden } .pl img, .pl > svg { display: block; width: 100%; image-rendering: pixelated } .pl > svg { height: 100% } .two { display: flex; flex-direction: column; height: 100%; gap: 1px; background: var(--ink) } .two img { flex: 1; min-height: 0 }
+.ax { position: relative; height: 24px; font: var(--note) } .ax span { position: absolute; top: 0; border-left: var(--thin); padding: 4px 0 0 4px; white-space: nowrap }
+.cells { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; height: 100% } .cells div { display: flex; flex-direction: column; align-items: center } .cells svg { height: 112px; width: 100% } .cells span { font: var(--note); margin-top: 8px; white-space: nowrap }
+.dots { display: flex; gap: 4px; margin-top: 8px } .dots button { flex: 1; height: 24px; position: relative } .dots button::after { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 1px; background: var(--ink) } .dots button[aria-current]::after { height: 5px; top: 9px }
+.more { min-height: 0; padding-top: 0 } .more main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--ink) } .more section { background: var(--paper); padding: 16px 24px 24px } .more section p { margin-top: 8px; max-width: 600px }
+.more h3 a { text-decoration: none } .more h3 a:hover { text-decoration: underline } footer { border-top: var(--thin); padding: 16px 24px; display: flex; justify-content: space-between; gap: 24px }
+@media (max-width: 900px) {
+  .top { display: flex; flex-direction: column } .name { border-right: 0; border-bottom: var(--heavy); padding: 16px 8px; gap: 24px } .lead { font: var(--text) } .lead + p { margin-top: 8px } .name nav { gap: 0 16px; margin-top: 8px } .name nav a { padding: 4px 0 }
+  .row { min-height: 56px } .row > span { grid-template-columns: 112px minmax(0, 1fr); padding: 0 8px } .row b { font: var(--title) }
+  .strip { padding: 16px 8px } .cap { display: block; min-height: 176px } .lg { text-align: left; padding-top: 8px; min-height: 24px } .lg svg { height: auto; overflow: visible } .from { margin-top: 8px; align-items: center } .from button { padding: 8px 0 }
+  .cells { display: flex; overflow: hidden } .cells div { flex: 0 0 112px } .ax .od { display: none } .dots button { height: 32px } .dots button::after { top: 15px } .dots button[aria-current]::after { top: 13px }
+  .more { padding-top: 0 } .more main { grid-template-columns: minmax(0, 1fr) } .more section { padding: 16px 8px } footer { flex-direction: column; padding: 16px 8px; gap: 8px }
+}

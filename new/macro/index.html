@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.25.0 beta">
+<head>
+<meta charset="utf-8">
+<title>Macro Clima: EPW climate analysis for architects</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../shared/ui/ui.css">
+<link rel="stylesheet" href="macro.css">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../../map/index.html">Map</a><a href="../../morph/index.html">Morph</a><a href="../../compare/index.html">Compare</a><a href="../macro/index.html" aria-current=page>Macro</a><a href="../../micro/index.html">Micro</a><a href="../../room/build/index.html">Room</a><a href="../../budget/index.html">Budget</a><i></i><a href="../../methods.html">Methods</a><a href="../../validation.html">Validation</a><a href="../../about.html">About</a></nav><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar --><div class="app">
+  <aside id="aside">
+    <h1>Macro</h1>
+    <div id="placeBox" hidden>
+      <h3 id="place"></h3>
+      <p class="note" id="sitetag"></p>
+      <p class="note" id="wxinfo"></p>
+      <button type="button" class="link" id="changeFile">Change the weather file</button>
+      <button type="button" class="state" id="stateBtn" hidden></button>
+      <nav id="toc" aria-label="Sheets"></nav>
+      <label class="tocsel"><span class="note">Sheet</span><select id="tocSel"></select></label>
+      <div class="foot"><button type="button" class="link" id="settingsBtn">Settings</button><button type="button" class="link" id="guideBtn">Guide</button></div>
+    </div>
+  </aside>
+  <div class="right">
+    <p class="err" id="loaderr" role="alert" hidden></p>
+    <div id="open">
+      <header><h2>Read the climate of a place</h2><p>Fourteen sheets of drawings from one weather file: temperature, humidity, sun, wind, rain, outdoor comfort, passive strategies and the future climate.</p></header>
+      <div class="ways">
+        <section><h3>Use your own file</h3><div class="drop" id="drop"><p>Drop an EPW or ZIP file here.</p><label class="solid" for="file">Choose a file</label><input id="file" type="file" accept=".epw,.zip,application/zip,application/octet-stream,text/plain"></div><p class="note">The file stays in your browser.</p></section>
+        <section><h3>Find a file</h3><p>About 65,000 stations, with the file that suits each place.</p><a href="../../map/index.html">Open Map</a></section>
+      </div>
+      <section class="ready"><h3>Or start with one of these</h3><p class="note">Air temperature. Each column is a day of the year, each row an hour of the day.</p><div id="climates"></div></section>
+    </div>
+    <div id="read" hidden><main id="main"></main></div>
+  </div>
+</div>
+</div></div>
+<aside id="settings" class="drawer" aria-label="Settings" aria-hidden="true">
+  <div class="ghead"><h2>Settings</h2><button type="button" class="btn" id="settingsClose">Close</button></div>
+  <div class="gbody">
+    <section><h3>Weather file</h3><select id="bundled" aria-label="Weather file"></select></section>
+    <section><h3>Months and hours</h3><p class="note">Now: <span id="filtsum">whole year</span>. Drawings show other hours in grey and leave them out of totals. The written readings always describe the whole year.</p>
+      <div class="row"><label for="m1">Months</label><select id="m1"></select><label for="m2">to</label><select id="m2"></select></div>
+      <div class="row"><label for="h1">Hours</label><select id="h1"></select><label for="h2">to</label><select id="h2"></select></div>
+      <button type="button" class="link" id="resetfilter">Whole year, all hours</button></section>
+    <section><h3>Future climate</h3>
+      <div class="seg" id="futSeg"><button data-v="0" aria-pressed="true">Present</button><button data-v="1.5" aria-pressed="false">+1.5 °C</button><button data-v="2" aria-pressed="false">+2 °C</button><button data-v="3" aria-pressed="false">+3 °C</button></div>
+      <p class="note" id="futnote"></p><p class="note">Global warming since 1850-1900. Approximate years: +1.5 °C around 2030, +2 °C around 2050, +3 °C around 2080 to 2100, earlier on high emissions.</p></section>
+    <section><h3>Urban context</h3>
+      <div class="seg" id="uhiSeg"><button data-v="off" aria-pressed="true">As recorded</button><button data-v="suburban" aria-pressed="false">Suburban</button><button data-v="urban" aria-pressed="false">Urban</button><button data-v="dense" aria-pressed="false">Dense</button></div>
+      <div id="uhibox" hidden><div class="row"><label for="svf">Sky view factor, area average</label><input id="svf" type="range" min="0.2" max="1" step="0.05"><output id="svfo"></output></div><div class="row"><label for="fveg">Vegetation fraction</label><input id="fveg" type="range" min="0" max="0.8" step="0.05"><output id="fvego"></output></div></div>
+      <p class="note" id="uhinote"></p><p class="note">Weather files usually come from airports outside the city. An urban context raises the air temperature by an estimated heat island (Theeuwes et al. 2017, as in Micro). The preset values are placeholders.</p></section>
+    <section><h3>Units</h3><div class="seg" id="unitSeg"><button data-v="si" aria-pressed="true">International (SI)</button><button data-v="ip" aria-pressed="false">Imperial (IP)</button></div>
+      <label class="chk" id="windlab"><input type="checkbox" id="windkmh"> Wind speed in km/h</label><p class="note">Calculations run in SI; only what is shown changes. CSV files stay in SI.</p></section>
+    <section><h3>Colour scales</h3><div class="seg" id="rangeSeg"><button data-v="fixed" aria-pressed="true">Fixed</button><button data-v="local" aria-pressed="false">Fitted to this file</button></div>
+      <p class="note">Fixed scales give a value the same colour for every place. To set a range by hand, click a scale or an axis.</p></section>
+    <section><h3>Degree days</h3><div class="row"><label for="hdd">Heating base</label><input type="number" id="hdd" value="15" step="0.5"><span id="hddu">°C</span></div><div class="row"><label for="cdd">Cooling base</label><input type="number" id="cdd" value="18" step="0.5"><span id="cddu">°C</span></div><label class="chk"><input type="checkbox" id="gtz"> Show the German Gradtagzahl G 20/15</label></section>
+  </div>
+</aside>
+<aside id="guide" class="drawer" aria-label="Guide" aria-hidden="true"></aside>
+<div id="scrim" hidden></div>
+<div id="tip" role="status"></div>
+<div id="rangepop" hidden><h4 id="rpTitle">Range</h4><div class="row"><label for="rpLo">From</label><input type="number" step="any" id="rpLo"><label for="rpHi">to</label><input type="number" step="any" id="rpHi"></div><div class="row"><button type="button" class="btn" id="rpApply">Apply</button><button type="button" class="btn" id="rpReset">Automatic</button><button type="button" class="btn" id="rpClose">Close</button></div></div>
+<script src="vendor/fflate-0.8.2/index.js?v=202612241900"></script>
+<script src="core.js?v=202612241900"></script>
+<script src="anchors.js?v=202612241900"></script>
+<script src="kit.js?v=202612241900"></script>
+<script src="sections.js?v=202612241900"></script>
+<script src="future.js?v=202612241900"></script>
+<script src="regions.js?v=202612241900"></script>
+<script src="guide.js?v=202612241900"></script>
+<script src="../shared/ui/export.js?v=202612241900"></script>
+<script>window.K.headScale = true;</script>
+<script src="app.js?v=202612241900"></script>
+</body>
+</html>
