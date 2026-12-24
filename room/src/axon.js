@@ -19,8 +19,8 @@
       const S = c.sensors, sx = Math.abs(S[1][0] - S[0][0]) || 0.5; let sy = 0.5; for (let i = 1; i < S.length; i++) if (S[i][1] !== S[0][1]) { sy = Math.abs(S[i][1] - S[0][1]); break; }
       const xs = [...new Set(S.map((p) => p[0]))].sort((a, b) => a - b), ys = [...new Set(S.map((p) => p[1]))].sort((a, b) => a - b), edge = (v, a, L) => { const i = a.indexOf(v); return [i ? (a[i - 1] + v) / 2 : 0, i < a.length - 1 ? (a[i + 1] + v) / 2 : L]; };
       S.forEach((p, i) => { const [xa, xb] = edge(p[0], xs, W), [ya, yb] = edge(p[1], ys, D), u = m.ua[i]; let j = 0; while (j < 4 && u >= LIM[j]) j++; const f = LIGHT[j];
-        s += `<path d="M${q([xa, D - ya, 0])}L${q([xb, D - ya, 0])}L${q([xb, D - yb, 0])}L${q([xa, D - yb, 0])}Z" fill="${f}" stroke="${small ? f : "#000"}" stroke-width="${small ? 0.4 : 0.4}"><title>Useful daylight in ${Math.round(100 * u)} % of the hours</title></path>`; });
-    } else if (!small) { for (let i = 1; i < D; i++) s += ln([[0, i, 0], [W, i, 0]], 0.3); for (let i = 1; i < W; i++) s += ln([[i, 0, 0], [i, D, 0]], 0.3); }
+        s += `<path d="M${q([xa, D - ya, 0])}L${q([xb, D - ya, 0])}L${q([xb, D - yb, 0])}L${q([xa, D - yb, 0])}Z" fill="${f}" stroke="${f}" stroke-width="1"><title>Useful daylight in ${Math.round(100 * u)} % of the hours</title></path>`; });
+    } else if (!small) { for (let i = 1; i < D; i++) s += ln([[0, i, 0], [W, i, 0]], 1).replace("#000", "#c8c8c8"); for (let i = 1; i < W; i++) s += ln([[i, 0, 0], [i, D, 0]], 1).replace("#000", "#c8c8c8"); }
     // one facade: P(a, z, out) gives the point at a metres along the wall, z high, out metres outside
     const facade = (g, P, L, seenInside) => {
       const F = (a, b, z0, z1, e) => [P(a, z0, e || 0), P(b, z0, e || 0), P(b, z1, e || 0), P(a, z1, e || 0)], slats = (e) => { let z = g.z1, p = ""; for (; z > g.z0 + (g.z1 - g.z0) * 0.45; z -= small ? 0.22 : 0.11) p += ln([P(g.x0, z, e), P(g.x1, z, e)], 1); return p; };

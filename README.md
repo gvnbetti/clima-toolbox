@@ -41,6 +41,7 @@ room/         Room Clima
   tests/        Node harness (h16.js) and checks; pw/ browser tests (Playwright, headless Chrome)
 shared/ui/    the new design: ui.css (type, spacing, lines), fonts, export.js (saves any drawing as SVG or PNG with title,
               unit, scale, key, filters and source). In use on the home page and in Macro Clima
+              lines.js: line weights, 1, 2 or 3 px as seen, for every drawing at every size
 shared/home/  strip of drawings on the home page
 shared/       climamods.js: the calculation core shared by Macro, Micro and Room Clima (sun, Perez,
               psychrometrics, SolarCal, UTCI, future climate, urban heat island), generated from Macro Clima by

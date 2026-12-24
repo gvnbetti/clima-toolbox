@@ -1262,10 +1262,10 @@ self.onmessage=(e)=>{const m=e.data;
     const okSet = new Set(fa.ok.filter((r) => r.D > 0)), top = new Set(fa.an.top);
     rows.forEach((r) => { if (!okSet.has(r)) draw(r, soft, 0.08, 1); });
     fa.ok.forEach((r) => { if (okSet.has(r) && !top.has(r)) draw(r, soft, 0.3, 1); });
-    fa.an.top.forEach((r) => draw(r, acc, 0.85, 1.6));
+    fa.an.top.forEach((r) => draw(r, acc, 0.85, 1));
     const sel = st.sel && st.sel.sc === st.scen && st.sel.a === st.fa ? rows.find((x) => FS.keyOf(x.dz) === FS.keyOf(st.sel.dz)) : null;
-    if (sel) draw(sel, ink, 1, 2.6);
-    if (st.hover && st.hover !== sel && rows.includes(st.hover)) draw(st.hover, warm, 0.95, 2.4);
+    if (sel) draw(sel, ink, 1, 2);
+    if (st.hover && st.hover !== sel && rows.includes(st.hover)) draw(st.hover, warm, 0.95, 2);
     g.globalAlpha = 1; g.textBaseline = "middle";
     AX.forEach((ax, i) => {
       const x = xs[i]; g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + H); g.stroke();

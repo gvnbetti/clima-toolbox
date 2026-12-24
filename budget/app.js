@@ -13,10 +13,11 @@ const pct = x => ok(x) ? Math.round(x * 100) + '%' : '';
 const KEY = 'clima-budget-v1', Y0 = 2026, Y1 = 2050;
 const PARTS = C.PARTS, LAYERS = ['op', ...PARTS];
 const NAME = { op: 'Operation', structure: 'Structure', envelope: 'Envelope', mep: 'Building services', interiors: 'Interiors' };
-const UCOL = { office: '#3f6bbd', residential: '#f38b3d', retail: '#cb3a2e', education: '#42aaa8', science: '#7cb342', health: '#f2c230', culture: '#8d6876', industry: '#6d3714', parking: '#a9afb5' };
+const UCOL = { office: '#7a5aa6', residential: '#f38b3d', retail: '#cb3a2e', education: '#42aaa8', science: '#7cb342', health: '#f2c230', culture: '#8d6876', industry: '#6d3714', parking: '#d8c7a0' };
 const MNAME = { ceiling: 'Sector pathway budget', fair: 'Allocated budget' }, MSUB = { ceiling: 'bottom-up, after Betti et al. (2025)', fair: 'top-down, after Woytowicz et al. (2025)' };
 // plain colours, not CSS variables: the exported SVG and PNG stand alone, without the page's style sheet
-const COL = { op: '#f38b3d', structure: '#262626', envelope: '#6e6e6e', mep: '#a6a6a6', interiors: '#dadada' };
+// embodied in greys (graue Energie), operational in blue
+const COL = { op: '#3f6bbd', structure: '#4d4d4d', envelope: '#808080', mep: '#adadad', interiors: '#dadada' };
 const EXAMPLE = {
   country: 'de', pname: 'Example project', year: 2030, est: '', method: 'ceiling', view: 'comp',
   areas: { residential: 9000, office: 3000, education: 1200, parking: 2500 },
@@ -122,9 +123,11 @@ function ticks(max) { const s = max > 1500 ? 500 : max > 700 ? 200 : max > 300 ?
 let MAX = 1;
 const layers = () => S.view === 'use' ? D.uses.map(u => u.key).filter(k => R.res?.byUse.some(q => q.use === k)) : LAYERS;
 const color = k => S.view === 'use' ? UCOL[k] : COL[k];
+const pale = c => '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * 0.4).toString(16).padStart(2, '0')).join('');
 const label = k => S.view === 'use' ? useLabel[k] : (k === 'op' ? 'Operation, 50 years' : NAME[k]);
 const val = (r, k) => S.view === 'use' ? (r.u[k] || 0) : r[k];
 function bars() {
+  $('greyblue').textContent = S.view === 'use' ? '' : ' Grey: embodied (graue Energie). Blue: operational.';
   const svg = $('bars'); if (!R.res) { svg.innerHTML = ''; return; }
   const W = svg.clientWidth || 700, H = 360, L = 44, B = 26, T = 22;
   const ser = R.series[S.method];
@@ -136,9 +139,9 @@ function bars() {
   ser.forEach((r, i) => {
     const x = L + 2 + i * slot + (slot - bw) / 2, sel = r.year === S.year;
     let b = 0, seg = '';
-    for (const k of layers()) { const v = val(r, k); if (v > 0) seg += `<rect data-k="${k}" x="${x}" y="${y(b + v)}" width="${bw}" height="${y(b) - y(b + v)}" fill="${color(k)}" stroke="#000" stroke-width="1"/>`; b += v; }
-    g += `<g data-year="${r.year}" style="cursor:pointer" opacity="${sel ? 1 : 0.45}"><rect x="${L + 2 + i * slot}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>${seg}</g>`;
-    if (sel) g += `<rect x="${x - 2}" y="${y(r.total) - 2}" width="${bw + 4}" height="${y(0) - y(r.total) + 2}" fill="none" stroke="#000" stroke-width="3"/><text x="${x + bw / 2}" y="${y(r.total) - 9}" text-anchor="middle" class="b">${f0(r.total)}</text>`;
+    for (const k of layers()) { const v = val(r, k); if (v > 0) seg += `<rect data-k="${k}" x="${x}" y="${y(b + v)}" width="${bw}" height="${y(b) - y(b + v)}" fill="${sel ? color(k) : pale(color(k))}" stroke="#000"/>`; b += v; }
+    g += `<g data-year="${r.year}" style="cursor:pointer"><rect x="${L + 2 + i * slot}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent"/>${seg}</g>`;
+    if (sel) g += `<text x="${x + bw / 2}" y="${y(r.total) - 9}" text-anchor="middle" class="b">${f0(r.total)}</text>`;
     if (r.year % 5 === 0 || sel) g += `<text x="${Math.min(x + bw / 2, W - 16)}" y="${H - 8}" text-anchor="middle"${sel ? ' class="b"' : ''}>${r.year}</text>`;
   });
   if (ok(S.est)) g += `<line x1="${L}" x2="${W}" y1="${y(+S.est)}" y2="${y(+S.est)}" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/><text x="${W - 2}" y="${y(+S.est) - 5}" text-anchor="end">Your estimate ${f0(+S.est)}</text>`;
@@ -157,7 +160,7 @@ function big() {
   for (const q of parts) { const y1 = T + h * (1 - (b + q.v) / tot), y0 = T + h * (1 - b / tot); seg.push({ ...q, y1, y0, m: (y0 + y1) / 2 }); b += q.v; }
   // labels from top to bottom, each beside its part, never closer than one row
   const lab = seg.slice().reverse(); let y = T; for (const q of lab) { q.ly = Math.max(y, q.m - row / 2); y = q.ly + row; } y = H - B; for (const q of lab.slice().reverse()) { q.ly = Math.min(q.ly, y - row); y = q.ly; }
-  for (const q of seg) g += `<g data-k="${q.k}" opacity="${HK && q.k !== HK ? 0.45 : 1}"><rect x=".5" y="${q.y1.toFixed(1)}" width="${bw}" height="${(q.y0 - q.y1).toFixed(1)}" fill="${color(q.k)}" stroke="#000"/><path d="M${bw + 1} ${q.m.toFixed(1)}H${bw + 10}L${X - 12} ${(q.ly + row / 2).toFixed(1)}H${X - 4}" fill="none" stroke="#000" stroke-width=".7"/><text x="${X}" y="${(q.ly + 15).toFixed(1)}" class="b">${esc(label(q.k))}</text><text x="${X}" y="${(q.ly + 30).toFixed(1)}">${f0(q.v)}, ${pct(q.v / tot)}</text></g>`;
+  for (const q of seg) g += `<g data-k="${q.k}" opacity="${HK && q.k !== HK ? 0.45 : 1}"><rect x=".5" y="${q.y1.toFixed(1)}" width="${bw}" height="${(q.y0 - q.y1).toFixed(1)}" fill="${color(q.k)}" stroke="#000"/><path d="M${bw + 1} ${q.m.toFixed(1)}H${bw + 10}L${X - 12} ${(q.ly + row / 2).toFixed(1)}H${X - 4}" fill="none" stroke="#000" stroke-width="1"/><text x="${X}" y="${(q.ly + 15).toFixed(1)}" class="b">${esc(label(q.k))}</text><text x="${X}" y="${(q.ly + 30).toFixed(1)}">${f0(q.v)}, ${pct(q.v / tot)}</text></g>`;
   svg.innerHTML = g;
 }
 

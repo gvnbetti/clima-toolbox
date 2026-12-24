@@ -49,7 +49,7 @@
     let y = 0, s = "";
     for (const r of rows) { const cells = r.map((c, k) => wrap(c.t, F, cw[k] - 16 - (c.sw ? 20 : 0))), h = Math.max(Math.max(1, ...cells.map((c) => c.length)) * 16 + 8, ...r.map((c) => (c.g ? c.g.h + 4 : 0))); let x = 0;
       r.forEach((c, k) => { if (c.g) s += `<svg x="${x + 8}" y="${y + 2}" width="${c.g.w}" height="${c.g.h}" viewBox="${c.g.x} ${c.g.y} ${c.g.w} ${c.g.h}">${c.g.inner}</svg>`; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c.bg)) s += `<rect x="${x}" y="${y}" width="${cw[k]}" height="${h}" fill="${c.bg}"/>`; if (c.sw) s += `<rect x="${x + 8}" y="${y + 6}" width="12" height="12" fill="${c.sw}" stroke="#000"/>`; cells[k].forEach((l, i) => { s += `<text x="${c.r ? x + cw[k] - 8 : x + 8 + (c.sw ? 20 : 0)}" y="${y + 16 + i * 16}" font-family="${FIG}" font-size="12" fill="${c.ink}"${c.r ? ' text-anchor="end"' : ""}>${esc(l)}</text>`; }); x += cw[k]; });
-      y += h; s += `<path d="M0 ${y}H${W}" stroke="#000" stroke-width="${r[0] && r[0].h && r === rows[0] ? 1 : 0.35}"/>`; }
+      y += h; s += `<path d="M0 ${y}H${W}" stroke="${r[0] && r[0].h && r === rows[0] ? "#000" : "#c8c8c8"}"/>`; }
     return { inner: s, x: 0, y: 0, w: W, h: y + 1 };
   }
 
