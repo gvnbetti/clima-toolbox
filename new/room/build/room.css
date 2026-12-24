@@ -63,3 +63,4 @@ body[data-view=m] #ovcards, body[data-view=m] #ovrech, body[data-view=m] #ttabs,
   .sw .opt, .ptop .opt { min-height: 40px } .dsets { padding: 0 8px 16px } .g4, .dgrid { grid-template-columns: minmax(0, 1fr) } .cvlist li, .prow { grid-template-columns: 1fr } #inputs select, .slrow .btn, input[type=number] { min-height: 40px } .r svg { max-width: 360px !important }
 }
 #exrun { width: auto; padding: 12px 24px } .swr .note { margin-top: 4px }
+#exphone { display: none } @media (max-width: 900px) { #exphone { display: block; padding: 8px 8px 16px; border-top: var(--thin) } #exphone .solid { margin-top: 8px } #side:not([hidden]) + #exphone { display: none } }
