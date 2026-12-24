@@ -439,7 +439,7 @@
   }
 
   /* ---------------- wind ---------------- */
-  const WIND_BINS = [0.5, 2, 4, 6, 8, 10, Infinity];
+  const WIND_BINS = [0.5, 2, 4, 6, 8, 10, 12, Infinity];
   function windRose(W, mask, nSect) {
     nSect = nSect || 16;
     const step = 360 / nSect, counts = Array.from({ length: nSect }, () => new Array(WIND_BINS.length).fill(0));

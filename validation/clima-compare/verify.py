@@ -35,16 +35,16 @@ def num(t):
 async def macro_csv(br, fname, fut, uhi, cards):
     """Macro Clima's own CSV downloads for the given file and settings."""
     pg = await br.new_page(viewport={"width": 1400, "height": 1000}, accept_downloads=True)
-    await pg.goto(BASE + "macro/index.html"); await pg.wait_for_selector(".card", timeout=60000)
+    await pg.goto(BASE + "macro/index.html#summary"); await pg.wait_for_selector(".drawing svg", timeout=60000)
     opts = await pg.eval_on_selector_all("#bundled option", "os => os.map(o => o.textContent)")
     city = fname.split("_")[2].split(".")[0].split("-")[0]
     idx = [i for i, v in enumerate(opts) if v.startswith(city)][0]
-    await pg.select_option("#bundled", index=idx); await pg.wait_for_timeout(3000)
+    await pg.click("#settingsBtn"); await pg.wait_for_timeout(400); await pg.select_option("#bundled", index=idx); await pg.wait_for_timeout(3000)
     if fut: await pg.click(f'#futSeg button[data-v="{fut}"]'); await pg.wait_for_timeout(3000)
     if uhi: await pg.click(f'#uhiSeg button[data-v="{uhi}"]'); await pg.wait_for_timeout(3000)
-    out = {}
+    await pg.click("#settingsClose"); out = {}
     for c in cards:
-        el = await pg.query_selector(f"#{c}"); await el.scroll_into_view_if_needed(); await pg.wait_for_timeout(400)
+        await pg.evaluate("c => { location.hash = c }", c); await pg.wait_for_timeout(600)   # opens the sheet that holds the drawing
         async with pg.expect_download() as d: await pg.click(f'#{c} [data-exp="csv"]')
         dl = await d.value; out[c] = list(csv.reader(io.StringIO(pathlib.Path(await dl.path()).read_text(encoding="utf-8-sig"))))
     await pg.close(); return out

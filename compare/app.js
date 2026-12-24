@@ -17,7 +17,7 @@
   const st = { mods: { A: newMod(), B: newMod() }, season: false, adm: null, admTouched: false, hdd: 15, cdd: 18, nv: { tMin: 10, tMax: 24, dpMax: 16 }, cc: JSON.parse(JSON.stringify(C.CC_DEFAULT)), ui: {}, scaleOv: {} };
   const src = { A: null, B: null }, F = { A: null, B: null };
   let catalogue = null, catPromise = null;
-  const ROSE_COLORS = [null].concat([1.25, 3, 5, 7, 9, 14].map((v) => K.ramps.wind(0.1 + 0.9 * v / 15))); // as in Macro Clima
+  const ROSE_COLORS = [null].concat(K.CLASS.wind.cols.slice(1)); // as in Macro Clima
   const sg = (v, d) => (!isFinite(v) ? "–" : (v > 0 && +fmt(Math.abs(v), d).replace(/,/g, "") !== 0 ? "+" : v < 0 && +fmt(Math.abs(v), d).replace(/,/g, "") !== 0 ? "−" : "±") + fmt(Math.abs(v), d));
   const tag = (k) => `<span class="k${k.toLowerCase()}">${k}</span>`;
 

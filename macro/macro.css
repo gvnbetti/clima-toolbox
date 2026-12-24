@@ -1,0 +1,66 @@
+/* Macro Clima, on top of shared/ui/ui.css: a column with the place and the sheets, one sheet of drawings beside it */
+:root { --bg: #fff; --panel: #fff; --mute: #000; --line: #000; --soft: #c8c8c8; --out: #9a9a9a; --grey: #f0f0f0; --accent: #000; --accent-soft: #f0f0f0; --s1: #3f6bbd; --s2: #e87a2a; --s3: #42aaa8; --s4: #f2c230; --s5: #a51c3c; --s6: #8d6876 }
+.app { flex: 1; display: grid; grid-template-columns: 264px minmax(0, 1fr) }
+#aside { border-right: var(--heavy); padding: 16px }
+#aside h1 { font-size: 64px }
+#placeBox { position: sticky; top: 0; padding-top: 24px; display: flex; flex-direction: column; align-items: flex-start }
+#placeBox .link { margin-top: 8px }
+#stateBtn { font: var(--note); background: var(--ink); color: var(--paper); padding: 4px 8px; margin-top: 8px }
+#toc { align-self: stretch; margin: 24px 0; border-top: var(--thin) }
+#toc a { display: block; text-decoration: none; padding: 3px 8px; margin: 0 }
+#toc a:hover { text-decoration: underline } #toc a[aria-current] { background: var(--ink); color: var(--paper) }
+.tocsel { display: none } .foot { display: flex; gap: 16px } .foot .link { margin: 0 !important }
+.right { min-width: 0 }
+.err { background: var(--ink); color: var(--paper); padding: 8px 16px }
+/* opening sheet */
+#open > header, .part > header { padding: 16px 16px 24px; border-bottom: var(--heavy) }
+#open header p, .reading { max-width: 720px; margin-top: 8px }
+.ways { display: grid; grid-template-columns: 1fr 1fr; border-bottom: var(--thin) } .ways section { padding: 16px 16px 24px } .ways section + section { border-left: var(--thin) }
+.ways .drop { margin: 8px 0; border: var(--thin) } .ways .drop p { padding: 16px } .ways .drop.over { outline: 5px solid var(--ink) } .ways label { cursor: pointer }
+.ways input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0 } .ways input:focus-visible { outline: 0 } .drop:focus-within { outline: 3px solid var(--ink); outline-offset: 2px }
+.ready { padding: 16px 0 0 } .ready h3, .ready .note { padding: 0 16px } #climates { margin-top: 16px; border-top: var(--thin) }
+#climates a { display: grid; grid-template-columns: 192px minmax(0, 1fr); align-items: center; border-bottom: var(--thin); text-decoration: none } #climates a:last-child { border-bottom: 0 }
+#climates b { padding: 0 16px } #climates img { display: block; width: 100%; height: 48px; image-rendering: pixelated; border-left: var(--thin) }
+#climates a:hover, #climates a:focus-visible { background: var(--ink); color: var(--paper) } #climates a:focus-visible { outline-offset: -5px; outline-color: #fff }
+.wait { padding: 16px }
+/* reading */
+.reading details p { margin-top: 8px } summary { cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 2px; margin-top: 8px } summary::-webkit-details-marker { display: none } .reading details[open] > summary { display: none }
+.n { cursor: pointer; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px } .n:hover { background: var(--ink); color: var(--paper) }
+.part > header .note { margin-top: 8px; max-width: 720px }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; background: var(--ink); border-bottom: var(--thin) } .tile { background: var(--paper); padding: 8px 16px; cursor: pointer }
+.tile .v { font: var(--title) } .tile .v small, .tile .k { font: var(--note) } .tile:hover { background: var(--ink); color: var(--paper) }
+/* the drawings of a sheet share their walls */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--ink); border-bottom: var(--thin) } .drawing.wide { grid-column: 1 / -1 }
+.states { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 8px } .drawing .scale { grid-column: 1 / -1; padding-top: 8px } .drawing .scale:empty { padding: 0 }
+.drawing .sub:empty { display: none } .scale svg { display: block; max-width: 100%; height: auto }
+.drawing.flash { outline: 5px solid var(--ink); outline-offset: -5px }
+.g2, .g3 { display: grid; gap: 16px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)) } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)) } .g4 { display: grid; gap: 16px 8px; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.row { display: flex; align-items: center; gap: 8px; margin-top: 8px } .row > select, .row > input { flex: 1; min-width: 0 } .part > .row { padding: 8px 16px 0; margin: 0; max-width: 960px !important }
+#excount { padding: 8px 16px 16px; border-bottom: var(--thin) }
+table.t { border-collapse: collapse; width: 100%; font: var(--note) } table.t th, table.t td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; font: inherit } table.t tr:first-child th { border-bottom: var(--thin) } table.t .r { text-align: right }
+table.t input[type=number] { font: var(--note); height: 24px; width: 72px; padding: 0 4px }
+svg .ax line, svg .ax path { stroke: #000 } svg .gl { stroke: #c8c8c8 } svg .ax .gl { stroke: #c8c8c8 }
+.swatch { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; box-shadow: inset 0 0 0 1px #000 }
+.chk { display: flex; gap: 8px; align-items: center; margin-top: 8px } input[type=checkbox], input[type=range] { accent-color: #000 }
+.btn { border: var(--thin); padding: 3px 8px; background: var(--paper) } .btn:hover { background: var(--ink); color: var(--paper) }
+/* settings and guide */
+#scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 60 }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); background: var(--paper); border-left: var(--heavy); z-index: 61; transform: translateX(102%); visibility: hidden; transition: transform .3s cubic-bezier(.22, .8, .2, 1), visibility 0s .3s; display: flex; flex-direction: column } .drawer.open { transform: none; visibility: visible; transition-delay: 0s }
+.ghead { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: var(--heavy) } .gbody { overflow-y: auto; position: relative; overscroll-behavior: contain }
+#settings section { padding: 16px 16px 24px; border-bottom: var(--thin) } #settings section .note { margin-top: 8px } #settings .seg { margin-top: 8px } #settings #bundled { width: 100%; margin-top: 8px } #settings .row label { flex: 0 0 auto; min-width: 64px } #settings .row label[for=m2], #settings .row label[for=h2] { min-width: 0 } #uhibox label { flex: 1 } #uhibox input { flex: 0 0 160px }
+#hdd, #cdd { flex: 0 0 80px } #settings .row label[for=hdd], #settings .row label[for=cdd] { min-width: 112px } #settings .link { margin-top: 8px }
+#guide .gbody { padding: 0 16px 48px } #guide .gtoc { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 16px 0 } #guide section { border-top: var(--thin); padding: 16px 0 24px } #guide h4 { margin-top: 24px } #guide p, #guide ul, #guide dd { margin: 8px 0 0 } #guide .guide h3 { font: var(--text); font-weight: 500; letter-spacing: 0; margin-top: 24px } #guide ul { list-style: square; padding-left: 16px } #guide dt { font-weight: 500; margin-top: 16px } #guide .gsub, #guide .glab { font: var(--note) } #guide .flash { outline: 5px solid var(--ink); outline-offset: 8px }
+#tip { position: fixed; z-index: 70; pointer-events: none; background: var(--ink); color: var(--paper); font: var(--note); padding: 8px; max-width: 280px; display: none }
+#rangepop { position: fixed; z-index: 65; background: var(--paper); border: var(--heavy); padding: 16px; width: 288px } #rangepop input { width: 72px }
+@media (max-width: 900px) {
+  .app { display: block } #aside { border-right: 0; border-bottom: var(--heavy); padding: 8px 8px 16px } #placeBox { position: static; padding-top: 8px } #toc { display: none } #aside h1 { font-size: 36px; line-height: 40px }
+  .tocsel { display: flex; align-items: center; gap: 8px; align-self: stretch; margin: 16px 0 8px } .tocsel select { flex: 1; height: 40px } .foot .link, #changeFile { padding: 8px 0 }
+  #open > header, .part > header { padding: 16px 8px } .ways { grid-template-columns: 1fr } .ways section { padding: 16px 8px } .ways section + section { border-left: 0; border-top: var(--thin) } .ready h3, .ready .note { padding: 0 8px } #climates a { grid-template-columns: 112px minmax(0, 1fr) } #climates b { padding: 0 8px; font: var(--note) }
+  .cards { grid-template-columns: minmax(0, 1fr) } .drawing .save { grid-column: 1; margin: 8px 0 } .drawing .head { grid-template-columns: minmax(0, 1fr) } .drawing .sub { order: 1 } .drawing .save { order: 0 } .drawing .scale { order: 2 } .states { order: 3 } .drawing .pick { order: 4 } .drawing .pick select { flex: 1 1 100%; height: 40px }
+  .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)) } .tiles { grid-template-columns: 1fr 1fr } .tile { padding: 8px } .part > .row { padding: 8px } #excount { padding: 8px } .drawing .body { overflow-x: auto }
+  table.glance, table.glance tbody, table.glance tr, table.glance td { display: block; width: auto !important; min-width: 0 !important } table.glance tr:first-child { display: none } table.glance tr { padding: 8px 0; border-bottom: 1px solid var(--hair) } table.glance td { border: 0; padding: 2px 0 } table.glance td:nth-child(1), table.glance td:nth-child(2) { display: inline-block } table.glance td:nth-child(2) { float: right } table.glance td:nth-child(3) { clear: both }
+}
+@media print { #aside, .drawer, .save, .pick { display: none !important } .app { display: block } .part { display: block !important } .drawing { break-inside: avoid } }
+svg .halo { font: 500 12px/16px var(--word); fill: #000; stroke-linejoin: round; paint-order: stroke; stroke: #fff; stroke-width: 4px }
+#c-zones td:first-child, #c-zones th:first-child { width: 32px }
+#main b { font-weight: 500 } table b { font-weight: 400 !important }

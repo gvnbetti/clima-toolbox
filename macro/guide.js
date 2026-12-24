@@ -7,40 +7,42 @@
 
   G.start = [
     ["What Macro Clima is", `<p>Macro Clima describes the climate held in one EPW weather file, for the early stages of design and for teaching. It reads the file, computes what can be derived from it, and writes a short reading for each topic. It does not recommend. It is the largest of three scales: Macro Clima reads the climate of a place as the weather file records it, Micro Clima tests outdoor spaces on a site, Room Design Guide tests a room.</p>
-<p>It rebuilds CBE Clima (Center for the Built Environment, UC Berkeley) as a single scrolling page: every chart can be inspected, changed and downloaded, and every number in the text links to the chart it comes from.</p>`],
-    ["Choosing a weather file", `<p>There are three ways in, in the sidebar:</p>
-<ul><li><b>Bundled files.</b> Eleven typical-year files from Climate.OneBuilding.Org, from Moscow to Singapore. They are also the reference climates in "Climate at a glance".</li>
-<li><b>Map.</b> Search or click any of about 65,000 stations. The page cannot download from other sites, so the map gives the link to the file on Climate.OneBuilding.Org; download it, then drop it on the page.</li>
+<p>It rebuilds CBE Clima (Center for the Built Environment, UC Berkeley) as fourteen sheets of drawings: every drawing can be inspected, changed and saved, and every number in the text links to the chart it comes from.</p>`],
+    ["Choosing a weather file", `<p>There are three ways in. "Change the weather file" brings you back to them:</p>
+<ul><li><b>Bundled files.</b> Eleven typical-year files from Climate.OneBuilding.Org, from Moscow to Singapore. They are also the reference climates on the sheet "Overview".</li>
+<li><b>Clima Map.</b> Search or click any of about 65,000 stations. It links to the file on Climate.OneBuilding.Org; download it, then drop it on the page.</li>
 <li><b>Upload.</b> Drop an .epw file or the .zip from OneBuilding. Nothing leaves your browser.</li></ul>
 <p>Prefer the TMYx files built from the most recent years (for example 2011-2025). A typical year is assembled from real months of different years; it shows typical conditions, not extremes, and not the climate of the coming decades.</p>`],
-    ["Reading the page", `<p>Each section opens with a reading: a few sentences written by fixed rules from the numbers of the file. Underlined numbers are links: click one to jump to the chart it comes from. Below the reading are the cards.</p>
-<ul><li><b>Menus</b> on a card change the variable, the view or the model shown.</li>
-<li><b>?</b> opens this guide at that chart.</li>
-<li><b>SVG, PNG, CSV</b> download the chart as a drawing, as an image, or the numbers behind it. Downloads carry the title, the file and the date.</li>
-<li><b>Hover</b> any chart for exact values.</li></ul>`],
+    ["Reading a sheet", `<p>Each sheet opens with a reading: a few sentences written by fixed rules from the numbers of the file. "Read more" shows the rest. Underlined numbers are links to the drawing they come from. Below are the drawings.</p>
+<ul><li><b>Menus</b> on a drawing change the variable, the view or the model shown.</li>
+<li><b>?</b> opens this guide at that drawing.</li>
+<li><b>SVG</b> and <b>PNG</b> save the drawing with its title, unit, scale, key, filters and source, ready for a report. <b>CSV</b> saves the numbers behind it.</li>
+<li><b>A black label</b> on a drawing says that the weather file has been changed or filtered.</li>
+<li><b>Hover</b> any drawing for exact values.</li></ul>`],
     ["Settings", `<ul><li><b>Filter.</b> Limit the year to some months and hours. Charts leave the other hours out of their totals or show them in grey.</li>
 <li><b>Future climate.</b> Morph the file to 1.5, 2 or 3 °C of global warming (around 2030, 2050 and 2080 to 2100). Air temperature is shifted month by month by the change the CMIP6 models project for the file's IPCC region, measured from the file's own years; relative humidity is held; precipitation is scaled. Radiation, cloud and wind stay as recorded, and so do the day-night swing and the spread of hot and cold spells. Every section and download then names the level.</li>
 <li><b>Urban context.</b> Weather files usually come from airports outside the city. Choose suburban, urban or dense, or set the sky view factor and vegetation fraction, to raise the air temperature by an estimated urban heat island (Theeuwes et al. 2017, with the hourly profile of Koopmans et al. 2020; the same model as Micro Clima). Every section then says so, and so does every download. Do not use it with stations that already stand in the city.</li>
 <li><b>Units.</b> International (SI) or imperial (IP); wind optionally in km/h. All calculations run in SI and only what is shown changes; CSV downloads stay in SI.</li>
-<li><b>Colour and axis ranges.</b> Local ranges stretch to the file; global ranges are fixed across files, as in CBE Clima, so two files can be compared by eye. Click any colour bar or axis to type a range by hand.</li>
+<li><b>Colour scales.</b> Fixed scales give a value the same colour for every place. "Fitted to this file" stretches them to the file. Click any scale or axis to type a range by hand.</li>
 <li><b>Degree days.</b> The heating and cooling base temperatures. For German stations the Gradtagzahl G 20/15 can be shown as well.</li></ul>`]
   ];
 
   G.sections = {
     summary: "The main figures of the file and where they sit among eleven reference climates, then the location, monthly temperature and radiation, and degree days.",
-    temperature: "Air temperature and humidity through the year, the day and the hour, with an adaptive comfort band for reference.",
+    humidity: "Humidity through the year, the psychrometric chart and the monthly means.",
+    temperature: "Air temperature through the year, the day and the hour, with an adaptive comfort band for reference.",
     extremes: "Hot and cold days, runs of them, the hottest and coldest weeks, and the extreme hours.",
     sun: "Where the sun is, how much radiation arrives, and how clear or overcast the sky is.",
-    surfaces: "Radiation on the eight façade orientations and on the roof.",
+    surfaces: "Radiation on the eight facade orientations and on the roof.",
     pv: "Sunlight on panels turned into electricity per kWp and per m² of panel or roof, with fixed assumptions. It describes the resource; it does not size a system.",
     daylight: "Outdoor illuminance, where the file records it.",
     wind: "Where the wind comes from, how strong it is, by season and by day and night.",
     psychro: "Temperature and humidity together, the passive strategy zones of Givoni and Milne, and hours suited to natural ventilation.",
-    water: "Precipitation, wind-driven rain on façades, and snow.",
+    water: "Precipitation, wind-driven rain on facades, and snow.",
     outdoor: "How the outdoor climate feels to a person, in the sun or shade and in or out of the wind, by the UTCI.",
     future: "How the climate of this file changes at 1.5, 2 and 3 °C of global warming, from CMIP6 models as aggregated by the IPCC AR6 Atlas, and whether its region warms more or less than the world.",
     quality: "What the file contains: its source, its years, and missing or doubtful data.",
-    explorer: "Any variable of the file or derived from it, hour by hour or against another variable."
+    explorer: "What the file contains, with missing or doubtful data, and any variable of the file or derived from it, hour by hour or against another variable."
   };
 
   // how to read each chart; what it shows comes from the card's title and subtitle, the method from its info text
@@ -61,13 +63,13 @@
     "c-sunpath": "The sun's position at every hour of the year, coloured by a variable. Arcs are the 21st of each month; figures of eight (analemmas) are the same clock hour through the year. With no data overlay the arcs turn orange. Choose equidistant (distance from the centre proportional to the angle from the zenith), orthographic (the sky dome seen from straight above, which crowds the low sun towards the edge as a plan drawing of the sun path would), cylindrical or 3D.",
     "c-sunsection": "The sun path seen from the side along the north-south line. Rays show the sun at solar noon at the solstices and the equinoxes; the table gives the noon altitude, the side the sun is on, and the clock time of solar noon.",
     "c-sky": "Hours that are clear, partly cloudy or overcast, by month, from the total sky cover recorded in the file. All hours, day and night, or daylight hours only.",
-    "c-suncarpet": "Radiation or cloud cover hour by hour. Long dark gaps in daytime mean overcast spells.",
+    "c-suncarpet": "Radiation hour by hour. Long dark gaps in daytime mean overcast spells.",
     "c-orient": "Annual radiation on each vertical orientation and on the roof. The lengths compare directly; the roof value stands at the side.",
-    "c-orientSeason": "Radiation on each surface in the three summer and the three winter months. A façade that receives more in winter than in summer gains most when heat is wanted.",
+    "c-orientSeason": "Radiation on each surface in the three summer and the three winter months. A facade that receives more in winter than in summer gains most when heat is wanted.",
     "c-orientM": "The same as a table, month by month, coloured on one scale.",
-    "c-surfcarpet": "Hour by hour radiation on each façade and the roof, laid out as on a plan with north at the top, all on one colour scale.",
-    "c-pvMap": "Each cell is one tilt and orientation, coloured by its yield as a share of the best. The circle marks the best fixed plane; the top row is the vertical façades. The broad light area shows how much tilt and orientation can vary before yield falls.",
-    "c-pvYear": "Annual yield per m² of panel, or per kWp, for the best plane, a flat panel, and the main façades.",
+    "c-surfcarpet": "Hour by hour radiation on each facade and the roof, laid out as on a plan with north at the top, all on one colour scale.",
+    "c-pvMap": "Each cell is one tilt and orientation, coloured by its yield as a share of the best. The circle marks the best fixed plane; the top row is the vertical facades. The broad light area shows how much tilt and orientation can vary before yield falls.",
+    "c-pvYear": "Annual yield per m² of panel, or per kWp, for the best plane, a flat panel, and the main facades.",
     "c-pvMonthly": "The same surfaces month by month. Steep surfaces flatten the year; flat panels follow the summer sun.",
     "c-pvLoss": "From sunlight on the panel to electricity, step by step: reflection at the glass, heat, system losses and the inverter. The last rows give electricity as a share of sunlight, and per area of panel.",
     "c-pvRoof": "Rows on a flat roof shade each other. Across: how much of the roof is covered by panel. Each line is one tilt. Per m² of roof, dense flat panels usually win; per kWp, tilted rows spaced apart do. The diamonds mark the spacing that avoids shade between 10h and 14h on the winter solstice.",
@@ -84,12 +86,15 @@
     "c-zcarpet": "The zones hour by hour, to see when in the day and year each strategy would act.",
     "c-nv": "Hours when outdoor air lies within the chosen temperature and dew point limits, as in CBE Clima's natural ventilation filter. Change the limits in the card.",
     "c-prec": "Precipitation by month. Many typical-year files hold no reliable precipitation; the reading says when the data look doubtful.",
-    "c-rain": "Wind-driven rain on each façade orientation over the year, by the ISO 15927-3 airfield index.",
+    "c-rain": "Wind-driven rain on each facade orientation over the year, by the ISO 15927-3 airfield index.",
     "c-snow": "Snow depth through the year, where the file records it.",
-    "c-utci-sw": "UTCI hour by hour for a person in the sun and the wind, coloured by thermal stress class.",
-    "c-utci-sn": "The same in the sun, with wind reduced to 0.5 m/s.",
-    "c-utci-hw": "The same in shade and in the wind.",
-    "c-utci-hn": "The same in shade, out of the wind.",
+    "c-utci": "UTCI hour by hour, coloured by thermal stress class. The menu sets the person in the sun or in shade, in the station wind or out of it (0.5 m/s).",
+    "c-rh": "Humidity hour by hour. Relative humidity rises at night because the air cools; the humidity ratio shows the water in the air itself.",
+    "c-rhM": "The mean of each month, in the classes of the scale.",
+    "c-tsc": "Sky cover hour by hour, from clear (blue) to overcast (grey), in tenths of the sky.",
+    "c-ovT": "The year at a glance: air temperature.",
+    "c-ovS": "The year at a glance: radiation on the horizontal.",
+    "c-ovW": "The year at a glance: wind speed at the station.",
     "c-utciM": "Hours in each stress class by month, for the chosen scenario.",
     "c-dmrt": "How much the sun raises the mean radiant temperature of a person standing in the open.",
     "c-dlw": "How much the cold sky lowers the mean radiant temperature by longwave exchange, by day and night. If the file has no sky data, a warning above says that half cover is assumed.",
