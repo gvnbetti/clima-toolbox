@@ -79,3 +79,10 @@ svg .halo { font: 500 12px/16px var(--word); fill: #000; stroke-linejoin: round;
 /* sheets as a row, for tools with their settings in the column */
 .tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: var(--thin); padding: 8px } .tabs button { flex: none; padding: 4px 8px } .tabs button:hover { text-decoration: underline } .tabs button[aria-current] { background: var(--ink); color: var(--paper) }
 @media (max-width: 900px) { .tabs { position: sticky; top: 0; z-index: 30; background: var(--paper); padding: 8px 0 } .tabs button { padding: 8px } }
+/* options: filled black = your choice, heavy outline = chosen by the tool */
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px } .opt { border: var(--thin); padding: 7px 11px; min-width: 128px; background: var(--paper) } .opt span, .opt small { display: block } .opt:hover { text-decoration: underline } .opt.rec { box-shadow: inset 0 0 0 3px #000 } .opt.mine { background: var(--ink); color: var(--paper) }
+.legend i.k-mine { background: #000 } .legend i.k-rec { box-shadow: inset 0 0 0 3px #000; width: 16px; height: 16px; vertical-align: -4px }
+/* phone: the column folds behind one button (fold.js) */
+.foldbtn { display: none }
+@media (max-width: 900px) { .foldbtn { display: block; width: calc(100% - 16px); margin: 0 8px 8px; padding: 8px 16px; border: var(--thin) } .foldbtn[aria-expanded=true] { background: var(--ink); color: var(--paper) } .wideside #aside.folded > section { display: none } }
+@media (max-width: 900px) { .tscroll table.t { min-width: 720px } }
