@@ -28,10 +28,6 @@
         <select id="wx" aria-label="Weather file"></select>
         <div class="drop" id="drop"><p><label for="file">Drop a weather file (.epw or .zip) or <span class="link">choose one</span></label><input id="file" type="file" accept=".epw,.zip,application/zip,application/octet-stream,text/plain"></p></div>
         <span class="small" id="wxinfo"></span><span class="err" id="fileerr"></span><span class="small" id="wxline"></span></section>
-    <details class="set" id="s_region"><summary><h3>DIN 4108-2 summer region</h3><span class="val" id="v_region"></span></summary><div class="in grp">
-        <select id="region" aria-label="Summer climate region"><option value="A">A, summer-cool (25 °C)</option><option value="B">B, moderate (26 °C)</option><option value="C">C, summer-hot (27 °C)</option></select>
-        <span class="err" id="regionask" hidden>Choose the region of the site.</span>
-        <span class="small" id="reginfo"></span></div></details>
     <details class="set" id="s_use"><summary><h3>Use</h3><span class="val" id="v_use"></span></summary><div class="in grp">
         <div class="seg" id="useSeg"><button type="button" data-v="dwelling">Dwelling</button><button type="button" data-v="office">Office</button><button type="button" data-v="school">School</button></div>
         <span class="small">DIN 4108-2 boundary conditions for gains, schedules, base air change and heating setpoint.</span>
@@ -64,7 +60,12 @@
         <div id="catrow"><select id="cat" aria-label="Category"></select></div>
         <label class="chk" id="fanrow"><input type="checkbox" id="nafan"> Credit ceiling fans with the EN 16798-1 air speed allowance (+1.8 K at 0.9 m/s, in the hours the fans run). Not part of the German annex.</label>
         <span class="small" id="modelloc"></span>
-        <span class="small">When cooling is used, the room is held at the standard's upper limit in occupied hours: with the German annex the upper edge of its band; with EN 16798-1 and ASHRAE 55 their fixed limits for cooled rooms; with DIN 4108-2 the reference temperature of the region.</span></div></details>
+        <span class="small">When cooling is used, the room is held at the standard's upper limit in occupied hours: with the German annex the upper edge of its band; with EN 16798-1 and ASHRAE 55 their fixed limits for cooled rooms; with DIN 4108-2 the reference temperature of the region.</span>
+        <h4>Summer region for the German check</h4>
+        <span class="small">Germany asks for a check against overheating in summer (DIN 4108-2). Its limit temperature depends on the region.</span>
+        <select id="region" aria-label="Summer region for the German check, DIN 4108-2"><option value="A">A, summer-cool (25 °C)</option><option value="B">B, moderate (26 °C)</option><option value="C">C, summer-hot (27 °C)</option></select>
+        <span class="err" id="regionask" hidden>Region B is assumed. Choose the region of the site.</span>
+        <span class="small" id="reginfo"></span></div></details>
     <section class="in grp"><div class="slrow"><button id="savres" type="button" class="btn" disabled>Save results</button><button id="loadres" type="button" class="btn">Load results</button><input type="file" id="loadfile" accept=".zip,.json" hidden></div><div id="slask" class="slask" hidden><span></span> <button type="button" class="link" data-a="yes">Stop and load</button> <button type="button" class="link" data-a="no">Keep running</button></div><span class="err" id="loaderr"></span></section>
     </div>
   </div>
