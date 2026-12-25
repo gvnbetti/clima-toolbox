@@ -41,7 +41,7 @@ with sync_playwright() as p:
         g.click(f"#useSeg button[data-v={use}]")
         g.wait_for_timeout(300)
         keep = [a, (a + 2) % 8] if room == "corner" else [a]
-        for sel, ok in (("#ori input", [str(x) for x in keep]), ("#types input", [room])):
+        for sel, ok in (("#ori input", [str(x) for x in keep]), ("#corners input", [str(a)] if room == "corner" else []), ("#types input", [room])):
             for i in range(g.locator(sel).count()):
                 x = g.locator(sel).nth(i)
                 if x.is_checked() != (x.get_attribute("value") in ok): x.click()

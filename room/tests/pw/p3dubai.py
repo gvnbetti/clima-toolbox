@@ -10,8 +10,8 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e) + ' ' + (e.stack or '')[:400]))
     pg.goto('http://127.0.0.1:8768/index.html'); pg.wait_for_timeout(1500)
     pg.select_option('#wx', index=[o for o in pg.eval_on_selector_all('#wx option', 'els => els.map(e => e.textContent)')].index(next(t for t in pg.eval_on_selector_all('#wx option', 'els => els.map(e => e.textContent)') if 'Dubai' in t))); pg.wait_for_timeout(1500); print('wx:', pg.eval_on_selector('#wx', 'e => e.options[e.selectedIndex].textContent'))
-    pg.evaluate('''() => { document.querySelectorAll('#ori input').forEach((x, i) => { x.checked = (i === 4); }); document.querySelector('#ori').dispatchEvent(new Event('change', {bubbles:true}));
-       document.querySelectorAll('#types input').forEach((x) => { x.checked = x.value === 'cellular'; }); document.querySelector('#types').dispatchEvent(new Event('change', {bubbles:true})); }''')
+    pg.evaluate('''() => { document.querySelectorAll('#ori input').forEach((x) => { x.checked = x.value === '4'; }); document.querySelector('#ori').dispatchEvent(new Event('change', {bubbles:true}));
+       document.querySelectorAll('#types input, #corners input').forEach((x) => { x.checked = x.value === 'cellular'; }); document.querySelector('#types').dispatchEvent(new Event('change', {bubbles:true})); }''')
     pg.click('#run'); t0 = time.time(); last = ''
     while time.time() - t0 < 560:
         pg.wait_for_timeout(5000); s = pg.inner_text('#status')

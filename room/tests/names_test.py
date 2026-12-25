@@ -66,7 +66,7 @@ with sync_playwright() as p:
     g.wait_for_timeout(1000)
     check("station name shown as text", BAD in g.evaluate("document.querySelector('#wx').selectedOptions[0].text"))
     g.click("#s_build summary")  # the groups of inputs are closed at first
-    for sel, keep in (("#ori input", "4"), ("#types input", "cellular")):
+    for sel, keep in (("#ori input", "4"), ("#corners input", "none"), ("#types input", "cellular")):
         for i in range(g.locator(sel).count()):
             x = g.locator(sel).nth(i)
             if x.is_checked() != (x.get_attribute("value") == keep):

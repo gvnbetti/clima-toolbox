@@ -13,7 +13,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../../shared/ui/ui.css?v=d29e0122">
 <link rel="stylesheet" href="../../shared/ui/tool.css?v=09ebd791">
-<link rel="stylesheet" href="room.css?v=1f9ba2ca">
+<link rel="stylesheet" href="room.css?v=465442f2">
 </head>
 <body data-view="ov">
 <div class="page"><div class="frame">
@@ -47,9 +47,12 @@
         <label class="inl">Wall depth <select id="wall" aria-label="Wall depth"><option value="0.3">30 cm</option><option value="0.35">35 cm</option><option value="0.4">40 cm</option></select></label>
         <span class="small">Width is facade A. Glass 10 cm behind the inner face of the wall. <button id="roomreset" type="button" class="link">Preset size</button></span><span class="err" id="roomerr"></span></div></details>
     <details class="set" id="s_build"><summary><h3>Building</h3><span class="val" id="v_build"></span></summary><div class="in grp">
-        <span class="small">Facades the building has, by the direction they face:</span>
-        <div class="ori" id="ori"></div>
-        <span class="small">Room types:</span>
+        <span class="small">Turn the plan with the round handle. Press a side or a corner to leave it out.</span>
+        <svg id="bplan" class="bplan" viewBox="0 0 320 304" aria-hidden="true"></svg>
+        <div class="inl turn"><label for="brot">Turned from true north, °</label><span class="step"><button id="brotm" type="button" aria-label="One degree less">−</button><input id="brot" type="number" min="-45" max="45" step="1"><button id="brotp" type="button" aria-label="One degree more">+</button></span></div>
+        <span class="err" id="broterr" aria-live="polite"></span>
+        <div class="sg"><span class="sgl">Facades</span><div class="ori" id="ori"></div></div>
+        <div class="sg"><span class="sgl cornh">Corner rooms <span><button id="cornall" type="button" class="link">All</button> <button id="cornnone" type="button" class="link">None</button></span></span><div class="ori" id="corners"></div></div>
         <div id="types" class="types"></div>
         <span class="small" id="orinote"></span></div></details>
     <details class="set" id="s_strat"><summary><h3>Strategies to test</h3><span class="val" id="stratsum"></span></summary><div class="in grp">
@@ -2274,7 +2277,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     r.leed = r.ASE > 10 ? 0 : r.sDA >= 75 ? 3 : r.sDA >= 55 ? 2 : r.sDA >= 40 ? 1 : 0;
     return r;
   }
-  // job: {scenario: "cellular"|"corner", wwr, fixed}; returns per orientation index: {tvKey: readings}
+  // job: {scenario: "cellular"|"corner", wwr, fixed, rot: the building turned from true north, degrees}; returns per orientation index: {tvKey: readings}
   /* job: {scenario: "cellular"|"corner", wwr, fixed}; returns per orientation index: {tvKey: readings without blinds,
      tvKey|interior, tvKey|exterior: readings with blinds as operated}. The hours with blinds down come from a heated run of a
      reference room (register dl.blindRef), so daylight and the thermal runs use the same rule; when down, the blind lets a
@@ -2306,7 +2309,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const dc = DL.coefficients(c, Object.assign({ sky: SKY1 }, opt)), out = [], nW = c.windows.length;
     for (let a = 0; a < 8; a++) {
       if (j.azs && !j.azs.includes(a)) { out.push(null); continue; } // v16 phase 3.2: only the orientations of the run
-      const az = S.PARAMS.azimuth[a], sk = skyFor(ctx, az, SKY1), H = hourSets(sk, ctx), il = DL.illuminance(dc, sk, H.all), res = {};
+      const az = (S.PARAMS.azimuth[a] + (j.rot || 0) + 360) % 360, sk = skyFor(ctx, az, SKY1), H = hourSets(sk, ctx), il = DL.illuminance(dc, sk, H.all), res = {};
       // blind hours from a heated run of the reference room with this window, orientation and blind type (same rule as the design runs)
       const facOf = (lv) => {
         const d = Object.assign({ scenario: j.scenario === "corner_top" ? "corner" : j.scenario, azimuth: az, wwr: j.wwr, fixed: j.fixed, shading: lv, fans: 0, supply: "outdoor", roof: "standard" }, BREF);
@@ -2806,7 +2809,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     model: "na", cat: { en: "II", ash: "80", na: "II" }, fans: false,
     dims: S.USE.office.dims.slice(), wall: 0.35, coolSet: 26, fanW: Register.val("run.fan.power"), blindCtl: "auto", blindRule: "orient", blinds: { exterior: { fc: null, tau: Register.val("blind.ext").tau }, interior: { fc: null, tau: Register.val("blind.int").tau } }, mods: { level: 0, uhi: null }, uhiLast: { svf: 0.6, fveg: 0.2 }, dinC: {}, copH: 3, copC: 3.5,
     limit: null, target: null, upper: null, autoT: null, autoU: null, w: [1 / 3, 1 / 3, 1 / 3],
-    scen: "corner", fa: 4, yAx: "E", allow: { mass: ["light", "medium", "heavy"], nightAch: [0, 1] }, ori: [0, 2, 4, 6], types: ["cellular", "corner"], showTen: false, mode: "cool", dlm: "UDI", floor: "en", zoom: {}, fac: null, dl: null, running: false, sel: null, ctx: null, gen: 0,
+    scen: "corner", fa: 4, yAx: "E", allow: { mass: ["light", "medium", "heavy"], nightAch: [0, 1] }, ori: [0, 2, 4, 6], corners: [0, 2, 4, 6], rot: 0, types: ["cellular", "corner"], plan: null, showTen: false, mode: "cool", dlm: "UDI", floor: "en", zoom: {}, fac: null, dl: null, running: false, sel: null, ctx: null, gen: 0,
     brush: {}, excl: {}, rate: null, build: {}, dlDone: 0, dlTotal: 0, evals: 0,
   };
   st.wx = st.wxList[0];
@@ -2858,7 +2861,8 @@ self.onmessage=(e)=>{const m=e.data;
   const dlScen = (sc) => (sc === "cellular" ? "cellular" : "corner");
   const FAC = () => S.SCENARIOS.reduce((o, sc) => { o[sc] = []; return o; }, {});
   function startRun() {
-    if (!facTotal()) { setStatus("Choose at least one facade and one room type (corner rooms need two facades 90° apart)."); return; }
+    if (!planTotal()) { setStatus("Choose at least one room: a side of the building or a corner."); return; }
+    st.rot = st.plan.rot; st.ori = st.plan.ori.slice(); st.corners = st.plan.corners.filter(planCorner); st.types = planTypes();
     if (!st.types.includes(st.scen) || !facList(st.scen).length) st.scen = st.types.find((sc) => facList(sc).length) || st.types[0];
     stopWorkers(); $("empty").hidden = true; $("results").hidden = false; setStale(false);
     if (st.allow.opaque) { const k = st.allow.opaque.filter((v) => S.PARAMS.opaque.includes(v)); if (k.length && k.length < S.PARAMS.opaque.length) st.allow.opaque = k; else delete st.allow.opaque; fillStrategies(); }
@@ -2872,7 +2876,7 @@ self.onmessage=(e)=>{const m=e.data;
     st.scenR = {}; scenPending.clear(); st.scenLv = scenLevel(); st.tm = {}; st.nDin = 0; st.nScen = 0;
     const eng = setupCtx();
     // v16 phase 3.2: daylight only for the room types and orientations of the run
-    for (const sc of DLSC.filter((d) => st.types.some((t) => dlScen(t) === d))) for (const w of S.PARAMS.wwr) for (const f of S.PARAMS.fixed) queue.push({ kind: "dl", id: [sc, w + "|" + f], job: { scenario: sc, wwr: w, fixed: f, azs: azsOf(sc) } });
+    for (const sc of DLSC.filter((d) => st.types.some((t) => dlScen(t) === d))) for (const w of S.PARAMS.wwr) for (const f of S.PARAMS.fixed) queue.push({ kind: "dl", id: [sc, w + "|" + f], job: { scenario: sc, wwr: w, fixed: f, azs: azsOf(sc), rot: st.rot } });
     st.dlTotal = queue.length; st.facQueued = false;
     spawn(gen, eng, () => startRun());
     t0 = performance.now(); scheduleRender(true);
@@ -2934,13 +2938,27 @@ self.onmessage=(e)=>{const m=e.data;
   function dlTab(sc, a) { const T = st.dl[dlScen(sc)], o = {}; for (const k in T) o[k] = T[k][a]; return o; }
   // orientations searched: facade A of a room faces each direction the building has; a corner room needs its
   // second facade 90° clockwise to be one of the building's facades too
-  const facList = (sc) => sc === "cellular" ? st.ori.slice() : st.ori.filter((a) => st.ori.includes((a + 2) % 8));
-  const facTotal = () => st.types.reduce((n, sc) => n + facList(sc).length, 0);
+  /* The building (decision of 25 December 2026): four sides and their four corners, turned from true north by one angle. A side is
+     named by its place in the plan before turning: index 0 north, 2 east, 4 south, 6 west (odd: the diagonal facades of results saved
+     before). Corner a is the room between side a and side a + 2. st.rot, st.ori, st.corners and st.types belong to the run on the page;
+     st.plan holds the inputs, copied into them at Run, so that turning the plan never renames results already shown. */
+  const listOf = (b, sc) => sc === "cellular" ? b.ori.slice() : b.ori.filter((a) => b.ori.includes((a + 2) % 8) && b.corners.includes(a));
+  const facList = (sc) => listOf(st, sc), facTotal = () => st.types.reduce((n, sc) => n + facList(sc).length, 0);
+  const azAt = (a, rot) => (S.PARAMS.azimuth[a] + (rot || 0) + 360) % 360, azOf = (a) => azAt(a, st.rot);
+  // the inputs from the run on the page; diagonal facades of an older file: all four turn the plan by 45°, mixed ones are left out
+  function planFromRun() {
+    const odd = st.ori.length > 0 && st.ori.every((a) => a % 2), k = odd ? 1 : 0, own = (l) => l.filter((a) => a % 2 === k).map((a) => a - k);
+    st.plan = { rot: odd ? 45 : st.rot || 0, ori: own(st.ori), corners: own(st.corners), one: st.types.includes("cellular"), top: st.types.includes("corner_top") };
+    if (!st.types.includes("corner") && !st.plan.top) st.plan.corners = [];
+  }
+  const planCorner = (a) => st.plan.ori.includes(a) && st.plan.ori.includes((a + 2) % 8);
+  const planTypes = () => { const c = st.plan.corners.some(planCorner); return S.SCENARIOS.filter((sc) => sc === "cellular" ? st.plan.one && st.plan.ori.length : c && (sc === "corner" || st.plan.top)); };
+  const planTotal = () => planTypes().reduce((n, sc) => n + listOf(st.plan, sc).length, 0);
   function queueFacades() {
     st.facQueued = true;
     const order = [st.scen].concat(st.types.filter((s) => s !== st.scen));
     for (const sc of order) for (const a of facList(sc)) {
-      queue.push({ kind: "fac", id: [sc, a], o: { scenario: sc, azimuth: S.PARAMS.azimuth[a], tab: dlTab(sc, a), key: evalKey(), fanOk: fanOkNow(), limit: limitNow(), copH: st.copH, copC: st.copC, rk: rankOpts(sc), mode: st.mode, dlm: st.dlm, floor: st.floor, levels: effAllow(), nRandom: NRAND, rounds: ROUNDS, perRound: PERROUND, cap: CAP, seed: 11 + a + 17 * S.SCENARIOS.indexOf(sc) } });
+      queue.push({ kind: "fac", id: [sc, a], o: { scenario: sc, azimuth: azOf(a), tab: dlTab(sc, a), key: evalKey(), fanOk: fanOkNow(), limit: limitNow(), copH: st.copH, copC: st.copC, rk: rankOpts(sc), mode: st.mode, dlm: st.dlm, floor: st.floor, levels: effAllow(), nRandom: NRAND, rounds: ROUNDS, perRound: PERROUND, cap: CAP, seed: 11 + a + 17 * S.SCENARIOS.indexOf(sc) } });
     }
   }
   function addRows(sc, a, rows) {
@@ -2991,13 +3009,13 @@ self.onmessage=(e)=>{const m=e.data;
     if (!st.wwrFine.length) { st.refine.phase = "done"; scheduleRender(true); return; }
     const scs = [...new Set(st.types.map(dlScen))];
     // v16 phase 3.3: every fixed shading type again, so the finer window sizes do not favour the shading already picked
-    for (const sc of scs) for (const w of st.wwrFine) for (const f of S.PARAMS.fixed) { queue.push({ kind: "dl", id: [sc, w + "|" + f], job: { scenario: sc, wwr: w, fixed: f, azs: azsOf(sc) } }); st.dlTotal++; }
+    for (const sc of scs) for (const w of st.wwrFine) for (const f of S.PARAMS.fixed) { queue.push({ kind: "dl", id: [sc, w + "|" + f], job: { scenario: sc, wwr: w, fixed: f, azs: azsOf(sc), rot: st.rot } }); st.dlTotal++; }
     st.running = true; wake(); scheduleRender(true);
   }
   function refineSearch() {
     st.refine.phase = "search"; st.refine.dlSecs = (performance.now() - st.refine.t0) / 1000;
     for (const sc of st.types) for (const a of facList(sc)) { const F = st.fac[sc][a]; if (!F) continue; st.refine.pending++; st.refine.base[sc + a] = F.rows.length; st.refine.n = (st.refine.n || 0) + 1;
-      queue.push({ kind: "refine", id: [sc, a], o: { scenario: sc, azimuth: S.PARAMS.azimuth[a], tab: dlTab(sc, a), key: evalKey(), fanOk: fanOkNow(), limit: limitNow(), copH: st.copH, copC: st.copC, rk: rankOpts(sc), mode: st.mode, dlm: st.dlm, floor: st.floor, levels: levelsFor(sc, a), meas: ["wwr", "fixed", "shading"], cap: CAP + 3000,
+      queue.push({ kind: "refine", id: [sc, a], o: { scenario: sc, azimuth: azOf(a), tab: dlTab(sc, a), key: evalKey(), fanOk: fanOkNow(), limit: limitNow(), copH: st.copH, copC: st.copC, rk: rankOpts(sc), mode: st.mode, dlm: st.dlm, floor: st.floor, levels: levelsFor(sc, a), meas: ["wwr", "fixed", "shading"], cap: CAP + 3000,
         rows: F.rows.map((x) => ({ dz: x.dz, heat: x.r.heat, cool: x.r.cool })) } }); }
     st.balCache = {}; st.cache = {};
   }
@@ -3159,9 +3177,10 @@ self.onmessage=(e)=>{const m=e.data;
 
   // ------------------------------------------------------------ words
   const AZN = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-  const orientLabel = (sc, a) => sc === "cellular" ? AZN[a] : AZN[a] + " + " + AZN[(a + 2) % 8];
+  const sideName = (a, rot) => AZN[a] + (rot ? ` ${Math.round(azAt(a, rot))}°` : ""); // the angle is given once the building is turned
+  const orientLabel = (sc, a) => sc === "cellular" ? sideName(a, st.rot) : sideName(a, st.rot) + " + " + sideName((a + 2) % 8, st.rot);
   const AZF = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
-  const orientFull = (sc, a) => cap1(sc === "cellular" ? AZF[a] : AZF[a] + " and " + AZF[(a + 2) % 8]);
+  const orientFull = (sc, a) => cap1((sc === "cellular" ? AZF[a] : AZF[a] + " and " + AZF[(a + 2) % 8]) + (st.rot ? `, ${Math.round(azOf(a))}°${sc === "cellular" ? "" : ` and ${Math.round(azOf((a + 2) % 8))}°`}` : ""));
   const MASSW = { light: "light construction", medium: "medium mass (masonry outer walls, suspended ceiling)", heavy: "heavy mass (exposed slab, lightweight partitions)", vheavy: "very heavy mass (exposed slab, masonry partitions)" };
   const MASSN = { light: "Light", medium: "Medium", heavy: "Heavy", vheavy: "Very heavy" };
   const FIXW = { none: "no added shading", oh05: "overhang 0.5 m", oh10: "overhang 1.0 m", fin05: "side fins 0.5 m", box05: "frame 0.5 m" };
@@ -3386,7 +3405,7 @@ self.onmessage=(e)=>{const m=e.data;
   function slipOf(sc, a, r, ask) {
     // no night ventilation and no blinds are designs of the search: reused where already simulated, the rest is run
     const id = slipKey(sc, a, r.dz), F = st.fac[sc][a], R = Object.assign({}, st.slipR && st.slipR[id]), ks = Robust.slipsOf(r.dz).filter((k) => { if (R[k]) return false; const t = Robust.twin(r.dz, k), x = t && F.byKey.get(FS.keyOf(t)); if (x) R[k] = x.r.heat; return !x; });
-    if (ks.length) { if (ask !== false && !slipPending.has(id) && workers.length && !st.running) { slipPending.add(id); queue.push({ kind: "slip", id, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz: r.dz, ks }); setTimeout(wake, 0); } return null; }
+    if (ks.length) { if (ask !== false && !slipPending.has(id) && workers.length && !st.running) { slipPending.add(id); queue.push({ kind: "slip", id, scenario: sc, azimuth: azOf(a), dz: r.dz, ks }); setTimeout(wake, 0); } return null; }
     const v = {}; let worst = sevPlan(r), wk = null;
     Robust.KEYS.forEach((k) => { if (!R[k]) return; const x = { heat: R[k] }, C0 = FS.comfortOf(R[k], compKey(r.dz)), H = st.model === "din" ? null : shareOf(x, r.dz), s = Robust.severity(C0, H, limitNow(), st.maxOut); v[k] = { C: C0, H, sev: s, ok: s <= 1 + 1e-9 }; if (s > worst + 1e-9) { worst = s; wk = k; } });
     return { v, worst, wk, ok: worst <= 1 + 1e-9, w: wk ? v[wk] : { C: r.m.C, H: r.m.H, sev: worst } };
@@ -3549,7 +3568,7 @@ self.onmessage=(e)=>{const m=e.data;
   }
   function requestSwaps(sc, a, dz) {
     const k = sc + a + FS.keyOf(dz); if (swapAsked.has(k) || !workers.length) return; swapAsked.add(k);
-    queue.push({ kind: "swap", id: [sc, a], o: Object.assign({ scenario: sc, azimuth: S.PARAMS.azimuth[a], tab: dlTab(sc, a), dz }, bOpts(sc)) }); setTimeout(wake, 0);
+    queue.push({ kind: "swap", id: [sc, a], o: Object.assign({ scenario: sc, azimuth: azOf(a), tab: dlTab(sc, a), dz }, bOpts(sc)) }); setTimeout(wake, 0);
   }
   // the seven priority settings tested for robustness: equal weights; one metric emphasised (4:1:1); two emphasised (5:5:2)
   const PRI_TXT = "the seven priority settings tested: equal weights; daylight, comfort or energy emphasised (4 : 1 : 1); or two of them emphasised (5 : 5 : 2)";
@@ -4111,7 +4130,7 @@ self.onmessage=(e)=>{const m=e.data;
   // which run the detail charts show: by default the one of the operation chosen; the comfort score always comes from the run without cooling
   const detRun = () => st.detRun || (st.mode === "cool" ? "cool" : "heat");
   function renderDetail() {
-    const sel = st.sel, { sc, a, dz } = sel, combo = Object.assign({ scenario: sc, azimuth: S.PARAMS.azimuth[a], supply: "outdoor" }, dz);
+    const sel = st.sel, { sc, a, dz } = sel, combo = Object.assign({ scenario: sc, azimuth: azOf(a), supply: "outdoor" }, dz);
     const run = detRun(), key = [sc, a, JSON.stringify(dz), st.use, st.wx.name, st.dims.join(","), st.wall, run, st.coolKeyRun].join("|");
     if (key !== detailKey) { detailKey = key; detailCache = S.simulate(st.ctx, combo, run === "cool" ? { cool: st.ctx.coolHi, coolFan: st.ctx.coolHiFan } : "heat", true); }
     const RUNW = run === "cool" ? `heated and cooled to ${coolTxt()}` : "heated, no cooling";
@@ -4149,7 +4168,7 @@ self.onmessage=(e)=>{const m=e.data;
   function simulateOne(sc, a, dz) {
     if (!workers.length) return Promise.reject(new Error("The simulation workers are not running; press Run first."));
     const id = "one" + Math.random().toString(36).slice(2);
-    return new Promise((res, rej) => { oneWait.set(id, { res, rej, sc, a, dz }); queue.unshift({ kind: "one", id, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz }); wake(); setTimeout(() => { if (oneWait.has(id)) { oneWait.delete(id); rej(new Error("Simulation timed out.")); } }, 120000); });
+    return new Promise((res, rej) => { oneWait.set(id, { res, rej, sc, a, dz }); queue.unshift({ kind: "one", id, scenario: sc, azimuth: azOf(a), dz }); wake(); setTimeout(() => { if (oneWait.has(id)) { oneWait.delete(id); rej(new Error("Simulation timed out.")); } }, 120000); });
   }
   function oneDone(id, r) { const w = oneWait.get(id); if (!w) return; oneWait.delete(id); addRows(w.sc, w.a, [{ dz: w.dz, heat: r.heat, cool: r.cool }]); w.res(scoreRow(w.sc, w.a, w.dz, r)); }
 
@@ -4275,10 +4294,10 @@ self.onmessage=(e)=>{const m=e.data;
     sums();
   }
   function sums() {
-    const t = (id) => { const e = $(id); return e.options[e.selectedIndex] ? e.options[e.selectedIndex].textContent : ""; }, n = facTotal();
+    const t = (id) => { const e = $(id); return e.options[e.selectedIndex] ? e.options[e.selectedIndex].textContent : ""; }, n = planTotal();
     $("v_use").textContent = `${cap(st.use)}, blinds ${st.blindCtl === "hand" ? "by hand" : "automatic"}`;
     $("v_room").textContent = `${st.dims.map((x) => (+x).toFixed(2)).join(" × ")} m, wall ${Math.round(st.wall * 100)} cm`;
-    $("v_build").textContent = `Facing ${st.ori.map((a) => AZN[a]).join(", ") || "nothing"}; ${listJoin(st.types.map((x) => SCLAB[x].toLowerCase())) || "no room type"}; ${n} facade${n === 1 ? "" : "s"} to search`;
+    $("v_build").textContent = n ? `${st.plan.ori.map((a) => sideName(a, st.plan.rot)).join(", ")}; ${n} room${n === 1 ? "" : "s"} to search` : "No room chosen";
     $("v_adv").textContent = $("refwin").checked ? "5% steps" : "Off";
     $("v_comf").textContent = [t("model"), $("catrow").hidden ? "" : t("cat"), $("regionask").hidden ? "" : "DIN 4108-2 region B assumed"].filter(Boolean).join(", ");
   }
@@ -4286,7 +4305,7 @@ self.onmessage=(e)=>{const m=e.data;
   function blindThr() { const t = S.SHADE_IRR[st.use], o = Register.val("run.blind.orient")[st.use === "dwelling" ? "res" : "nonres"];
     if (st.blindRule !== "din") st.blindRule = "orient"; // results saved before 0.16.0 with the comfort-driven rule take the new default
     const who = st.use === "dwelling" ? "dwellings" : "offices and schools";
-    if (st.blindRule !== "din") { $("blindthr").textContent = `By orientation: blinds come down when the room air is above 23 °C and the sun on the window exceeds ${o[0]} W/m² facing north, ${o[1]} W/m² on north-east and north-west facades and ${o[2]} W/m² elsewhere (${who}). South of the Tropic of Capricorn south takes the north values; between the tropics north and south both do. Lower than DIN 4108-2, so that north facades are shaded too. The DIN 4108-2 check uses the standard's thresholds (${t[1]} W/m², ${t[0]} W/m² facing north). Daylight uses the same blind hours as the design runs.`; return; }
+    if (st.blindRule !== "din") { $("blindthr").textContent = `By orientation: blinds come down when the room air is above 23 °C and the sun on the window exceeds ${o[0]} W/m² facing north, ${o[1]} W/m² on north-east and north-west facades and ${o[2]} W/m² elsewhere (${who}). South of the Tropic of Capricorn south takes the north values; between the tropics north and south both do. A turned facade takes the values of the nearest of the eight directions. Lower than DIN 4108-2, so that north facades are shaded too. The DIN 4108-2 check uses the standard's thresholds (${t[1]} W/m², ${t[0]} W/m² facing north). Daylight uses the same blind hours as the design runs.`; return; }
     $("blindthr").textContent = `DIN 4108-2 exactly: blinds come down when the sun on the window exceeds ${t[1]} W/m² (${t[0]} W/m² on north, north-east and north-west facades), clause 8.4.2 j, for ${who}, whatever the room temperature, so winter sun is kept out too. Daylight uses the same rule.`; }
   // ---- 0.12.0: tabs, the priority on top, Manual changes and Suggest optimum (decisions of 28 November 2026)
   const TABL = (sc, a) => `${SCLAB[sc].replace(/ room.*$/, "")}${sc === "corner_top" ? " top" : ""} ${orientLabel(sc, a)}`;
@@ -4361,7 +4380,7 @@ self.onmessage=(e)=>{const m=e.data;
     const sig = lockSig(sc, a, L); st.lockS = st.lockS || {}; if (st.lockS[sig]) return;
     const m = (x) => ks.every((q) => x.dz[q] === L[q]), S0 = st.lockS[sig] = { n: 0, done: false, t0: Date.now() };
     const go = () => { const rows = st.fac[sc][a].rows.filter(m), lv = Object.assign({}, levelsFor(sc, a)); ks.forEach((q) => { lv[q] = [L[q]]; });
-      queue.push({ kind: "topup", id: [sc, a, sig], o: { scenario: sc, azimuth: S.PARAMS.azimuth[a], tab: dlTab(sc, a), key: evalKey(), fanOk: fanOkNow(), limit: limitNow(), copH: st.copH, copC: st.copC, rk: rankOpts(sc), mode: st.mode, dlm: st.dlm, floor: st.floor, levels: lv, meas: VARM(sc).filter((q) => !ks.includes(q)), cap: LOCKCAP, rows: rows.map((x) => ({ dz: x.dz, heat: x.r.heat, cool: x.r.cool })) } }); wake(); };
+      queue.push({ kind: "topup", id: [sc, a, sig], o: { scenario: sc, azimuth: azOf(a), tab: dlTab(sc, a), key: evalKey(), fanOk: fanOkNow(), limit: limitNow(), copH: st.copH, copC: st.copC, rk: rankOpts(sc), mode: st.mode, dlm: st.dlm, floor: st.floor, levels: lv, meas: VARM(sc).filter((q) => !ks.includes(q)), cap: LOCKCAP, rows: rows.map((x) => ({ dz: x.dz, heat: x.r.heat, cool: x.r.cool })) } }); wake(); };
     if (st.fac[sc][a].rows.some(m)) { go(); return; }
     // nothing tested with these choices yet: the best design so far with the choices applied, then the search from there
     const o = optRow(sc, a, L) || facade(sc, a).best || (buildResult(sc) || { best: { per: {} } }).best.per[a]; if (!o) { S0.done = true; S0.fail = true; return; }
@@ -4530,10 +4549,9 @@ self.onmessage=(e)=>{const m=e.data;
   /* One zip file holding results.json: the release, the date, the weather file as loaded, the inputs as they were at
      Run and every result of the run with the reading choices. Caches, the engine context and the Claude review and chat
      are left out; the context is rebuilt on loading, the caches as the results are drawn. */
-  let oriNoteFn = null;
-  const SL_SKIP = new Set(["renaming", "_lastKey", "optWait", "planOnly", "wxList", "wx", "ctx", "ctxWx", "cache", "pcache", "prCache", "balCache", "modCache", "running", "gen", "wmode", "hover", "stale", "runIn", "runWx", "loaded", "detRun", "bgen"]);
+  const SL_SKIP = new Set(["renaming", "_lastKey", "optWait", "planOnly", "wxList", "wx", "ctx", "ctxWx", "cache", "pcache", "prCache", "balCache", "modCache", "running", "gen", "wmode", "hover", "stale", "runIn", "runWx", "loaded", "detRun", "bgen", "plan"]);
   // the inputs that change the calculation, kept as they were at Run (saved in their place when the inputs changed since)
-  const SL_IN = ["wxIdx", "use", "region", "model", "modelManual", "cat", "fans", "naFan", "dims", "wall", "coolSet", "fanW", "blindCtl", "blindRule", "blinds", "mods", "uhiLast", "copH", "copC", "limit", "ori", "types", "allow", "mode", "refineWin", "dlm", "floor"];
+  const SL_IN = ["wxIdx", "use", "region", "model", "modelManual", "cat", "fans", "naFan", "dims", "wall", "coolSet", "fanW", "blindCtl", "blindRule", "blinds", "mods", "uhiLast", "copH", "copC", "limit", "ori", "corners", "rot", "types", "allow", "mode", "refineWin", "dlm", "floor"];
   const slPack = function (k, v) {
     if (k === "byKey") return undefined;
     if (typeof v === "number" && !Number.isFinite(v)) return { __n: String(v) };
@@ -4590,7 +4608,7 @@ self.onmessage=(e)=>{const m=e.data;
   // names used as keys and in attributes: only the app's own room types and plain ids
   function slValid(s) {
     const known = (k) => S.SCENARIOS.includes(k), id = (x) => /^[\w-]{1,40}$/.test(String(x));
-    return Object.keys(s.fac).every(known) && (s.types || []).every(known) && (s.ori || []).every((a) => Number.isInteger(a))
+    return Object.keys(s.fac).every(known) && (s.types || []).every(known) && [s.ori || [], s.corners || []].every((l) => Array.isArray(l) && l.every((a) => Number.isInteger(a) && a >= 0 && a < 8)) && (s.rot == null || (Number.isFinite(s.rot) && Math.abs(s.rot) <= 45))
       && Object.values(s.states || {}).every((L) => Array.isArray(L) && L.every((x) => x && id(x.id)));
   }
   async function loadResults(f) {
@@ -4604,7 +4622,8 @@ self.onmessage=(e)=>{const m=e.data;
     // the weather: a file already in the list is reused, otherwise the saved one is added
     const W = doc.weather, same = (w) => w.name === W.name && w.t && W.t && w.t.length === W.t.length && [0, 1000, 4000, 8000].every((i) => w.t[i] === W.t[i]);
     let wi = st.wxList.findIndex(same); if (wi < 0) { st.wxList.push(W); wi = st.wxList.length - 1; }
-    Object.assign(st, doc.st); st.wxIdx = wi; st.wx = st.wxList[wi];
+    Object.assign(st, { rot: 0, corners: [0, 1, 2, 3, 4, 5, 6, 7] }, doc.st); st.wxIdx = wi; // files saved before the plan could be turned: 0°, every corner
+    planFromRun(); st.wxIdx = wi; st.wx = st.wxList[wi];
     for (const sc in st.fac) (st.fac[sc] || []).forEach((F) => { if (F && F.rows) F.byKey = new Map(F.rows.map((x) => [FS.keyOf(x.dz), x])); });
     st.cache = {}; st.pcache = {}; st.prCache = {}; st.balCache = {}; st.modCache = null; st.detRun = null; st.stale = false;
     // results from before 0.23.0 keep the wall U-values they were searched with, until the next run
@@ -4634,9 +4653,59 @@ self.onmessage=(e)=>{const m=e.data;
     [["fcext", "exterior", "fc"], ["tauext", "exterior", "tau"], ["fcint", "interior", "fc"], ["tauint", "interior", "tau"]].forEach(([id, k, f]) => { const v = st.blinds[k][f]; $(id).value = v == null ? "" : v; });
     ["modeSeg|mode", "useSeg|use"].forEach((x) => { const [id, k] = x.split("|"); document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === String(st[k]))); });
     $("dlm").value = st.dlm; $("floor").value = st.floor; $("dlnote").textContent = DLNOTE[st.dlm]; $("refwin").checked = !!st.refineWin;
-    document.querySelectorAll("#ori input").forEach((x) => { x.checked = st.ori.includes(+x.value); });
-    document.querySelectorAll("#types input").forEach((x) => { x.checked = st.types.includes(x.value); });
-    if (oriNoteFn) oriNoteFn(); fillStrategies();
+    drawPlan(); fillStrategies();
+  }
+  /* The building in the inputs: the plan on a compass. The round handle or the field turns it; a side and a corner are pressed on
+     and off, in the plan or in the lists under it. Black is chosen: a side 3 px, a corner room 8 px. */
+  const SIDES = [0, 2, 4, 6];
+  function drawPlan() {
+    const P = st.plan, R = Math.PI / 180, cx = 160, cy = 152, rc = 124, w = 40, h = 56, f = (v) => v.toFixed(1);
+    const pol = (az, r) => [cx + r * Math.sin(az * R), cy - r * Math.cos(az * R)], turn = ([x, y]) => [cx + x * Math.cos(P.rot * R) - y * Math.sin(P.rot * R), cy + x * Math.sin(P.rot * R) + y * Math.cos(P.rot * R)];
+    const line = (a, b, x) => `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" ${x}/>`, text = (p, t, x) => `<text x="${f(p[0])}" y="${f(p[1] + 4)}" text-anchor="middle"${x || ""}>${t}</text>`;
+    const K = { 0: [w, -h], 2: [w, h], 4: [-w, h], 6: [-w, -h] }, hd = pol(P.rot, rc);
+    let s = `<circle cx="${cx}" cy="${cy}" r="${rc}" class="ring"/>`;
+    for (let z = 0; z < 360; z += 15) s += line(pol(z, rc), pol(z, rc - (z % 45 ? 4 : 8)), 'class="tick"');
+    [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([t, z]) => { s += text(pol(z, rc + 16), t); });
+    s += line(turn([0, -h]), hd, 'class="tick"');
+    const LEG = 16, sg = Math.sign, along = (a, b) => { const x = K[a], y = K[b]; return [x[0] + sg(y[0] - x[0]) * LEG, x[1] + sg(y[1] - x[1]) * LEG]; }; // the end of a corner's leg on the way to the next corner
+    SIDES.forEach((a) => { const c0 = (a + 6) % 8, p = turn(planCorner(c0) ? along(c0, a) : K[c0]), q = turn(planCorner(a) ? along(a, c0) : K[a]), on = P.ori.includes(a), z = azAt(a, P.rot);
+      s += `<g data-side="${a}">${line(p, q, 'class="hit"')}${line(p, q, `class="side${on ? " on" : ""}"`)}</g>`;
+      const c = pol(z, a % 4 ? w + 36 : h + 24), o = a ? 0 : P.rot < 0 ? -28 : 28; // north stands beside the line to the handle
+      s += text([c[0] + o * Math.cos(z * R), c[1] + o * Math.sin(z * R)], sideName(a, P.rot || 1e-9), on ? "" : ' class="off"'); });
+    SIDES.filter(planCorner).forEach((a) => { const p = turn(K[a]);
+      s += `<g data-corner="${a}"><circle cx="${f(p[0])}" cy="${f(p[1])}" r="18" class="hit"/><polyline points="${[turn(along(a, (a + 6) % 8)), p, turn(along(a, (a + 2) % 8))].map((x) => x.map(f).join(",")).join(" ")}" class="corner${P.corners.includes(a) ? " on" : ""}" data-lines="own"/></g>`; });
+    s += `<g data-turn="1"><circle cx="${f(hd[0])}" cy="${f(hd[1])}" r="20" class="hit"/><circle cx="${f(hd[0])}" cy="${f(hd[1])}" r="8" class="knob"/></g>`;
+    $("bplan").innerHTML = s;
+    if (document.activeElement !== $("brot") || $("brot").value !== "") $("brot").value = P.rot;
+    SIDES.forEach((a) => { const x = document.querySelector(`#ori input[value="${a}"]`), c = document.querySelector(`#corners input[value="${a}"]`), ok = planCorner(a);
+      x.checked = P.ori.includes(a); x.nextSibling.textContent = " " + sideName(a, P.rot);
+      c.disabled = !ok; c.checked = ok && P.corners.includes(a); c.nextSibling.textContent = ` ${sideName(a, P.rot)} + ${sideName((a + 2) % 8, P.rot)}`; });
+    document.querySelector('#types input[value="cellular"]').checked = P.one; document.querySelector('#types input[value="corner_top"]').checked = P.top;
+    const T = planTypes(), n = planTotal(), k = (sc) => T.includes(sc) ? listOf(P, sc).length : 0, c = k("corner"), t = k("corner_top");
+    $("orinote").textContent = n ? `${n} room${n === 1 ? "" : "s"} to search: ${[k("cellular") ? `${k("cellular")} with one facade` : "", c ? `${c} at ${c === 1 ? "a corner" : "corners"}` : "", t ? `${t} on the top floor` : ""].filter(Boolean).join(", ")}.` : "Choose at least one side or corner.";
+    if (st.wx) sums();
+  }
+  function bindPlan() {
+    const P = () => st.plan, chk = (v, l) => `<label class="chk"><input type="checkbox" value="${v}"> ${l}</label>`, flip = (l, a) => { const i = l.indexOf(a); if (i < 0) l.push(a); else l.splice(i, 1); l.sort((x, y) => x - y); };
+    $("ori").innerHTML = SIDES.map((a) => chk(a, AZN[a])).join(""); $("corners").innerHTML = SIDES.map((a) => chk(a, `${AZN[a]} + ${AZN[(a + 2) % 8]}`)).join("");
+    $("types").innerHTML = chk("cellular", "Rooms with one facade") + chk("corner_top", "Corner rooms also on the top floor");
+    const done = () => { drawPlan(); setStale(true); }, read = (id) => [...document.querySelectorAll(`#${id} input:checked`)].map((x) => x.value);
+    const turn = (v) => { const x = Math.max(-45, Math.min(45, Math.round(v))); $("broterr").textContent = ""; if (x !== P().rot) { P().rot = x; done(); } else $("brot").value = x; };
+    $("ori").onchange = () => { P().ori = read("ori").map(Number); done(); };
+    // a corner whose side is off keeps its choice for when the side comes back
+    const corners = () => { P().corners = SIDES.filter((a) => planCorner(a) ? read("corners").includes(String(a)) : P().corners.includes(a)); };
+    $("corners").onchange = () => { corners(); done(); };
+    $("types").onchange = () => { const t = read("types"); P().one = t.includes("cellular"); P().top = t.includes("corner_top"); corners(); done(); };
+    $("cornall").onclick = () => { P().corners = SIDES.slice(); done(); }; $("cornnone").onclick = () => { P().corners = []; done(); };
+    $("brot").onchange = () => { const v = $("brot").value.trim(); if (v === "" || !(Math.abs(+v) <= 45)) { $("broterr").textContent = "The angle goes from −45° to 45°."; return; } turn(+v); };
+    $("brotm").onclick = () => turn(P().rot - 1); $("brotp").onclick = () => turn(P().rot + 1);
+    const v = $("bplan"); let drag = false;
+    v.addEventListener("pointerdown", (e) => { const g = e.target.closest("g[data-side],g[data-corner],g[data-turn]"); if (!g) return;
+      if (g.dataset.turn) { drag = true; v.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    v.addEventListener("pointermove", (e) => { if (!drag) return; const b = v.getBoundingClientRect(), k = 320 / b.width; turn(Math.atan2((e.clientX - b.left) * k - 160, 152 - (e.clientY - b.top) * k) * 180 / Math.PI); });
+    ["pointerup", "pointercancel"].forEach((t) => v.addEventListener(t, () => { drag = false; }));
+    v.addEventListener("click", (e) => { const g = e.target.closest("g[data-side],g[data-corner]"); if (!g) return; flip(g.dataset.side ? P().ori : P().corners, +(g.dataset.side || g.dataset.corner)); done(); });
+    drawPlan();
   }
   function bindSaveLoad() {
     const sb = $("savres");
@@ -4651,6 +4720,7 @@ self.onmessage=(e)=>{const m=e.data;
     slButtons();
   }
   function init() {
+    planFromRun();
     fillRegister();
     st.wxList.forEach((w) => { w.region = regionFor(w); }); st.region = st.wx.region; locDefaults();
     fillControls(); wxInfo(); regionInfo(); modsSync();
@@ -4690,12 +4760,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("cmpdet").ontoggle = () => { if (st.fac) renderAll(); };
     bindReading();
     // building facades and room types (inputs: change what is simulated)
-    $("ori").innerHTML = AZN.map((n, a) => `<label class="chk"><input type="checkbox" value="${a}"${st.ori.includes(a) ? " checked" : ""}> ${n}</label>`).join("");
-    $("types").innerHTML = S.SCENARIOS.map((sc) => `<label class="chk"><input type="checkbox" value="${sc}"${st.types.includes(sc) ? " checked" : ""}> ${SCLAB[sc]}</label>`).join("");
-    const oriNote = oriNoteFn = () => { const n = facTotal(); $("orinote").textContent = `${n} facade${n === 1 ? "" : "s"} to search${st.types.includes("corner") || st.types.includes("corner_top") ? `; corner rooms at ${listJoin(facList("corner").map((a) => orientLabel("corner", a))) || "no pair of facades 90° apart"}` : ""}.${(st.types.includes("corner") || st.types.includes("corner_top")) && !facList("corner").length ? " A corner room faces two neighbouring directions, for example north and east: tick a facade at right angles to the ones chosen." : ""}`; };
-    $("ori").onchange = () => { st.ori = [...document.querySelectorAll("#ori input:checked")].map((x) => +x.value); oriNote(); setStale(true); };
-    $("types").onchange = () => { st.types = S.SCENARIOS.filter((sc) => document.querySelector(`#types input[value="${sc}"]`).checked); oriNote(); setStale(true); };
-    oriNote();
+    bindPlan();
     fillStrategies();
     $("strat").onchange = (e) => {
       const p = e.target.dataset.p; if (!p) return;
@@ -4817,7 +4882,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (!st.fac || st.running || st.topping || !st.runDl || st.runDl === runKey4() || !workers.length || facCount() < facTotal()) return;
     st.topping = { key: runKey4(), pending: 0 };
     for (const sc of st.types) for (const a of facList(sc)) { const F = st.fac[sc][a]; if (!F) continue; st.topping.pending++;
-      queue.push({ kind: "topup", id: [sc, a], o: { scenario: sc, azimuth: S.PARAMS.azimuth[a], tab: dlTab(sc, a), key: evalKey(), fanOk: fanOkNow(), limit: limitNow(), copH: st.copH, copC: st.copC, rk: rankOpts(sc), mode: st.mode, dlm: st.dlm, floor: st.floor, levels: levelsFor(sc, a), cap: CAP,
+      queue.push({ kind: "topup", id: [sc, a], o: { scenario: sc, azimuth: azOf(a), tab: dlTab(sc, a), key: evalKey(), fanOk: fanOkNow(), limit: limitNow(), copH: st.copH, copC: st.copC, rk: rankOpts(sc), mode: st.mode, dlm: st.dlm, floor: st.floor, levels: levelsFor(sc, a), cap: CAP,
         rows: F.rows.map((x) => ({ dz: x.dz, heat: x.r.heat, cool: x.r.cool })) } }); }
     wake();
   }
@@ -4833,7 +4898,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (r) { const m = Object.assign({}, row.m, { C: FS.comfortOf(r.heat, compKey(row.dz)), E: energyOf(r, needCool(sc, a, row.dz, r)), H: st.model === "din" ? null : shareOf(r, row.dz), din: null }), s = SC.score(m, Object.assign(scoreOpts(sc), { dinLim: null }));
       return { sc, a, dz: row.dz, r, m, q: s.q, t: s.t, share: shareOf(r, row.dz) }; }
     if (st.running || st.topping || (st.refine && st.refine.phase !== "done") || scenPending.has(id) || !workers.length) return null;
-    scenPending.add(id); queue.push({ kind: "scen", id, sk, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz: row.dz }); setTimeout(wake, 0); return null;
+    scenPending.add(id); queue.push({ kind: "scen", id, sk, scenario: sc, azimuth: azOf(a), dz: row.dz }); setTimeout(wake, 0); return null;
   }
   // share of occupied hours above the comfort band, without cooling
   function shareOf(r, dz) { const h = r.heat, above = st.model === "din" ? h["dinh_" + st.region] : (h[compKey(dz)] || [])[3]; return above == null ? null : 100 * above / nOccNow(); }
@@ -4996,7 +5061,7 @@ self.onmessage=(e)=>{const m=e.data;
     const A = B.A;
     const cards = A.map((a) => {
       const kr = keptRow(sc, a), r = kr || B.best.per[a], fm = fmapOf(sc, r.dz, a), on = a === st.fa;
-      const svg = fm ? root.RoomAxon.draw(fm, r.dz, { small: true, light: true, az: S.PARAMS.azimuth[a] }) : `<span class="c3wait">Drawing</span>`;
+      const svg = fm ? root.RoomAxon.draw(fm, r.dz, { small: true, light: true, az: azOf(a) }) : `<span class="c3wait">Drawing</span>`;
       const v = coolVerdict(r, sc, a).v;
       const din = dinRule() ? (() => { const c = dinComply(sc, a, r, true); return c.exact ? `<span class="dinl${c.ok ? "" : " bad"}">DIN ${c.ok ? "✓" : "✗"} ${fmt(Math.round(c.kh))}/${fmt(dinLim())}</span>` : `<span class="dinl">DIN …</span>`; })() : "";
       return `<button type="button" class="fcard${on ? " on" : ""}" data-a="${a}" aria-pressed="${on}" title="${chips4(sc, r.dz).join(", ")}">
@@ -5131,13 +5196,13 @@ self.onmessage=(e)=>{const m=e.data;
   function dinOf(sc, a, dz) {
     const key = [sc, a, FS.keyOf(dz)].join("|");
     if (st.dinC[key]) return st.dinC[key];
-    if (!dinPending.has(key) && workers.length) { dinPending.add(key); queue.unshift({ kind: "din", id: key, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz }); setTimeout(wake, 0); }
+    if (!dinPending.has(key) && workers.length) { dinPending.add(key); queue.unshift({ kind: "din", id: key, scenario: sc, azimuth: azOf(a), dz }); setTimeout(wake, 0); }
     return null;
   }
   // floor maps of useful daylight for the 3D rooms: about a second each, so they run in the workers and are kept
   function fmapOf(sc, dz, a) {
     st.fmap = st.fmap || {};
-    const tvk = DS.tvKey(dz.uglass, dz.gglass), az = S.PARAMS.azimuth[a], key = [dlScen(sc), dz.wwr, dz.fixed, az, tvk].join("|");
+    const tvk = DS.tvKey(dz.uglass, dz.gglass), az = azOf(a), key = [dlScen(sc), dz.wwr, dz.fixed, az, tvk].join("|");
     if (st.fmap[key]) return st.fmap[key];
     if (!fmPending.has(key) && workers.length) { fmPending.add(key); queue.unshift({ kind: "fmap", id: key, scenario: dlScen(sc), wwr: dz.wwr, fixed: dz.fixed, az, tvk }); setTimeout(wake, 0); }
     return null;
@@ -5296,7 +5361,7 @@ self.onmessage=(e)=>{const m=e.data;
     document.querySelectorAll("#v4fac .dsel button[data-ds]").forEach((b) => b.onclick = () => { const x = DS4.find((d) => d[0] === b.dataset.ds); if (!x) return;
       st.swMode = "manual"; st.wi = x[0] === "rec" ? null : { sc, a, dz: Object.assign({}, x[2].dz) }; if (st.sel && st.sel.auto) st.sel = null; renderAll(); });
     const dz = st.wi && st.wi.sc === sc && st.wi.a === a ? st.wi.dz : rec.dz, fm = fmapOf(sc, dz, a);
-    const paint = () => { const on = !st.noLight; $("fp3d").innerHTML = fm ? root.RoomAxon.draw(fm, dz, { light: on, az: S.PARAMS.azimuth[a], w: $("fp3d").clientWidth, lines: buildUp(sc, dz) }) + (on ? `<div class="legend"><span>Useful daylight, % of the hours in use:</span>${root.RoomAxon.LIGHT.map((c, i) => `<span><i style="background:${c}"></i>${root.RoomAxon.NAMES[i].replace(" %", "")}</span>`).join("")}</div>` : "") : `<p class="c3wait">Drawing the room.</p>`; fitSvg($("fp3d")); };
+    const paint = () => { const on = !st.noLight; $("fp3d").innerHTML = fm ? root.RoomAxon.draw(fm, dz, { light: on, az: azOf(a), w: $("fp3d").clientWidth, lines: buildUp(sc, dz) }) + (on ? `<div class="legend"><span>Useful daylight, % of the hours in use:</span>${root.RoomAxon.LIGHT.map((c, i) => `<span><i style="background:${c}"></i>${root.RoomAxon.NAMES[i].replace(" %", "")}</span>`).join("")}</div>` : "") : `<p class="c3wait">Drawing the room.</p>`; fitSvg($("fp3d")); };
     paint(); const lt = $("lighton"); if (lt) lt.onchange = () => { st.noLight = !lt.checked; paint(); };
     bindModeBar(sc, a); bindStates(sc, a);
   }
@@ -5453,7 +5518,7 @@ self.onmessage=(e)=>{const m=e.data;
     h += ``;
     { const dz = recFa.dz, v = ["dayAch", "nightAch"].filter((p) => dz[p]); if (v.length) h += `<p class="small">Window ventilation in this design at ${orientLabel(sc, fa)}: ${v.map((p) => `${PNAME[p].toLowerCase()}: ${openTxt(p, dz, sc)}`).join("; ")}; single-sided, without wind (EN 16798-7).</p>`; }
     h += dr4({ id: "cool", title: `${roomLine(sc, fa)}, hours of cooling by load`, sub: "Occupied hours per year with cooling, by the load a ceiling alone would have to deliver at its rating (10 K), W/m² of floor", states: designStates(sc, fa, recFa), body: coolSvg(sc, B) + `<div class="legend"><span><i style="background:#3f6bbd"></i>Within the ceiling</span><span><i style="background:#cb3a2e"></i>Beyond it</span></div>` });
-    h += `<p class="small">Humidity is included in the load.${recFa.dz.shading ? ` The loads assume the ${lcF(choice4("shading", recFa.dz.shading))} come down automatically ${st.blindRuleRun === "din" ? `when the sun on the facade is above ${S.SHADE_IRR[st.use][S.shadeSide(st.wx.lat, S.PARAMS.azimuth[fa]) ? 0 : 1]} W/m² (DIN 4108-2)` : `when the room air is above 23 °C and the sun on the window is above ${S.orientThr(st.wx.lat, S.PARAMS.azimuth[fa], st.use)} W/m²`}; left up, sunny facades need more cooling.` : ""} The loads come from ideal cooling: a first estimate, not a sizing. They include the fresh air at outdoor temperature, which a supply air system that pre-cools it would take off the ceiling. Reference capacity: clay ceiling with capillary tube mats 71 W/m² of ceiling at 10 K (argillatherm), plaster ceiling 76 W/m² (EN 14240); with part of the ceiling inactive, 50 W/m² of floor is a cautious default.</p>`;
+    h += `<p class="small">Humidity is included in the load.${recFa.dz.shading ? ` The loads assume the ${lcF(choice4("shading", recFa.dz.shading))} come down automatically ${st.blindRuleRun === "din" ? `when the sun on the facade is above ${S.SHADE_IRR[st.use][S.shadeSide(st.wx.lat, azOf(fa)) ? 0 : 1]} W/m² (DIN 4108-2)` : `when the room air is above 23 °C and the sun on the window is above ${S.orientThr(st.wx.lat, azOf(fa), st.use)} W/m²`}; left up, sunny facades need more cooling.` : ""} The loads come from ideal cooling: a first estimate, not a sizing. They include the fresh air at outdoor temperature, which a supply air system that pre-cools it would take off the ceiling. Reference capacity: clay ceiling with capillary tube mats 71 W/m² of ceiling at 10 K (argillatherm), plaster ceiling 76 W/m² (EN 14240); with part of the ceiling inactive, 50 W/m² of floor is a cautious default.</p>`;
     return h;
   }
   const c8 = (x) => x.histD;

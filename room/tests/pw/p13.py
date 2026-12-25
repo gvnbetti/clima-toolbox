@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e) + ' ' + (e.stack or '')[:400]))
     pg.goto('http://127.0.0.1:8768/index.html'); pg.wait_for_timeout(1500)
     print('thr:', pg.inner_text('#blindthr'))
-    pg.evaluate('''() => { document.querySelectorAll('#types input').forEach((x) => { x.checked = x.value === 'cellular'; }); document.querySelector('#types').dispatchEvent(new Event('change', {bubbles:true})); }''')
+    pg.evaluate('''() => { document.querySelectorAll('#types input, #corners input').forEach((x) => { x.checked = x.value === 'cellular'; }); document.querySelector('#types').dispatchEvent(new Event('change', {bubbles:true})); }''')
     pg.click('#run'); t0 = time.time(); last = ''
     while time.time() - t0 < 400:
         pg.wait_for_timeout(5000); s = pg.inner_text('#status')
