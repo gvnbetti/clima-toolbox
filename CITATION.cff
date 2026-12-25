@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use these tools or their validation, please cite them as below."
-title: "Clima Toolbox: Clima Map, Clima Morph, Clima Compare, Macro Clima, Micro Clima, Room Clima and Clima Budget"
+title: "Clima Toolbox: Open browser tools for climate analysis and early-stage building design"
 abstract: "Free, open browser apps for climate analysis and early-stage design. Clima Map finds a weather file for a site; Clima Morph writes the future climate and the urban heat island into a valid EPW file for other simulation tools; Clima Compare sets two weather files side by side; Macro Clima reads the climate, with future warming and the urban heat island; Micro Clima tests outdoor comfort (UTCI) for design options; Room Clima explores a room and its facade against fixed targets for comfort, energy, daylight and carbon; Clima Budget sets the greenhouse gas budget of a new building after Betti et al. (2025), with an allocated budget and budgets per component. Every model is checked against an established tool (EnergyPlus and ASHRAE 140, Radiance, pvlib, pythermalcomfort, Ladybug); methods and validation are documented in the repository."
 type: software
 authors:
@@ -22,5 +22,9 @@ keywords:
 license: MIT
 repository-code: "https://github.com/gvnbetti/clima-toolbox"
 url: "https://climatoolbox.org/"
-version: 0.26.0
-date-released: 2026-12-24
+version: 0.26.1
+date-released: 2026-12-25
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24421063
+    description: "All versions of Clima Toolbox; leads to the latest release"

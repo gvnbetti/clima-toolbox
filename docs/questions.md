@@ -43,4 +43,4 @@ It depends on climate, orientation and use. [Room Clima](room/build/) tests comb
 The models are checked against established tools, among them EnergyPlus, Radiance, Ladybug and pvlib. The [validation page](validation.html) lists results and known limits. The apps are meant for early design; check results that matter with a detailed simulation.
 
 ## How do I cite Clima Toolbox?
-Betti, G. (2026). *Clima Toolbox* [Computer software]. https://climatoolbox.org/. The [repository](https://github.com/gvnbetti/clima-toolbox) has a citation file with the current version.
+Betti, G. (2026). *Clima Toolbox: Open browser tools for climate analysis and early-stage building design* [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.24421063](https://doi.org/10.5281/zenodo.24421063). This DOI covers all versions and leads to the latest one. If your results depend on a particular version, give its number and use the DOI of that version, listed on the same Zenodo page. Zenodo also exports the reference for BibTeX and other formats.
