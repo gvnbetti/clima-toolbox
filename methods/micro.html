@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-release="0.26.1 beta">
+<html lang="en" data-release="0.27.0 beta">
 <head>
 <meta charset="utf-8">
 <!-- seo --><title>Micro Clima: outdoor comfort (UTCI) method · Clima Toolbox</title>
@@ -32,7 +32,7 @@ shelter of the designed space modify those conditions.</p>
 <p>The calculation engine is implemented in the script within <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/micro/index.html"><code>micro/index.html</code></a>. It evaluates the outdoor environment
 hour by hour across the weather file, combining surface heat balances, solar radiation, vegetation, geometry and wind
 exposure to calculate thermal comfort. Sun position, solar radiation on walls, saturation vapour pressure, SolarCal,
-UTCI, future climate and the urban heat island come from the calculation core shared with Macro Clima and Room Clima
+and UTCI come from the calculation core shared with Macro Clima and Room Clima
 (<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/shared/climamods.js"><code>shared/climamods.js</code></a>).</p>
 <div class="tw"><table>
 <thead>
@@ -44,9 +44,9 @@ UTCI, future climate and the urban heat island come from the calculation core sh
 </thead>
 <tbody>
 <tr>
-<td>Neighbourhood air temperature</td>
-<td>Weather-file temperature adjusted for the urban heat island. Additional daytime cooling from tree canopy is applied only above 40% canopy cover; it reaches 1 K at 80 % cover (see Values and their sources).</td>
-<td>Theeuwes et al. (2017); Ziter et al. (2019)</td>
+<td>Air temperature and humidity</td>
+<td>As in the weather file. For the heat island and the trees of a neighbourhood, or a warmer future, the file is changed in Clima Morph first. See <a href="../methods/climate.html">Future and urban climate</a>.</td>
+<td>Weather file</td>
 </tr>
 <tr>
 <td>Ground surface</td>
@@ -87,11 +87,6 @@ UTCI, future climate and the urban heat island come from the calculation core sh
 <td>Outdoor comfort</td>
 <td>UTCI calculated using the operational polynomial and its associated thermal stress categories.</td>
 <td>Bröde et al. (2012)</td>
-</tr>
-<tr>
-<td>Future and urban climate</td>
-<td>Adjustments for global warming scenarios and urban heat island effects. See <a href="../methods/climate.html">Future and urban climate</a>.</td>
-<td>See dedicated method</td>
 </tr>
 </tbody>
 </table></div>
@@ -161,7 +156,7 @@ range. Changed one at a time within their ranges, they leave the recommended des
 <td>assumption</td>
 </tr>
 <tr>
-<td>Daytime canopy cooling at 80 % canopy</td>
+<td>Daytime canopy cooling at 80 % canopy (now in Clima Morph)</td>
 <td>2 K</td>
 <td>1 K</td>
 <td>0.5 to 1.5 K</td>
@@ -186,8 +181,8 @@ climates the same value evaporates more than it rains (Phoenix about 710 mm a ye
 <p><strong>Canopy cooling.</strong> Ziter et al. (2019) measured about 1 °C of daytime cooling between 40 and 80 % canopy within 90 m in a residential area, and 0.8 °C where little ground is
 sealed. The earlier 2 K was twice that.</p>
 <p><strong>What the new values change in the results.</strong> Streets and courtyards are calmer than before release 0.25.0. In cool climates this adds comfortable hours (streets in Mannheim 5 to 7 points of all hours), in hot and humid
-ones it takes some away (streets in Ho Chi Minh City 1 to 5 points). For a given space the recommended design stays the same in 68 of 90 cases; outside San Francisco the difference is at most 0.7 points. Canopy cooling
-matters only where trees cover at least 40 % of the neighbourhood. Results from earlier releases should be run again before they are compared with new ones.</p>
+ones it takes some away (streets in Ho Chi Minh City 1 to 5 points). For a given space the recommended design stays the same in 68 of 90 cases; outside San Francisco the difference is at most 0.7 points. Canopy cooling, since release 0.27.0 a step of Clima Morph, matters
+only where trees cover at least 40 % of the neighbourhood. Results from earlier releases should be run again before they are compared with new ones.</p>
 <h2>Limits</h2>
 <p><strong>Wind.</strong> Wind speed is adjusted using shelter and enclosure factors, rather than calculated through computational
 fluid dynamics (CFD). Gusts, corner effects, local wind acceleration and channelled flows are therefore not

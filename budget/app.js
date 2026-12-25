@@ -47,6 +47,15 @@ const alloc = () => Object.fromEntries(Object.entries(S.alloc || {}).filter(([, 
 // the choices that set the allocated budget, shown wherever it is named
 const tp = () => { const A = { ...D.allocation.defaults, ...alloc() }; return `+${A.temp} °C; ${A.prob}% probability; ${A.principle === 'blend' ? `Blend, ${Math.round(+A.blend * 100)}% per capita` : PRINC[A.principle] || A.principle}`; };
 const PRINC = { pc: 'Equal per capita', gf: 'Grandfathering' };
+// what each closed group of the left column is set to
+function sums() {
+  const A = { ...cdef(), ...alloc() }, us = D.uses.filter(u => S.areas[u.key] > 0);
+  $('v_proj').textContent = S.pname || 'No name'; $('v_ctry').textContent = cname(); $('v_est').textContent = ok(S.est) ? `${f0(+S.est)} kg CO₂e/m²` : 'None';
+  $('v_area').textContent = us.length ? `${us.map(u => u.label).join(', ')}: ${f0(us.reduce((s, u) => s + +S.areas[u.key], 0))} m²` : 'None yet';
+  $('v_alloc').textContent = tp();
+  for (const [id, k] of Object.entries(AL)) for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.v === String(A[k])));
+  $('alBlendRow').hidden = A.principle !== 'blend'; $('alBlend').value = A.blend; $('alBlendO').textContent = Math.round(A.blend * 100) + '%';
+}
 const mname = k => k === 'fair' ? `${MNAME.fair} (${tp()})` : MNAME[k];
 const shares = () => { const b = structuredClone(D.discipline_sets[S.dset].shares); if (S.shares?.set === S.dset) Object.assign(b, S.shares.v); return b; };
 const regs = () => D.regions?.[S.country] || null;
@@ -95,7 +104,7 @@ function fill() {
 // results
 let R = {};
 function compute() {
-  const p = proj(), sh = shares();
+  sums(); const p = proj(), sh = shares();
   const res = Object.keys(p.areas).length ? C.projectBudget(D, p) : null;
   const fs0 = res ? C.fairShareBudget(D, p, alloc()) : null;
   const fs = fs0 && !fs0.error ? fs0 : null;
@@ -111,6 +120,7 @@ function compute() {
 function figs() {
   const { res, fs } = R; const on = S.method;
   const t = (k, r) => `<button type="button" data-m="${k}" aria-pressed="${on === k}">${MNAME[k]}<b>${r ? f0(r.perM2.total) : 'n/a'}</b><span class="u">kg CO₂e/m²${r ? ', ' + f0(r.absolute_t.total) + ' t in all' : ''}</span><i>${k === 'fair' ? tp() : 'From the 1.5 °C pathways of the building sector'}</i></button>`;
+  $('alNote').textContent = fs ? `Now ${f0(fs.perM2.total)} kg CO₂e/m², ${f0(fs.absolute_t.total)} t in all.` : '';
   $('figs').innerHTML = res ? t('ceiling', res) + t('fair', fs) : '<p class="wait">Enter a floor area to see the budget.</p>';
   $('v_comp').setAttribute('aria-pressed', S.view !== 'use'); $('v_use').setAttribute('aria-pressed', S.view === 'use');
   $('headline').textContent = `Completed in ${S.year}`;
@@ -199,7 +209,8 @@ function basis() {
   const A = { ...D.allocation.defaults, ...alloc() };
   $('basis').innerHTML = cite(S.method === 'ceiling'
     ? 'Sector pathway budget (bottom-up), after the method of Betti et al. (2025): the 1.5 °C pathways of the building sector added together. CRREM v2.05 operational pathway (B6.1, falling emission factors, 50 years from completion) plus SBTi upfront embodied pathway (A1 to A5); about 50% probability, global budget from 2020. A building above it is not aligned with 1.5 °C; a building below it may still not be.'
-    : `Allocated budget (top-down), after Woytowicz et al. (2025): the remaining global CO₂ budget for ${A.temp} °C at ${A.prob}% probability (${A.source === 'forster2026' ? 'Forster et al. (2026)' : A.source === 'custom' ? 'custom value' : 'IPCC AR6'}), allocated to the country ${A.principle === 'gf' ? 'by grandfathering' : A.principle === 'blend' ? 'by a blend of per capita and grandfathering' : 'equally per capita'}, ${Math.round(A.sector * 100)}% to buildings, spent with the same reduction rate every year from ${A.start}${R.fs ? ` (${pct(R.fs.allocation.reduction_rate)} per year)` : ''}. Same scope and floor area as the sector pathway budget. Its settings are on the sheet "Allocation".` + (R.fsErr ? ' ' + R.fsErr : ''));
+    : `Allocated budget (top-down), after Woytowicz et al. (2025): the remaining global CO₂ budget for ${A.temp} °C at ${A.prob}% probability (${A.source === 'forster2026' ? 'Forster et al. (2026)' : A.source === 'custom' ? 'custom value' : 'IPCC AR6'}), allocated to the country ${A.principle === 'gf' ? 'by grandfathering' : A.principle === 'blend' ? 'by a blend of per capita and grandfathering' : 'equally per capita'}, ${Math.round(A.sector * 100)}% to buildings, spent with the same reduction rate every year from ${A.start}${R.fs ? ` (${pct(R.fs.allocation.reduction_rate)} per year)` : ''}. Same scope and floor area as the sector pathway budget. ` + (R.fsErr || '')) + (S.method === 'ceiling' ? '' : '<button type="button" class="link" id="alOpen">Change how it is shared out</button>');
+  if ($('alOpen')) $('alOpen').onclick = () => { const f = document.querySelector('#aside.folded .foldbtn'); if (f && f.offsetParent) f.click(); $('s_alloc').open = true; $('s_alloc').scrollIntoView({ block: 'nearest' }); $('s_alloc').querySelector('summary').focus(); };
 }
 
 function useTable() {
@@ -259,7 +270,7 @@ function render() {
 const setYear = y => { S.year = Math.min(Y1, Math.max(Y0, Math.round(+y || 2030))); $('year').value = S.year; $('yrange').value = S.year; save(); render(); };
 
 // events
-$('pname').addEventListener('input', () => { S.pname = $('pname').value; save(); });
+$('pname').addEventListener('input', () => { S.pname = $('pname').value; save(); sums(); });
 // country picker: searchable list grouped by region
 let hits = [], hi = -1;
 const GROUPS = ['Europe', 'Asia-Pacific', 'North America'];
@@ -309,6 +320,12 @@ $('ltab').addEventListener('input', () => { for (const [k, , o] of LCA_ROWS) { c
 $('rtab').addEventListener('change', e => { const u = e.target.dataset.r; if (u) { S.ratios[u] = Math.max(0.1, +e.target.value || 1); save(); render(); } });
 $('stab').addEventListener('change', e => { const t = e.target; if (!t.dataset.u) return; if (S.shares?.set !== S.dset) S.shares = { set: S.dset, v: {} }; const cur = shares()[t.dataset.u]; cur[t.dataset.k] = Math.max(0, +t.value || 0); S.shares.v[t.dataset.u] = cur; save(); render(); });
 $('dset').addEventListener('change', () => { S.dset = $('dset').value; save(); shareTab(); render(); });
+// the allocated budget: the main choices in the left column, the same values as in the table of the sheet Allocation
+const AL = { alTemp: 'temp', alProb: 'prob', alPrin: 'principle' };
+const alSet = (k, v) => { const e = $('a_' + k); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+for (const [id, k] of Object.entries(AL)) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) alSet(k, b.dataset.v); });
+$('alBlend').addEventListener('input', () => alSet('blend', $('alBlend').value));
+$('alMore').addEventListener('click', () => { sheet('s-fair'); scrollTo(0, 0); });
 $('reset').addEventListener('click', () => { S = structuredClone(EXAMPLE); fill(); save(); ratioTab(); shareTab(); render(); });
 $('areset').addEventListener('click', () => { S.alloc = {}; fill(); save(); render(); });
 $('rreset').addEventListener('click', () => { S.ratios = {}; save(); ratioTab(); render(); });

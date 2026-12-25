@@ -56,11 +56,10 @@
 
   // ------------------------------------------------------------ state
   const st = {
-    wxList: WXDATA.map(fromRecord), wxIdx: 0, ctx: { urban: true, svf: 1, fveg: 1, canopy: 0 }, preset: "open", level: 0, leafFrom: 3, leafTo: 9,
+    wxList: WXDATA.map(fromRecord), wxIdx: 0, leafFrom: 3, leafTo: 9,
     sel: { s: [0, 1, 2, 3, 4, 5], g: [0, 1, 2, 3, 4, 5, 6], w: [0, 1, 2, 3], e: [0] }, encK: ["open"], encHW: [1], T1: 1, T2: 5,
     P: null, R: null, A: null, tab: "measures", from: "plaza", running: false, det: null, detPinned: false, cur: null, curPinned: false, detMonth: 6, cvar: "utci", sort: { k: "rank", d: 1 }, filt: {}, showAll: false, cmpPlaza: false };
   const APPV = "v7";
-  const nweu = (w) => w.lat >= 45 && w.lat <= 62 && w.lon >= -11 && w.lon <= 20;
   function setUse(k) {
     const U = MA.USES[k];
     if (k === "custom" && st.P) { st.P.use = "custom"; return; }
@@ -153,25 +152,11 @@
   function wxInfo() { const w = st.wxList[st.wxIdx]; $("wxinfo").textContent = `${w.source || ""}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C`; }
   const morphed = () => window.ClimaMods.morphedInfo(st.wxList[st.wxIdx].comments); // what Clima Morph already wrote into the file
   function selectWx(i) {
-    st.wxIdx = i; $("wx").value = i; const mi = morphed(); // already in the file: not applied again
-    if (mi && mi.fut) st.level = 0; if (mi && mi.heat) Object.assign(st.ctx, { svf: 1, fveg: 1 });
+    st.wxIdx = i; $("wx").value = i;
     wxInfo(); setStale();
   }
   function segs(id, get, set) {
     document.querySelectorAll(`#${id} button`).forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === get())); b.onclick = () => { set(b.dataset.v); segs(id, get, set); }; });
-  }
-  const PRESETS = { open: { svf: 1, fveg: 1, canopy: 0 }, suburban: { svf: 0.8, fveg: 0.35, canopy: 20 }, urban: { svf: 0.6, fveg: 0.2, canopy: 10 }, dense: { svf: 0.4, fveg: 0.1, canopy: 5 } };
-  const uhiFactor = () => Math.max(0, 2 - st.ctx.svf - st.ctx.fveg);
-  function ctxUI() {
-    const f = uhiFactor(), mi = morphed(), heat = !!(mi && mi.heat);
-    st.preset = Object.keys(PRESETS).find((k) => PRESETS[k].svf === st.ctx.svf && PRESETS[k].fveg === st.ctx.fveg && PRESETS[k].canopy === st.ctx.canopy) || "";
-    document.querySelectorAll("#ctxSeg button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === st.preset)); b.disabled = heat && b.dataset.v !== "open"; });
-    $("svf").disabled = heat; $("fveg").disabled = heat;
-    $("ctxhint").textContent = heat ? mi.note : f === 0 ? "Open country: air temperature as measured at the weather station, no heat island. Lower the sky view factor or vegetation to move toward the city." : `Heat island factor ${f.toFixed(2)} (2 − sky view factor − vegetation fraction): the station's air temperature is raised accordingly.`;
-    $("svf").value = st.ctx.svf; $("svfo").value = st.ctx.svf.toFixed(2);
-    $("fveg").value = st.ctx.fveg; $("fvego").value = st.ctx.fveg.toFixed(2);
-    $("canopy").value = st.ctx.canopy; $("canopyo").value = st.ctx.canopy + "%";
-    $("nweu").hidden = !(f > 0 && !nweu(st.wxList[st.wxIdx]));
   }
   const nSim = () => st.sel.s.filter((s) => !MC.SHADING[s].virtual).length * st.sel.g.length * st.sel.w.length * st.sel.e.length;
   const nAll = () => st.sel.s.length * st.sel.g.length * st.sel.w.length * st.sel.e.length;
@@ -209,30 +194,15 @@
     $("respnote").textContent = st.sel.s.includes(5) ? "Responsive shade is derived from the no shade and fixed canopy runs." : "";
     $("count").textContent = `${nSim()} combinations to compute${nAll() > nSim() ? `, ${nAll() - nSim()} derived` : ""}, 8,760 hours each.`;
   }
-  // future climate: shared core (as Macro and Room Clima). Returns the morphed temperature, dew point and sky longwave.
-  function futureOf(w) {
-    const CMp = window.ClimaMods;
-    if (!st.level || !CMp || !window.CLIMA_FUTURE || !window.CLIMA_REGIONS) return { w, fut: null };
-    const reg = CMp.futRegion({ meta: { lat: w.lat, lon: w.lon } }, window.CLIMA_REGIONS), yrs = CMp.fileYears((w.file || "") + " " + (w.source || "") + " " + w.name, w.comments || []);
-    const d = reg ? CMp.futureDelta(window.CLIMA_FUTURE, reg.id, st.level, yrs.year) : null;
-    if (!d) return { w, fut: null };
-    // the file's relative humidity where it has one (as Macro, Room and the other apps), else from air and dew point
-    const rh = Float64Array.from(w.t, (t, i) => (w.rh && w.rh[i] >= 0 && w.rh[i] <= 100 ? w.rh[i] : 100 * CMp.pws(Math.min(w.td[i], t)) / CMp.pws(t)));
-    const m = CMp.morphWeather({ dbt: w.t, dpt: w.td, rh, hir: w.ir, prec: new Float64Array(8760) }, d);
-    const shift = m.dh.reduce((a, b) => a + b, 0) / 8760;
-    return { w: Object.assign({}, w, { t: m.dbt, td: m.dpt, ir: m.hir }), fut: Object.assign(d, { region: reg, years: yrs, shift }) };
+  // what each closed group is set to, and the climate of the file
+  function sums() {
+    const P = st.P, n = (a, one, many) => `${a.length} ${a.length === 1 ? one : many || one}`, on = P && P.months.filter(Boolean).length, h2 = (h) => String(h).padStart(2, "0") + ":00";
+    $("wxline").innerHTML = window.climateLine(morphed(), "../");
+    if (P) $("v_use").textContent = `${MA.USES[P.use].name.replace(/, all year$/, "")}, ${h2(P.h0)} to ${h2(P.h1)}, ${on === 12 ? "all year" : on + " months"}${P.weekdays ? ", weekdays" : ""}, ${P.seated ? "seated" : "standing"}`;
+    $("v_opt").textContent = `${st.sel.s.length} shading, ${n(st.sel.g, "ground")}, ${n(st.sel.w, "wind")}, ${n(st.sel.e, "enclosure", "enclosures")}`;
+    $("v_leaf").textContent = `${MONTHS[st.leafFrom]} to ${MONTHS[st.leafTo]}`;
   }
-  function futUI() {
-    document.querySelectorAll("#futSeg button").forEach((b) => { b.setAttribute("aria-pressed", String(+b.dataset.v === (st.level || 0))); b.disabled = !!(st.wxList && morphed() && morphed().fut) && b.dataset.v !== "0"; });
-    const w = st.wxList && st.wxList[st.wxIdx];
-    const mi = w && morphed();
-    if (mi && mi.fut) { $("futhint").textContent = mi.note; return; }
-    if (!st.level || !w) { $("futhint").textContent = "The weather file as recorded."; return; }
-    const f = futureOf(w).fut;
-    $("futhint").textContent = f ? `${f.region.name}: annual mean +${f.shift.toFixed(1)} K (models 10–90 %: +${(f.lo.reduce((a, b) => a + b, 0) / 12).toFixed(1)} to +${(f.hi.reduce((a, b) => a + b, 0) / 12).toFixed(1)} K), measured from the file's years (${f.years.known ? "middle " + f.years.year : "unknown, 2010 assumed"}).`
-      : "No regional data for this location: the file is used as recorded.";
-  }
-  function setStale() { $("run").classList.add("stale"); if (!st.running) $("status").textContent = st.R ? "Inputs changed. Run again to update the results." : "Set the inputs, then run."; ctxUI(); futUI(); }
+  function setStale() { $("run").classList.add("stale"); $("act").classList.remove("done"); if (!st.running) $("status").textContent = st.R ? "Inputs changed. Run again to update the results." : "Set the inputs, then run."; sums(); }
   function fillReading() {
     const P = st.P;
     $("use").innerHTML = Object.keys(MA.USES).map((k) => `<option value="${k}">${MA.USES[k].name}</option>`).join(""); $("use").value = P.use;
@@ -240,6 +210,7 @@
     hs($("h0"), P.h0); hs($("h1"), P.h1); $("wkd").checked = P.weekdays;
     $("months").innerHTML = MA.MON.map((m, k) => `<button type="button" data-m="${k}" aria-pressed="${P.months[k]}">${m}</button>`).join("");
     $("months").querySelectorAll("button").forEach((b) => { b.onclick = () => { const k = +b.dataset.m; P.months[k] = !P.months[k]; if (!P.months.some(Boolean)) P.months[k] = true; toCustom(); reread(); }; });
+    sums();
     segs("postSeg", () => (P.seated ? "seated" : "standing"), (v) => { P.seated = v === "seated"; toCustom(); reread(); });
   }
   function toCustom() { if (st.P.use !== "all" || !(st.P.h0 === 0 && st.P.h1 === 24 && st.P.months.every(Boolean) && !st.P.weekdays && !st.P.seated)) st.P.use = "custom"; }
@@ -252,14 +223,11 @@
     const dz = $("drop");
     dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("over"); }; dz.ondragleave = () => dz.classList.remove("over");
     dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("over"); if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); };
-    document.querySelectorAll("#ctxSeg button").forEach((b) => { b.onclick = () => { Object.assign(st.ctx, PRESETS[b.dataset.v]); setStale(); }; });
-    document.querySelectorAll("#futSeg button").forEach((b) => { b.onclick = () => { st.level = +b.dataset.v; setStale(); }; });
-    ["svf", "fveg", "canopy"].forEach((k) => { $(k).oninput = () => { st.ctx[k] = +$(k).value; setStale(); }; });
     renderTogs();
     const mo = MONTHS.map((m, k) => `<option value="${k}">${m}</option>`).join("");
     $("lf").innerHTML = mo; $("lt").innerHTML = mo; $("lf").value = st.leafFrom; $("lt").value = st.leafTo;
     $("lf").onchange = () => { st.leafFrom = +$("lf").value; setStale(); }; $("lt").onchange = () => { st.leafTo = +$("lt").value; setStale(); };
-    $("run").onclick = run; $("gopen").onclick = () => openGuide(null);
+    $("run").onclick = () => { const f = document.querySelector("#aside:not(.folded) .foldbtn"); if (f && innerWidth <= 900) { f.click(); scrollTo(0, 0); } run(); }; $("gopen").onclick = () => openGuide(null);
     setUse("cafe"); fillReading();
     $("use").onchange = () => { setUse($("use").value); reread(); };
     $("h0").onchange = () => { st.P.h0 = +$("h0").value; toCustom(); reread(); }; $("h1").onchange = () => { st.P.h1 = +$("h1").value; toCustom(); reread(); };
@@ -293,23 +261,23 @@ self.onmessage = (m) => { const d = m.data;
     if (st.running) return;
     stopWorkers(); st.running = true; $("run").disabled = true; $("run").classList.remove("stale");
     const w = st.wxList[st.wxIdx], vals = { s: st.sel.s.filter((s) => !MC.SHADING[s].virtual), g: st.sel.g.slice(), w: st.sel.w.slice(), e: st.sel.e.slice() };
-    const ctx = Object.assign({}, st.ctx, { leafFrom: st.leafFrom, leafTo: st.leafTo });
+    const ctx = { leafFrom: st.leafFrom, leafTo: st.leafTo }; // no neighbourhood: the engine takes the air of the file as it is
     const leaf = MC.seasonMask(st.leafFrom, st.leafTo, w.lat), opt = { leaf, screen: leaf.map((x) => 1 - x) };
     const faces = MC.wallFacesFor(vals.e);
     const list = []; vals.s.forEach((s) => vals.g.forEach((g) => vals.w.forEach((wi) => vals.e.forEach((e) => list.push({ s, g, w: wi, e })))));
-    const fw = futureOf(w), wm = fw.w;
-    const scen = [], key = new Map(), wxMsg = { name: w.name, lat: w.lat, lon: w.lon, tz: w.tz, t: wm.t, td: wm.td, ir: wm.ir, osc: w.osc, tsc: w.tsc, dni: w.dni, dhi: w.dhi, ws: w.ws };
+    const scen = [], key = new Map(), wxMsg = { name: w.name, lat: w.lat, lon: w.lon, tz: w.tz, t: w.t, td: w.td, ir: w.ir, osc: w.osc, tsc: w.tsc, dni: w.dni, dhi: w.dhi, ws: w.ws };
     const c = MC.prepare(wxMsg, ctx);
     let done = 0; const t0 = performance.now();
     const status = () => { $("bar").style.width = (100 * done / list.length).toFixed(1) + "%"; $("status").textContent = `Computing ${done} of ${list.length} combinations, 8,760 hours each`; };
     status();
     const finish = () => {
       stopWorkers(); st.running = false; $("run").disabled = false;
-      const R = { c, scen, key, vals, wx: w, ctx, opt, fut: fw.fut, level: st.level, secs: (performance.now() - t0) / 1000 };
+      const R = { c, scen, key, vals, wx: w, ctx, opt, mi: morphed(), secs: (performance.now() - t0) / 1000 };
       if (st.sel.s.includes(5) && vals.s.includes(1)) { MA.responsive(R).forEach((x) => { key.set(MA.keyOf(x), scen.length); scen.push(x); }); vals.s = vals.s.concat([5]); }
       R.flags = scen.reduce((s, x) => s + (x.flags || 0), 0);
       st.R = R; st.det = null; st.detPinned = false; st.cur = null; st.curPinned = false; for (const k in grids) delete grids[k];
       $("status").textContent = `${list.length} combinations of 8,760 hours in ${R.secs.toFixed(1)} s, ${w.name}.`;
+      if (!$("run").classList.contains("stale")) $("act").classList.add("done");
       analyse(); renderAll();
     };
     const store = (sc, r) => { key.set(MA.keyOf(sc), scen.length); scen.push(Object.assign({ s: sc.s, g: sc.g, w: sc.w, e: sc.e }, r)); done++; status(); };
@@ -357,15 +325,9 @@ self.onmessage = (m) => { const d = m.data;
   }
 
   function renderNotes() {
-    const R = st.R, c = R.c, ni = c.nbInfo, n = [];
+    const R = st.R, c = R.c, n = [];
     if (st.P.seated) n.push(["warm", `UTCI describes a person walking at about 4 km/h. People sitting still feel cool conditions as colder than the index suggests. The sun on the body is calculated for a seated person. ${qm("posture", "posture")}`]);
-    if (R.fut) n.push(["info", `Future climate: the weather file is shifted to +${R.level} °C of global warming (${R.fut.region.name}, annual mean +${R.fut.shift.toFixed(1)} K from the file's years). The weather sequence and the day-night swing stay as recorded, so heat waves are underestimated. ${qm("future", "future climate")}`]);
-    if (ni.urban && ni.uhiMax > 0) {
-      n.push(["info", `Neighbourhood air temperature: urban heat island ${ni.uhiNightMean.toFixed(1)} K on average at night, ${ni.uhiMean.toFixed(1)} K over all hours, up to ${ni.uhiMax.toFixed(1)} K. ` +
-        (ni.canopyOn ? `Daytime canopy cooling applies (canopy ${R.ctx.canopy}%), up to ${ni.coolMax.toFixed(1)} K in leaf-on months.` : `Daytime canopy cooling does not apply: canopy cover ${R.ctx.canopy}% is below 40%.`) + " " + qm("uhi", "the urban heat island")]);
-      if (!nweu(R.wx)) n.push(["warm", "The urban heat island model was calibrated on cities in northwestern Europe. Results for this location are indicative."]);
-      if (R.ctx.svf < 0.2 || R.ctx.svf > 0.9 || R.ctx.fveg > 0.4) n.push(["warm", `The heat island model was fitted for sky view factors between 0.2 and 0.9 and vegetation fractions up to 0.4. Sky view factor ${R.ctx.svf.toFixed(2)} and vegetation ${R.ctx.fveg.toFixed(2)} lie outside that range, so the heat island is extrapolated.`]);
-    }
+    if (R.mi) n.push(["info", `${esc(R.mi.note)} ${qm("future", "a warmer future, or a city")}`]);
     if (c.dniNight > 24) n.push(["warm", `This weather file reports direct sun in ${N0(c.dniNight)} hours when the sun is below the horizon, which points to a time shift or a fault in the file. These values are ignored. Check the file's source if daytime results look shifted.`]);
     if (c.skyGuess) n.push(["warm", window.ClimaMods.skyWarning(c.skyGuess) + " Radiant temperature and UTCI are less certain, most of all at night and in shade. " + qm("mrt", "mean radiant temperature")]);
     else if (c.irEstimated) n.push(["warm", `This weather file has no usable sky infrared data for most hours. Sky longwave radiation is estimated from ${c.irEstimated} (Clark and Allen, as Macro Clima and EnergyPlus), which makes night-time and shaded values less certain.`]);
@@ -379,9 +341,8 @@ self.onmessage = (m) => { const d = m.data;
   const place = () => st.R.wx.name, combo = (i) => label(st.R.scen[i]);
   const HARD = "hard plaza: no shade, aged asphalt, exposed to wind, open field";
   function states(i) {
-    const R = st.R, ni = R.c.nbInfo, c = R.ctx, L = [];
-    if (R.fut) L.push(`Weather warmed to +${R.level} °C of global warming`);
-    if (ni.urban && ni.uhiMax > 0) L.push(`Urban heat island added: sky view factor ${c.svf.toFixed(2)}, vegetation ${c.fveg.toFixed(2)}, tree canopy ${c.canopy}\u00a0%`);
+    const R = st.R, L = [];
+    if (R.mi) L.push(`Modified climate: ${R.mi.short}`);
     L.push(`${MA.USES[st.P.use].name}, ${periodWords()}, ${st.P.seated ? "seated" : "standing"}`);
     if (i != null) L.push(`${i === st.A.best ? "Best combination" : "Your combination"}: ${combo(i)}`);
     return L.map((t) => `<div class="state" data-keep>${esc(t)}</div>`).join("");

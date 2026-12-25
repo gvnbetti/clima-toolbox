@@ -12,9 +12,9 @@ file with the same settings; it only aligns the two files, subtracts and describ
 ## How it works
 **Reading the files.** Each file is read with Macro Clima's reader and processed by Macro Clima's own code
 (`macro/core.js`, `processWeather`), and its summary figures come from the same function Macro Clima uses
-(`macro/sections.js`, `summarise`). Future climate and urban heat island are applied per file through the shared core
-(`shared/climamods.js`, `prepWeather`), as described in [Future and urban climate](climate-scenarios.md). Nothing is
-copied: Clima Compare loads Macro Clima's files. Sun position follows NOAA (n.d.) after Meeus (1998); irradiation on
+(`macro/sections.js`, `summarise`). Both files are read as they are. A file changed in
+Clima Morph is recognised, and its changes stand in the names and in every saved picture; see
+[Future and urban climate](climate-scenarios.md). Nothing is copied: Clima Compare loads Macro Clima's files. Sun position follows NOAA (n.d.) after Meeus (1998); irradiation on
 surfaces Perez et al. (1990); outdoor comfort the UTCI (Bröde et al., 2012); adaptive comfort EN 16798-1 (CEN, 2019),
 its German annex (DIN, 2021) or ASHRAE 55 (ASHRAE, 2020); strategy zones Givoni (1992) and Milne and Givoni (1979)
 with the Climate Consultant criteria (Milne, n.d.); driving rain ISO 15927-3 (ISO, 2009).

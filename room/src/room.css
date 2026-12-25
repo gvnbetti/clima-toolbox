@@ -1,11 +1,11 @@
 /* Clima Room, on top of shared/ui */
 :root { --warm: #cb3a2e; --cool: #3f6bbd; --sun: #e69812; --ok: #000; --out: #9a9a9a; --band: #cfe3c4; --border: #000; --f-body: var(--word); --f-disp: var(--word); --f-data: var(--figure) }
-.app { grid-template-columns: 384px minmax(0, 1fr) } body.infold .app { grid-template-columns: 216px minmax(0, 1fr) } body.infold #inputs { display: none }
-#aside { padding: 16px 0 0 } #aside h1 { padding: 0 16px 16px } #side { border-top: var(--thin) } #sideplace { font: var(--note); padding: 8px 16px 16px }
+.app { grid-template-columns: 384px minmax(0, 1fr) } body.infold .app { grid-template-columns: 216px minmax(0, 1fr) } body.infold #inputs, body.infold .act { display: none }
+#side { border-top: var(--thin) } #sideplace { font: var(--note); padding: 8px 16px 16px }
 #rtabs { border-top: var(--thin); border-bottom: var(--thin) } #rtabs button { display: block; width: 100%; padding: 4px 16px } #rtabs button + button { border-top: 1px solid var(--hair) } #rtabs button:hover { text-decoration: underline } #rtabs button[aria-pressed=true] { background: var(--ink); color: var(--paper) }
 .sidefoot { padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px } .sidefoot button:disabled { opacity: .4 }
 /* inputs */
-#inputs > .grp { padding: 16px 16px 24px; border-top: var(--thin) } #inputs .lab { font: var(--title); letter-spacing: -.02em } #inputs .lab .small { letter-spacing: 0 } #inputs summary .lab { font: var(--title) } #inputs .grp > * + * { margin-top: 8px } #inputs summary { margin-top: 0; text-decoration: none }
+#inputs .lab { font: var(--title); letter-spacing: -.02em } #inputs .lab .small { letter-spacing: 0 } #inputs .grp > * + * { margin-top: 8px } #inputs details.small summary { text-decoration: underline }
 #inputs select { width: 100% } #inputs .inl { display: flex; align-items: center; gap: 8px; margin-top: 8px } #inputs .inl select { width: auto; flex: 1; min-width: 0 } #inputs .inl input[type=number] { width: 72px; flex: none } #inputs .inl input[type=range] { width: 112px }
 .drop { border: var(--thin) } .drop.over { outline: 5px solid var(--ink) } .drop input { position: absolute; width: 1px; height: 1px; opacity: 0 } .drop:focus-within { outline: 3px solid var(--ink); outline-offset: 2px }
 .small, .modnote, .hint, .rule, .din, .kv, .sub, .legend { font: var(--note) } .small { display: inline-block } p.small, #inputs .small { display: block; max-width: 720px } h2 .small, h3 .small, summary .small, .lab .small { display: inline !important }
@@ -58,7 +58,7 @@ body[data-view=room] #ovcards, body[data-view=room] #ovrech, body[data-view=room
 body[data-view=m] #ovcards, body[data-view=m] #ovrech, body[data-view=m] #ttabs, body[data-view=m] #verddet, body[data-view=m] #v4dec, body[data-view=m] #finedet, body[data-view=m] #facbox, body[data-view=m] #evpc, body[data-view=m] .evh { display: none } body[data-view=room] #runp, body[data-view=m] #ptop { display: none }
 @media (max-width: 1260px) { .fpg { grid-template-columns: 320px minmax(0, 1fr) } .fpr { grid-column: 1 / -1; border-left: 0; border-top: var(--thin); display: grid; grid-template-columns: 1fr 1fr } }
 @media (max-width: 900px) {
-  .app, body.infold .app { display: block } #aside h1 { padding: 0 8px 8px } #sideplace { padding: 8px } #rtabs { display: flex; overflow-x: auto; scrollbar-width: none } #rtabs button { width: auto; flex: none; padding: 8px } #rtabs button + button { border-top: 0 } .sidefoot { flex-direction: row; flex-wrap: wrap; padding: 8px; gap: 8px 16px } #inputs > .grp { padding: 16px 8px }
+  .app, body.infold .app { display: block } #sideplace { padding: 8px } #rtabs { display: flex; overflow-x: auto; scrollbar-width: none } #rtabs button { width: auto; flex: none; padding: 8px } #rtabs button + button { border-top: 0 } .sidefoot { flex-direction: row; flex-wrap: wrap; padding: 8px; gap: 8px 16px }
   .rgrid, .fpg, .fpr, .fgrid1 { display: block } .rgrid .grp + .grp { margin-top: 24px } #main > details.reading, .ptop, .fh, .stbar, .ttabs, #results > section, #results > details, #facbox > details { padding-left: 8px; padding-right: 8px } h2.ovrech, h2.evh { padding: 24px 8px 0 } .sw { border-right: 0; border-top: var(--heavy); padding: 16px 8px } .fpr { border-left: 0; border-top: var(--thin) } .fpg { display: flex; flex-direction: column } .fpd { order: 1 } .fpr { order: 2 } .sw { order: 3 }
   .sw .opt, .ptop .opt { min-height: 40px } .dsets { padding: 0 8px 16px } .g4, .dgrid { grid-template-columns: minmax(0, 1fr) } .cvlist li, .prow { grid-template-columns: 1fr } #inputs select, .slrow .btn, input[type=number] { min-height: 40px } .r svg { max-width: 288px !important }
 }

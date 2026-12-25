@@ -6,7 +6,7 @@ Not related to the Climate Toolbox at climatetoolbox.org. Giovanni Betti also co
 
 ## Apps
 - [Clima Map](https://climatoolbox.org/map/): Free map of nearly 30,000 weather stations and 67,000 typical-year EPW files. Click a place, compare the nearest stations and download the file.
-- [Clima Morph](https://climatoolbox.org/morph/): Turn any EPW file into a future climate at +1.5, +2 or +3 °C of global warming, with the urban heat island. Ready for EnergyPlus and Ladybug. Free, in the browser.
+- [Clima Morph](https://climatoolbox.org/morph/): Turn any EPW file into a future climate at +1.5, +2 or +3 °C of global warming, with the urban heat island and tree canopy. For EnergyPlus and Ladybug. Free.
 - [Clima Compare](https://climatoolbox.org/compare/): Set two EPW weather files side by side: two cities, two periods, or today against global warming. See which design strategies carry over.
 - [Macro Clima](https://climatoolbox.org/macro/): Read a climate from its EPW file: temperature, humidity, sun, wind, rain, thermal comfort and passive design strategies, today and at +1.5, +2 and +3 °C.
 - [Micro Clima](https://climatoolbox.org/micro/): Test how trees, shade, paving, walls, courtyards and streets change outdoor comfort, hour by hour with UTCI. Free tool for squares, streets and terraces.

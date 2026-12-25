@@ -1,4 +1,6 @@
 /* Future climate and heat island: the same logic in every app.
+   Since release 0.27.0 only Clima Morph changes a weather file. This study keeps the paths each app had until 0.26.1; it still shows
+   that the copies of the shared core embedded in Micro and Room Clima are the same.
    For each file and case, the weather each app computes with is rebuilt the way that app's code does it, and compared hour
    by hour with the shared core (shared/climamods.js, prepWeather), which Clima Morph, Clima Compare and Room Clima call
    directly:

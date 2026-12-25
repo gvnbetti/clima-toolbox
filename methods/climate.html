@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-release="0.26.1 beta">
+<html lang="en" data-release="0.27.0 beta">
 <head>
 <meta charset="utf-8">
 <!-- seo --><title>Future climate and urban heat island in EPW files · Clima Toolbox</title>
@@ -21,19 +21,22 @@
 <main>
 <h2 class="name">Future and urban climate: method</h2>
 <h2>A shared module</h2>
-<p>Future and Urban Climate is a shared module used by Macro Clima, Micro Clima, Room Clima and Clima Morph. It applies the same
-climate adjustments consistently across all of them. Clima Morph writes the adjusted weather into an EPW file for other
-simulation tools. Clima Map is the exception: it helps select and download the original weather file but does not modify it.</p>
-<p>The module provides two ways to adjust a weather file: to account for future global warming and to represent the
-additional heat associated with the urban environment.</p>
-<p>Both modifiers are calculated centrally in Macro Clima (<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/macro/core.js"><code>macro/core.js</code></a>) and shared with the other apps through the
+<p>Clima Morph is the only tool of the toolbox that changes a weather file. It writes a future climate, the climate of a
+neighbourhood, or both into an EPW file. Clima Compare, Macro, Micro and Room Clima read a file as it is, recognise one made
+in Clima Morph and say on every drawing what was changed. So the settings stand in one place and no change is applied twice.</p>
+<p>Two fixed comparisons remain, and neither can be set: Macro Clima's sheet on the future climate shows the loaded file beside
+itself at +1.5, +2 and +3 °C, and Room Clima tests its recommendation at +2 °C. Both are left out where the file already holds
+a future climate. (Until release 0.26.1 each app had its own settings, with the same results.)</p>
+<p>The module adjusts a weather file in three ways: for future global warming, for the additional heat of the urban
+environment, and for the daytime cooling by the trees of a neighbourhood.</p>
+<p>The modifiers are calculated centrally in Macro Clima (<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/macro/core.js"><code>macro/core.js</code></a>) and shared with the other apps through the
 calculation core <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/shared/climamods.js"><code>shared/climamods.js</code></a>, produced by <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/shared/mkmods.py"><code>shared/mkmods.py</code></a>. Room Clima and Micro Clima both embed this
-generated core, and Clima Morph loads it directly, so all four give identical results.</p>
+generated core, and Clima Morph loads it directly, so all of them give identical results.</p>
 <h2>What it is for</h2>
 <p>A typical-year weather file describes recent climatic conditions at a particular location, usually an open site such
 as an airport. But a building designed today will operate in a warmer climate, and most buildings stand within
 cities, where the surrounding urban fabric adds further heat.</p>
-<p>These two modifiers make it possible to explore both effects directly in the design process, without requiring a
+<p>These modifiers make it possible to explore these effects directly in the design process, without requiring a
 separate climate study.</p>
 <h2>Future climate</h2>
 <p><strong>Warming levels, not future years.</strong> The weather file is adjusted to represent +1.5, +2 or +3 °C of global warming
@@ -178,15 +181,35 @@ ranges is an extrapolation, which the apps explicitly flag.</p>
 <p>The result represents an average neighbourhood heat island, not the conditions of an individual street, courtyard or
 outdoor space. These more local effects, including shading, ground materials and wind shelter, are explored in Micro
 Clima.</p>
+<h2>Tree canopy of the neighbourhood</h2>
+<h3>How it works</h3>
+<p>Ziter et al. (2019) measured air temperature along streets in Madison, Wisconsin. Within 90 m, the daytime air was about
+1 °C cooler where trees cover 80 % of the ground than where they cover 40 %; below 40 % the cooling was small. Clima Morph
+follows this as a second step after the heat island:</p>
+<ul>
+<li>no cooling below 40 % canopy cover, then a straight line to 1 K at 80 %;</li>
+<li>only by day and in the leaf-on months (April to October; October to April south of the equator);</li>
+<li>over the day it follows the square root of the sine of the sun's height, relative to its highest value of that day.</li>
+</ul>
+<p>Vapour pressure is held, as for the heat island. Where the cooling would take the air below its dew point, the dew point
+falls with it.</p>
+<h3>Assumptions</h3>
+<p>The straight line, the course over the day and the fixed months are ours; the threshold and the strength come from the
+study. The sensitivity study of Micro Clima covers 0.5 to 1.5 K. The canopy of the neighbourhood presets (suburban 20 %, urban
+10 %, dense 5 %) are typical values we chose; all lie below 40 % and have no effect.</p>
+<h3>Limits</h3>
+<p>One study in one city, on summer days. The setting describes the surrounding blocks. The trees of a space itself act through
+shade and cooler surfaces, in Micro Clima. Until release 0.26.1 this step was part of Micro Clima; the values are the same.</p>
 <h2>Validation</h2>
-<p>Both modifiers are checked against their cited reference data and models, rather than against direct measurements of
+<p>The modifiers are checked against their cited reference data and models, rather than against direct measurements of
 future or urban conditions.</p>
 <p>Future climate adjustments are checked against IPCC Atlas data, official reference regions and the pyepwmorph
 implementation of weather-file morphing (McCarty, n.d.): see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/future-climate">future climate</a>.</p>
 <p>The urban heat island calculation is checked against an independent implementation of the diagnostic equation
 published by Theeuwes et al. (2017): see <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/urban-heat-island">urban heat island</a>.</p>
+<p>The files Clima Morph writes, the canopy step included, are checked in <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/clima-morph">Clima Morph</a>.</p>
 <h2>References</h2>
-<!-- refs: gutierrez2021 iturbide2021 iturbide2020 eyring2016 belcher2005 clark1978 theeuwes2017 koopmans2020 mccarty -->
+<!-- refs: gutierrez2021 iturbide2021 iturbide2020 eyring2016 belcher2005 clark1978 theeuwes2017 koopmans2020 mccarty ziter2019 -->
 
 <p class="ref">Belcher, S. E., Hacker, J. N., &amp; Powell, D. S. (2005). Constructing design weather data for future climates. <em>Building Services Engineering Research and Technology, 26</em>(1), 49–61. <a href="https://doi.org/10.1191/0143624405bt112oa">https://doi.org/10.1191/0143624405bt112oa</a></p>
 <p class="ref">Clark, G., &amp; Allen, C. P. (1978). The estimation of atmospheric radiation for clear and cloudy skies. In <em>Proceedings of the 2nd National Passive Solar Conference</em> (pp. 675–678). AS/ISES.</p>
@@ -197,6 +220,7 @@ published by Theeuwes et al. (2017): see <a href="https://github.com/gvnbetti/cl
 <p class="ref">Koopmans, S., Heusinkveld, B. G., &amp; Steeneveld, G. J. (2020). A standardized Physical Equivalent Temperature urban heat map at 1-m spatial resolution to facilitate climate stress tests in the Netherlands. <em>Building and Environment, 181</em>, 106984. <a href="https://doi.org/10.1016/j.buildenv.2020.106984">https://doi.org/10.1016/j.buildenv.2020.106984</a></p>
 <p class="ref">McCarty, J. (n.d.). <em>pyepwmorph</em> (Version 3.6.1) [Computer software]. <a href="https://github.com/justinfmccarty/pyepwmorph">https://github.com/justinfmccarty/pyepwmorph</a></p>
 <p class="ref">Theeuwes, N. E., Steeneveld, G. J., Ronda, R. J., &amp; Holtslag, A. A. M. (2017). A diagnostic equation for the daily maximum urban heat island effect for cities in northwestern Europe. <em>International Journal of Climatology, 37</em>(1), 443–454. <a href="https://doi.org/10.1002/joc.4717">https://doi.org/10.1002/joc.4717</a></p>
+<p class="ref">Ziter, C. D., Pedersen, E. J., Kucharik, C. J., &amp; Turner, M. G. (2019). Scale-dependent interactions between tree canopy cover and impervious surfaces reduce daytime urban heat during summer. <em>Proceedings of the National Academy of Sciences, 116</em>(15), 7575–7580. <a href="https://doi.org/10.1073/pnas.1817561116">https://doi.org/10.1073/pnas.1817561116</a></p>
 <p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/climate-scenarios.md">docs/methods/climate-scenarios.md</a></p>
 <div class="next"><a href="../methods/macro.html">Macro</a><a href="../methods/micro.html">Micro</a></div>
 <footer><a href="../questions.html">Common questions</a><a href="../impressum.html">Impressum and privacy</a><a href="https://github.com/gvnbetti/clima-toolbox">Source on GitHub</a></footer>

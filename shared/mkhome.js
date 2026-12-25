@@ -61,7 +61,7 @@ fs.writeFileSync(path.join(root, "shared/home/strips.js"), "/* written by shared
 
 const TOOLS = [
   ["Map", "map/", "Find the right weather file", "Nearly 30,000 weather stations and 67,000 typical-year weather files worldwide. Search for a place, compare the nearest stations by elevation and climate, and download the file."],
-  ["Morph", "morph/", "Create future climate files", "Changes a weather file to 1.5, 2 or 3 °C of global warming and adds the heat of the city. The result is an EPW file for EnergyPlus, Ladybug and other simulation tools."],
+  ["Morph", "morph/", "Create future climate files", "Changes a weather file to 1.5, 2 or 3 °C of global warming and adds the heat of the city and the cooling by its trees. The one place to change a weather file, read by all the others. The result is an EPW file for EnergyPlus, Ladybug and other simulation tools."],
   ["Compare", "compare/", "Compare climates side by side", "Two places, two periods, or today and the future, on the same scales. A written analysis says what stays the same, what changes and what it means for a building."],
   ["Macro", "macro/", "Understand the local climate", "Fourteen sheets of drawings from one weather file: temperature, humidity, sun, wind, sky, rain, outdoor comfort, passive strategies and the future climate."],
   ["Micro", "micro/", "Design comfortable outdoor spaces", "Shows how trees, canopies, ground, walls and courtyards change outdoor comfort, hour by hour, and which of them help for how many hours of the year."],

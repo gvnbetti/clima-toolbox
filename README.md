@@ -5,10 +5,10 @@ Seven browser tools for climate analysis, design guidance and carbon budgets at 
 | App | What it does | Folder |
 | --- | --- | --- |
 | [Clima Map](https://climatoolbox.org/map/) | Finds a weather file: about 30,000 stations and 67,000 files on a map, nearest stations to any point, one-click download | `map/` |
-| [Clima Morph](https://climatoolbox.org/morph/) | Writes the future climate and the urban heat island into a valid EPW file, for EnergyPlus, Ladybug and other tools | `morph/` |
+| [Clima Morph](https://climatoolbox.org/morph/) | The one place to change a weather file: future climate, urban heat island and tree canopy, written into a valid EPW file for the other apps, EnergyPlus, Ladybug and other tools | `morph/` |
 | [Clima Compare](https://climatoolbox.org/compare/) | Two weather files side by side: two places, two periods of one place, or a place today against a warming level; every figure computed by Macro Clima's code, with a written reading of what carries over | `compare/` |
-| [Macro Clima](https://climatoolbox.org/macro/) | Climate analysis of a weather file: comfort, solar, wind, future climate, urban heat island | `macro/` |
-| [Micro Clima](https://climatoolbox.org/micro/) | Site and street-scale climate: outdoor comfort, shading, heat island, future climate | `micro/` |
+| [Macro Clima](https://climatoolbox.org/macro/) | Climate analysis of a weather file: comfort, solar, wind, strategies, future climate compared | `macro/` |
+| [Micro Clima](https://climatoolbox.org/micro/) | Site and street-scale climate: outdoor comfort, shading, ground, wind, enclosure | `micro/` |
 | [Room Clima](https://climatoolbox.org/room/) | Room and facade guidance: searches window size, glazing, shading, ventilation, mass and fans against daylight, comfort, energy and carbon targets; DIN 4108-2 summer check | `room/` |
 | [Clima Budget](https://climatoolbox.org/budget/) | Greenhouse gas budget of a new building from country, completion year and floor area per use: sector pathway budget after the method of [Betti et al. (2025)](https://journal-buildingscities.org/articles/10.5334/bc.664) with CRREM v2.05, allocated (fair-share) budget, budgets per component, LCA check | `budget/` |
 
