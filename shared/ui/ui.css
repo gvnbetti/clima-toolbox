@@ -1,10 +1,12 @@
 /* Clima Toolbox: the one style sheet of the new design.
    Two typefaces: Ronzino for words, B612 for figures, scales and small notes.
-   Five sizes, no others: 12, 16, 24, 36 and the display size. Two weights: 400 and 500.
+   Five sizes, no others: 12, 16, 24, 36 and the display size. Two weights: 400 and 500;
+   700 only for the small titles inside the settings.
    One step for all spacing: 8 px (8, 16, 24, 48).
    Lines: 1 px divides, 5 px separates what leads from what follows. Black is a choice; colour is measurement. */
 @font-face { font-family: Ronzino; font-weight: 400; src: url(ronzino-400.woff2) format("woff2"); font-display: swap }
 @font-face { font-family: Ronzino; font-weight: 500; src: url(ronzino-500.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Ronzino; font-weight: 700; src: url(ronzino-700.woff2) format("woff2"); font-display: swap }
 @font-face { font-family: B612; font-weight: 400; src: url(b612-400.woff2) format("woff2"); font-display: swap }
 :root {
   color-scheme: light;
