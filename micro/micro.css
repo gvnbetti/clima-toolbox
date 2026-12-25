@@ -1,5 +1,5 @@
 /* Clima Micro, on top of shared/ui */
-#aside .scr select[id=wx], #aside #use { width: 100%; margin-top: 8px } #aside h4 { margin-top: 16px } #aside .row output { flex: 0 0 40px; text-align: right; font: var(--note) } #aside .err { margin-top: 8px } .err:empty { display: none }
+#aside .scr select[id=wx], #aside #use { width: 100%; margin-top: 8px } #aside h4 { margin-top: 24px } #aside .row output { flex: 0 0 40px; text-align: right; font: var(--note) } #aside .err { margin-top: 8px } .err:empty { display: none }
 #aside .seg button { padding: 4px } #aside .row select { min-width: 0 }
 #aside .row label[for=h0] { flex: 0 0 48px } #postSeg { margin-top: 8px } .months { display: grid; grid-template-columns: repeat(6, 1fr); border: var(--thin); border-width: 1px 0 0 1px; margin-top: 16px } .months button { font: var(--note); height: 32px; text-align: center; border: var(--thin); border-width: 0 1px 1px 0 } .months button[aria-pressed=true] { background: var(--ink); color: var(--paper) } .mset { margin: 8px 0 16px; display: flex; gap: 0 16px }
 .opt.small { padding: 3px 8px; min-width: 0; font: var(--note); min-height: 24px } .opt.small[aria-pressed=true] { background: var(--ink); color: var(--paper) } .opt.small.lock { cursor: default } .opt.small.lock::after { content: ", always" }
