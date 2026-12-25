@@ -8,8 +8,9 @@ or too cold, where the sun and wind come from, how much daylight and rain there 
 strategies are likely to work.
 
 It looks at the climate from several perspectives, bringing together thermal comfort, solar radiation, wind, sky
-conditions, precipitation and energy potential. The same climate can also be explored under future warming scenarios
-and with adjustments for the urban environment.
+conditions, precipitation and energy potential. One sheet sets the climate beside itself at +1.5, +2 and
++3 °C of global warming. To read every sheet for a warmer climate or for a neighbourhood in the city, the file is changed in
+Clima Morph first.
 
 ## How it works
 All calculations are performed in `macro/core.js`, hour by hour across the typical meteorological year. Sun
@@ -30,7 +31,7 @@ there into the calculation core shared with Micro and Room Clima (`shared/climam
 | Rain and wind | Driving rain index by orientation and wind roses divided into 16 directional sectors. | ISO 15927-3 (ISO, 2009) |
 | Passive strategies | Givoni-Milne climate strategy zones, plotted on the psychrometric chart. | Givoni (1969, 1992); Milne & Givoni (1979); Milne (n.d.) |
 | PV potential | PVWatts v5 calculation chain, using fixed assumptions. | Dobos (2014) |
-| Future and urban climate | Adjustments for global warming scenarios and urban conditions. See [Future and urban climate](climate-scenarios.md). | See dedicated method |
+| Future climate | The file compared with itself at three levels of global warming. See [Future and urban climate](climate-scenarios.md). | See dedicated method |
 
 Seasons are grouped into December–February, March–May and so on, with the seasons reversed for locations in the
 southern hemisphere.

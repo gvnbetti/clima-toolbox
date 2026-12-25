@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-release="0.26.1 beta">
+<html lang="en" data-release="0.27.0 beta">
 <head>
 <meta charset="utf-8">
 <!-- seo --><title>Clima Compare: comparing two climates, method · Clima Toolbox</title>
@@ -30,9 +30,9 @@ file with the same settings; it only aligns the two files, subtracts and describ
 <h2>How it works</h2>
 <p><strong>Reading the files.</strong> Each file is read with Macro Clima's reader and processed by Macro Clima's own code
 (<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/macro/core.js"><code>macro/core.js</code></a>, <code>processWeather</code>), and its summary figures come from the same function Macro Clima uses
-(<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/macro/sections.js"><code>macro/sections.js</code></a>, <code>summarise</code>). Future climate and urban heat island are applied per file through the shared core
-(<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/shared/climamods.js"><code>shared/climamods.js</code></a>, <code>prepWeather</code>), as described in <a href="../methods/climate.html">Future and urban climate</a>. Nothing is
-copied: Clima Compare loads Macro Clima's files. Sun position follows NOAA (n.d.) after Meeus (1998); irradiation on
+(<a href="https://github.com/gvnbetti/clima-toolbox/blob/main/macro/sections.js"><code>macro/sections.js</code></a>, <code>summarise</code>). Both files are read as they are. A file changed in
+Clima Morph is recognised, and its changes stand in the names and in every saved picture; see
+<a href="../methods/climate.html">Future and urban climate</a>. Nothing is copied: Clima Compare loads Macro Clima's files. Sun position follows NOAA (n.d.) after Meeus (1998); irradiation on
 surfaces Perez et al. (1990); outdoor comfort the UTCI (Bröde et al., 2012); adaptive comfort EN 16798-1 (CEN, 2019),
 its German annex (DIN, 2021) or ASHRAE 55 (ASHRAE, 2020); strategy zones Givoni (1992) and Milne and Givoni (1979)
 with the Climate Consultant criteria (Milne, n.d.); driving rain ISO 15927-3 (ISO, 2009).</p>

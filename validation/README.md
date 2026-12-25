@@ -90,9 +90,10 @@ The results were produced between 20 November and 23 December 2026, with the cod
 | Study | Last run | Release |
 |---|---|---|
 | Thermal engine (Standard 140, 14 climates) | 21 November 2026 | its windows are flush, so the later change to the sky view does not touch it |
-| Rooms, window diagnostic, cooling, near-best designs; urban heat island; Clima Compare | 22 December 2026 | 0.22.0 |
+| Rooms, window diagnostic, cooling, near-best designs; urban heat island | 22 December 2026 | 0.22.0 |
+| Clima Compare | 25 December 2026 | 0.27.0 |
 | Climate reading | 29 November 2026; the German band and the shared core 22 December | 0.15.0; 0.22.0 |
-| Clima Morph | hourly values 22 December 2026; reading by Ladybug 30 November, by EnergyPlus 27 November | 0.22.0; 0.17.0 and before |
+| Clima Morph | hourly values 25 December 2026; reading by Ladybug 30 November, by EnergyPlus 27 November | 0.27.0; 0.17.0 and before |
 | Search | 22 December 2026; the Mannheim cases again on 23 December | 0.22.0; 0.23.0 |
 | Robust choice | 23 December 2026 | 0.24.0 |
 | Daylight and energy targets | 23 December 2026 | 0.25.0 |
@@ -112,6 +113,8 @@ Later changes to what the studies cover:
   that they can be rerun.
 - 0.24.0 changed which design Room Clima recommends, not its models.
 - 0.25.0 changed the daylight words and the daylight target of dwellings in Room Clima (`targets/`), which leaves the search and robustness results as they are, and the wind in Micro Clima's enclosures and the strength of canopy cooling; the outdoor comfort studies were rerun, SOLWEIG for the 14 enclosures in Phoenix only.
+
+- 0.27.0 made Clima Morph the only app that changes a weather file and moved canopy cooling there from Micro Clima, with the same values. The checks of Clima Morph and Clima Compare were rerun on 25 December 2026.
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
 

@@ -18,10 +18,11 @@ builds on that experience, and takes it a step further.
 Clima Map and Macro Clima extend what CBE Clima set out to do: make weather files accessible and climate data easy to
 read. Three things are built into them from the start:
 
-- **Future climate.** Every weather file can be explored under +1.5, +2 and +3 °C of global warming.
+- **Future climate.** Every weather file can be changed to +1.5, +2 or +3 °C of global warming in Clima Morph and read by every
+  other tool.
 - **Comparison.** Every climate reading can be understood in relation to other climates.
 - **The city.** Weather files are usually recorded at airports or in open country, while many of the buildings we
-  design stand in cities. Urban modifiers bring the climate data closer to the actual conditions of the place being
+  design stand in cities. Clima Morph brings the climate data closer to the actual conditions of the place being
   designed.
 
 Micro Clima and Room Clima take this a step further. They work as design recommendation systems, running thousands of
@@ -37,14 +38,14 @@ challenge. All the tools are free to use and free to inspect, in the hope that o
 
 **Clima Map** finds the most appropriate weather file for a given location.
 
-**Clima Morph** writes the future and urban climate into the weather file itself, so that the same conditions can be
-carried into other simulation tools.
+**Clima Morph** writes a future climate and the climate of a neighbourhood into the weather file itself. It is the only app that
+changes a file; all others, and other simulation tools, read the result.
 
 **Clima Compare** sets two climates side by side: two places, two periods of one place, or a place today against a
 warmer future. It asks what carries over from the climate you know, and what does not.
 
 **Macro Clima** helps understand the climate: comfort, sun, wind, sky and rain, and the design strategies that respond
-to them. It explores present conditions, future warming and the influence of the city.
+to them. It also shows how the climate changes at three levels of global warming.
 
 **Micro Clima** explores how design choices shape the outdoor environment, testing the effects of shade, ground
 materials, wind protection and enclosure.
@@ -100,7 +101,7 @@ inspected.
 | [Clima Morph](clima-morph.md) | writing the future and urban climate into a valid EPW file |
 | [Clima Compare](clima-compare.md) | two files side by side: differences, solar time, season shift, the written reading |
 | [Macro Clima](macro-clima.md) | sun, surfaces, psychrometrics, comfort, strategies, derived readings |
-| [Future and urban climate](climate-scenarios.md) | morphing to levels of global warming; urban heat island (shared by Macro, Micro, Room Clima and Clima Morph) |
+| [Future and urban climate](climate-scenarios.md) | morphing to levels of global warming; urban heat island; cooling by trees (Clima Morph) |
 | [Micro Clima](micro-clima.md) | ground and wall heat balance, radiant exchange, trees and canopies, enclosures, UTCI |
 | [Room Clima](room-clima.md) | hourly room model, ventilation, blinds, comfort, daylight, search, robust choice, scenarios |
 | [Room Clima: decisions](room-clima-decisions.md) | how the recommendation was developed: questions, tests, results, alternatives not taken |
