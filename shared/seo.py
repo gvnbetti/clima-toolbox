@@ -37,30 +37,56 @@ PAGES = {
 }
 PERSON = {'@type': 'Person', '@id': BASE + 'about.html#giovanni-betti', 'name': 'Giovanni Betti', 'jobTitle': 'Professor of Building Technology and Building Physics',
           'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'German International University, Berlin'}, 'url': BASE + 'about.html',
-          'sameAs': ['https://orcid.org/0000-0002-1185-9916', 'https://www.linkedin.com/in/gbetti/']}
-SITE = {'@type': 'WebSite', '@id': BASE + '#site', 'name': 'Clima Toolbox', 'alternateName': ['climatoolbox', 'climatoolbox.org'], 'url': BASE, 'inLanguage': 'en', 'author': {'@id': PERSON['@id']}}
+          'sameAs': ['https://orcid.org/0000-0002-1185-9916', 'https://www.linkedin.com/in/gbetti/', 'https://github.com/gvnbetti']}
+SITE = {'@type': 'WebSite', '@id': BASE + '#site', 'name': 'Clima Toolbox', 'alternateName': ['climatoolbox', 'climatoolbox.org'], 'url': BASE, 'inLanguage': 'en', 'author': {'@id': PERSON['@id']}, 'about': {'@id': BASE + '#toolbox'}}
+# the toolbox as one application, with the DOI that covers all versions (Zenodo) and the current release
+DOI, REPO = '10.5281/zenodo.24421063', 'https://github.com/gvnbetti/clima-toolbox'
+CITE = f'Betti, G. (2026). Clima Toolbox: Open browser tools for climate analysis and early-stage building design [Computer software]. Zenodo. https://doi.org/{DOI}'
+ident = lambda d: {'@type': 'PropertyValue', 'propertyID': 'DOI', 'value': d, 'url': 'https://doi.org/' + d}
+FREE = {'applicationCategory': 'DesignApplication', 'operatingSystem': 'Any, in a web browser', 'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
+        'license': 'https://opensource.org/license/mit', 'inLanguage': 'en', 'author': {'@id': PERSON['@id']}}
+VERSION = (ROOT / 'VERSION').read_text().strip()
+TOOLBOX = {'@type': 'WebApplication', '@id': BASE + '#toolbox', 'name': 'Clima Toolbox', 'alternateName': 'Clima Toolbox: Open browser tools for climate analysis and early-stage building design', 'url': BASE,
+           'description': PAGES['index.html'][2], 'disambiguatingDescription': 'Tools for the design of buildings and outdoor spaces, by Giovanni Betti, Berlin. Not related to the Climate Toolbox at climatetoolbox.org.',
+           **FREE, 'softwareVersion': VERSION, 'identifier': ident(DOI), 'sameAs': ['https://doi.org/' + DOI, REPO], 'creditText': CITE, 'image': BASE + 'shared/icons/preview.png',
+           'softwareHelp': {'@type': 'WebPage', 'url': BASE + 'questions.html'}, 'hasPart': [{'@id': BASE + v[0] + '#app'} for v in PAGES.values() if v[3] == 'app']}
+CODE = {'@type': 'SoftwareSourceCode', '@id': REPO + '#code', 'name': 'Clima Toolbox source code', 'codeRepository': REPO, 'programmingLanguage': ['JavaScript', 'Python'], 'license': FREE['license'],
+        'version': VERSION, 'identifier': ident(DOI), 'author': {'@id': PERSON['@id']}, 'targetProduct': {'@id': TOOLBOX['@id']}}
+# the publication an app implements
+PAPER = {'budget/index.html': {'@type': 'ScholarlyArticle', 'name': 'A framework for 1.5°C-aligned GHG budgets in architecture', 'identifier': ident('10.5334/bc.664'), 'url': 'https://doi.org/10.5334/bc.664'}}
 
-def data(path):
+def questions(page):
+    """The questions and answers as they stand on the page (h2 and the text up to the next one), links made absolute."""
+    main = page[page.index('<main'):]; main = main[:re.search(r'<footer|</main>', main).start()]; q = []
+    for h, a in re.findall(r'<h2[^>]*>(.*?)</h2>(.*?)(?=<h2|\Z)', main, flags=re.S):
+        a = re.sub(r'href="(?!https?:|#|mailto:)', f'href="{BASE}', a.strip())
+        q.append({'@type': 'Question', 'name': html.unescape(re.sub('<[^>]+>', '', h)), 'acceptedAnswer': {'@type': 'Answer', 'text': a}})
+    return q
+
+def data(path, page=''):
     addr, title, desc, kind = PAGES[path]; url = BASE + addr; name = title.split(':')[0].replace(T, '')
     if kind == 'home':
         apps = [{'@type': 'ListItem', 'position': i + 1, 'url': BASE + p[0], 'name': p[1].split(':')[0]} for i, p in enumerate(v for v in PAGES.values() if v[3] == 'app')]
-        g = [SITE, PERSON, {'@type': 'ItemList', 'name': 'The seven apps of Clima Toolbox', 'itemListElement': apps}]
+        g = [TOOLBOX, SITE, PERSON, CODE, {'@type': 'ItemList', 'name': 'The seven apps of Clima Toolbox', 'itemListElement': apps}]
     elif kind == 'app':
-        g = [{'@type': 'WebApplication', '@id': url + '#app', 'name': name, 'url': url, 'description': desc, 'applicationCategory': 'DesignApplication', 'operatingSystem': 'Any, in a web browser',
-              'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'}, 'license': 'https://opensource.org/license/mit', 'inLanguage': 'en',
-              'author': {'@id': PERSON['@id']}, 'isPartOf': {'@id': SITE['@id']}}, SITE, PERSON]
+        g = [{'@type': 'WebApplication', '@id': url + '#app', 'name': name, 'url': url, 'description': desc, **FREE, 'softwareVersion': VERSION, 'image': BASE + 'shared/icons/preview.png',
+              'creditText': CITE, 'isPartOf': [{'@id': TOOLBOX['@id']}, {'@id': SITE['@id']}], **({'citation': PAPER[path]} if path in PAPER else {})}, TOOLBOX, SITE, PERSON]
     elif kind == 'about': g = [{'@type': 'AboutPage', 'name': title, 'url': url, 'mainEntity': {'@id': PERSON['@id']}, 'isPartOf': {'@id': SITE['@id']}}, SITE, PERSON]
-    elif kind == 'faq': g = [{'@type': 'WebPage', 'name': name, 'url': url, 'description': desc, 'isPartOf': {'@id': SITE['@id']}, 'author': {'@id': PERSON['@id']}}, SITE, PERSON]
-    else: g = [{'@type': 'TechArticle', 'headline': title.replace(T, ''), 'url': url, 'description': desc, 'inLanguage': 'en', 'isPartOf': {'@id': SITE['@id']}, 'author': {'@id': PERSON['@id']}}, SITE, PERSON]
+    elif kind == 'faq': g = [{'@type': 'FAQPage', 'name': name, 'url': url, 'inLanguage': 'en', 'mainEntity': questions(page), 'description': desc, 'isPartOf': {'@id': SITE['@id']}, 'author': {'@id': PERSON['@id']}}, SITE, PERSON]
+    else: g = [{'@type': 'TechArticle', 'headline': title.replace(T, ''), 'url': url, 'description': desc, 'inLanguage': 'en', 'isPartOf': {'@id': SITE['@id']}, 'author': {'@id': PERSON['@id']}, 'license': 'https://creativecommons.org/licenses/by/4.0/', 'image': BASE + 'shared/icons/preview.png',
+               'about': {'@id': next((BASE + v[0] + '#app' for v in PAGES.values() if v[3] == 'app' and path.startswith('methods/' + v[0].split('/')[0])), TOOLBOX['@id'])}}, SITE, PERSON]
+    if path.startswith('methods/'):
+        steps = [('Clima Toolbox', BASE), ('Methods', BASE + 'methods.html'), (title.replace(T, ''), url)]
+        g.append({'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(steps)]})
     return json.dumps({'@context': 'https://schema.org', '@graph': g}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
-def tags(path):
+def tags(path, page=''):
     addr, title, desc, kind = PAGES[path]; url = BASE + addr; e = lambda s: html.escape(s, quote=True)
     return (f'{A}<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n<link rel="canonical" href="{url}">\n'
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="Clima Toolbox"><meta property="og:title" content="{e(title)}">\n'
             f'<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}shared/icons/preview.png">\n'
             f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n'
-            f'<script type="application/ld+json">{data(path)}</script>{Z}')
+            f'<script type="application/ld+json">{data(path, page)}</script>{Z}')
 
 def apply(s, path):
     """s: the page; path: its file in the repository (room/src/shell.html counts as room/build/index.html). Pages not in the table stay as they are."""
@@ -73,7 +99,7 @@ def apply(s, path):
     # the old title and description (in Micro and Room Clima the title stands in the body)
     s = re.sub(r'<title>[^<$]*</title>\n?', '', s, count=1); s = re.sub(r'<meta name="description"[^>]*>\n?', '', s, count=1)
     m = re.search(r'<meta charset="utf-8">\n?', s); assert m and m.start() < 400, path
-    return s[:m.end()] + tags(path) + '\n' + s[m.end():] + rest
+    return s[:m.end()] + tags(path, rest) + '\n' + s[m.end():] + rest
 
 def lastmod(path):
     src = {'room/build/index.html': 'room'}.get(path, path if path.count('/') == 0 or path.startswith('methods/') else path.split('/')[0])
@@ -104,6 +130,10 @@ Not related to the Climate Toolbox at climatetoolbox.org. Giovanni Betti also co
 
 ## Source
 - [GitHub repository](https://github.com/gvnbetti/clima-toolbox): code, documentation, validation scripts and results, citation file
+- [Zenodo](https://doi.org/{DOI}): archive of every release, DOI {DOI} for all versions
+
+## How to cite
+{CITE}
 '''
 
 if __name__ == '__main__':

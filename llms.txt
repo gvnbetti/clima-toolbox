@@ -33,3 +33,7 @@ Not related to the Climate Toolbox at climatetoolbox.org. Giovanni Betti also co
 
 ## Source
 - [GitHub repository](https://github.com/gvnbetti/clima-toolbox): code, documentation, validation scripts and results, citation file
+- [Zenodo](https://doi.org/10.5281/zenodo.24421063): archive of every release, DOI 10.5281/zenodo.24421063 for all versions
+
+## How to cite
+Betti, G. (2026). Clima Toolbox: Open browser tools for climate analysis and early-stage building design [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24421063
