@@ -9,8 +9,8 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); pg = b.new_page(viewport={'width': 1400, 'height': 1100})
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e) + ' ' + (e.stack or '')[:400]))
     pg.goto('http://127.0.0.1:8769/index.html'); pg.wait_for_timeout(1500)
-    pg.evaluate('''() => { document.querySelectorAll('#ori input').forEach((x, i) => { x.checked = (i === 4 || i === 0); }); document.querySelector('#ori').dispatchEvent(new Event('change', {bubbles:true}));
-       document.querySelectorAll('#types input').forEach((x) => { x.checked = x.value === 'cellular'; }); document.querySelector('#types').dispatchEvent(new Event('change', {bubbles:true})); }''')
+    pg.evaluate('''() => { document.querySelectorAll('#ori input').forEach((x) => { x.checked = x.value === '4' || x.value === '0'; }); document.querySelector('#ori').dispatchEvent(new Event('change', {bubbles:true}));
+       document.querySelectorAll('#types input, #corners input').forEach((x) => { x.checked = x.value === 'cellular'; }); document.querySelector('#types').dispatchEvent(new Event('change', {bubbles:true})); }''')
     pg.check('#refwin'); pg.dispatch_event('#refwin', 'change')
     pg.click('#run'); t0 = time.time(); shots = 0
     while time.time() - t0 < 1500:

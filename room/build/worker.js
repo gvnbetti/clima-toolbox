@@ -2050,7 +2050,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     r.leed = r.ASE > 10 ? 0 : r.sDA >= 75 ? 3 : r.sDA >= 55 ? 2 : r.sDA >= 40 ? 1 : 0;
     return r;
   }
-  // job: {scenario: "cellular"|"corner", wwr, fixed}; returns per orientation index: {tvKey: readings}
+  // job: {scenario: "cellular"|"corner", wwr, fixed, rot: the building turned from true north, degrees}; returns per orientation index: {tvKey: readings}
   /* job: {scenario: "cellular"|"corner", wwr, fixed}; returns per orientation index: {tvKey: readings without blinds,
      tvKey|interior, tvKey|exterior: readings with blinds as operated}. The hours with blinds down come from a heated run of a
      reference room (register dl.blindRef), so daylight and the thermal runs use the same rule; when down, the blind lets a
@@ -2082,7 +2082,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const dc = DL.coefficients(c, Object.assign({ sky: SKY1 }, opt)), out = [], nW = c.windows.length;
     for (let a = 0; a < 8; a++) {
       if (j.azs && !j.azs.includes(a)) { out.push(null); continue; } // v16 phase 3.2: only the orientations of the run
-      const az = S.PARAMS.azimuth[a], sk = skyFor(ctx, az, SKY1), H = hourSets(sk, ctx), il = DL.illuminance(dc, sk, H.all), res = {};
+      const az = (S.PARAMS.azimuth[a] + (j.rot || 0) + 360) % 360, sk = skyFor(ctx, az, SKY1), H = hourSets(sk, ctx), il = DL.illuminance(dc, sk, H.all), res = {};
       // blind hours from a heated run of the reference room with this window, orientation and blind type (same rule as the design runs)
       const facOf = (lv) => {
         const d = Object.assign({ scenario: j.scenario === "corner_top" ? "corner" : j.scenario, azimuth: az, wwr: j.wwr, fixed: j.fixed, shading: lv, fans: 0, supply: "outdoor", roof: "standard" }, BREF);

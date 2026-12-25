@@ -13,7 +13,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../../shared/ui/ui.css?v=d29e0122">
 <link rel="stylesheet" href="../../shared/ui/tool.css?v=09ebd791">
-<link rel="stylesheet" href="room.css?v=1f9ba2ca">
+<link rel="stylesheet" href="room.css?v=465442f2">
 </head>
 <body data-view="ov">
 <div class="page"><div class="frame">
@@ -47,9 +47,12 @@
         <label class="inl">Wall depth <select id="wall" aria-label="Wall depth"><option value="0.3">30 cm</option><option value="0.35">35 cm</option><option value="0.4">40 cm</option></select></label>
         <span class="small">Width is facade A. Glass 10 cm behind the inner face of the wall. <button id="roomreset" type="button" class="link">Preset size</button></span><span class="err" id="roomerr"></span></div></details>
     <details class="set" id="s_build"><summary><h3>Building</h3><span class="val" id="v_build"></span></summary><div class="in grp">
-        <span class="small">Facades the building has, by the direction they face:</span>
-        <div class="ori" id="ori"></div>
-        <span class="small">Room types:</span>
+        <span class="small">Turn the plan with the round handle. Press a side or a corner to leave it out.</span>
+        <svg id="bplan" class="bplan" viewBox="0 0 320 304" aria-hidden="true"></svg>
+        <div class="inl turn"><label for="brot">Turned from true north, °</label><span class="step"><button id="brotm" type="button" aria-label="One degree less">−</button><input id="brot" type="number" min="-45" max="45" step="1"><button id="brotp" type="button" aria-label="One degree more">+</button></span></div>
+        <span class="err" id="broterr" aria-live="polite"></span>
+        <div class="sg"><span class="sgl">Facades</span><div class="ori" id="ori"></div></div>
+        <div class="sg"><span class="sgl cornh">Corner rooms <span><button id="cornall" type="button" class="link">All</button> <button id="cornnone" type="button" class="link">None</button></span></span><div class="ori" id="corners"></div></div>
         <div id="types" class="types"></div>
         <span class="small" id="orinote"></span></div></details>
     <details class="set" id="s_strat"><summary><h3>Strategies to test</h3><span class="val" id="stratsum"></span></summary><div class="in grp">
