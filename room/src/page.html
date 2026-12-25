@@ -296,7 +296,7 @@ self.onmessage=(e)=>{const m=e.data;
   function autoAnchors() { fillAnchors(); checkCoolClimate(); }
   function autoAnchorsOld() {
     const Es = [];
-    for (const sc of S.SCENARIOS) st.fac[sc].forEach((F, a) => { if (!F) return; F.rows.forEach((x) => { if (dlScore(sc, x.dz, a).A1) Es.push(energyOf(x.r, needCool(sc, a, x.dz, x.r))); }); });
+    for (const sc of S.SCENARIOS) st.fac[sc].forEach((F, a) => { if (!F) return; F.rows.forEach((x) => { if (dlScore(sc, x.dz, a).A1) Es.push(energyOf(x.r, needCool(sc, a, x.dz, x.r), lightOf(dlOf(sc, x.dz, a)))); }); });
     if (!Es.length) return;
     Es.sort((x, y) => x - y);
     /* v12: the upper value is the highest energy on the trade-off front (designs meeting the daylight minimum, no other
@@ -304,7 +304,7 @@ self.onmessage=(e)=>{const m=e.data;
        the most energy-hungry; before, the median could cut off every design that meets the comfort limit. */
     let fmax = -Infinity;
     for (const sc of S.SCENARIOS) st.fac[sc].forEach((F, a) => { if (!F) return;
-      const ms = F.rows.map((x) => { const d = dlScore(sc, x.dz, a); return { A1: d.A1, S: d.S, C: comfortOf(x.r, x.dz), E: energyOf(x.r, needCool(sc, a, x.dz, x.r)) }; });
+      const ms = F.rows.map((x) => { const d = dlScore(sc, x.dz, a); return { A1: d.A1, S: d.S, C: comfortOf(x.r, x.dz), E: energyOf(x.r, needCool(sc, a, x.dz, x.r), lightOf(dlOf(sc, x.dz, a))) }; });
       SC.pareto(ms).forEach((m) => { if (m.E > fmax) fmax = m.E; }); });
     st.autoT = Math.max(0.5, Math.floor(Es[0] * 2) / 2);
     st.autoU = Math.max(st.autoT + 2, Math.ceil(isFinite(fmax) ? fmax + 0.5 : Es[Math.floor(0.5 * (Es.length - 1))])); fillAnchors(); checkCoolClimate();
@@ -368,7 +368,11 @@ self.onmessage=(e)=>{const m=e.data;
   const dlTDef = () => SC.dlScale(st.use, st.dlm)[0];
   const dlTNow = () => st.dlm === "EN" ? 1 / 3 : (st.dlT != null ? st.dlT : dlTDef()) / 100;
   const gridNow = () => st.grid != null ? st.grid : Register.val("carbon.grid");
-  const energyOf = (r, need) => (st.mode === "heat" ? r.heat.qh / st.copH + (r.heat.fanE || 0) : r.cool.qh / st.copH + (need === false ? 0 : S.coolParts(r.cool).e) + (r.cool.fanE || 0)) + (r.heat.lightE || 0);
+  /* lighting electricity always comes from the design's daylight, never from its thermal run: a design can be simulated before the
+     daylight of its window size is known (the single changes asked for while the finer sizes start) or on its own (set by hand, or
+     rerun in a warmer climate), and would otherwise count no lighting and rank too well */
+  const lightOf = (dl) => (dl && dl.light) || 0;
+  const energyOf = (r, need, light) => (st.mode === "heat" ? r.heat.qh / st.copH + (r.heat.fanE || 0) : r.cool.qh / st.copH + (need === false ? 0 : S.coolParts(r.cool).e) + (r.cool.fanE || 0)) + light;
   const needCool = (sc, a, dz, r) => coolCls({ sc, a, dz, r }) > 0; // 0.15.0: cooling energy only where cooling is needed
   const comfortOf = (r, dz) => FS.comfortOf(r.heat, compKey(dz));
   const scoreOpts = (sc) => ({ w: st.w, limit: limitNow(), target: targetNow(), upper: upperNow(), dlT: dlTNow(), dinLim: dinRule() ? dinLim() : null, maxOut: st.model === "din" ? null : st.maxOut, noC: !!st.coolClimate });
@@ -393,7 +397,7 @@ self.onmessage=(e)=>{const m=e.data;
   // one option scored under the current reading
   function scoreRow(sc, a, dz, r) {
     const dl = dlOf(sc, dz, a), dq = SC.daylight(dl, st.dlm, st.floor), ex = dinRule() ? st.dinC[[sc, a, FS.keyOf(dz)].join("|")] : null,
-      m = { A1: dq.A1, S: dq.S, C: comfortOf(r, dz), E: energyOf(r, needCool(sc, a, dz, r)), H: st.model === "din" ? null : shareOf(r, dz), din: dinRule() ? (ex ? ex["din_" + st.region] : r.heat["din_" + st.region]) : null, dinExact: !!ex }, s = SC.score(m, scoreOpts(sc));
+      m = { A1: dq.A1, S: dq.S, C: comfortOf(r, dz), E: energyOf(r, needCool(sc, a, dz, r), lightOf(dl)), H: st.model === "din" ? null : shareOf(r, dz), din: dinRule() ? (ex ? ex["din_" + st.region] : r.heat["din_" + st.region]) : null, dinExact: !!ex }, s = SC.score(m, scoreOpts(sc));
     const row = { sc, a, dz, r, dl, m, d: s.d, D: s.D, q: s.q, t: s.t, ws: s.ws, sf: s.s, short: s.short };
     if (st.prio === "carbon" && s.t && s.t.all) row.q = 2 + 0.999 * Math.max(0, 1 - carbonOf(row).tot / KMAXC); // 0.15.0: least carbon first, within the designs that meet every target
     row.v = { wwr: dz.wwr, fixed: dz.fixed, uglass: dz.uglass, gglass: dz.gglass, opaque: dz.opaque, mass: dz.mass, shading: dz.shading, dayAch: dz.dayAch, nightAch: dz.nightAch, roof: dz.roof,
@@ -1419,7 +1423,7 @@ self.onmessage=(e)=>{const m=e.data;
       <div class="dstack">${dr4({ id: "carpet", title: `${rl}, every hour against the comfort band`, sub: `Operative temperature against ${bd.lo ? "the band of " + MODELS[st.model].label : `the DIN reference of ${C.DIN_REF[st.region]} °C`}. Across: days; down: hours`, states: dst, body: carpetSvg(sim, bd) })}
         ${dr4({ id: "week", title: `${rl}, hottest week, °C`, states: dst, body: weekSvg(sim, bd) + `<div class="legend"><span><i style="background:#000"></i>Operative temperature</span><span><i style="background:#3f6bbd"></i>Outdoor air</span>${bd.lo ? `<span><i style="background:${INB}"></i>${MODELS[st.model].label} band</span>` : `<span><i style="background:${HOT}"></i>DIN reference ${C.DIN_REF[st.region]} °C</span>`}<span><i style="background:#ececec"></i>Not in use</span></div>` })}
         ${dr4({ id: "adapt", title: `${rl}, ${st.model === "din" ? "hours above the reference temperature" : "room against outdoor temperature"}, °C`, states: dst, body: st.model === "din" ? durationSvg(sim) : adaptiveSvg(sim, bd) })}
-        ${dr4({ id: "std", title: `${rl}, comfort under every standard, K·h/a`, states: dst, body: `<div class="tscroll"><table class="t"><tbody><tr><th>Standard</th><th class="r">Heated, above</th><th class="r">Heated, below</th><th class="r">Heated, in the band</th><th class="r">Cooled, above</th></tr>${tr}</tbody></table></div>${r ? `<p class="note">${st.mode === "heat" ? `Heating only: heating need ${fmt(r.heat.qh)} ${UE}, delivered ${fmt(energyOf(r))} ${UE} (COP ${st.copH}). Heated and cooled to ${coolTxt()}, for comparison: ${fmt(r.cool.qh)} + ${fmt(r.cool.qc)} ${UE}` : `Heated and cooled to ${coolTxt()}: heating need ${fmt(r.cool.qh)}, cooling need ${fmt(r.cool.qc)} ${UE}${r.cool.ql >= 0.05 ? ` (${fmt(r.cool.ql)} of it for removing moisture)` : ""}, delivered ${fmt(energyOf(r))} ${UE} (COP ${st.copH} and ${S.coolParts(r.cool).cop}). Heating need without cooling: ${fmt(r.heat.qh)} ${UE}`}. Hours above 12 g/kg: ${fmt(r.heat.humid)}. Highest operative temperature without cooling: ${fmt(r.heat.tmax)} °C.</p>` : ""}` })}
+        ${dr4({ id: "std", title: `${rl}, comfort under every standard, K·h/a`, states: dst, body: `<div class="tscroll"><table class="t"><tbody><tr><th>Standard</th><th class="r">Heated, above</th><th class="r">Heated, below</th><th class="r">Heated, in the band</th><th class="r">Cooled, above</th></tr>${tr}</tbody></table></div>${r ? `<p class="note">${st.mode === "heat" ? `Heating only: heating need ${fmt(r.heat.qh)} ${UE}, delivered ${fmt(energyOf(r, true, lightOf(dl)))} ${UE} (COP ${st.copH}). Heated and cooled to ${coolTxt()}, for comparison: ${fmt(r.cool.qh)} + ${fmt(r.cool.qc)} ${UE}` : `Heated and cooled to ${coolTxt()}: heating need ${fmt(r.cool.qh)}, cooling need ${fmt(r.cool.qc)} ${UE}${r.cool.ql >= 0.05 ? ` (${fmt(r.cool.ql)} of it for removing moisture)` : ""}, delivered ${fmt(energyOf(r, true, lightOf(dl)))} ${UE} (COP ${st.copH} and ${S.coolParts(r.cool).cop}). Heating need without cooling: ${fmt(r.heat.qh)} ${UE}`}. Hours above 12 g/kg: ${fmt(r.heat.humid)}. Highest operative temperature without cooling: ${fmt(r.heat.tmax)} °C.</p>` : ""}` })}
         ${dr4({ id: "light", title: `${rl}, daylight under every measure`, states: dst, body: dtab.replace('class="mini kvt"', 'class="t"').replace(/class="num"/g, 'class="r"') })}</div>`;
     document.querySelectorAll("#runSeg button").forEach((b) => b.onclick = () => { st.detRun = b.dataset.v; renderDetail(); }); fitSvg($("detail"));
     document.querySelectorAll("#detail td.num").forEach((x) => { x.className = x.className.replace("num", "r"); });
@@ -2112,7 +2116,7 @@ self.onmessage=(e)=>{const m=e.data;
   // a design rerun in a scenario (register scen.*): queued once the search is done; daylight unchanged
   function scenOf(sk, sc, a, row) {
     const id = [sk, sc, a, FS.keyOf(row.dz)].join("|"), r = st.scenR[id];
-    if (r) { const m = Object.assign({}, row.m, { C: FS.comfortOf(r.heat, compKey(row.dz)), E: energyOf(r, needCool(sc, a, row.dz, r)), H: st.model === "din" ? null : shareOf(r, row.dz), din: null }), s = SC.score(m, Object.assign(scoreOpts(sc), { dinLim: null }));
+    if (r) { const m = Object.assign({}, row.m, { C: FS.comfortOf(r.heat, compKey(row.dz)), E: energyOf(r, needCool(sc, a, row.dz, r), lightOf(dlOf(sc, row.dz, a))), H: st.model === "din" ? null : shareOf(r, row.dz), din: null }), s = SC.score(m, Object.assign(scoreOpts(sc), { dinLim: null }));
       return { sc, a, dz: row.dz, r, m, q: s.q, t: s.t, share: shareOf(r, row.dz) }; }
     if (st.running || st.topping || (st.refine && st.refine.phase !== "done") || scenPending.has(id) || !workers.length) return null;
     scenPending.add(id); queue.push({ kind: "scen", id, sk, scenario: sc, azimuth: S.PARAMS.azimuth[a], dz: row.dz }); setTimeout(wake, 0); return null;
@@ -2551,7 +2555,7 @@ self.onmessage=(e)=>{const m=e.data;
       h += dr4({ id: "results", title: "Results", states: designStates(sc, a, wi ? { dz } : rec), body: body + `<div class="legend"><span><i style="background:#000"></i>${wi ? "This design" : "The recommendation"}</span>${wi ? `<span><i style="background:#fff"></i>The recommendation</span>` : ""}</div>` });
       const xc = coolVerdict(show, sc, a), xr = wi ? coolVerdict(rec, sc, a) : null, chg = xr && xr.v !== xc.v && xc.v !== "wait" && xr.v !== "wait";
       h += `<div class="cooln"><h4>Cooling</h4><p>${VSHORT[xc.v]}${xc.v === "none" ? "" : xc.peak != null ? `, peak ${fmt(xc.peak)} W/m²` : ""}</p><p class="note">${xc.v === "none" ? noCoolTxt(xc) + ". " : ""}${chg ? `The recommendation: ${VSHORT[xr.v].toLowerCase()}.` : ""}</p>`;
-      const c = show.r.cool; h += `<p class="note">${st.mode === "cool" ? `Delivered energy: heating ${fmt(c.qh / st.copH)}${xc.v === "none" ? "" : `, cooling ${fmt(S.coolParts(c).es)}, removing moisture ${fmt(S.coolParts(c).el)} (COP ${S.coolParts(c).cop} for its cooling class)`}${c.fanE ? `, ceiling fans ${fmt(c.fanE)} (${fmt(c.fanH)} h at ${fmt(st.fanWRun)} W/m²)` : ""}${c.lightE ? `, lighting ${fmt(c.lightE)}` : ""} ${UE}.` : `Heating need ${fmt(show.r.heat.qh)} ${UE}, delivered ${fmt(show.m.E)} ${UE}.`}</p>${coldWinTxt(show.dz)}</div>`;
+      const c = show.r.cool; h += `<p class="note">${st.mode === "cool" ? `Delivered energy: heating ${fmt(c.qh / st.copH)}${xc.v === "none" ? "" : `, cooling ${fmt(S.coolParts(c).es)}, removing moisture ${fmt(S.coolParts(c).el)} (COP ${S.coolParts(c).cop} for its cooling class)`}${c.fanE ? `, ceiling fans ${fmt(c.fanE)} (${fmt(c.fanH)} h at ${fmt(st.fanWRun)} W/m²)` : ""}${lightOf(show.dl) ? `, lighting ${fmt(lightOf(show.dl))}` : ""} ${UE}.` : `Heating need ${fmt(show.r.heat.qh)} ${UE}, delivered ${fmt(show.m.E)} ${UE}.`}</p>${coldWinTxt(show.dz)}</div>`;
       h += robBoxHtml(sc, a, show); if (B.rob && B.rob.done && !wi) { const t = robCost(sc, a, show); if (t) h += `<p class="note">${t}</p>`; }
     }
     // building-wide changes: the other facades with the same change

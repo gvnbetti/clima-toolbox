@@ -1760,6 +1760,8 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
       : rk.model === "din" ? !(row.heat["dinh_" + rk.region] != null && 100 * row.heat["dinh_" + rk.region] / rk.nOcc <= rk.coolOut) : !(H == null || H <= rk.coolOut);
     return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? row.heat.qh / o.copH + (row.heat.fanE || 0) : row.cool.qh / o.copH + (needC ? S.coolParts(row.cool).e : 0) + (row.cool.fanE || 0)) + (row.heat.lightE || 0) };
   }
+  // lighting electricity, kWh/m²a, from the daylight of the design; also for designs simulated before their daylight was known
+  const lightIn = (row) => { row.heat.lightE = row.cool.lightE = row.dl && row.dl.light ? row.dl.light : 0; return row; };
   function evaluator(ctx, o) {
     const seen = new Map(), arch = [];
     const dlOf = (dz) => { const t = o.tab[dz.wwr + "|" + dz.fixed]; return t ? t[DS.dlKey(ctx, dz)] || t[DS.tvKey(dz.uglass, dz.gglass)] || null : null; };
@@ -1767,7 +1769,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
       const k = keyOf(dz); if (seen.has(k)) return seen.get(k);
       const c = Object.assign({ scenario: o.scenario, azimuth: o.azimuth, supply: "outdoor" }, dz);
       const row = { dz: Object.assign({}, dz), heat: S.runCombo(ctx, c, "heat").heat, cool: S.runCombo(ctx, c, "cool").cool, dl: dlOf(dz) };
-      row.heat.lightE = row.cool.lightE = row.dl && row.dl.light ? row.dl.light : 0; // lighting electricity, kWh/m²a
+      lightIn(row);
       row.m = metrics(row, o); seen.set(k, row); arch.push(row);
       if (o.onProgress && arch.length % 10 === 0) o.onProgress(arch.length);
       return row;
@@ -1855,7 +1857,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   function topUp(ctx, o) {
     const E = evaluator(ctx, o), top = o.scenario === "corner_top"; // v16 phase 3.4: progress reported (refinement)
     const meas = (o.meas || ALL).filter((p) => p !== "roof" || top); // o.meas: only these measures are varied (window refinement)
-    o.rows.forEach((x) => { const row = { dz: Object.assign({}, x.dz), heat: x.heat, cool: x.cool, dl: E.dlOf(x.dz) }; row.m = metrics(row, o); E.seen.set(keyOf(x.dz), row); E.arch.push(row); });
+    o.rows.forEach((x) => { const row = { dz: Object.assign({}, x.dz), heat: x.heat, cool: x.cool, dl: E.dlOf(x.dz) }; if (row.dl) lightIn(row); row.m = metrics(row, o); E.seen.set(keyOf(x.dz), row); E.arch.push(row); });
     const n0 = E.arch.length, anyA1 = E.arch.some((r) => r.m.A1);
     const okGeo = (dz) => { if (!anyA1) return true; return SC.daylight(E.dlOf(dz), o.dlm, o.floor).A1; };
     const complete = paretoLocal(E, Object.assign({}, o, { cap: (o.cap || 5000) + n0 }), meas, okGeo);
