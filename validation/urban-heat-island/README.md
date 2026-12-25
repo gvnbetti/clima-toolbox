@@ -9,8 +9,7 @@ Clima's engine embed. The check confirms that each app, as built, gives the same
 **Result in short.**
 - An independent implementation reproduces the apps within 0.0001 K at every hour, for 13 weather files and three
   neighbourhoods.
-- Macro, Room and Micro Clima gave identical hours (largest difference 0.0000 K); since release 0.27.0 the heat island is set in
-  Clima Morph only, with the same code. Until 21 November 2026 Micro Clima
+- Macro, Room and Micro Clima give identical hours (largest difference 0.0000 K). Until 21 November 2026 Micro Clima
   had its own copy with a simpler sun position, which differed by up to 0.77 K in 2 % of hours.
 - The equation gives 2.521 K for the worked example both by hand and in the apps.
 

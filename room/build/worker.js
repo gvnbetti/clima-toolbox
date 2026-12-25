@@ -2,7 +2,7 @@
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
    sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017, Koopmans et al. 2020) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
-   do not edit it here: change Macro Clima and regenerate. Source fingerprint 8df7b88208b2.
+   do not edit it here: change Macro Clima and regenerate. Source fingerprint a331e0cb07fb.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
 (function (root) {
   "use strict";
@@ -297,37 +297,17 @@
     }
     return { uhi, dbt, rh, factor: fac, mean: sum / n, nightMean: nn ? sn / nn : 0, max: mx, dayMax: uday };
   }
-  // neighbourhoods of Clima Morph: typical values. The tree canopies (%) lie below the 40 % where trees start to cool the air
-  const UHI_PRESETS = { suburban: { svf: 0.8, fveg: 0.35, canopy: 20 }, urban: { svf: 0.6, fveg: 0.2, canopy: 10 }, dense: { svf: 0.4, fveg: 0.1, canopy: 5 } };
-  // months from onFrom to onTo (0 to 11), April to October for leaves; shifted by 6 months south of the equator
-  function seasonMask(onFrom, onTo, lat) {
-    const m = new Uint8Array(12), sh = lat < 0 ? 6 : 0;
-    for (let k = 0; k < 12; k++) { const a = (onFrom + sh) % 12, b = (onTo + sh) % 12; m[k] = a <= b ? (k >= a && k <= b ? 1 : 0) : (k >= a || k <= b ? 1 : 0); }
-    return m;
-  }
-  /* Daytime cooling by the trees of the surrounding blocks (after Ziter et al. 2019): none below 40 % canopy cover, rising in a
-     straight line to CAP_CANOPY at 80 %; by day and in the leaf-on months only, following the height of the sun over the day.
-     canopy in %; o: { from, to: leaf-on months (0 to 11), cap }. Values are zero or negative, in K. */
-  const CAP_CANOPY = 1.0;
-  function canopyCooling(alt, lat, canopy, o) {
-    o = Object.assign({ from: 3, to: 9, cap: CAP_CANOPY }, o);
-    const cool = new Float32Array(N); if (!(canopy >= 40)) return { on: false, max: 0, cool };
-    const top = new Float32Array(365), leaf = seasonMask(o.from, o.to, lat), amp = o.cap * Math.min(1, (canopy - 40) / 40);
-    for (let i = 0; i < N; i++) { const d = Math.floor(i / 24); if (alt[i] > top[d]) top[d] = alt[i]; }
-    for (let i = 0; i < N; i++) if (alt[i] > 0 && leaf[T.month[i] - 1]) cool[i] = -amp * Math.sqrt(Math.sin(alt[i] * D2R) / Math.max(0.05, Math.sin(top[Math.floor(i / 24)] * D2R)));
-    return { on: true, max: amp, cool };
-  }
   /* Changes Clima Morph has already written into a file, read from the note in its COMMENTS lines (morph/epwout.js). Every app
      uses this to avoid applying the same change twice. null for any other file. A marked file whose settings cannot be read
      counts as changed in both ways. */
   function morphedInfo(comments) {
     const t = (comments || []).join(" ");
     if (!/Morphed by Clima Morph/i.test(t)) return null;
-    const f = t.match(/Future climate: ([\d.]+) C global warming/i), u = t.match(/Urban heat island after Theeuwes[^:]*: sky view factor ([\d.]+); vegetation fraction ([\d.]+)/i), tc = t.match(/Tree canopy ([\d.]+) %/i);
+    const f = t.match(/Future climate: ([\d.]+) C global warming/i), u = t.match(/Urban heat island after Theeuwes[^:]*: sky view factor ([\d.]+); vegetation fraction ([\d.]+)/i);
     const fut = !!f || !u, heat = !!u || !f, what = [];
     if (fut) what.push(f ? `+${+f[1]} °C of global warming` : "a future climate");
-    if (heat) what.push(u ? `an urban heat island (sky view factor ${u[1]}, vegetation fraction ${u[2]}${tc ? `, tree canopy ${tc[1]} %` : ""})` : "an urban heat island");
-    return { fut, heat, level: f ? +f[1] : null, svf: u ? +u[1] : null, fveg: u ? +u[2] : null, canopy: tc ? +tc[1] : null, short: what.join(" and "),
+    if (heat) what.push(u ? `an urban heat island (sky view factor ${u[1]}, vegetation fraction ${u[2]})` : "an urban heat island");
+    return { fut, heat, level: f ? +f[1] : null, svf: u ? +u[1] : null, fveg: u ? +u[2] : null,
       note: `Clima Morph has already changed this file: ${what.join(" and ")}. ${fut && heat ? "Both are" : "This is"} in the data and not applied again. For another setting, load the original file.` };
   }
   const isNWEurope = (lat, lon) => lat >= 45 && lat <= 62 && lon >= -11 && lon <= 20;
@@ -337,6 +317,7 @@
   const futRegion = (W, regions) => (regions ? regionOf(W.meta.lat, W.meta.lon, regions) : null);
   const REG_NAMES = { GIC: "Greenland and Iceland", NWN: "North-West North America", NEN: "North-East North America", WNA: "Western North America", CNA: "Central North America", ENA: "Eastern North America", NCA: "Northern Central America", SCA: "Southern Central America", CAR: "Caribbean", NWS: "North-West South America", NSA: "Northern South America", NES: "North-East South America", SAM: "South American Monsoon", SWS: "South-West South America", SES: "South-East South America", SSA: "Southern South America", NEU: "Northern Europe", WCE: "Western and Central Europe", EEU: "Eastern Europe", MED: "Mediterranean", SAH: "Sahara", WAF: "Western Africa", CAF: "Central Africa", NEAF: "North Eastern Africa", SEAF: "South Eastern Africa", WSAF: "West Southern Africa", ESAF: "East Southern Africa", MDG: "Madagascar", RAR: "Russian Arctic", WSB: "Western Siberia", ESB: "Eastern Siberia", RFE: "Russian Far East", WCA: "West Central Asia", ECA: "East Central Asia", TIB: "Tibetan Plateau", EAS: "East Asia", ARP: "Arabian Peninsula", SAS: "South Asia", SEA: "South-East Asia", NAU: "Northern Australia", CAU: "Central Australia", EAU: "Eastern Australia", SAU: "Southern Australia", NZ: "New Zealand", EAN: "East Antarctica", WAN: "West Antarctica" };
   const regName = (r) => (r ? REG_NAMES[r.id] || r.name.replace(/[.-]/g, " ") : "");
+  const UHI_PRESETS = { suburban: { svf: 0.8, fveg: 0.35 }, urban: { svf: 0.6, fveg: 0.2 }, dense: { svf: 0.4, fveg: 0.1 } };
   // the file's years, from its name and comment lines (as futMid in Macro Clima, which reads the same two sources)
   function fileYears(name, comments) {
     const t = (name || "") + " " + (comments || []).join(" ");
@@ -347,18 +328,15 @@
   const AIRPORT = /(\bAP\b|\.AP\.|Intl|Airport|Airfield|AFB|Aero|Flughafen|Aeroporto|Aeropuerto|Aéroport|RAF)/i;
   /* prepWeather as in Macro Clima: morph to the warming level first, then the heat island on top.
      W0 in Macro Clima's fields: dbt, dpt, rh, hir, prec, dni, dhi, ws, meta { lat, lon, tz }.
-     opt: { level: 0 | 1.5 | 2 | 3, uhi: null | { svf, fveg, canopy }, year: mid-year of the file, future, regions } */
+     opt: { level: 0 | 1.5 | 2 | 3, uhi: null | { svf, fveg }, year: mid-year of the file, future, regions } */
   function prepWeather(W0, opt) {
     let W = W0, fut = null;
     if (opt.level) { const reg = futRegion(W0, opt.regions), d = reg ? futureDelta(opt.future, reg.id, opt.level, opt.year) : null; if (d) { const m = morphWeather(W0, d); W = Object.assign({}, W0, { dbt: m.dbt, dpt: m.dpt, hir: m.hir, prec: m.prec }); fut = Object.assign(d, { region: reg, dh: m.dh }); } }
     if (!opt.uhi) return { W, uhi: null, fut };
     const S0 = solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = urbanHeatIsland(W, S0, opt.uhi.svf, opt.uhi.fveg);
-    // trees of the surrounding blocks (Clima Morph): cooler air by day, vapour pressure held as for the heat island
-    const k = canopyCooling(S0.alt, W.meta.lat, opt.uhi.svf + opt.uhi.fveg < 2 ? opt.uhi.canopy || 0 : 0);
-    if (k.on) for (let i = 0; i < N; i++) { u.dbt[i] += k.cool[i]; u.rh[i] = Math.max(1, Math.min(100, 100 * pws(Math.min(W.dpt[i], W.dbt[i])) / pws(u.dbt[i]))); }
-    return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }, k.on ? { dpt: Float64Array.from(W.dpt, (t, i) => Math.min(t, u.dbt[i])) } : null), uhi: u, canopy: k.on ? k : null, fut };
+    return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }), uhi: u, fut };
   }
-  const api = { FINGERPRINT: "8df7b88208b2", prepWeather, futureDelta, morphWeather, urbanHeatIsland, seasonMask, canopyCooling, CAP_CANOPY, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
+  const api = { FINGERPRINT: "a331e0cb07fb", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

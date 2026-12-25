@@ -15,12 +15,12 @@ shelter of the designed space modify those conditions.
 The calculation engine is implemented in the script within `micro/index.html`. It evaluates the outdoor environment
 hour by hour across the weather file, combining surface heat balances, solar radiation, vegetation, geometry and wind
 exposure to calculate thermal comfort. Sun position, solar radiation on walls, saturation vapour pressure, SolarCal,
-and UTCI come from the calculation core shared with Macro Clima and Room Clima
+UTCI, future climate and the urban heat island come from the calculation core shared with Macro Clima and Room Clima
 (`shared/climamods.js`).
 
 | Part | Method | Source |
 |---|---|---|
-| Air temperature and humidity | As in the weather file. For the heat island and the trees of a neighbourhood, or a warmer future, the file is changed in Clima Morph first. See [Future and urban climate](climate-scenarios.md). | Weather file |
+| Neighbourhood air temperature | Weather-file temperature adjusted for the urban heat island. Additional daytime cooling from tree canopy is applied only above 40% canopy cover; it reaches 1 K at 80 % cover (see Values and their sources). | Theeuwes et al. (2017); Ziter et al. (2019) |
 | Ground surface | One-dimensional implicit heat balance extending to 4 m depth, accounting for solar radiation, longwave exchange, convection and evaporation according to surface moisture availability. | Oke (1987); material properties documented in the guide, "Ground materials" |
 | Walls | Separate surface heat balances for each orientation, using a fixed indoor temperature. | Surface heat balance model |
 | Mean radiant temperature | Longwave radiation exchange calculated using view factors for the sky, ground, canopy and walls, combined with SolarCal for direct and diffuse solar exposure of the body, in standing or seated positions. | Arens et al. (2015) |
@@ -29,7 +29,7 @@ and UTCI come from the calculation core shared with Macro Clima and Room Clima
 | Enclosures | Four spatial configurations: open field, single wall, courtyard and street canyon, with height-to-width ratios (H/W) of 0.5, 1 and 2. Sky view factors and solar access are calculated geometrically at the centre point. | Geometric calculations |
 | Wind | Weather-station wind speed at 10 m, adjusted using wind shelter and enclosure factors (see Values and their sources). | Masson (2000); assumptions |
 | Outdoor comfort | UTCI calculated using the operational polynomial and its associated thermal stress categories. | Bröde et al. (2012) |
-
+| Future and urban climate | Adjustments for global warming scenarios and urban heat island effects. See [Future and urban climate](climate-scenarios.md). | See dedicated method |
 
 ## Assumptions
 **One reference point.** The model evaluates conditions at a single point in the centre of the space. Conditions near
@@ -55,7 +55,7 @@ range. Changed one at a time within their ranges, they leave the recommended des
 | Partial and full wind shelter | 0.65 and 0.35 | unchanged | 0.5 to 0.8 and 0.2 to 0.5 | assumption, compared with Hagen and Skidmore (1971) |
 | Moisture of permeable paving | 0.08 | unchanged | 0.04 to 0.12 | Schaffitel et al. (2021) |
 | Moisture of loose gravel | 0.02 | unchanged | 0 to 0.05 | assumption |
-| Daytime canopy cooling at 80 % canopy (now in Clima Morph) | 2 K | 1 K | 0.5 to 1.5 K | Ziter et al. (2019) |
+| Daytime canopy cooling at 80 % canopy | 2 K | 1 K | 0.5 to 1.5 K | Ziter et al. (2019) |
 
 **Wind in streets.** All wind factors multiply the station's wind at 10 m. The wind over the roofs follows from two logarithmic profiles that meet
 at 60 m above ground: open country with a roughness of 0.03 m, and a town of buildings H = 10 m high with a roughness of H/10 and a displacement of
@@ -79,8 +79,8 @@ climates the same value evaporates more than it rains (Phoenix about 710 mm a ye
 sealed. The earlier 2 K was twice that.
 
 **What the new values change in the results.** Streets and courtyards are calmer than before release 0.25.0. In cool climates this adds comfortable hours (streets in Mannheim 5 to 7 points of all hours), in hot and humid
-ones it takes some away (streets in Ho Chi Minh City 1 to 5 points). For a given space the recommended design stays the same in 68 of 90 cases; outside San Francisco the difference is at most 0.7 points. Canopy cooling, since release 0.27.0 a step of Clima Morph, matters
-only where trees cover at least 40 % of the neighbourhood. Results from earlier releases should be run again before they are compared with new ones.
+ones it takes some away (streets in Ho Chi Minh City 1 to 5 points). For a given space the recommended design stays the same in 68 of 90 cases; outside San Francisco the difference is at most 0.7 points. Canopy cooling
+matters only where trees cover at least 40 % of the neighbourhood. Results from earlier releases should be run again before they are compared with new ones.
 
 ## Limits
 **Wind.** Wind speed is adjusted using shelter and enclosure factors, rather than calculated through computational

@@ -244,8 +244,8 @@ minor variations.
 ## Scenarios
 The recommended design and its alternative packages are tested under further conditions.
 
-**Future climate.** The designs are evaluated under +2 °C of global warming. A file that already holds a future climate, made in
-Clima Morph, is not warmed a second time, and this test is left out. The adjustment follows the shared [future-climate method](climate-scenarios.md).
+**Future climate.** The designs are evaluated under +2 °C global warming, or +3 °C when the original run already uses
++2 °C. The weather-file adjustment follows the shared [future-climate method](climate-scenarios.md).
 
 **Poor operation.** Only where the robust choice is switched off or not made: blinds are lowered every other day, and windows remain closed at night.
 

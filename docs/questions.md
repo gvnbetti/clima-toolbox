@@ -22,7 +22,7 @@ Open [Clima Map](map/), search for a place or click on the map, and download the
 Open an EPW file in [Clima Morph](morph/), choose +1.5, +2 or +3 °C of global warming, and download the new EPW file. The change for each month comes from the IPCC AR6 Atlas for the region of the file. The result can be read by EnergyPlus, Ladybug and other simulation tools. [How it works](methods/morph.html).
 
 ## How do I add the urban heat island to a weather file?
-Clima Morph can also warm the hourly air temperature of an EPW file for an urban site. You describe the neighbourhood by how much sky is visible and how much of it is green. Trees cool the days where they cover 40 % of the surrounding blocks or more. The equation was made for cities in northwestern Europe; elsewhere it is an estimate. Clima Compare, Macro, Micro and Room open the new file and say what was changed. [How it works](methods/climate.html).
+Clima Morph can also warm the hourly air temperature of an EPW file for an urban site. You describe the neighbourhood by how much sky is visible and how much of it is green. The equation was made for cities in northwestern Europe; elsewhere it is an estimate. [How it works](methods/climate.html).
 
 ## How can I compare the climate of two cities?
 Open both weather files in [Clima Compare](compare/). It sets them side by side on the same scales, in solar time and with the seasons aligned, and describes which design strategies carry over from one place to the other.

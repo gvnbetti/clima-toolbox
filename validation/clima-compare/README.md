@@ -8,7 +8,7 @@ they should, and that the written reading points to the right numbers. The model
 [urban heat island](../urban-heat-island/).
 
 **Result in short.**
-- Identity with Macro Clima: for Berlin-Tegel as recorded and Cairo at +2 °C in an urban context (a file made in Clima Morph), 123 figures (key
+- Identity with Macro Clima: for Berlin-Tegel as recorded and Cairo at +2 °C in an urban context, 123 figures (key
   figures, strategy zone hours, monthly temperatures) equal Macro Clima's own CSV downloads within their rounding
   (0.005).
 - Self comparison: Berlin against Berlin gives zero in all 100 difference cells, and the reading says the files are
@@ -33,7 +33,7 @@ Berlin's, half a year apart; once the shift moves it back, both files must agree
 ## Method
 `verify.py` runs both apps in headless Chrome (Playwright) on the repository served locally.
 
-1. **Identity.** Macro Clima is loaded with the same file, and its CSV downloads of the key figures, the
+1. **Identity.** Macro Clima is loaded with the same file and settings, and its CSV downloads of the key figures, the
    strategy zones and the monthly temperatures are read. The same values are taken from Clima Compare's processed file.
    Pass: every difference within 0.005, the rounding of Macro Clima's CSV.
 2. **Self comparison.** The same file as A and B; every card drawn. Pass: every B − A cell is zero.

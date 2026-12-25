@@ -1,6 +1,6 @@
 # Clima Morph: the exported weather file
 
-**What is checked.** Clima Morph writes the future climate, the urban heat island and the cooling by trees into a weather file that other
+**What is checked.** Clima Morph writes the future climate and the urban heat island into a weather file that other
 programs can read. Its hourly values come from the shared core (`shared/climamods.js`, `prepWeather`), whose models are
 checked in [future climate](../future-climate/) and [urban heat island](../urban-heat-island/). This study checks the
 writing: that the file carries exactly those values, that everything else is copied unchanged, and that EnergyPlus and
@@ -14,11 +14,7 @@ Ladybug read it.
   the dry bulb. All other fields are unchanged.
 - The note in COMMENTS 2 names the release, the method for each field and the address. A file that carries it is
   recognised, and the same change is not applied to it again.
-- Tree canopy of 60 %: the air is up to 0.5 K cooler by day in the leaf-on months, in 2,568 to 3,126 hours. Below 40 % the file
-  is the same as without trees.
-- Micro Clima reads from the file what its own neighbourhood settings gave until release 0.26.1: within 0.05 K of air
-  temperature and 0.8 % of relative humidity in every hour, the rounding of the file.
-- EnergyPlus 24.2 runs a full year on the 12 files without tree canopy without severe errors and without new warnings about the
+- EnergyPlus 24.2 runs a full year on all 12 morphed files without severe errors and without new warnings about the
   weather file; Ladybug reads all 12 with 8,760 hours.
 - A month's mean change differs from its IPCC Atlas value by up to 0.10 K. The whole difference comes from the linear
   blending of the monthly change between mid-month points (`dailyFromMonthly`): the applied hourly change is that
@@ -26,21 +22,20 @@ Ladybug read it.
 
 ## Base cases
 Four weather files bundled with Macro Clima, chosen for range: Berlin-Tegel (temperate), Cairo (hot desert), Singapore
-Changi (tropical), Moscow-Bibirevo (continental). Four settings each:
+Changi (tropical), Moscow-Bibirevo (continental). Three settings each:
 
 | Case | Future climate | Urban context |
 |---|---|---|
 | `fut2` | +2 °C | as recorded |
 | `urban` | present | urban (sky view factor 0.60, vegetation fraction 0.20) |
-| `urban_can60` | present | urban, tree canopy 60 % of the surrounding blocks |
 | `fut3_dense` | +3 °C | dense (sky view factor 0.40, vegetation fraction 0.10) |
 
 ## What the file must hold
 | Field (1-based) | Variable | Written | Precision |
 |---|---|---|---|
-| 7 | dry-bulb temperature | future climate, heat island, tree canopy | 0.1 °C |
+| 7 | dry-bulb temperature | future climate and heat island | 0.1 °C |
 | 8 | dew point | future climate (relative humidity held) | 0.1 °C |
-| 9 | relative humidity | heat island, tree canopy (dew point held) | 1 % |
+| 9 | relative humidity | heat island (dew point held) | 1 % |
 | 13 | horizontal infrared radiation from the sky | future climate | 1 W/m² |
 | 34 | precipitation depth | future climate, where above 0 | as the source, at least 0.1 mm |
 
@@ -54,19 +49,15 @@ programs documentation (U.S. Department of Energy, 2024).
 |---|---|---|--:|--:|--:|--:|--:|---|
 | Berlin-Tegel | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.059 | ok |
 | Berlin-Tegel | urban | yes | 0.050 | 0.000 | 0.50 | 0.00 | – | ok |
-| Berlin-Tegel | urban_can60 | yes | 0.050 | 0.046 | 0.50 | 0.00 | – | ok |
 | Berlin-Tegel | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.103 | ok |
 | Cairo | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.026 | ok |
 | Cairo | urban | yes | 0.050 | 0.000 | 0.50 | 0.00 | – | ok |
-| Cairo | urban_can60 | yes | 0.050 | 0.023 | 0.50 | 0.00 | – | ok |
 | Cairo | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.044 | ok |
 | Singapore Changi | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.022 | ok |
 | Singapore Changi | urban | yes | 0.050 | 0.000 | 0.50 | 0.00 | – | ok |
-| Singapore Changi | urban_can60 | yes | 0.050 | 0.048 | 0.50 | 0.00 | – | ok |
 | Singapore Changi | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.013 | ok |
 | Moscow-Bibirevo | fut2 | yes | 0.050 | 0.050 | 0.00 | 0.50 | 0.046 | ok |
 | Moscow-Bibirevo | urban | yes | 0.050 | 0.000 | 0.50 | 0.00 | – | ok |
-| Moscow-Bibirevo | urban_can60 | yes | 0.050 | 0.049 | 0.50 | 0.00 | – | ok |
 | Moscow-Bibirevo | fut3_dense | yes | 0.050 | 0.050 | 0.50 | 0.50 | 0.092 | ok |
 
 The maxima are differences between the file read back and the core's hourly values, over all 8,760 hours; they are
@@ -98,12 +89,8 @@ was run on 27 November 2026 and not repeated: the file writing is unchanged, onl
 
 `check.js` was repeated on 22 December 2026 with the check of the note added; the hourly values are the same.
 
-`check.js` was repeated on 25 December 2026 (release 0.27.0) with the tree canopy and the comparison with Micro Clima added; the
-other values are the same. EnergyPlus and Ladybug were not run on the four files with tree canopy: they hold the same fields,
-written by the same code.
-
 ## References
-<!-- refs: belcher2005 theeuwes2017 clark1978 usdoe2024 roudsari2013 ziter2019 -->
+<!-- refs: belcher2005 theeuwes2017 clark1978 usdoe2024 roudsari2013 -->
 
 Belcher, S. E., Hacker, J. N., & Powell, D. S. (2005). Constructing design weather data for future climates. *Building Services Engineering Research and Technology, 26*(1), 49–61. https://doi.org/10.1191/0143624405bt112oa
 
@@ -114,5 +101,3 @@ Sadeghipour Roudsari, M., & Pak, M. (2013). Ladybug: A parametric environmental 
 Theeuwes, N. E., Steeneveld, G. J., Ronda, R. J., & Holtslag, A. A. M. (2017). A diagnostic equation for the daily maximum urban heat island effect for cities in northwestern Europe. *International Journal of Climatology, 37*(1), 443–454. https://doi.org/10.1002/joc.4717
 
 U.S. Department of Energy. (2024). *EnergyPlus version 24.2 documentation: Engineering reference; Auxiliary programs*. https://energyplus.net/documentation
-
-Ziter, C. D., Pedersen, E. J., Kucharik, C. J., & Turner, M. G. (2019). Scale-dependent interactions between tree canopy cover and impervious surfaces reduce daytime urban heat during summer. *Proceedings of the National Academy of Sciences, 116*(15), 7575–7580. https://doi.org/10.1073/pnas.1817561116

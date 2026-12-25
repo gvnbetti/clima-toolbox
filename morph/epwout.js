@@ -4,9 +4,9 @@
    The file is read with Macro Clima's parseEPW (macro/core.js), so it is read as in Macro Clima.
 
    What is written (EPW field numbers, 1-based):
-     7 dry-bulb temperature   future climate, heat island, tree canopy      0.1 °C
+     7 dry-bulb temperature   future climate and heat island                0.1 °C
      8 dew point              future climate only (relative humidity held)  0.1 °C
-     9 relative humidity      heat island and tree canopy (dew point held)  1 %
+     9 relative humidity      heat island only (dew point held)             1 %
     13 horizontal infrared    future climate only                           1 W/m²
     34 precipitation depth    future climate only                           as the source, at least 0.1 mm
    Every other field is copied unchanged. A value missing in the source stays missing.
@@ -14,7 +14,7 @@
    28 February.
    Header: DESIGN CONDITIONS becomes "DESIGN CONDITIONS,0" (the line stays, so the file keeps its eight header lines);
    GROUND TEMPERATURES are shifted by the annual mean future warming; COMMENTS 2 carries the provenance, without commas.
-   Usage: ClimaMorph.morph(text, fileName, { level, uhi: null | { svf, fveg, canopy, key }, version }, { Clima, Mods, future, regions }) */
+   Usage: ClimaMorph.morph(text, fileName, { level, uhi: null | { svf, fveg, key }, version }, { Clima, Mods, future, regions }) */
 (function (root) {
   "use strict";
   const MISS = { dbt: 99.9, dpt: 99.9, rh: 999, hir: 9999, prec: 999 };
@@ -33,7 +33,6 @@
     const p = [`Morphed by Clima Morph (Clima Toolbox ${o.version} - climatoolbox.org/morph).`];
     if (o.fut) p.push(`Future climate: ${o.level} C global warming since 1850-1900; IPCC AR6 region ${o.region}; change measured from the file years ${o.years}; mean change ${o.dAnn} K (monthly ${o.dMin} to ${o.dMax} K); dew point from held relative humidity; sky infrared scaled with air temperature and clear-sky emissivity (Clark and Allen 1978); precipitation scaled by the regional monthly change.`);
     if (o.uhi) p.push(`Urban heat island after Theeuwes et al. (2017): sky view factor ${o.svf}; vegetation fraction ${o.fveg}; mean ${o.uhiMean} K and up to ${o.uhiMax} K; hourly profile after Koopmans et al. (2020); dew point held and relative humidity recomputed.`);
-    if (o.canopy) p.push(`Tree canopy ${o.canopy} % of the surrounding blocks after Ziter et al. (2019): air cooler by up to ${o.coolMax} K by day in the leaf-on months ${o.leaf}; dew point held.`);
     const changed = ["dry bulb temperature"];
     if (o.fut) changed.push("dew point", "horizontal infrared", "precipitation", `ground temperatures (+${o.dAnn} K)`);
     if (o.uhi) changed.push("relative humidity");
@@ -57,11 +56,11 @@
     if (mi && ((opt.level && mi.fut) || (opt.uhi && mi.heat))) throw new Error(mi.note);
     if ((opt.level || opt.uhi) && !opt.version) throw new Error("The release of Clima Toolbox is not known, so the note in the file would be incomplete. Reload the page.");
     const yrs = Mods.fileYears(fileName, W0.meta.comments);
-    const uhiOpt = opt.uhi ? { svf: opt.uhi.svf, fveg: opt.uhi.fveg, canopy: opt.uhi.canopy || 0 } : null;
+    const uhiOpt = opt.uhi ? { svf: opt.uhi.svf, fveg: opt.uhi.fveg } : null;
     const P = Mods.prepWeather(W0, { level: opt.level || 0, uhi: uhiOpt, year: yrs.year, future, regions });
-    const W = P.W, fut = P.fut, uhi = P.uhi, canopy = P.canopy || null;
+    const W = P.W, fut = P.fut, uhi = P.uhi;
     const region = Mods.futRegion(W0, regions);
-    const out = { fut, uhi, canopy, region, years: yrs, W0, W, notes: [], changed: !!(fut || uhi) };
+    const out = { fut, uhi, region, years: yrs, W0, W, notes: [], changed: !!(fut || uhi) };
     if (opt.level && !fut) out.notes.push(region ? "The IPCC Atlas has no change for this region, so the future climate is not applied." : "This location lies outside the IPCC land regions, so the future climate is not applied.");
     if (!out.changed) { out.text = text; out.fileName = fileName; return out; }
 
@@ -99,7 +98,6 @@
       dAnn: fix(dAnn, 2), dMin: fut ? fix(Math.min(...fut.dT), 1) : "", dMax: fut ? fix(Math.max(...fut.dT), 1) : "",
       svf: uhiOpt ? uhiOpt.svf.toFixed(2) : "", fveg: uhiOpt ? uhiOpt.fveg.toFixed(2) : "",
       uhiMean: uhi ? fix(uhi.mean, 2) : "", uhiMax: uhi ? fix(uhi.max, 1) : "",
-      canopy: canopy ? String(uhiOpt.canopy) : "", coolMax: canopy ? fix(canopy.max, 2) : "", leaf: W0.meta.lat < 0 ? "October to April" : "April to October",
     };
     const prov = provenance(o);
     let hasC2 = false, groundNote = "";
@@ -124,7 +122,6 @@
     const parts = [];
     if (fut) parts.push(levelLabel(opt.level));
     if (uhi) parts.push(opt.uhi.key && opt.uhi.key !== "custom" ? opt.uhi.key : `svf${o.svf}-veg${o.fveg}`);
-    if (canopy) parts.push(`canopy${o.canopy}`);
     out.fileName = `${base}_${parts.join("_")}.epw`;
     out.text = H.concat(rows).join(eol);
     return out;

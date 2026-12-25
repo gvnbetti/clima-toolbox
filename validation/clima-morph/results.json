@@ -100,34 +100,6 @@
       "hir": 0
      },
      "dptHeldMax": 0,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.4
-     },
-     "uhi": {
-      "mean": 0.952,
-      "nightMean": 1.533,
-      "max": 6.387
-     }
-    },
-    "urban_can60": {
-     "file": "DEU_BE_Berlin-Tegel.AP.103820_TMYx_urban_canopy60.epw",
-     "errors": [],
-     "maxDiff": {
-      "dbt": 0.0499911904335022,
-      "dpt": 0.0463855117559433,
-      "rh": 0.4999950727161817,
-      "hir": 0
-     },
-     "dptHeldMax": 0,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.4
-     },
-     "canopy": {
-      "max": 0.5,
-      "hours": 3056
-     },
      "uhi": {
       "mean": 0.952,
       "nightMean": 1.533,
@@ -219,10 +191,6 @@
      ],
      "monthlyMaxDiff": 0.103,
      "annualChange": 2.406,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.69
-     },
      "uhi": {
       "mean": 1.189,
       "nightMean": 1.917,
@@ -331,34 +299,6 @@
       "hir": 0
      },
      "dptHeldMax": 0,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.32
-     },
-     "uhi": {
-      "mean": 1.39,
-      "nightMean": 2.368,
-      "max": 5.543
-     }
-    },
-    "urban_can60": {
-     "file": "EGY_QH_Cairo.Intl.AP.623660_TMYx_urban_canopy60.epw",
-     "errors": [],
-     "maxDiff": {
-      "dbt": 0.04999375715851784,
-      "dpt": 0.02261817455291748,
-      "rh": 0.49996477283957574,
-      "hir": 0
-     },
-     "dptHeldMax": 0,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.32
-     },
-     "canopy": {
-      "max": 0.5,
-      "hours": 2792
-     },
      "uhi": {
       "mean": 1.39,
       "nightMean": 2.368,
@@ -450,10 +390,6 @@
      ],
      "monthlyMaxDiff": 0.044,
      "annualChange": 2.247,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.52
-     },
      "uhi": {
       "mean": 1.738,
       "nightMean": 2.96,
@@ -562,34 +498,6 @@
       "hir": 0
      },
      "dptHeldMax": 0,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.29
-     },
-     "uhi": {
-      "mean": 0.989,
-      "nightMean": 1.706,
-      "max": 3.783
-     }
-    },
-    "urban_can60": {
-     "file": "SGP_SG_Singapore-Changi.Intl.AP.486980_Custom_urban_canopy60.epw",
-     "errors": [],
-     "maxDiff": {
-      "dbt": 0.04999764263629913,
-      "dpt": 0.04812650382518768,
-      "rh": 0.4999902859930785,
-      "hir": 0
-     },
-     "dptHeldMax": 0,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.29
-     },
-     "canopy": {
-      "max": 0.5,
-      "hours": 2568
-     },
      "uhi": {
       "mean": 0.989,
       "nightMean": 1.706,
@@ -681,10 +589,6 @@
      ],
      "monthlyMaxDiff": 0.013,
      "annualChange": 1.8,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.53
-     },
      "uhi": {
       "mean": 1.236,
       "nightMean": 2.133,
@@ -793,34 +697,6 @@
       "hir": 0
      },
      "dptHeldMax": 0,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.39
-     },
-     "uhi": {
-      "mean": 0.96,
-      "nightMean": 1.489,
-      "max": 6.283
-     }
-    },
-    "urban_can60": {
-     "file": "RUS_MOS_Moscow-Bibirevo.276120_TMYx_urban_canopy60.epw",
-     "errors": [],
-     "maxDiff": {
-      "dbt": 0.04998788237571716,
-      "dpt": 0.04906300827860832,
-      "rh": 0.49996815970487773,
-      "hir": 0
-     },
-     "dptHeldMax": 0,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.39
-     },
-     "canopy": {
-      "max": 0.5,
-      "hours": 3126
-     },
      "uhi": {
       "mean": 0.96,
       "nightMean": 1.489,
@@ -912,10 +788,6 @@
      ],
      "monthlyMaxDiff": 0.092,
      "annualChange": 2.321,
-     "micro": {
-      "ta": 0.05,
-      "rh": 0.75
-     },
      "uhi": {
       "mean": 1.199,
       "nightMean": 1.862,
@@ -934,8 +806,6 @@
   "unmarkedFile": true,
   "recognised": true,
   "olderNoteRecognised": true,
-  "canopy": true,
-  "canopyBelow40": true,
   "twiceRefused": true,
   "otherChangeAllowed": true
  }

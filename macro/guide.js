@@ -13,14 +13,15 @@
 <li><b>Clima Map.</b> Search or click any of about 65,000 stations. It links to the file on Climate.OneBuilding.Org; download it, then drop it on the page.</li>
 <li><b>Upload.</b> Drop an .epw file or the .zip from OneBuilding. Nothing leaves your browser.</li></ul>
 <p>Prefer the TMYx files built from the most recent years (for example 2011-2025). A typical year is assembled from real months of different years; it shows typical conditions, not extremes, and not the climate of the coming decades.</p>`],
-    ["A warmer future, or a city", `<p>Macro reads a weather file as it is. The sheet Future climate compares the file with the same file at +1.5, +2 and +3 °C of global warming. To read every sheet for a warmer climate, or for a neighbourhood in the city, make that file in <a href="../morph/index.html">Morph</a> and open it here. A file made there is recognised: the left column and every drawing say what was changed, and the comparison with the future is left out where the file already holds one.</p>`],
     ["Reading a sheet", `<p>Each sheet opens with a reading: a few sentences written by fixed rules from the numbers of the file. "Read more" shows the rest. Underlined numbers are links to the drawing they come from. Below are the drawings.</p>
 <ul><li><b>Menus</b> on a drawing change the variable, the view or the model shown.</li>
 <li><b>?</b> opens this guide at that drawing.</li>
 <li><b>SVG</b> and <b>PNG</b> save the drawing with its title, unit, scale, key, filters and source, ready for a report. <b>CSV</b> saves the numbers behind it.</li>
-<li><b>A black label</b> on a drawing says that the weather file was changed in Morph, or that months or hours are left out.</li>
+<li><b>A black label</b> on a drawing says that the weather file has been changed or filtered.</li>
 <li><b>Hover</b> any drawing for exact values.</li></ul>`],
     ["Settings", `<ul><li><b>Filter.</b> Limit the year to some months and hours. Charts leave the other hours out of their totals or show them in grey.</li>
+<li><b>Future climate.</b> Morph the file to 1.5, 2 or 3 °C of global warming (around 2030, 2050 and 2080 to 2100). Air temperature is shifted month by month by the change the CMIP6 models project for the file's IPCC region, measured from the file's own years; relative humidity is held; precipitation is scaled. Radiation, cloud and wind stay as recorded, and so do the day-night swing and the spread of hot and cold spells. Every section and download then names the level.</li>
+<li><b>Urban context.</b> Weather files usually come from airports outside the city. Choose suburban, urban or dense, or set the sky view factor and vegetation fraction, to raise the air temperature by an estimated urban heat island (Theeuwes et al. 2017, with the hourly profile of Koopmans et al. 2020; the same model as Micro Clima). Every section then says so, and so does every download. Do not use it with stations that already stand in the city.</li>
 <li><b>Units.</b> International (SI) or imperial (IP); wind optionally in km/h. All calculations run in SI and only what is shown changes; CSV downloads stay in SI.</li>
 <li><b>Colour scales.</b> Fixed scales give a value the same colour for every place. "Fitted to this file" stretches them to the file. Click any scale or axis to type a range by hand.</li>
 <li><b>Degree days.</b> The heating and cooling base temperatures. For German stations the Gradtagzahl G 20/15 can be shown as well.</li></ul>`]
@@ -53,6 +54,7 @@
     "c-dd": "Degree days for each month. Heating degree days scale with heat lost to the outside, cooling degree days with heat brought in by outdoor air. They describe the climate, not a building.",
     "c-daily": "Every day of the year: the range from minimum to maximum, and the daily mean. The shaded band is the chosen adaptive comfort band, drawn lighter on days outside the range the standard covers. The German annex follows the outdoor temperature hour by hour; its hours are counted that way, and the band is drawn at each day's mean.",
     "c-profiles": "The average day of each month, hour by hour, with the range of the month around it. Compare the shape of winter and summer days, and when in the day the peaks fall.",
+    "c-uhi": "Shown only with an urban context. The carpet gives the heat island added to each hour: largest on clear, calm nights after warm days, smallest in the morning. The table compares the file as recorded with the file plus the heat island. The heat island is near zero 4 hours after sunrise and highest 4 hours after sunset.",
     "c-carpet": "Days across, hours down: each pixel is one hour of the year. Bands of colour show daily and seasonal patterns at once; grey hours are outside the filter.",
     "c-calendar": "Each square is a day, coloured by the events of that day: summer days, hot days, tropical nights, frost days, ice days and overcast days.",
     "c-weeks": "The grey line is each day's mean; the dark line is the mean of the seven days starting that day. The shaded bands mark the hottest (red) and the coldest (blue) week.",

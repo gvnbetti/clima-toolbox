@@ -22,7 +22,7 @@
  "self_comparison": {
   "cells": 100,
   "nonzero": 0,
-  "reading": "The two files hold the same weather, hour by hour, so every difference below is zero. Load another file, or change one o",
+  "reading": "The two files hold the same weather, hour by hour, so every difference below is zero. Load another file, or set a future",
   "pass": true
  },
  "swap": {

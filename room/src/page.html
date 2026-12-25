@@ -69,7 +69,7 @@
     }
     st.modCache = { key, w, out }; return out;
   }
-  const modLabel = (m) => { m = m || st.mods; const p = [], mi = CM.morphedInfo((st.runWx || st.wx).comments); if (mi) p.push(mi.short); if (m.level) p.push(CM.futLab(m.level)); if (m.uhi) { const k = Object.keys(CM.UHI_PRESETS).find((x) => CM.UHI_PRESETS[x].svf === m.uhi.svf && CM.UHI_PRESETS[x].fveg === m.uhi.fveg); p.push(`${k || "custom"} heat island (sky view factor ${m.uhi.svf.toFixed(2)}, vegetation ${m.uhi.fveg.toFixed(2)})`); } return p.join("; "); };
+  const modLabel = (m) => { m = m || st.mods; const p = []; if (m.level) p.push(CM.futLab(m.level)); if (m.uhi) { const k = Object.keys(CM.UHI_PRESETS).find((x) => CM.UHI_PRESETS[x].svf === m.uhi.svf && CM.UHI_PRESETS[x].fveg === m.uhi.fveg); p.push(`${k || "custom"} heat island (sky view factor ${m.uhi.svf.toFixed(2)}, vegetation ${m.uhi.fveg.toFixed(2)})`); } return p.join("; "); };
   /* v16 phase 3: the climate scenario (register scen.climate): +2 °C, or +3 °C when the run is at +2 °C, none at +3 °C;
      the heat island of the run kept */
   // changes Clima Morph has already written into the file: not applied again, and no warmer check on top of a future file
@@ -1492,7 +1492,6 @@ self.onmessage=(e)=>{const m=e.data;
   const reread = () => { if (st.fac) renderAll(); };
   // v16: parameter register and version notes, written into Method and limits from the register itself
   const CHANGES = [
-    ["0.27.0", "25 Dec 2026", "Future climate and urban context are no longer set in Room: the weather file is changed in Morph and read here as it is. The test of the recommendation at +2 °C stays. Results of a recorded climate are the same."],
     ["0.25.0", "23 Dec 2026", "Daylight words set per use after a comparison with EN 17037: offices and schools sufficient from 40%, good from 60%, very good from 70% useful daylight (before 80%); dwellings 60, 70 and 80% (before 40, 60 and 80%), so their daylight target rises to 60%. With the EN 17037 rating the words now follow its levels. The energy targets are unchanged and marked as our own proposal for temperate climates. Micro Clima has sourced wind values for streets and courtyards."],
     ["0.24.0", "23 Dec 2026", "Robust choice: among the designs within 5% of the best score, the app now recommends the one that suffers least when the room is used differently from the plan: no night ventilation, blinds never lowered, or 30% more internal heat. The weak point is named on each room, also for designs changed by hand and in Suggest optimum. The best design as planned stays one click away, and the allowance is set under Reading. Results saved with earlier releases keep their recommendation."],
     ["0.23.0", "22 Dec 2026", "Wall insulation: U 0.28 (legal level for new buildings in Germany), 0.21 and 0.15 W/m²K (Passive House) in place of 0.24, 0.15 and 0.10; roofs 0.20, 0.17 and 0.15. Results saved with earlier releases keep their own U-values until they are run again."],
@@ -1547,22 +1546,34 @@ self.onmessage=(e)=>{const m=e.data;
   // ---- weather modifiers: controls and notes (wording as in Macro Clima)
   function modBand() {
     const m = st.modsRun, b = $("modband"); if (!b) return; const l = m ? modLabel(m) : "";
-    b.hidden = !l; if (l && !m.level && !m.uhi) b.textContent = `Modified climate: ${CM.morphedInfo((st.runWx || st.wx).comments).short}. Every result on this page, the DIN 4108-2 check included, uses it.`; else if (l) b.textContent = `Climate set in an earlier version of Room: ${l}. Every result on this page, the DIN 4108-2 check included, uses it. A new run takes the weather file as it is.`;
+    b.hidden = !l; if (l) b.textContent = `Modified weather: ${l}. Every result on this page, the DIN 4108-2 check included, uses it.`;
   }
-  // the climate of the file (Room reads it as it is; Morph changes it) and what each closed group of inputs is set to
   function modsSync() {
-    const mi = morphed(), yr = fileYearsOf(st.wx), n = scenLevel();
-    $("wxline").innerHTML = window.climateLine(mi, "../../") + (n ? ` The recommendation is also tested at +${n} °C of global warming.` : mi && mi.fut ? " The test at a warmer climate is left out." : "") + (n && !yr.known ? " The file does not state its years; they are taken to centre on 2010." : "");
-    sums();
+    const mi = morphed(); if (mi && mi.fut) st.mods.level = 0; if (mi && mi.heat) st.mods.uhi = null;
+    for (const b of document.querySelectorAll("#futSeg button")) { b.setAttribute("aria-pressed", String(+b.dataset.v === st.mods.level)); b.disabled = !!(mi && mi.fut) && b.dataset.v !== "0"; }
+    const pk = st.mods.uhi ? (Object.keys(CM.UHI_PRESETS).find((k) => CM.UHI_PRESETS[k].svf === st.mods.uhi.svf && CM.UHI_PRESETS[k].fveg === st.mods.uhi.fveg) || "") : "off";
+    for (const b of document.querySelectorAll("#uhiSeg button")) { b.setAttribute("aria-pressed", String(b.dataset.v === pk)); b.disabled = !!(mi && mi.heat) && b.dataset.v !== "off"; }
+    const u = st.mods.uhi || st.uhiLast; $("uhibox").hidden = !st.mods.uhi; $("svf").value = u.svf; $("svfo").textContent = u.svf.toFixed(2); $("fveg").value = u.fveg; $("fvego").textContent = u.fveg.toFixed(2);
+    const w = st.wx, reg = CM.futRegion({ meta: { lat: w.lat, lon: w.lon } }, window.CLIMA_REGIONS), yr = fileYearsOf(w), fn = [];
+    if (mi) fn.push(`<span class="warmtxt">${esc(mi.note)}${mi.fut ? " The check at a warmer climate is left out." : ""}</span>`);
+    if (reg && !(mi && mi.fut)) fn.push(`IPCC region: ${esc(CM.regName(reg))} (${reg.id}). Change measured from the file's years${yr.known ? ` (${yr.from}-${yr.to})` : ""}.`);
+    if (!yr.known) fn.push(`<span class="warmtxt">The file does not state its years; they are taken to centre on 2010.</span>`);
+    const m = modsOn() ? modWeather(w) : null;
+    if (st.mods.level && m && m.fut) { const a = m.fut.dT.reduce((x, v) => x + v, 0) / 12; fn.push(`Applied: ${fmt(Math.round(a * 10) / 10)} K on average over the year, ${fmt(Math.round(Math.min(...m.fut.dT) * 10) / 10)} to ${fmt(Math.round(Math.max(...m.fut.dT) * 10) / 10)} K by month.`); }
+    if (st.mods.level && m && !m.fut) fn.push(`<span class="warmtxt">No regional change is available for this location; the file is used as recorded.</span>`);
+    $("futnote").innerHTML = fn.map((x) => `<span>${x}</span>`).join("");
+    const un = [];
+    if (st.mods.uhi && m && m.uhi) un.push(`Heat island factor ${m.uhi.factor.toFixed(2)} (2 − sky view factor − vegetation fraction). Estimated heat island: ${fmt(Math.round(m.uhi.nightMean * 10) / 10)} K on average with the sun down, up to ${fmt(Math.round(m.uhi.max * 10) / 10)} K.`);
+    if (st.mods.uhi && !CM.isNWEurope(w.lat, w.lon)) un.push(`<span class="warmtxt">The model was calibrated on cities in north-western Europe. For this location the estimate is indicative.</span>`);
+    if (st.mods.uhi && !CM.AIRPORT.test(`${w.name} ${w.file || ""} ${w.source || ""}`)) un.push(`<span class="warmtxt">This station's name does not mark it as an airport. If it stands in a built-up area, its data already hold part of the heat island, and this estimate adds it again.</span>`);
+    $("uhinote").innerHTML = un.map((x) => `<span>${x}</span>`).join("");
   }
-  function sums() {
-    const t = (id) => { const e = $(id); return e.options[e.selectedIndex] ? e.options[e.selectedIndex].textContent : ""; }, n = facTotal();
-    $("v_region").textContent = inGermany(st.wx) ? t("region") : `${t("region")}, for reference`; if (!$("regionask").hidden) $("s_region").open = true;
-    $("v_use").textContent = `${cap(st.use)}, blinds ${st.blindCtl === "hand" ? "by hand" : "automatic"}`;
-    $("v_room").textContent = `${st.dims.map((x) => (+x).toFixed(2)).join(" × ")} m, wall ${Math.round(st.wall * 100)} cm`;
-    $("v_build").textContent = `Facing ${st.ori.map((a) => AZN[a]).join(", ") || "nothing"}; ${listJoin(st.types.map((x) => SCLAB[x].toLowerCase())) || "no room type"}; ${n} facade${n === 1 ? "" : "s"} to search`;
-    $("v_adv").textContent = $("refwin").checked ? "5% steps" : "Off";
-    $("v_comf").textContent = [t("model"), $("catrow").hidden ? "" : t("cat")].filter(Boolean).join(", ");
+  function bindMods() {
+    for (const b of document.querySelectorAll("#futSeg button")) b.onclick = () => { st.mods.level = +b.dataset.v; modsSync(); setStale(true); };
+    for (const b of document.querySelectorAll("#uhiSeg button")) b.onclick = () => { const v = b.dataset.v; st.mods.uhi = v === "off" ? null : Object.assign({}, CM.UHI_PRESETS[v]); if (st.mods.uhi) st.uhiLast = Object.assign({}, st.mods.uhi); modsSync(); setStale(true); };
+    const sl = () => { st.mods.uhi = { svf: +$("svf").value, fveg: +$("fveg").value }; st.uhiLast = Object.assign({}, st.mods.uhi); modsSync(); setStale(true); };
+    $("svf").oninput = () => { $("svfo").textContent = (+$("svf").value).toFixed(2); }; $("fveg").oninput = () => { $("fvego").textContent = (+$("fveg").value).toFixed(2); };
+    $("svf").onchange = sl; $("fveg").onchange = sl;
   }
   // the DIN 4108-2 thresholds for blinds, shown in the inputs (decision of 17 November 2026)
   function blindThr() { const t = S.SHADE_IRR[st.use], o = Register.val("run.blind.orient")[st.use === "dwelling" ? "res" : "nonres"];
@@ -1933,7 +1944,7 @@ self.onmessage=(e)=>{const m=e.data;
     slButtons();
   }
   function init() {
-    fillRegister();
+    fillRegister(); bindMods();
     st.wxList.forEach((w) => { w.region = regionFor(w); }); st.region = st.wx.region; locDefaults();
     fillControls(); wxInfo(); regionInfo(); modsSync();
     $("wx").onchange = () => { selectBuiltin(+$("wx").value); };
@@ -1990,14 +2001,13 @@ self.onmessage=(e)=>{const m=e.data;
     dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("over"); };
     dz.ondragleave = () => dz.classList.remove("over");
     dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) loadFile(f); };
-    $("run").onclick = () => { if (st.stale || !st.fac) { st.mods = { level: 0, uhi: null }; st.modCache = null; } startRun(); }; // results saved before 0.27.0 may carry a climate set in Room; a new run reads the file as it is
-    $("inputs").addEventListener("change", () => setTimeout(sums)); $("inputs").addEventListener("click", () => setTimeout(sums));
+    $("run").onclick = () => startRun();
   bindSaveLoad(); bindTop(); $("exrun").onclick = async () => { const b = $("exrun"); b.disabled = true; try { const r = await fetch("example.zip"); if (!r.ok) throw new Error(r.status); await loadResults(new File([await r.blob()], "the example, two offices and a corner office in Mannheim")); } catch (e) { $("loaderr").textContent = "The example could not be loaded."; } b.disabled = false; };
-    pcPointer(); modsSync();
+    pcPointer();
     let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.fac) renderAll(); }, 200); });
   }
   function setStale(on) {
-    st.stale = on && !!st.fac; $("run").classList.toggle("stale", on); $("run").textContent = on && st.fac ? "Run with the new inputs" : "Run"; if ($("inputs").children.length) { try { sums(); } catch (e) { } }
+    st.stale = on && !!st.fac; $("run").classList.toggle("stale", on); $("run").textContent = on && st.fac ? "Run with the new inputs" : "Run";
     if (on && st.fac) setStatus("Inputs changed. The results shown are for the previous inputs.");
   }
   /* DIN 4108-2 summer climate region (v16): in Germany chosen from figure 1 of the standard (8.1); the bundled German
@@ -2492,7 +2502,7 @@ self.onmessage=(e)=>{const m=e.data;
   const dlName = () => DLU[st.dlm].split(",")[0];
   const kmTxt = () => `${S.USE[st.use] ? cap(st.use) : ""} room, ${st.dims.map((x) => +x.toFixed(2)).join(" × ")} m`;
   function designStates(sc, a, row) { // the conditions of a drawing, as white text on black
-    const L = [], mods = st.modsRun && modLabel(st.modsRun), wi = st.wi && st.wi.sc === sc && st.wi.a === a; if (mods) L.push(`Modified climate: ${mods}`);
+    const L = [], mods = st.modsRun && modLabel(st.modsRun), wi = st.wi && st.wi.sc === sc && st.wi.a === a; if (mods) L.push(`Weather changed: ${mods}`);
     L.push(kmTxt(), `Priority: ${prioName().toLowerCase()}`); if (row) L.push(wi && FS.keyOf(st.wi.dz) === FS.keyOf(row.dz) ? (st.swMode === "opt" ? "Suggested optimum, with your choices" : "Your design") : "Recommended design");
     return L.map((t) => `<div class="state">${esc(t)}</div>`).join("");
   }

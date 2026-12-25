@@ -15,7 +15,7 @@
     ["data/epw/SGP_SG_Singapore-Changi.Intl.AP.486980_Custom.epw.txt", "Singapore", "Singapore Changi Airport", "Af"],
     ["data/epw/CHN_SH_Shanghai-Hongqiao.Intl.AP.583670_TMYx.epw.txt", "Shanghai, China", "Shanghai Hongqiao Airport, China", "Cfa"],
     ["data/epw/MEX_CMX_Ciudad.Mexico.Central.766800_TMYx.epw.txt", "Mexico City, Mexico", "Mexico City Central, Mexico", "Cwb"]];
-  const st = { range: "fixed", scaleOv: {}, axisOv: {}, hdd: 15, cdd: 18, gtz: false, adm: "en2", filter: { m1: 1, m2: 12, h1: 0, h2: 23 }, ui: {}, nv: { tMin: 10, tMax: 24, dpMax: 16 }, cc: JSON.parse(JSON.stringify(C.CC_DEFAULT)), ccSel: new Set(["comfort", "internal", "solarLow", "fan", "natVent", "mass"]), ex: { v: "dbt", x: "dbt", y: "rh", c: "ghi", fv: "ws", fmin: "", fmax: "" }, insp: null };
+  const st = { fut: 0, uhi: { on: false, preset: "urban", svf: 0.6, fveg: 0.2 }, range: "fixed", scaleOv: {}, axisOv: {}, hdd: 15, cdd: 18, gtz: false, adm: "en2", filter: { m1: 1, m2: 12, h1: 0, h2: 23 }, ui: {}, nv: { tMin: 10, tMax: 24, dpMax: 16 }, cc: JSON.parse(JSON.stringify(C.CC_DEFAULT)), ccSel: new Set(["comfort", "internal", "solarLow", "fan", "natVent", "mass"]), ex: { v: "dbt", x: "dbt", y: "rh", c: "ghi", fv: "ws", fmin: "", fmax: "" }, insp: null };
   let ctx = null, catalogue = null, catPromise = null;
   const files = []; // the data model holds several files; the page shows the first. Comparison will use the second.
 
@@ -24,19 +24,24 @@
     $("loaderr").hidden = true;
     let W;
     try { W = C.parseEPW(text, name); } catch (e) { showErr(e.message); return; }
-    const t0 = performance.now();
+    const t0 = performance.now(), mi = C.morphedInfo(W.meta.comments); // already in the file: not applied again
+    if (mi && mi.fut) st.fut = 0; if (mi && mi.heat) st.uhi.on = false;
     files[0] = { W0: W, name, label };
-    const X = C.processWeather(W, { params: st.cc });
-    files[0].W = W; files[0].X = X;
+    const P = prepWeather(W), X = C.processWeather(P.W, { params: st.cc });
+    files[0].W = P.W; files[0].X = X;
     await catalogueReady();
-    ctx = makeCtx(W, X, name, label);
+    ctx = makeCtx(P.W, X, name, label); ctx.W0 = W; ctx.uhi = P.uhi; ctx.fut = P.fut;
     console.log("processed in", Math.round(performance.now() - t0), "ms");
-    view("read"); render(); wxInfo(); $("wxline").innerHTML = window.climateLine(ctx.mi, "../");
+    view("read"); render(); uhiSync(); futSync(); wxInfo();
   }
-  // the file at a warming level, for the sheet Future climate only: Macro reads a file as it is, Morph changes it
-  function futureOf(W0, level) {
-    const reg = futRegion(W0), d = reg ? C.futureDelta(window.CLIMA_FUTURE, reg.id, level, futMid(W0).year) : null; if (!d) return { W: W0, d: null };
-    const m = C.morphWeather(W0, d); return { W: Object.assign({}, W0, { dbt: m.dbt, dpt: m.dpt, hir: m.hir, prec: m.prec }), d: Object.assign(d, { region: reg, dh: m.dh }) };
+  // urban heat island (Theeuwes et al. 2017, as in Micro Clima): raise air temperature, hold vapour pressure
+  function prepWeather(W0, level, withUhi) {
+    level = level === undefined ? st.fut : level; withUhi = withUhi === undefined ? st.uhi.on : withUhi;
+    let W = W0, fut = null;
+    if (level) { const reg = futRegion(W0), d = reg ? C.futureDelta(window.CLIMA_FUTURE, reg.id, level, futMid(W0).year) : null; if (d) { const m = C.morphWeather(W0, d); W = Object.assign({}, W0, { dbt: m.dbt, dpt: m.dpt, hir: m.hir, prec: m.prec }); fut = Object.assign(d, { region: reg, dh: m.dh }); } }
+    if (!withUhi) return { W, uhi: null, fut };
+    const S0 = C.solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = C.urbanHeatIsland(W, S0, st.uhi.svf, st.uhi.fveg);
+    return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: C.skyIRFilled(W) }), uhi: u, fut };
   }
   /* future climate: IPCC AR6 region of the file, and the middle of its years */
   const FUT_LEVELS = [[1.5, "+1.5 °C", "around 2030"], [2, "+2 °C", "around 2050"], [3, "+3 °C", "around 2080 to 2100"]];
@@ -49,6 +54,39 @@
     const per = (t.match(/Period of Record\s*=?\s*(\d{4})\s*-\s*(\d{4})/i) || t.match(/TMYx\.?(\d{4})-(\d{4})/i));
     if (per) return { year: (+per[1] + +per[2]) / 2, from: +per[1], to: +per[2], known: true };
     return { year: 2010, known: false };
+  }
+  const UHI_PRESETS = { suburban: { svf: 0.8, fveg: 0.35 }, urban: { svf: 0.6, fveg: 0.2 }, dense: { svf: 0.4, fveg: 0.1 } };
+  const uhiLabel = () => { const p = Object.keys(UHI_PRESETS).find((k) => UHI_PRESETS[k].svf === st.uhi.svf && UHI_PRESETS[k].fveg === st.uhi.fveg); return `${p || "custom"} neighbourhood, sky view factor ${st.uhi.svf.toFixed(2)}, vegetation fraction ${st.uhi.fveg.toFixed(2)}`; };
+  const airportLike = () => { const t = `${ctx.name} ${ctx.site ? ctx.site.title : ""} ${ctx.W.meta.city}`; return /(\bAP\b|\.AP\.|Intl|Airport|Airfield|AFB|Aero|Flughafen|Aeroporto|Aeropuerto|Aéroport|RAF)/i.test(t); };
+  async function reprocess() {
+    const f = files[0]; if (!f) return;
+    const anchor = [...document.querySelectorAll(".drawing")].find((c) => c.offsetParent && c.getBoundingClientRect().bottom > 80), off = anchor ? anchor.getBoundingClientRect().top : 0;
+    const P = prepWeather(f.W0), X = C.processWeather(P.W, { params: st.cc }); f.W = P.W; f.X = X;
+    ctx = makeCtx(P.W, X, f.name, f.label); ctx.W0 = f.W0; ctx.uhi = P.uhi; ctx.fut = P.fut;
+    for (const k in rendered) delete rendered[k];
+    render(); uhiSync(); futSync();
+    if (anchor && document.getElementById(anchor.id)) window.scrollBy(0, document.getElementById(anchor.id).getBoundingClientRect().top - off);
+  }
+  function futSync() {
+    for (const b of document.querySelectorAll("#futSeg button")) { b.setAttribute("aria-pressed", +b.dataset.v === st.fut); b.disabled = !!(ctx && ctx.mi && ctx.mi.fut) && b.dataset.v !== "0"; }
+    if (!ctx) return;
+    if (ctx.mi && ctx.mi.fut) { $("futnote").innerHTML = K.U.text(`<span class="warmtxt">${esc(ctx.mi.note)}</span>`); return; }
+    const reg = futRegion(ctx.W0), mid = futMid(ctx.W0), notes = [];
+    if (reg) notes.push(`IPCC region: ${esc(regName(reg))} (${reg.id}). Change measured from the file's years${mid.known ? ` (${mid.from}-${mid.to})` : ""}.`);
+    if (!mid.known) notes.push(`<span class="warmtxt">The file does not state its years; they are taken to centre on 2010.</span>`);
+    if (st.fut && ctx.fut) { const a = ctx.fut.dT.reduce((x, v) => x + v, 0) / 12; notes.push(`Applied: ${fmt(a, 1)} K on average over the year, ${fmt(Math.min(...ctx.fut.dT), 1)} to ${fmt(Math.max(...ctx.fut.dT), 1)} K by month.`); }
+    $("futnote").innerHTML = K.U.text(notes.map((x) => `<span>${x}</span>`).join(""));
+  }
+  function uhiSync() {
+    const on = st.uhi.on; for (const b of document.querySelectorAll("#uhiSeg button")) b.setAttribute("aria-pressed", on ? b.dataset.v === (Object.keys(UHI_PRESETS).find((k) => UHI_PRESETS[k].svf === st.uhi.svf && UHI_PRESETS[k].fveg === st.uhi.fveg) || "") : b.dataset.v === "off");
+    for (const b of document.querySelectorAll("#uhiSeg button")) b.disabled = !!(ctx && ctx.mi && ctx.mi.heat) && b.dataset.v !== "off";
+    $("uhibox").hidden = !on; $("svf").value = st.uhi.svf; $("svfo").textContent = st.uhi.svf.toFixed(2); $("fveg").value = st.uhi.fveg; $("fvego").textContent = st.uhi.fveg.toFixed(2);
+    if (!ctx) return;
+    if (ctx.mi && ctx.mi.heat) { $("uhinote").innerHTML = ctx.mi.fut ? "" : K.U.text(`<span class="warmtxt">${esc(ctx.mi.note)}</span>`); return; }
+    const notes = []; if (on && ctx.uhi) notes.push(`Heat island factor ${ctx.uhi.factor.toFixed(2)} (2 − sky view factor − vegetation fraction). Estimated heat island: ${fmt(ctx.uhi.nightMean, 1)} K on average with the sun down, up to ${fmt(ctx.uhi.max, 1)} K.`);
+    if (on && !C.isNWEurope(ctx.W.meta.lat, ctx.W.meta.lon)) notes.push(`<span class="warmtxt">The model was calibrated on cities in north-western Europe. For this location the estimate is indicative.</span>`);
+    if (on && !airportLike()) notes.push(`<span class="warmtxt">This station's name does not mark it as an airport. If it stands in a built-up area, its data already hold part of the heat island, and this estimate adds it again.</span>`);
+    $("uhinote").innerHTML = K.U.text(notes.map((x) => `<span>${x}</span>`).join(" "));
   }
   function showErr(m) { const e = $("loaderr"); e.textContent = m; e.hidden = false; }
   function makeCtx(W, X, name, label) {
@@ -91,11 +129,11 @@
   }
   function addUpload(text, name) {
     const ok = !!ctx && ctx.name === name; if (!ok) return;
-    const m = ctx.W.meta, kg = ctx.site && ctx.site.kg ? ` (${ctx.site.kg})` : "";
+    const m = ctx.W0.meta, kg = ctx.site && ctx.site.kg ? ` (${ctx.site.kg})` : "";
     UPL.push({ text, name, label: (m.city || name.replace(/\.epw$/i, "")).replace(/[._]+/g, " ").trim() + kg }); fillWx("u" + (UPL.length - 1));
   }
   function wxInfo() {
-    if (!ctx) return; const m = ctx.W.meta, t = ctx.W.dbt; let a = 0; for (let i = 0; i < t.length; i++) a += t[i];
+    if (!ctx) return; const m = ctx.W0.meta, t = ctx.W0.dbt; let a = 0; for (let i = 0; i < t.length; i++) a += t[i];
     $("wxinfo").textContent = `${m.source || "EPW"}${m.country ? ", " + m.country : ""}; ${m.lat.toFixed(2)}°, ${m.lon.toFixed(2)}°; mean ${(a / t.length).toFixed(1)} °C`;
   }
   // any failure while reading a file shows in the weather box, never silently
@@ -168,7 +206,8 @@
       { id: "c-futT", title: "Change in monthly mean temperature", t: () => "change in monthly mean temperature, K", sub: "From this file's years to each warming level", wide: true, render: futTCard, info: FUTINFO + "Applied to the file as a shift of air temperature, interpolated day by day between the mid-month values; relative humidity is held, so dew point rises. Day-night swing and the spread of hot and cold spells stay as recorded." },
       { id: "c-futP", title: "Change in monthly precipitation", t: () => "change in monthly precipitation, %", sub: "From 1995-2014 to each warming level", wide: true, render: futPCard, info: FUTINFO + "Applied to the file by scaling hourly precipitation month by month. Model spread for precipitation is wide; the band shows it." },
       { id: "c-futReg", title: "This region against the global average", t: () => "the region against the world, K", sub: "Warming since 1850-1900 at each global warming level", wide: true, render: futRegCard, info: FUTINFO + "Global: land and sea, by definition equal to the level. All land: the mean over all land, which warms faster than the oceans. Shaded cells: the region warms more (warm) or less (cool) than the global mean, by more than 10 %. Precipitation: change of the seasonal or annual mean from 1850-1900, compared with the mean over all land." },
-      { id: "c-futCmp", title: "Present and future compared", sub: "This file as recorded, and morphed to each warming level", wide: true, render: futCmpCard, info: FUTINFO + "Indicators are counted on the morphed hourly data. Outdoor heat stress uses the UTCI in the sun and in the wind, with the mean radiant temperature shifted by the same amount as the air. A heat island already in the file stays in every column." }] },
+      { id: "c-futCmp", title: "Present and future compared", sub: "This file as recorded, and morphed to each warming level", wide: true, render: futCmpCard, info: FUTINFO + "Indicators are counted on the morphed hourly data. Outdoor heat stress uses the UTCI in the sun and in the wind, with the mean radiant temperature shifted by the same amount as the air. With an urban context on, the heat island is added in every column." },
+      { id: "c-uhi", title: "Estimated urban heat island", t: () => "estimated urban heat island, K", sub: "Added to the station's air temperature", when: () => !!(ctx && ctx.uhi), wide: true, render: uhiCard, info: "Theeuwes et al. (2017): the daily maximum heat island equals (2 − SVF − Fveg) × (S × DTR³ / U)^¼, with S the daily mean global radiation divided by ρcp, DTR the station's daily temperature range and U its daily mean wind (at least 0.5 m/s). S is averaged from 01:00 to midnight, the range and wind from 08:00 to 07:00 the next day. The equation gives only the highest value of the day. The hours follow the published profile of Koopmans et al. (2020): near zero 4 hours after sunrise, highest 4 hours after sunset. The curve is a table of eleven points for the rise and eleven for the decay, with straight lines between them, stretched to the length of each day and night. The profile was made for summer in the Netherlands; elsewhere and in winter it is an extrapolation. Vapour pressure is held, so dew point and humidity ratio stay as recorded and relative humidity falls. Calibrated on 14 cities in north-western Europe for sky view factors 0.2 to 0.9 and vegetation fractions up to 0.4. Wind and radiation stay as recorded: urban wind is lower, which the model does not cover. The same model and code as Micro Clima; daytime cooling by tree canopy is left to Micro Clima." } ] },
     { id: "humidity", title: "Humidity", reading: "humidity", cards: [
       { id: "c-rh", title: "Humidity, hour by hour", t: (u) => varTitle(u.v), sub: YEAR, tools: [varSel(["rh", "w", "dpt", "twb", "p"], "rh")], wide: true, render: (u) => carpetOf(u.v, ctx.mask) },
       { id: "c-psy", title: "Psychrometric chart", t: (u) => "psychrometric chart, " + (u.c === "n" ? "hours a year" : u.c === "season" ? "by season" : varTitle(u.c)), sub: "Temperature across, water in the air upwards. Curves: relative humidity", tools: [{ k: "c", label: "Colour by", options: [["n", "Number of hours"], ["season", "Season"]].concat(S.varOptions(["ghi", "tsc", "ws", "utci_sw", "utci_hn", "gil"])), def: "n" }], wide: true, render: psyCard, info: "Each cell counts the hours with that dry bulb temperature and humidity ratio. Curves are relative humidity. Coloured by a variable, each cell shows its mean over these hours; coloured by season, the season with the most hours. The passive strategies are on the sheet Strategies." },
@@ -345,15 +384,15 @@
   const FUT_COL = { 1.5: "#fbb460", 2: "#cb3a2e", 3: "#6f3a45" };
   function futAll() {
     if (ctx._futAll) return ctx._futAll;
-    const W0 = ctx.W, reg = futRegion(W0), out = { reg, mid: futMid(W0), levels: {} };
+    const W0 = ctx.W0, reg = futRegion(W0), out = { reg, mid: futMid(W0), levels: {} };
     if (ctx.mi && ctx.mi.fut) { ctx._futAll = out; return out; } // the file is already a future climate: no warming on top
     if (!reg || !window.CLIMA_FUTURE.gwl["2.0"].dT[reg.id] || !window.CLIMA_FUTURE.gwl["2.0"].dT[reg.id][0] || window.CLIMA_FUTURE.gwl["2.0"].dT[reg.id][0][0] == null) { ctx._futAll = out; return out; }
-    out.present = futStats(W0);
-    for (const [L] of FUT_LEVELS) { const P = futureOf(W0, L); out.levels[L] = { d: P.d, stats: futStats(P.W) }; }
+    out.present = futStats(prepWeather(W0, 0).W);
+    for (const [L] of FUT_LEVELS) { const P = prepWeather(W0, L); out.levels[L] = { d: P.fut, stats: futStats(P.W) }; }
     ctx._futAll = out; return out;
   }
   function futStats(Wl) {
-    const N = C.N, t = Wl.dbt, W0 = ctx.W, X = ctx.X;
+    const N = C.N, t = Wl.dbt, W0 = ctx.W0, X = ctx.X;
     let sum = 0, hot26 = 0, dp18 = 0, utciHot = 0, prec = 0;
     const dmax = [], dmin = [], dmean = [], mmax = new Array(12).fill(0), mcnt = new Array(12).fill(0);
     for (let d = 0; d < 365; d++) { let mx = -99, mn = 99, s0 = 0; for (let h = 0; h < 24; h++) { const v = t[d * 24 + h]; mx = Math.max(mx, v); mn = Math.min(mn, v); s0 += v; } dmax.push(mx); dmin.push(mn); dmean.push(s0 / 24); const m = C.T.month[d * 24] - 1; mmax[m] += mx; mcnt[m]++; }
@@ -404,7 +443,7 @@
     const unitOf = (f) => (f(1).match(/[^\d.\s,-].*$/) || [""])[0].trim();
     const dlt = (v0, v, f, dec) => { const u = unitOf(f), key = u === "°C" ? "K" : u, dd = K.U.v(v - v0, key) - K.U.v(0, key), lab = key === "K" ? " " + K.U.lab("K") : ""; return `<span class="note" style="display:inline;white-space:nowrap">${dd >= 0 ? "+" : "−"}${fmt(Math.abs(dd), dec + (key === "mm" && K.U.sys === "ip" ? 1 : 0))}${lab}</span>`; };
     const h = `<table class="t"><tr><th></th><th class="r">Present${A.mid.known ? ` (${A.mid.from}-${A.mid.to})` : ""}</th>${FUT_LEVELS.map(([L, lab, yr]) => `<th class="r" style="color:${FUT_COL[L]}">${lab}<br><span style="font-weight:400">${yr}</span></th>`).join("")}</tr>${rows.map(([lab, k, f, dec]) => `<tr><td>${lab}</td><td class="r">${f(A.present[k])}</td>${FUT_LEVELS.map(([L]) => `<td class="r">${f(A.levels[L].stats[k])} ${dlt(A.present[k], A.levels[L].stats[k], f, dec)}</td>`).join("")}</tr>`).join("")}</table>`;
-    return { html: h + (ctx.mi && ctx.mi.heat ? `<p class="note">All columns include the urban heat island already in the file.</p>` : ""), csv: () => ["indicator,present," + FUT_LEVELS.map(([L]) => "+" + L).join(",")].concat(rows.map(([lab, k]) => [`"${lab}"`, A.present[k].toFixed(2)].concat(FUT_LEVELS.map(([L]) => A.levels[L].stats[k].toFixed(2))).join(","))).join("\n") };
+    return { html: h + (ctx.uhi ? `<p class="note">All columns include the estimated urban heat island.</p>` : ""), csv: () => ["indicator,present," + FUT_LEVELS.map(([L]) => "+" + L).join(",")].concat(rows.map(([lab, k]) => [`"${lab}"`, A.present[k].toFixed(2)].concat(FUT_LEVELS.map(([L]) => A.levels[L].stats[k].toFixed(2))).join(","))).join("\n") };
   }
   S.readings.future = function () {
     const n = S.n, A = futAll(), F = window.CLIMA_FUTURE, out = [];
@@ -428,6 +467,17 @@
     return out;
   };
 
+  /* ---------- urban heat island ---------- */
+  function uhiCard() {
+    const u = ctx.uhi, a = ctx.W0.dbt, b = ctx.W.dbt, N = C.N;
+    const stats = (t) => { const dm = [], dmin = []; for (let d = 0; d < 365; d++) { let s = 0, mn = 99; for (let h = 0; h < 24; h++) { const v = t[d * 24 + h]; s += v; mn = Math.min(mn, v); } dm.push(s / 24); dmin.push(mn); } let hot = 0, sum = 0; for (let i = 0; i < N; i++) { sum += t[i]; if (t[i] > 26) hot++; } return { mean: sum / N, hdd: dm.reduce((x, v) => x + Math.max(0, st.hdd - v), 0), cdd: dm.reduce((x, v) => x + Math.max(0, v - st.cdd), 0), trop: dmin.filter((v) => v >= 20).length, frost: dmin.filter((v) => v < 0).length, hot }; };
+    const A = stats(a), B = stats(b);
+    const rows = [["Annual mean", (x) => fmt(x.mean, 1) + " °C"], [`Heating degree days, base ${fmt(st.hdd, 1)} °C`, (x) => fmt(x.hdd) + " Kd"], [`Cooling degree days, base ${fmt(st.cdd, 1)} °C`, (x) => fmt(x.cdd) + " Kd"], ["Hours above 26 °C", (x) => fmt(x.hot)], ["Tropical nights (minimum 20 °C or more)", (x) => fmt(x.trop)], ["Frost days (minimum below 0 °C)", (x) => fmt(x.frost)]];
+    const tbl = `<table class="t" style="margin-top:8px"><tr><th></th><th class="r">As recorded</th><th class="r">With heat island</th></tr>${rows.map(([l, f]) => `<tr><td>${l}</td><td class="r">${f(A)}</td><td class="r"><b>${f(B)}</b></td></tr>`).join("")}</table>`;
+    const sc = K.scale({ ramp: "temp", lo: 0, hi: Math.max(1, Math.ceil(u.max)) });
+    const html = K.carpet({ vals: u.uhi, mask: ctx.mask, scale: sc, unit: "K", label: "Heat island", greyHex: greyHex(), colorOf: (v) => sc.color(v), tip: (i) => `<b>${S.hourOf(i)}</b><br>Heat island: ${fmt(u.uhi[i], 1)} K<br>Air: ${fmt(a[i], 1)} °C as recorded, ${fmt(b[i], 1)} °C with heat island` }) + tbl + `<p class="note">Estimated heat island: ${fmt(u.nightMean, 1)} K on average with the sun down, ${fmt(u.mean, 1)} K over all hours, up to ${fmt(u.max, 1)} K. ${esc(uhiLabel().replace(/^./, (c) => c.toUpperCase()))}.</p>`;
+    return { html, csv: () => ["hour of year,heat island (K),air temperature as recorded (C),air temperature with heat island (C)"].concat(Array.from(u.uhi, (v, i) => `${i + 1},${v.toFixed(2)},${a[i].toFixed(1)},${b[i].toFixed(2)}`)).join("\n") };
+  }
 
   /* ---------- PV potential ---------- */
   const pvScale = () => Object.assign(K.scale({ ramp: "sun", lo: 10, hi: 100 }), { at: [40, 60, 70, 80, 90], cols: K.CLASS.sun.cols.slice(1), ticks: [40, 60, 70, 80, 90], color(v) { let i = 0; while (i < 5 && v >= this.at[i]) i++; return this.cols[i]; } });
@@ -745,10 +795,11 @@
   }
   // everything that changes what is drawn: said in the left column, on each drawing and in each saved picture
   const states = () => [
-    ctx.mi && `Modified climate: ${ctx.mi.short}`,
+    ctx.fut && `Future climate: ${futLab(ctx.fut.level)}`,
+    ctx.uhi && `Estimated urban heat island: ${uhiLabel()}`,
     filterLabel()].filter(Boolean);
   function side() {
-    const f = [filterLabel()].filter(Boolean); // a change made in Morph stands under the file
+    const f = states();
     $("place").textContent = ctx.place; $("sitetag").textContent = ctx.siteName + (ctx.period ? `, ${ctx.period.replace("the years ", "")}` : "");
     $("stateBtn").hidden = !f.length; $("stateBtn").textContent = f.join(". ");
   }
@@ -818,7 +869,7 @@
     window.ClimaExport.download(name, blob);
   }
   function sourceLines() {
-    const m = ctx.W.meta, d = new Date();
+    const m = ctx.W0.meta, d = new Date();
     return [`Weather file: ${ctx.name}, ${Math.abs(m.lat).toFixed(2)}° ${m.lat >= 0 ? "N" : "S"}, ${Math.abs(m.lon).toFixed(2)}° ${m.lon >= 0 ? "E" : "W"}, ${fmt(m.elev)}\u00a0m${ctx.period ? ", " + ctx.period : ""}.`,
       `Macro Clima, Clima Toolbox ${document.documentElement.dataset.release || ""}, climatoolbox.org/macro, ${d.getDate()} ${C.MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}.`];
   }
@@ -922,6 +973,10 @@
     try { const u = JSON.parse(localStorage.getItem("newclima.units") || "null"); if (u) { K.U.sys = u.sys === "ip" ? "ip" : "si"; K.U.wind = u.wind === "kmh" ? "kmh" : "ms"; } } catch (e) {}
     unitSync();
     for (const b of document.querySelectorAll("#unitSeg button")) b.addEventListener("click", () => { K.U.sys = b.dataset.v; unitApply(); });
+    for (const b of document.querySelectorAll("#futSeg button")) b.addEventListener("click", () => { st.fut = +b.dataset.v; futSync(); reprocess(); });
+    for (const b of document.querySelectorAll("#uhiSeg button")) b.addEventListener("click", () => { if (b.dataset.v === "off") st.uhi.on = false; else { st.uhi.on = true; Object.assign(st.uhi, UHI_PRESETS[b.dataset.v]); } uhiSync(); reprocess(); });
+    for (const k of ["svf", "fveg"]) { $(k).addEventListener("input", () => { st.uhi[k] = +$(k).value; $(k + "o").textContent = (+$(k).value).toFixed(2); }); $(k).addEventListener("change", () => { st.uhi[k] = +$(k).value; uhiSync(); reprocess(); }); }
+    uhiSync();
     $("windkmh").addEventListener("change", () => { K.U.wind = $("windkmh").checked ? "kmh" : "ms"; unitApply(); });
     $("gtz").addEventListener("change", () => { st.gtz = $("gtz").checked; st.gtzTouched = true; if (ctx) refreshSummaries(); });
     const drop = $("drop"), file = $("file");

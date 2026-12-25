@@ -251,7 +251,7 @@
     const { W, R, st } = ctx, m = W.meta, out = [];
     let p = `${esc(ctx.siteName)}: ${fmt(Math.abs(m.lat), 2)}° ${m.lat >= 0 ? "N" : "S"}, ${fmt(Math.abs(m.lon), 2)}° ${m.lon >= 0 ? "E" : "W"}, ${fmt(m.elev)} m above sea level.`;
     if (ctx.koppen) p += ` Köppen-Geiger class ${n(ctx.koppen, "c-identity")}${S.KOPPEN[ctx.koppen] ? ", " + S.KOPPEN[ctx.koppen] : ""}.`;
-    if (ctx.mi) p += ` The file was changed in Morph: ${esc(ctx.mi.short)}.`;
+    if (ctx.uhi) p += ` All air temperatures below include an estimated urban heat island of ${n(fmt(ctx.uhi.nightMean, 1) + " K", "c-uhi")} on average with the sun down, up to ${n(fmt(ctx.uhi.max, 1) + " K", "c-uhi")}.`;
     out.push(p);
     const wm = argmax(R.mMean), cm = argmin(R.mMean), seas = R.mMean[wm] - R.mMean[cm];
     let t = `One hour in a hundred is colder than ${n(fmt(R.p01, 1) + " °C", "c-glance")} and one in a hundred warmer than ${n(fmt(R.p99, 1) + " °C", "c-glance")}; the annual mean is ${n(fmt(R.mean, 1) + " °C", "c-glance")}. Monthly means run from ${n(fmt(R.mMean[cm], 1) + " °C", "c-monthT")} in ${C.MONTHS_LONG[cm]} to ${n(fmt(R.mMean[wm], 1) + " °C", "c-monthT")} in ${C.MONTHS_LONG[wm]}.`;

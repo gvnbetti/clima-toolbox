@@ -26,6 +26,7 @@ parts += block(core, r'^  // German annex', r'^  const naComfort')              
 parts += block(core, r'^  /\* ---------- future climate', r'^  const isNWEurope')             # morph and heat island
 appParts = []
 appParts += block(app, r'^  const FUT_LEVELS =', r'^  const regName =')
+appParts += block(app, r'^  const UHI_PRESETS =', r'^  const uhiLabel =', False)
 src_core = '\n'.join(parts); src_app = '\n'.join(appParts)
 # app helpers that read Macro Clima's page state are rewritten as pure functions of their inputs
 src_app = src_app.replace('const futRegion = (W) => (window.CLIMA_REGIONS ? C.regionOf(W.meta.lat, W.meta.lon, window.CLIMA_REGIONS) : null);',
@@ -53,18 +54,15 @@ js = f'''/* Clima Toolbox calculation core, shared by Macro Clima, Micro Clima a
   const AIRPORT = /(\\bAP\\b|\\.AP\\.|Intl|Airport|Airfield|AFB|Aero|Flughafen|Aeroporto|Aeropuerto|Aéroport|RAF)/i;
   /* prepWeather as in Macro Clima: morph to the warming level first, then the heat island on top.
      W0 in Macro Clima's fields: dbt, dpt, rh, hir, prec, dni, dhi, ws, meta {{ lat, lon, tz }}.
-     opt: {{ level: 0 | 1.5 | 2 | 3, uhi: null | {{ svf, fveg, canopy }}, year: mid-year of the file, future, regions }} */
+     opt: {{ level: 0 | 1.5 | 2 | 3, uhi: null | {{ svf, fveg }}, year: mid-year of the file, future, regions }} */
   function prepWeather(W0, opt) {{
     let W = W0, fut = null;
     if (opt.level) {{ const reg = futRegion(W0, opt.regions), d = reg ? futureDelta(opt.future, reg.id, opt.level, opt.year) : null; if (d) {{ const m = morphWeather(W0, d); W = Object.assign({{}}, W0, {{ dbt: m.dbt, dpt: m.dpt, hir: m.hir, prec: m.prec }}); fut = Object.assign(d, {{ region: reg, dh: m.dh }}); }} }}
     if (!opt.uhi) return {{ W, uhi: null, fut }};
     const S0 = solarArrays(W.meta.lat, W.meta.lon, W.meta.tz), u = urbanHeatIsland(W, S0, opt.uhi.svf, opt.uhi.fveg);
-    // trees of the surrounding blocks (Clima Morph): cooler air by day, vapour pressure held as for the heat island
-    const k = canopyCooling(S0.alt, W.meta.lat, opt.uhi.svf + opt.uhi.fveg < 2 ? opt.uhi.canopy || 0 : 0);
-    if (k.on) for (let i = 0; i < N; i++) {{ u.dbt[i] += k.cool[i]; u.rh[i] = Math.max(1, Math.min(100, 100 * pws(Math.min(W.dpt[i], W.dbt[i])) / pws(u.dbt[i]))); }}
-    return {{ W: Object.assign({{}}, W, {{ dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }}, k.on ? {{ dpt: Float64Array.from(W.dpt, (t, i) => Math.min(t, u.dbt[i])) }} : null), uhi: u, canopy: k.on ? k : null, fut }};
+    return {{ W: Object.assign({{}}, W, {{ dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }}), uhi: u, fut }};
   }}
-  const api = {{ FINGERPRINT: "{h}", prepWeather, futureDelta, morphWeather, urbanHeatIsland, seasonMask, canopyCooling, CAP_CANOPY, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES }};
+  const api = {{ FINGERPRINT: "{h}", prepWeather, futureDelta, morphWeather, urbanHeatIsland, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES }};
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 }})(typeof window !== "undefined" ? window : globalThis);

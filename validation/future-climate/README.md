@@ -59,9 +59,7 @@ Run on release 0.17.0 (30 November 2026).
   - **Dew point at held humidity:** identical within 0.01 K.
   - **Sky infrared:** +12.8 W/m² on average in the apps and in pyepwmorph, every case within 0.1 W/m². Before release
     0.17.0 the apps scaled it with (T'/T)⁴ alone, +10.4 W/m².
-- `apps_same.md`: the weather each app computed with until release 0.26.1, when each applied the modifiers itself. Since
-  0.27.0 only Clima Morph changes a file, and the shared core serves Macro Clima's comparison and Room Clima's test at +2 °C.
-  Rebuilt as the code of each app did it (Macro Clima from
+- `apps_same.md`: the weather each app computes with, rebuilt as the code of that app does it (Macro Clima from
   `macro/core.js`; Micro Clima and Room Clima from their embedded copies of the shared core; Clima Morph and Clima Compare
   call the shared core directly), for 5 files, with and without the file's sky radiation, at +2 °C, in an urban
   neighbourhood and at +3 °C in a dense one. Air temperature, dew point, relative humidity and the sky radiation each app
