@@ -39,7 +39,7 @@ room/         Room Clima
   build/        built app as published
   edits/        scripted edits used to make each phase (history of changes)
   tests/        Node harness (h16.js) and checks; pw/ browser tests (Playwright, headless Chrome)
-shared/ui/    the new design: ui.css (type, spacing, lines), fonts, tour.js ("Show me around": the steps of every tool), export.js (saves any drawing as SVG or PNG with title,
+shared/ui/    the new design: ui.css (type, spacing, lines), fonts, tour.js ("Quick tour": the steps of every tool), export.js (saves any drawing as SVG or PNG with title,
               unit, scale, key, filters and source). In use on the home page and in Macro Clima
               lines.js: line weights, 1, 2 or 3 px as seen, for every drawing at every size
 shared/home/  strip of drawings on the home page

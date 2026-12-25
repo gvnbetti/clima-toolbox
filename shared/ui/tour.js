@@ -1,4 +1,4 @@
-/* "Show me around": a short tour of a tool. It outlines the real control and says in a sentence or two what it does.
+/* "Quick tour": a short tour of a tool. It outlines the real control and says in a sentence or two what it does.
    It starts only when the person presses the button under the tool's name (#tourBtn), and the page can be used while it runs.
    A step: at = one or more selectors (outlined together), t = title, x = text, open = a group of settings to open for the step.
    Steps whose control is not on the page at that moment are left out, so one list serves the opening sheet and the results. */
@@ -134,7 +134,7 @@
   }
   function build() {
     box = document.createElement("div"); box.id = "tourBox";
-    card = document.createElement("div"); card.id = "tourCard"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Show me around"); card.setAttribute("aria-live", "polite");
+    card = document.createElement("div"); card.id = "tourCard"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Quick tour"); card.setAttribute("aria-live", "polite");
     card.innerHTML = `<p class="tn"></p><h4></h4><p class="tx"></p><div class="tb"><button type="button" class="btn" data-go="-1">Back</button><button type="button" class="btn next" data-go="1">Next</button><button type="button" class="link" data-go="0">Close</button></div>`;
     document.body.append(box, card);
     card.onclick = (e) => { const b = e.target.closest("[data-go]"); if (!b) return; e.stopPropagation(); const d = +b.dataset.go; if (d) go(n + d); else end(); };
