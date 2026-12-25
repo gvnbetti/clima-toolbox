@@ -1,12 +1,18 @@
 """Clima Compare verification (spec section 11). Runs both apps in headless Chrome against the repository served at
 http://localhost:8765 (python3 -m http.server 8765 from the repository root) and writes results.json.
 Usage: python3 validation/clima-compare/verify.py [chrome executable]"""
-import sys, json, asyncio, csv, io, pathlib
+import sys, subprocess, json, asyncio, csv, io, pathlib
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = "http://localhost:8765/"
 CHROME = sys.argv[1] if len(sys.argv) > 1 else "/usr/bin/google-chrome"
 EPW = ROOT / "macro/data/epw"
+# the changed file as Clima Morph writes it: the only tool that changes a weather file since release 0.27.0
+MORPH = """const C = require('./macro/core.js'); global.window = global; require('./macro/future.js'); require('./macro/regions.js');
+const M = require('./shared/climamods.js'), X = require('./morph/epwout.js'), fs = require('fs'), [f, L, k] = process.argv.slice(1), p = M.UHI_PRESETS[k];
+const r = X.morph(fs.readFileSync('macro/data/epw/' + f + '.txt', 'latin1'), f, { level: +L, uhi: p ? { svf: p.svf, fveg: p.fveg, canopy: p.canopy, key: k } : null, version: 'check' }, { Clima: C, Mods: M, future: CLIMA_FUTURE, regions: CLIMA_REGIONS });
+process.stdout.write(JSON.stringify([r.text, r.fileName]))"""
+def morphed(f, level, ctx): return json.loads(subprocess.run(["node", "-e", MORPH, f, str(level), ctx or ""], cwd=ROOT, capture_output=True, check=True, text=True).stdout)
 BERLIN, CAIRO = "DEU_BE_Berlin-Tegel.AP.103820_TMYx.epw", "EGY_QH_Cairo.Intl.AP.623660_TMYx.epw"
 OUT = {}
 
@@ -17,9 +23,9 @@ async def compare_page(br):
     pg.errs = errs
     return pg
 
-async def load(pg, side, name, text=None, mods=None):
+async def load(pg, side, name, text=None):
     if text is None: text = (EPW / (name + ".txt")).read_text(encoding="latin-1")
-    await pg.evaluate("async ([k, t, n, m]) => { const CC = window.ClimaCompare; if (m) Object.assign(CC.st.mods[k], m); await CC.setSource(k, t, n); }", [side, text, name, mods])
+    await pg.evaluate("async ([k, t, n]) => { await window.ClimaCompare.setSource(k, t, n); }", [side, text, name])
 
 async def render_all(pg):
     await pg.evaluate("async () => { const CC = window.ClimaCompare; for (const id in CC.CARD) CC.renderCard(id); }")
@@ -40,8 +46,7 @@ async def macro_csv(br, fname, fut, uhi, cards):
     city = fname.split("_")[2].split(".")[0].split("-")[0]
     idx = [i for i, v in enumerate(opts) if v.startswith(city)][0]
     await pg.click("#settingsBtn"); await pg.wait_for_timeout(400); await pg.select_option("#bundled", index=idx); await pg.wait_for_timeout(3000)
-    if fut: await pg.click(f'#futSeg button[data-v="{fut}"]'); await pg.wait_for_timeout(3000)
-    if uhi: await pg.click(f'#uhiSeg button[data-v="{uhi}"]'); await pg.wait_for_timeout(3000)
+    if fut or uhi: await pg.evaluate("async ([t, n]) => { await window.__clima.loadText(t, n); }", morphed(fname, fut, uhi)); await pg.wait_for_timeout(1500)
     await pg.click("#settingsClose"); out = {}
     for c in cards:
         await pg.evaluate("c => { location.hash = c }", c); await pg.wait_for_timeout(600)   # opens the sheet that holds the drawing
@@ -54,11 +59,11 @@ async def main():
         br = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
 
         # 1. identity with Macro Clima: each file's figures equal Macro Clima's for the same settings
-        cases = [(BERLIN, 0, None, {"level": 0, "ctx": "off"}), (CAIRO, 2, "urban", {"level": 2, "ctx": "urban", "svf": 0.6, "fveg": 0.2})]
+        cases = [(BERLIN, 0, None), (CAIRO, 2, "urban")]
         pg = await compare_page(br)
-        await load(pg, "A", cases[0][0], mods=cases[0][3]); await load(pg, "B", cases[1][0], mods=cases[1][3])
+        await load(pg, "A", BERLIN); text, name = morphed(*cases[1]); await load(pg, "B", name, text=text)
         res = []
-        for side, (fname, fut, uhi, _) in zip("AB", cases):
+        for side, (fname, fut, uhi) in zip("AB", cases):
             mc = await macro_csv(br, fname, fut, uhi, ["c-glance", "c-zones", "c-monthT"])
             ours = await pg.evaluate("""(k) => { const f = window.ClimaCompare.F[k], R = f.R; return { p01: R.p01, p99: R.p99, mean: R.mean, swing: R.ex.meanSwing, ghi: R.ghi, diff: R.diffShare, hdd: R.hdd.annual, cdd: R.cdd.annual, pv: f.X.pv.map.best.annual, gtz: R.gtz.annual, zones: f.X.zones.hours, mMean: R.mMean, mMax: R.mMax, mMin: R.mMin }; }""", side)
             keys = ["p01", "p99", "mean", "swing", "ghi", "diff", "hdd", "cdd", "pv", "gtz"]
