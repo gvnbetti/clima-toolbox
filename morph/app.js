@@ -95,13 +95,13 @@
   function syncControls() {
     for (const b of document.querySelectorAll("#futSeg button")) { b.setAttribute("aria-pressed", +b.dataset.v === st.level); b.disabled = !!(src && src.mi && src.mi.fut) && b.dataset.v !== "0"; }
     for (const b of document.querySelectorAll("#uhiSeg button")) { b.setAttribute("aria-pressed", b.dataset.v === st.ctx); b.disabled = !!(src && src.mi && src.mi.heat) && b.dataset.v !== "off"; }
-    $("uhibox").hidden = st.ctx === "off";
-    $("svf").value = st.svf; $("svfo").textContent = st.svf.toFixed(2); $("fveg").value = st.fveg; $("fvego").textContent = st.fveg.toFixed(2); $("can").value = st.can; $("cano").textContent = st.can + " %";
+    const off = st.ctx === "off"; $("uhioff").hidden = !off || !!(src && src.mi && src.mi.heat); for (const k of ["svf", "fveg", "can"]) $(k).disabled = off; $("uhibox").classList.toggle("off", off);
+    $("svf").value = st.svf; $("svfo").textContent = off ? "–" : st.svf.toFixed(2); $("fveg").value = st.fveg; $("fvego").textContent = off ? "–" : st.fveg.toFixed(2); $("can").value = st.can; $("cano").textContent = off ? "–" : st.can + " %";
     if (!src) { $("dlBtn").disabled = true; $("act").classList.add("done"); }
   }
 
   /* ---------------- results ---------------- */
-  const view = (on) => { $("open").hidden = on; $("main").hidden = !on; $("again").hidden = !on; };
+  const view = (on) => { $("open").hidden = on; $("main").hidden = !on; $("again").hidden = !on; $("drop").hidden = on; };
   function monthly(a) { const o = []; let i = 0; for (let m = 0; m < 12; m++) { let s = 0; const n = MDAYS[m] * 24; for (let k = 0; k < n; k++) s += a[i++]; o.push(s / n); } return o; }
   const annual = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length; };
   function render() {
@@ -219,7 +219,7 @@
   ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("over")));
   drop.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
   $("futSeg").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.level = +b.dataset.v; run(); } };
-  $("uhiSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; st.ctx = b.dataset.v; if (PRESETS[st.ctx]) { st.svf = PRESETS[st.ctx].svf; st.fveg = PRESETS[st.ctx].fveg; st.can = CAN[st.ctx]; } run(); };
+  $("uhiSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; st.ctx = b.dataset.v; if (PRESETS[st.ctx]) { st.svf = PRESETS[st.ctx].svf; st.fveg = PRESETS[st.ctx].fveg; st.can = CAN[st.ctx]; } run(); if (st.ctx !== "off") $("uhibox").scrollIntoView({ block: "nearest" }); }; // the sliders must not stay hidden behind the button below
   const slide = () => { st.svf = +$("svf").value; st.fveg = +$("fveg").value; const p = Object.keys(PRESETS).find((k) => PRESETS[k].svf === st.svf && PRESETS[k].fveg === st.fveg); st.ctx = p || "custom"; run(); };
   $("svf").oninput = slide; $("fveg").oninput = slide; $("can").oninput = () => { st.can = +$("can").value; run(); };
   $("dlBtn").onclick = download;
