@@ -1,7 +1,7 @@
 /* Home page, on top of shared/ui/ui.css */
 .top { flex: 1; display: grid; grid-template-columns: 43% minmax(0, 1fr) }
 .name { padding: 24px; border-right: var(--heavy); display: flex; flex-direction: column; justify-content: space-between; gap: 48px }
-.lead { font: 400 24px/32px var(--word); letter-spacing: -.01em; max-width: 520px } .lead + .lead { margin-top: 8px } .name nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px }
+.lead { font: 400 32px/40px var(--word); letter-spacing: -.02em; max-width: 600px } .lead a { white-space: nowrap } .lead + .lead { margin-top: 8px } .name nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px }
 .tools { display: flex; flex-direction: column }
 .row { position: relative; flex: 1; display: block; min-height: 72px; border-top: var(--thin); text-decoration: none } .row:first-child { border-top: 0 }
 .row > span { position: absolute; inset: 0; display: grid; grid-template-columns: 224px minmax(0, 1fr); align-items: center; padding: 0 24px } .row b { font: var(--name); letter-spacing: -.03em } .row i { font-style: normal }
@@ -18,7 +18,7 @@
 .more { min-height: 0; padding-top: 0 } .more main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--ink) } .more section { background: var(--paper); padding: 16px 24px 24px } .more section p { margin-top: 8px; max-width: 600px }
 .more h3 a { text-decoration: none } .more h3 a:hover { text-decoration: underline } footer { border-top: var(--thin); padding: 16px 24px; display: flex; justify-content: space-between; gap: 24px }
 @media (max-width: 900px) {
-  .top { display: flex; flex-direction: column } .name { border-right: 0; border-bottom: var(--heavy); padding: 16px 8px; gap: 24px } .lead { font: var(--text) } .name nav { gap: 0 16px; margin-top: 8px } .name nav a { padding: 4px 0 }
+  .top { display: flex; flex-direction: column } .name { border-right: 0; border-bottom: var(--heavy); padding: 16px 8px; gap: 24px } .lead { font-size: 20px; line-height: 28px; letter-spacing: -.01em } .name nav { gap: 0 16px; margin-top: 8px } .name nav a { padding: 4px 0 }
   .row { min-height: 56px } .row > span { grid-template-columns: 112px minmax(0, 1fr); padding: 0 8px } .row b { font: var(--title) }
   .strip { padding: 16px 8px } .cap { display: block; min-height: 200px } .lg { text-align: left; padding-top: 8px; min-height: 24px } .lg svg { overflow: visible } .lg .w { display: none } .lg .n { display: inline } .from { margin-top: 8px; align-items: center } .from button { padding: 8px 0 }
   .cells { display: flex; overflow: hidden } .cells div { flex: 0 0 112px } .cells .go { order: -1 } .ax .od { display: none } .dots button { height: 32px } .dots button::after { top: 15px } .dots button[aria-current]::after { top: 13px }
@@ -26,7 +26,7 @@
 }
 /* a window with tabs and address bar is lower than the screen: the first page tightens in steps, so that it still ends at the lower edge */
 @media (min-width: 901px) and (max-height: 860px) {
-  .row { min-height: 48px } .name { padding: 16px 24px; gap: 16px } .name h1 { font-size: min(112px, 13vh); line-height: .93 } .name nav { margin-top: 16px }
+  .row { min-height: 48px } .name { padding: 16px 24px; gap: 16px } .name h1 { font-size: min(112px, 13vh); line-height: .93 } .lead { font-size: 28px; line-height: 34px } .name nav { margin-top: 16px }
   .strip { padding: 8px 24px } .dots { margin-top: 0 }
 }
-@media (min-width: 901px) and (max-height: 720px) { .lead { font: var(--text) } .name nav { margin-top: 8px } }
+@media (min-width: 901px) and (max-height: 720px), (min-width: 901px) and (max-width: 1200px) and (max-height: 860px) { .lead { font-size: 22px; line-height: 28px } .name nav { margin-top: 8px } }
