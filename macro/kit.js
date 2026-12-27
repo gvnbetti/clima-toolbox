@@ -44,24 +44,41 @@
   /* ---------- colour ---------- */
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const toHex = (c) => "#" + c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")).join("");
-  /* colour: every variable has its own family, in fixed classes (decision of 24 December 2026), so two places can be compared by eye.
-     cols: the colour of each class; at: the limits between classes, on the domain lo to hi. Temperature turns greyed ("ugly")
+  /* colour: every variable has its own family on a fixed scale (24 December 2026), so two places can be compared by eye.
+     cols: the colour of each class; at: the limits between classes, on the domain lo to hi. Measured values are drawn smooth
+     (27 December 2026): each colour stands at the middle of its class and blends into the next. zero: the first class (night, dry)
+     keeps a hard edge. flat: never blended. Counts, tables, roses and UTCI stay in classes. Temperature turns greyed ("ugly")
      below -25 and above 45 °C. Neighbouring classes stay apart in red-green colour blindness. */
   K.CLASS = {
     temp: { lo: -45, hi: 55, at: [-40, -35, -30, -25, -22.5, -20, -17.5, -15, -12.5, -10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 37.5, 40, 42.5, 45, 47.5, 50], label: [-40, -30, -20, -10, 0, 10, 20, 30, 40, 50],
       cols: ["#a6b4c3", "#7f8fa4", "#5d6e8b", "#3f4f76", "#2c3468", "#2b3a83", "#30489b", "#3759ae", "#3f6bbd", "#477cc6", "#578fd0", "#6fa7da", "#8dc0e2", "#aed7e9", "#cee8f0", "#ecf7f9", "#fcf5db", "#f9dc9e", "#fbb460", "#f38b3d", "#e4642f", "#cb3a2e", "#a01f2b", "#6f3a45", "#8d6876", "#b39dab"] },
     humid: { lo: 0, hi: 100, at: [20, 40, 60, 70, 80, 90], cols: ["#f1faf8", "#d8f1ec", "#b6e4dc", "#90d4cb", "#68c1ba", "#42aaa8", "#1f8c8f"] },
-    sun: { lo: 0, hi: 1200, at: [1, 200, 400, 600, 800, 1000], cols: ["#e9eaec", "#fcf8da", "#fee891", "#ffc83e", "#e69812", "#af661b", "#6d3714"] },
+    sun: { zero: true, lo: 0, hi: 1200, at: [1, 200, 400, 600, 800, 1000], cols: ["#e9eaec", "#fcf8da", "#fee891", "#ffc83e", "#e69812", "#af661b", "#6d3714"] },
     sky: { lo: 0, hi: 10, at: [2, 4, 6, 8], cols: ["#6db3e4", "#b3d6ee", "#e4e7e9", "#a9afb5", "#646b73"] },
     wind: { lo: 0, hi: 14, at: [0.5, 2, 4, 6, 8, 10, 12], cols: ["#e8eef0", "#b3dbe4", "#6fbcd1", "#2690ad", "#7cb342", "#f2c230", "#e87a2a", "#a51c3c"] },
-    rain: { lo: 0, hi: 10, at: [0.1, 2, 4, 6, 8], cols: ["#f4f5f5", "#d8f1ec", "#90d4cb", "#42aaa8", "#1f8c8f", "#0f5a60"] },
+    rain: { zero: true, lo: 0, hi: 10, at: [0.1, 2, 4, 6, 8], cols: ["#f4f5f5", "#d8f1ec", "#90d4cb", "#42aaa8", "#1f8c8f", "#0f5a60"] },
     press: { lo: 950, hi: 1050, at: [960, 970, 980, 990, 1000, 1010, 1020, 1030, 1040], cols: ["#3b434d", "#525b66", "#69737d", "#818b95", "#99a3ad", "#b0b9c1", "#c8ced5", "#d9dee3", "#e8ebee", "#f6f7f8"] },
     delta: { lo: -10, hi: 10, at: [-8, -5, -2, -0.5, 0.5, 2, 5, 8], cols: ["#30489b", "#578fd0", "#8dc0e2", "#cee8f0", "#f4f4f4", "#f9dc9e", "#fbb460", "#e4642f", "#a01f2b"] },
-    dir: { lo: 0, hi: 360, at: [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5], cols: ["#3759ae", "#42aaa8", "#7cb342", "#f2c230", "#e87a2a", "#a51c3c", "#8d6876", "#7f8fa4", "#3759ae"] },
-    hours: { lo: 0, hi: 1, at: [0.1, 0.3, 0.6], cols: ["#dadada", "#a6a6a6", "#6e6e6e", "#262626"] }
+    dir: { flat: true, lo: 0, hi: 360, at: [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5], cols: ["#3759ae", "#42aaa8", "#7cb342", "#f2c230", "#e87a2a", "#a51c3c", "#8d6876", "#7f8fa4", "#3759ae"] },
+    hours: { flat: true, lo: 0, hi: 1, at: [0.1, 0.3, 0.6], cols: ["#dadada", "#a6a6a6", "#6e6e6e", "#262626"] }
   };
   K.CLASS.light = K.CLASS.sun; K.CLASS.green = K.CLASS.hours;
   K.ramps = {}; for (const [k, c] of Object.entries(K.CLASS)) K.ramps[k] = (t) => { if (!isFinite(t)) return null; const v = c.lo + (c.hi - c.lo) * Math.max(0, Math.min(1, t)); let i = 0; while (i < c.at.length && v >= c.at[i]) i++; return c.cols[i]; };
+  // makes a scale { lo, hi, at, cols } smooth: stops for the gradients, color(v) for single values; cls(v) stays the colour of the class
+  // nil: the colour that means no change, pinned to 0
+  K.smooth = function (s) {
+    const b = [s.lo].concat(s.at, [s.hi]), S = s.stops = [];
+    s.cols.forEach((c, i) => { if (s.zero && i === 0) S.push([b[0], c], [b[1], c], [b[1], s.cols[1]]); else S.push([c === s.nil ? 0 : (b[i] + b[i + 1]) / 2, c]); });
+    const R = S.map(([v, c]) => [v, hex(c)]), n = R.length;
+    s.color = (v) => {
+      if (!isFinite(v)) return null; if (v < R[0][0]) return S[0][1]; if (v >= R[n - 1][0]) return S[n - 1][1];
+      let k = n - 2; while (v < R[k][0]) k--; const f = (v - R[k][0]) / (R[k + 1][0] - R[k][0]); return toHex(R[k][1].map((a, j) => a + f * (R[k + 1][1][j] - a)));
+    };
+    return s;
+  };
+  // the same scale as an SVG gradient from (x1, y1) at lo to (x2, y2) at hi, in the units of the drawing
+  let gradN = 0;
+  K.gradient = function (s, x1, y1, x2, y2) { const id = "gr" + (++gradN), P = (v) => +((v - s.lo) / (s.hi - s.lo)).toFixed(5); return { id, def: `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${s.stops.map(([v, c]) => `<stop offset="${P(v)}" stop-color="${c}"/>`).join("")}</linearGradient></defs>` }; };
   // the colours charts use for things that are not a scale
   K.HUE = { hot: "#cb3a2e", mean: "#000000", cold: "#578fd0", sun: "#ffc83e", sky: "#fef0b4", water: "#42aaa8", mid: "#f38b3d" };
   K.UTCI_COLORS = ["#2B2977", "#38429B", "#4253A4", "#4B62AD", "#68B8E7", "#53B848", "#EE8522", "#EA2C24", "#B12224", "#751613"];
@@ -72,22 +89,27 @@
   K.scale = function (o) {
     const s = Object.assign({ ramp: "green", lo: 0, hi: 1 }, o), c = K.CLASS[s.ramp], own = !!s.own, F = (v) => s.lo + (s.hi - s.lo) * (v - c.lo) / (c.hi - c.lo);
     s.at = own ? c.at : c.at.map(F); s.cols = c.cols; if (own) { s.lo = c.lo; s.hi = c.hi; }
-    s.color = (v) => { if (!isFinite(v)) return null; let i = 0; while (i < s.at.length && v >= s.at[i]) i++; return s.cols[i]; };
+    s.color = s.cls = (v) => { if (!isFinite(v)) return null; let i = 0; while (i < s.at.length && v >= s.at[i]) i++; return s.cols[i]; };
+    s.zero = !!c.zero; if (!c.flat && !s.classes) K.smooth(s); // classes: true keeps the steps
     s.ticks = own ? c.label || c.at : s.ticks || (c.at.length > 9 ? niceTicks(s.lo, s.hi, 6) : s.at.slice(["sun", "light", "rain"].includes(s.ramp) ? 1 : 0));
     return s;
   };
-  // the scale as a drawing, for the head of a chart: classes at their true width
+  // a smooth family cut into equal fine steps, for pictures with a colour table (shared/mkstrips.js, shared/mkhome.js)
+  K.fine = (ramp, step) => { const s = K.scale({ ramp, own: true }), n = Math.round((s.hi - s.lo) / step); return { lo: s.lo, hi: s.hi, at: Array.from({ length: n - 1 }, (_, i) => s.lo + (i + 1) * step), cols: Array.from({ length: n }, (_, i) => s.color(s.lo + (i + 0.5) * step)) }; };
+  // the scale as a drawing, for the head of a chart: a gradient, or the classes at their true width
   K.scaleBar = function (sc, unit, w) {
     const X = (v) => +((v - sc.lo) / (sc.hi - sc.lo) * w).toFixed(1), b = [sc.lo].concat(sc.at, [sc.hi]), cl = (v) => Math.max(sc.lo, Math.min(sc.hi, v));
     let s = `<svg class="scalebar" width="${w}" height="32" viewBox="0 0 ${w} 32" data-scale="${esc(sc.key || "")}" data-u="${encodeURIComponent(unit || "")}" data-lo="${sc.lo}" data-hi="${sc.hi}" role="img" aria-label="Colour scale, ${esc(U.lab(unit || ""))}" style="cursor:pointer"><title>Click to set the colour range</title>`;
-    sc.cols.forEach((c, i) => { const a = X(cl(b[i])), z = X(cl(b[i + 1])); if (z > a) s += `<rect x="${a}" y="0" width="${(z - a).toFixed(1)}" height="12" fill="${c}"/>`; });
+    if (sc.stops) { const g = K.gradient(sc, 0, 0, w, 0); s += g.def + `<rect x="0" y="0" width="${w}" height="12" fill="url(#${g.id})"/>`; }
+    else sc.cols.forEach((c, i) => { const a = X(cl(b[i])), z = X(cl(b[i + 1])); if (z > a) s += `<rect x="${a}" y="0" width="${(z - a).toFixed(1)}" height="12" fill="${c}"/>`; });
     s += `<rect x=".5" y=".5" width="${w - 1}" height="11" fill="none" stroke="#000"/>`; let last = -99;
     for (const t of sc.ticks) { const x = X(t); if (x < 8 || x > w - 8) continue; const v = U.v(t, unit), lab = fmt(v, Math.abs(v) < 10 && Math.abs(v % 1) > 0.05 ? 1 : 0).replace("-", "−"), hw = lab.length * 3.8; if (x - hw < last + 4) continue; last = x + hw; s += `<path d="M${x} 12v4" stroke="#000"/><text x="${Math.min(x, w - hw)}" y="28" text-anchor="middle">${lab}</text>`; }
     return s + "</svg>";
   };
-  // a filled band cut at the class limits, so its colour means the same as in the year plates
-  K.sliced = function (sc, x1, x2, lo, hi, Y, G) { const b = [-Infinity].concat(sc.at, [Infinity]); for (let i = 0; i < sc.cols.length; i++) { const a = Math.max(lo, b[i]), z = Math.min(hi, b[i + 1]); if (z > a) (G[i] = G[i] || []).push(`M${x1.toFixed(1)} ${Y(a).toFixed(1)}H${x2.toFixed(1)}V${Y(z).toFixed(1)}H${x1.toFixed(1)}Z`); } return G; };
-  const slicedPaths = (sc, G) => Object.entries(G).map(([i, p]) => `<path d="${p.join("")}" fill="${sc.cols[i]}"/>`).join("");
+  // a filled band in the colours of the scale (a gradient, or cut at the class limits), so its colour means the same as in the year plates
+  K.sliced = function (sc, x1, x2, lo, hi, Y, G) { if (sc.stops) { if (hi > lo) (G.all = G.all || []).push(`M${x1.toFixed(1)} ${Y(lo).toFixed(1)}H${x2.toFixed(1)}V${Y(hi).toFixed(1)}H${x1.toFixed(1)}Z`); return G; } const b = [-Infinity].concat(sc.at, [Infinity]); for (let i = 0; i < sc.cols.length; i++) { const a = Math.max(lo, b[i]), z = Math.min(hi, b[i + 1]); if (z > a) (G[i] = G[i] || []).push(`M${x1.toFixed(1)} ${Y(a).toFixed(1)}H${x2.toFixed(1)}V${Y(z).toFixed(1)}H${x1.toFixed(1)}Z`); } return G; };
+  const slicedPaths = (sc, G, Y) => { if (!sc.stops) return classPaths(sc, G); if (!G.all) return ""; const g = K.gradient(sc, 0, Y(sc.lo).toFixed(2), 0, Y(sc.hi).toFixed(2)); return `${g.def}<path d="${G.all.join("")}" fill="url(#${g.id})"/>`; };
+  const classPaths = (sc, G) => Object.entries(G).map(([i, p]) => `<path d="${p.join("")}" fill="${sc.cols[i]}"/>`).join("");
   function niceTicks(lo, hi, n) {
     if (!(hi > lo)) return [lo];
     const raw = (hi - lo) / Math.max(1, n), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p, st = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
@@ -112,7 +134,7 @@
   function colorbar(x, y, h, sc, unit) {
     if (K.headScale) { K.lastScale = { sc, unit }; return ""; } // the page draws the scale in the head of the chart
     const Yb = (v) => y + h - h * (Math.max(sc.lo, Math.min(sc.hi, v)) - sc.lo) / (sc.hi - sc.lo), b = [sc.lo].concat(sc.at, [sc.hi]);
-    let s = `<g data-scale="${esc(sc.key || "")}" data-u="${encodeURIComponent(unit || "")}" data-lo="${sc.lo}" data-hi="${sc.hi}" style="cursor:pointer"><title>Click to set the colour range</title><rect x="${x - 4}" y="${y - 16}" width="60" height="${h + 26}" fill="transparent"/>` + sc.cols.map((c, i) => { const a = Yb(b[i + 1]), z = Yb(b[i]); return z > a ? `<rect x="${x}" y="${a}" width="10" height="${z - a}" fill="${c}"/>` : ""; }).join("") + `<rect x="${x}" y="${y}" width="10" height="${h}" fill="none" stroke="#000"/>`;
+    let s = `<g data-scale="${esc(sc.key || "")}" data-u="${encodeURIComponent(unit || "")}" data-lo="${sc.lo}" data-hi="${sc.hi}" style="cursor:pointer"><title>Click to set the colour range</title><rect x="${x - 4}" y="${y - 16}" width="60" height="${h + 26}" fill="transparent"/>` + (sc.stops ? ((g) => g.def + `<rect x="${x}" y="${y}" width="10" height="${h}" fill="url(#${g.id})"/>`)(K.gradient(sc, 0, y + h, 0, y)) : sc.cols.map((c, i) => { const a = Yb(b[i + 1]), z = Yb(b[i]); return z > a ? `<rect x="${x}" y="${a}" width="10" height="${z - a}" fill="${c}"/>` : ""; }).join("")) + `<rect x="${x}" y="${y}" width="10" height="${h}" fill="none" stroke="#000"/>`;
     const tks = U.c(unit) ? U.ticks(sc.lo, sc.hi, Math.max(3, sc.ticks.length), unit) : sc.ticks.map((t) => [t, t]);
     for (const [t, lab] of tks) { const yy = y + h - h * (t - sc.lo) / (sc.hi - sc.lo); if (yy < y - 0.5 || yy > y + h + 0.5) continue; s += `<text x="${x + 14}" y="${yy + 3.5}">${fmt(lab, Math.abs(lab) < 10 && lab % 1 ? 1 : 0)}</text>`; }
     if (unit) s += `<text x="${x}" y="${y - 6}">${esc(U.lab(unit))}</text>`;
@@ -158,7 +180,7 @@
     else if (o.xTicks) { s += `<g class="ax"><line x1="${x0}" x2="${x0 + w}" y1="${y0 + h}" y2="${y0 + h}"/>`; for (const [i, t] of o.xTicks) s += `<text x="${X(i)}" y="${y0 + h + 15}" text-anchor="middle">${esc(W < 600 ? (n === 12 ? t[0] : t.split(" ")[0]) : t)}</text>`; s += `</g>`; }
     const Gs = {}; if (o.sliceBand) for (let i = 0; i < n; i++) if (isFinite(o.sliceBand.lo[i])) K.sliced(o.sliceBand.scale, x0 + w * i / n, x0 + w * (i + 1) / n + 0.2, Math.max(lo, o.sliceBand.lo[i]), Math.min(hi, o.sliceBand.hi[i]), Y, Gs);
     if (o.fillUnder) o.fillUnder.vals.forEach((v, i) => { if (isFinite(v)) K.sliced(o.fillUnder.scale, x0 + w * i / n, x0 + w * (i + 1) / n + 0.2, lo, Math.min(hi, v), Y, Gs); });
-    if (o.sliceBand || o.fillUnder) s += slicedPaths((o.sliceBand || o.fillUnder).scale, Gs);
+    if (o.sliceBand || o.fillUnder) s += slicedPaths((o.sliceBand || o.fillUnder).scale, Gs, Y);
     if (o.band) { let p = ""; for (let i = 0; i < n; i++) p += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(o.band.hi[i]).toFixed(1); for (let i = n - 1; i >= 0; i--) p += "L" + X(i).toFixed(1) + "," + Y(o.band.lo[i]).toFixed(1); s += `<path d="${p}Z" fill="${o.band.fill || "var(--accent-soft)"}" opacity="${o.band.opacity || 0.9}"/>`; }
     const marksLater = o.marks || [];
     if (o.spans) for (const [a, len, col] of o.spans) { const x1 = x0 + w * a / n, x2 = x0 + w * Math.min(n, a + len) / n; s += `<rect x="${x1}" y="${y0}" width="${x2 - x1}" height="${h}" fill="${col}" opacity="0.16"/>`; if (a + len > n) s += `<rect x="${x0}" y="${y0}" width="${w * (a + len - n) / n}" height="${h}" fill="${col}" opacity="0.16"/>`; }
@@ -211,7 +233,7 @@
       for (let k = 23; k >= 0; k--) band += "L" + X(k).toFixed(1) + "," + Y(isFinite(st.min[k]) ? st.min[k] : lo).toFixed(1);
       for (let k = 0; k < 24; k++) { if (!isFinite(st.mean[k])) { pen = false; continue; } line += (pen ? "L" : "M") + X(k).toFixed(1) + "," + Y(st.mean[k]).toFixed(1); pen = true; }
       s += `<rect x="${px}" y="${y0}" width="${pw}" height="${h}" fill="none" stroke="#000"/>`;
-      if (o.scale) { const Gp = {}; for (let k = 0; k < 24; k++) if (isFinite(st.min[k])) K.sliced(o.scale, px + pw * k / 24, px + pw * (k + 1) / 24 + 0.2, Math.max(lo, st.min[k]), Math.min(hi, st.max[k]), Y, Gp); s += slicedPaths(o.scale, Gp) + `<path d="${line}" fill="none" stroke="#000" stroke-width="1.6"/>`; }
+      if (o.scale) { const Gp = {}; for (let k = 0; k < 24; k++) if (isFinite(st.min[k])) K.sliced(o.scale, px + pw * k / 24, px + pw * (k + 1) / 24 + 0.2, Math.max(lo, st.min[k]), Math.min(hi, st.max[k]), Y, Gp); s += slicedPaths(o.scale, Gp, Y) + `<path d="${line}" fill="none" stroke="#000" stroke-width="1.6"/>`; }
       else if (isFinite(st.mean[0]) || st.mean.some(isFinite)) s += `<path d="${band}Z" fill="${o.fill || "var(--accent-soft)"}" fill-opacity="${o.fillOpacity || 1}"/><path d="${line}" fill="none" stroke="${o.color || "var(--accent)"}" stroke-width="2"/>`;
       s += `<text x="${px + pw / 2}" y="${y0 + h + 15}" text-anchor="middle">${pw < 34 ? C.MONTHS[m][0] : C.MONTHS[m]}</text>`;
       const hid = K.hover((lx) => { const k = Math.max(0, Math.min(23, Math.floor((lx - px) / pw * 24))); return `<b>${C.MONTHS_LONG[m]}, ${String(k).padStart(2, "0")}:00 to ${String(k + 1).padStart(2, "0")}:00</b><br>mean ${fmt(st.mean[k], 1)} ${o.unit}<br>range ${fmt(st.min[k], 1)} to ${fmt(st.max[k], 1)} ${o.unit}`; });

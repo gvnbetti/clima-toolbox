@@ -10,5 +10,5 @@
 .file { display: block; padding: 8px; border: var(--thin); text-decoration: none; margin-top: -1px } .file:first-child { margin-top: 8px } .file b, .file span { display: block } .file span { font: var(--note); overflow-wrap: anywhere } .file:first-child { background: #000; color: #fff } .file:hover { outline: 3px solid #000 }
 .kg { margin-top: 8px; border-top: var(--thin) } .kg button { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; width: 100%; padding: 4px 0; border-bottom: 1px solid var(--hair) } .kg button small { font: var(--note) } .kg button[aria-pressed=false] { color: var(--quiet); text-decoration: line-through } .kg button[aria-pressed=false] .dot { background: none !important }
 .steps { margin: 8px 0 0; padding-left: 24px } .open { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 8px 0 } .new { font: var(--note); font-style: normal; float: right }
-@media (min-width: 901px) { .page { height: 100vh } .app { min-height: 0 } #aside { overflow-y: auto } }
+@media (min-width: 901px) { .page { height: 100vh; height: 100dvh } .app { min-height: 0 } #aside { overflow-y: auto } }
 @media (max-width: 900px) { .app { display: flex !important; flex-direction: column } .mapbox { order: -1; min-height: 60vh; border-bottom: var(--heavy) } .mapbox > .save { top: 8px; right: 8px } }

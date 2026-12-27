@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), { execFileSync } = require("child_process"), png = require("./png.js");
 const root = path.join(__dirname, ".."), rd = (f, e) => fs.readFileSync(path.join(root, f), e || "utf8");
 global.window = global; for (const f of ["core", "anchors", "kit", "future", "regions"]) (0, eval)(rd(`macro/${f}.js`));
-const C = window.Clima, K = window.K, AX = require("./home/axon.js"), T = K.CLASS.temp, MN = C.MONTHS, f1 = (x) => +x.toFixed(1), REL = rd("VERSION").trim() + (rd("VERSION").startsWith("0.") ? " beta" : "");
+const C = window.Clima, K = window.K, AX = require("./home/axon.js"), T = K.fine("temp", 0.5), MN = C.MONTHS, f1 = (x) => +x.toFixed(1), REL = rd("VERSION").trim() + (rd("VERSION").startsWith("0.") ? " beta" : "");
 const cls = (c, v) => { let i = 0; while (i < c.at.length && v >= c.at[i]) i++; return i; };
 const FILES = Object.fromEntries([...rd("macro/app.js").matchAll(/\["(data\/epw\/[^"]+)", "([^",]+)/g)].map((m) => [m[2], m[1]])), cache = {};
 const epw = (c) => cache[c] || (cache[c] = C.parseEPW(rd("macro/" + FILES[c], "latin1"), FILES[c]));
@@ -44,7 +44,7 @@ function map(lon0, lon1, lat0, lat1) {
 }
 const MAPS = [["North America", -168, -52, 12, 73], ["South America", -83, -33, -56, 13], ["Europe", -12, 42, 35, 71], ["Africa", -19, 53, -36, 38], ["West and South Asia", 33, 98, 5, 44], ["East Asia", 98, 147, 18, 54], ["Australia and New Zealand", 110, 180, -48, -9]];
 
-const scaleOf = (S, cls) => { const X = (t) => (t + 45) * S, b = [-45, ...T.at, 55]; return `<svg class="${cls}" width="${100 * S}" height="30" viewBox="0 0 ${100 * S} 30" role="img" aria-label="Temperature scale from below −40 to above 50 °C">${T.cols.map((c, i) => `<rect x="${f1(X(b[i]))}" width="${f1(X(b[i + 1]) - X(b[i]))}" height="10" fill="${c}"/>`).join("")}${[-40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map((t) => `<path d="M${X(t)} 10v4" stroke="#000"/><text x="${X(t)}" y="27" text-anchor="middle">${String(t).replace("-", "−")}</text>`).join("")}</svg>`; }, scale = scaleOf(5.2, "w") + scaleOf(3.4, "n");
+const scaleOf = (S, cls) => { const X = (t) => (t + 45) * S, G = K.gradient(K.scale({ ramp: "temp", own: true }), 0, 0, 100 * S, 0); return `<svg class="${cls}" width="${100 * S}" height="30" viewBox="0 0 ${100 * S} 30" role="img" aria-label="Temperature scale from below −40 to above 50 °C">${G.def}<rect width="${100 * S}" height="10" fill="url(#${G.id})"/>${[-40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map((t) => `<path d="M${X(t)} 10v4" stroke="#000"/><text x="${X(t)}" y="27" text-anchor="middle">${String(t).replace("-", "−")}</text>`).join("")}</svg>`; }, scale = scaleOf(5.2, "w") + scaleOf(3.4, "n");
 const months = MN.map((m, i) => [C.MSTART[i] / 3.65, m]), two = (a, b) => `<div class="two">${a}${b}</div>`;
 const S = [
   { tool: "Macro", t: "Berlin, air temperature, °C", s: YEAR + " 8,760 hours in total.", ax: months, b: temp(B.dbt), l: 1 },
@@ -81,7 +81,7 @@ const page = `<!DOCTYPE html>
 <body>
 <div class="page first"><div class="frame">
 <header class="top">
-  <div class="name"><h1>Clima<br>Toolbox</h1><div><p class="lead">A collection of free, open-source tools for exploring the relationship between climate, place and architecture, developed by <a href="about.html">Giovanni Betti</a>.</p><p>All tools run directly in your browser.</p>
+  <div class="name"><h1>Clima<br>Toolbox</h1><div><p class="lead">A collection of free, open-source tools for exploring the relationship between climate, place and architecture, developed by <a href="about.html">Giovanni Betti</a>.</p><p class="lead">All tools run directly in your browser.</p>
   <nav aria-label="About the toolbox"><a href="methods.html">Methods</a><a href="validation.html">Validation</a><a href="questions.html">Questions</a><a href="about.html">About</a><a href="https://github.com/gvnbetti/clima-toolbox">GitHub</a><a href="impressum.html">Impressum</a></nav></div></div>
   <nav class="tools" aria-label="The seven tools">${TOOLS.map(row).join("")}</nav>
 </header>
