@@ -120,7 +120,7 @@
     if (R.canopy) what.push(`Trees cover <b>${st.can} %</b> of the surrounding blocks: up to ${f1(R.canopy.max, 2)} K cooler by day, ${R.W0.meta.lat < 0 ? "October to April" : "April to October"}.`);
     main.innerHTML = `<section class="part"><header><h2>What changes</h2><div class="reading">${what.map((x) => `<p>${x}</p>`).join("")}</div></header>
       <div class="tiles still">${tiles.map(([v, u, k]) => `<div class="tile"><div class="v">${v} <small>${u}</small></div><div class="k">${k}</div></div>`).join("")}</div>
-      <div class="cards">${airDrawing() + addedDrawing() + tableDrawing() + fileSection()}</div></section>`; fit();
+      <div class="cards">${airDrawing() + futureDrawing() + addedDrawing() + tableDrawing() + fileSection()}</div></section>`; fit();
   }
   function fileSection() {
     if (!R.changed) return "";
@@ -145,28 +145,48 @@
   const place = () => { const m = R.W0.meta, i = SAMPLES.findIndex((x) => x[0].replace(/\.txt$/, "") === src.name); return i >= 0 ? townOf(i) : (m.city || src.name).replace(/[_.]+/g, " ").split(/ (?:AP|Intl|Airport|Wea)\b/)[0].replace(/( [A-Z]{2,3}){1,3}$/, "").trim(); };
   const townOf = (i) => SAMPLES[i][1].split(/[ -](?:Airport|Tegel|St |International|Bibirevo|Changi|Hongqiao|Central)|,/)[0];
   const states = () => [R.fut ? `Future climate: ${Mods.futLab(st.level)}` : "", R.uhi ? `Estimated urban heat island: ${st.ctx} neighbourhood, sky view factor ${st.svf.toFixed(2)}, vegetation fraction ${st.fveg.toFixed(2)}` : "", R.canopy ? `Tree canopy: ${st.can} % of the surrounding blocks` : ""].filter(Boolean).map((t) => `<div class="state">${esc(t)}</div>`).join("");
-  const shell = (id, title, sub, body, scale) => `<article class="drawing wide" data-sec="${id}"><div class="head"><h3>${esc(place())}, ${esc(title)}</h3><div class="save"><button type="button" data-exp="svg" data-sec="${id}">SVG</button><button type="button" data-exp="png" data-sec="${id}">PNG</button><button type="button" data-exp="csv" data-sec="${id}">CSV</button><button type="button" data-g="${{ air: "carpets", added: "carpets", table: "table" }[id]}" aria-label="About this drawing, in the guide">?</button></div><div class="sub">${esc(sub)}</div><div class="scale">${scale || ""}</div><div class="states">${states()}</div></div><div class="body">${body}</div></article>`;
+  const shell = (id, title, sub, body, scale) => `<article class="drawing wide" data-sec="${id}"><div class="head"><h3>${esc(place())}, ${esc(title)}</h3><div class="save"><button type="button" data-exp="svg" data-sec="${id}">SVG</button><button type="button" data-exp="png" data-sec="${id}">PNG</button><button type="button" data-exp="csv" data-sec="${id}">CSV</button><button type="button" data-g="${{ air: "carpets", future: "future", added: "carpets", table: "table" }[id]}" aria-label="About this drawing, in the guide">?</button></div><div class="sub">${esc(sub)}</div><div class="scale">${scale || ""}</div><div class="states">${states()}</div></div><div class="body">${body}</div></article>`;
   const width = () => Math.max(300, $("main").clientWidth - (innerWidth < 900 ? 16 : 32));
   function fit() { for (const s of $("main").querySelectorAll(".body svg")) { const v = (s.getAttribute("viewBox") || "").split(" "); if (v.length === 4) s.style.maxWidth = v[2] + "px"; } }
-  /* year plates with Macro Clima's fixed temperature classes; added temperature has its own fixed classes in kelvin */
-  const ADD0 = { at: [0.25, 0.5, 1, 2, 3, 4, 6], lo: 0, hi: 8, cols: ["#f4f4f4", "#fcf5db", "#f9dc9e", "#fbb460", "#f38b3d", "#e4642f", "#cb3a2e", "#a01f2b"], ticks: [0.5, 1, 2, 3, 4, 6], key: "", color(v) { let i = 0; while (i < this.at.length && v >= this.at[i]) i++; return this.cols[i]; } };
-  // with the cooling by trees the same classes go on below zero, in blue
-  const ADDC = Object.assign({}, ADD0, { at: [-0.75, -0.5, -0.25, -0.05].concat(ADD0.at), lo: -1, cols: ["#3f7fc4", "#7db2de", "#b4d5ec", "#deeef6"].concat(ADD0.cols), ticks: [-0.5].concat(ADD0.ticks) });
+  /* year plates with Macro Clima's fixed temperature scale; the heat of the city has its own fixed scale in kelvin */
+  const ADD0 = K.smooth({ nil: "#f4f4f4", at: [0.25, 0.5, 1, 2, 3, 4, 6], lo: 0, hi: 8, cols: ["#f4f4f4", "#fcf5db", "#f9dc9e", "#fbb460", "#f38b3d", "#e4642f", "#cb3a2e", "#a01f2b"], ticks: [0.5, 1, 2, 3, 4, 6], key: "" });
+  // with the cooling by trees the same scale goes on below zero, in blue
+  const ADDC = K.smooth(Object.assign({}, ADD0, { at: [-0.75, -0.5, -0.25, -0.05].concat(ADD0.at), lo: -1, cols: ["#3f7fc4", "#7db2de", "#b4d5ec", "#deeef6"].concat(ADD0.cols), ticks: [-0.5].concat(ADD0.ticks) }));
   const hourOf = (i) => { const d = Math.floor(i / 24), h = i % 24; let m = 0, dd = d; while (dd >= MDAYS[m]) dd -= MDAYS[m++]; return `${dd + 1} ${MONTHS[m]}, ${String(h).padStart(2, "0")}:00 to ${String(h + 1).padStart(2, "0")}:00`; };
   function airDrawing() {
     K.resetHover(); const sc = K.scale({ ramp: "temp", own: true, key: "" }), W = width(), a = R.W0.dbt, b = R.W.dbt;
     const one = (v) => K.carpet({ vals: v, scale: sc, unit: "°C", label: "Air temperature", W, colorOf: (x) => sc.color(x), tip: (i) => `<b>${hourOf(i)}</b><br>${f1(a[i])} °C as recorded, ${f1(b[i])} °C in the file` });
     return shell("air", "air temperature, °C", "Each column is a day of the year, each row an hour of the day.", R.changed ? `<div class="stack"><div><h4>As recorded</h4>${one(a)}</div><div><h4>In the new file</h4>${one(b)}</div></div>` : one(a), K.scaleBar(sc, "°C", Math.min(W, 520))).replace('<div class="states">' + states() + "</div>", R.changed ? '<div class="states">' + states() + "</div>" : "");
   }
+  /* the future change is the same for all 24 hours of a day, so it is a line over the year: the chosen level, the other two, and the
+     10th to 90th percentile of the models for the chosen one. The axis covers all three levels, so it does not move with the choice. */
+  function futureDays() {
+    if (R.futDays) return R.futDays;
+    const day = (dT, d) => { const h = Mods.morphWeather(R.W0, Object.assign({}, d, { dT })).dh; return Array.from({ length: 365 }, (_, i) => h[i * 24]); };
+    return (R.futDays = Mods.FUT_LEVELS.map(([L, lab]) => { const d = Mods.futureDelta(window.CLIMA_FUTURE, R.region.id, L, R.years.year); return { L, lab, mid: day(d.dT, d), lo: day(d.lo, d), hi: day(d.hi, d) }; }));
+  }
+  function futureDrawing() {
+    if (!R.fut) return "";
+    const A = futureDays(), on = A.find((x) => x.L === st.level), W = width(), H = 260, red = K.HUE.hot, all = A.flatMap((x) => x.lo.concat(x.hi));
+    const lo = Math.min(0, Math.floor(2 * Math.min(...all)) / 2), hi = Math.ceil(2 * Math.max(...all)) / 2, Y = (v) => 16 + (H - 46) * (1 - (v - lo) / (hi - lo));
+    let svg = K.lines({ W, height: H, right: 64, lo, hi, noOv: true, unit: "K", dec: 1, label: "Air temperature added by the future climate", areas: [{ lo: on.lo, hi: on.hi, fill: red, opacity: 0.14 }],
+      series: A.filter((x) => x !== on).concat([on]).map((x) => ({ name: x.lab, vals: x.mid, color: x === on ? red : "#8c8c8c", width: x === on ? 3 : 1 })),
+      tip: (i) => `<b>${hourOf(i * 24).split(",")[0]}</b><br>${A.map((x) => `${x === on ? "<b>" : ""}${x.lab}: ${sg(x.mid[i], 2)} K${x === on ? "</b>" : ""}`).join("<br>")}<br>Models at ${on.lab}: ${sg(on.lo[i], 2)} to ${sg(on.hi[i], 2)} K` });
+    let last = 1e9; const names = A.map((x) => { last = Math.min(last - 15, Y(x.mid[364]) + 4); return `<text x="${W - 58}" y="${last.toFixed(1)}"${x === on ? ` style="fill:${red}"` : ""}>${x.lab}</text>`; }).join("");
+    svg = svg.replace(/<\/svg>$/, names + "</svg>").replace("<title>Click to set the axis range</title>", "").replace("cursor:pointer", "");
+    return shell("future", "added by the future climate, K", "The same for every hour of a day. Lines: median of the climate models at each level of global warming.", `${svg}<div class="legend"><span><i style="background:${red}"></i>${on.lab}, chosen</span><span><i style="background:#f8dfdd"></i>10th to 90th percentile of the models at ${on.lab}</span><span><i style="background:#8c8c8c"></i>The other two levels</span></div>`);
+  }
   function addedDrawing() {
+    if (!R.uhi) return "";
     const ADD = R.canopy ? ADDC : ADD0, W = width(), a = R.W0.dbt, b = R.W.dbt, one = (v, what) => K.carpet({ vals: v, scale: ADD, unit: "K", label: what, W, colorOf: (x) => ADD.color(x), tip: (i) => `<b>${hourOf(i)}</b><br>${what}: ${sg(v[i], 2)} K<br>Air: ${f1(a[i])} °C as recorded, ${f1(b[i])} °C in the file` });
-    return shell("added", "added air temperature, K", "Each column is a day of the year, each row an hour of the day.", `<div class="stack">${R.fut ? `<div><h4>From the future climate</h4>${one(R.fut.dh, "Future climate")}</div>` : ""}${R.uhi ? `<div><h4>From the city</h4>${one(R.uhi.uhi, "Heat island")}</div>` : ""}${R.canopy ? `<div><h4>From the trees of the surrounding blocks, cooler</h4>${one(R.canopy.cool, "Tree canopy")}</div>` : ""}</div>`, K.scaleBar(ADD, "K", Math.min(W, 520)));
+    return shell("added", "added by the city, K", "Each column is a day of the year, each row an hour of the day.", `<div class="stack"><div><h4>Heat island</h4>${one(R.uhi.uhi, "Heat island")}</div>${R.canopy ? `<div><h4>Trees of the surrounding blocks, cooler</h4>${one(R.canopy.cool, "Tree canopy")}</div>` : ""}</div>`, K.scaleBar(ADD, "K", Math.min(W, 520)));
   }
 
   /* ---------------- saving (shared/ui/export.js) ---------------- */
   function sourceLines() { const m = R.W0.meta, d = new Date(); return [`Weather file: ${src.name}, ${Math.abs(m.lat).toFixed(2)}° ${m.lat >= 0 ? "N" : "S"}, ${Math.abs(m.lon).toFixed(2)}° ${m.lon >= 0 ? "E" : "W"}${R.years.known ? `, years ${R.years.from}-${R.years.to}` : ""}.`, `Clima Morph, Clima Toolbox ${VERSION}, climatoolbox.org/morph, ${d.getDate()} ${C.MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}.`]; }
   function csvOf(id) {
     if (id === "table") { const t = document.querySelector('article[data-sec="table"] table'); return [...t.rows].map((r) => [...r.cells].map((c) => `"${c.textContent.trim()}"`).join(",")).join("\n"); }
+    if (id === "future") { const A = futureDays(), MO = (d) => { let m = 0; while (d >= MDAYS[m]) d -= MDAYS[m++]; return `${m + 1},${d + 1}`; }; return ["month,day," + A.map((x) => `${x.lab} median (K),${x.lab} 10th percentile (K),${x.lab} 90th percentile (K)`).join(",")].concat(Array.from({ length: 365 }, (_, d) => MO(d) + "," + A.map((x) => [x.mid[d], x.lo[d], x.hi[d]].map((v) => v.toFixed(3)).join(",")).join(","))).join("\n"); }
     const zero = new Float64Array(8760), fut = R.fut ? R.fut.dh : zero, uhi = R.uhi ? R.uhi.uhi : zero, can = R.canopy ? R.canopy.cool : zero;
     return ["hour of year,month,day,hour,future change (K),heat island (K),tree canopy (K),air temperature as recorded (C),air temperature in the file (C)"].concat(Array.from({ length: 8760 }, (_, i) => { const d = Math.floor(i / 24); let m = 0, dd = d; while (dd >= MDAYS[m]) dd -= MDAYS[m++]; return `${i + 1},${m + 1},${dd + 1},${i % 24 + 1},${fut[i].toFixed(3)},${uhi[i].toFixed(3)},${can[i].toFixed(3)},${R.W0.dbt[i].toFixed(1)},${R.W.dbt[i].toFixed(2)}`; })).join("\n");
   }

@@ -28,7 +28,7 @@ button, select, input { font: var(--text); color: inherit; border-radius: 0 }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left }
 button:disabled { opacity: .4; cursor: not-allowed }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
-.page { max-width: 1440px; min-height: 100vh; margin: 0 auto; padding: 16px; display: flex }
+.page { max-width: 1440px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 16px; display: flex }
 .frame { flex: 1; min-width: 0; border: var(--thin); display: flex; flex-direction: column }
 .link { text-decoration: underline; text-underline-offset: 2px }
 /* bar */

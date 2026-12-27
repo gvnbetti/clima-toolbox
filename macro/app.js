@@ -275,6 +275,7 @@
     const months = new Set(idx.map((i) => C.T.month[i])), seam = months.size > 1 ? ` The days shown span two months. A typical-year file takes each month from a different year, so values can step at the month boundary.` : "";
     return { html: `<p class="note">${hot ? "Hottest" : "Coldest"} seven days by daily mean: from ${S.dateOf(start + 1)}, mean ${fmt(mean, 1)} °C. The first and last day shown lie outside the week.${seam}</p>` + T + G + `<p class="note">Above: air temperature, dotted line: dew point. Below: global horizontal radiation, grey: sun below the horizon.</p>`, csv: () => ["month,day,hour,air C,dew point C,global horizontal W/m2"].concat(idx.map((i, k) => [C.T.month[i], C.T.day[i], C.T.hour[i] + 1, t[k].toFixed(2), dp[k].toFixed(2), g[k].toFixed(0)].join(","))).join("\n") };
   }
+  const classScale = (k) => { const s0 = S.scaleFor(k, ctx), sc = Object.assign({}, s0, { stops: null, color: s0.cls }); K.lastScale = { sc, unit: S.V[k].unit }; return sc; }; // in steps, for bars that show classes
   const headScale = (k) => { const sc = S.scaleFor(k, ctx); K.lastScale = { sc, unit: S.V[k].unit }; return sc; };
   function profilesCard(u) {
     const V = S.V[u.v], a = V.get(ctx.W, ctx.X), sc = S.V[u.v].sc, glob = false;
@@ -315,7 +316,7 @@
     return { html: K.sunSection({ lat: m.lat, cases, lines: C.sunPathLines(m.lat, m.lon, m.tz) }) + `<p class="note">The 3D sun path seen from the west, cut along the north-south line. Rays: sun at true solar noon.</p>` + tbl, csv: () => ["day,noon altitude (deg),sun to the,solar noon (local standard time)"].concat(rows.map((c) => `"${c.full}",${c.alt.toFixed(2)},${c.north ? "north" : "south"},${c.time.slice(0, 5)}`)).join("\n") };
   }
   function rhMonthCard() {
-    const v = S.monthlyMean(ctx.W.rh, ctx.mask), sc = headScale("rh"), ser = sc.cols.map((c, k) => ({ name: "", color: c, vals: v.map((x) => (sc.cols.indexOf(sc.color(x)) === k ? x : 0)) }));
+    const v = S.monthlyMean(ctx.W.rh, ctx.mask), sc = classScale("rh"), ser = sc.cols.map((c, k) => ({ name: "", color: c, vals: v.map((x) => (sc.cols.indexOf(sc.color(x)) === k ? x : 0)) }));
     return { html: K.bars({ series: ser, stacked: true, unit: "%", hi: 100, height: 230, tip: (i) => `${C.MONTHS[i]}: ${fmt(v[i])} %` }), csv: () => monthlyCsv([{ name: "mean relative humidity", vals: v }], "%") };
   }
   function skyCard(u) {
@@ -329,7 +330,7 @@
   }
   function orientCard() {
     const s = ctx.X.surf, vals = C.ORIENT.map(([n, az]) => [n, s[n].annual, az]), max = null;
-    const sc = K.scale({ ramp: "sun", lo: 0, hi: (max || Math.max(...vals.map((v) => v[1])) * 1.05) / 0.66 });
+    const sc = K.scale({ classes: true, ramp: "sun", lo: 0, hi: (max || Math.max(...vals.map((v) => v[1])) * 1.05) / 0.66 });
     return { html: K.orient({ vals, roof: s.Roof.annual, unit: "kWh/m² a year", color: sc.color, max, note: "", label: "Annual irradiation by orientation" }), csv: () => ["surface,annual kWh/m2,direct share"].concat(C.ORIENT.map(([n]) => `${n},${s[n].annual.toFixed(1)},${s[n].beamShare.toFixed(3)}`), [`Roof,${s.Roof.annual.toFixed(1)},`]).join("\n") };
   }
   function surfCarpetCard(u) {
@@ -430,7 +431,7 @@
 
 
   /* ---------- PV potential ---------- */
-  const pvScale = () => Object.assign(K.scale({ ramp: "sun", lo: 10, hi: 100 }), { at: [40, 60, 70, 80, 90], cols: K.CLASS.sun.cols.slice(1), ticks: [40, 60, 70, 80, 90], color(v) { let i = 0; while (i < 5 && v >= this.at[i]) i++; return this.cols[i]; } });
+  const pvScale = () => Object.assign(K.scale({ classes: true, ramp: "sun", lo: 10, hi: 100 }), { at: [40, 60, 70, 80, 90], cols: K.CLASS.sun.cols.slice(1), ticks: [40, 60, 70, 80, 90], color(v) { let i = 0; while (i < 5 && v >= this.at[i]) i++; return this.cols[i]; } });
   function pvMapCard() {
     const pv = ctx.X.pv, M = pv.map, b = M.best, lat = ctx.W.meta.lat, c0 = lat >= 0 ? 180 : 0; // the equator direction in the middle
     const W = K.curW || 760, H = 330, x0 = 54, y0 = 14, w = W - x0 - 8, h = H - y0 - 46, nA = M.azs.length, nT = M.tilts.length, cw = w / nA, ch = h / nT;
@@ -515,7 +516,7 @@
   }
   function orientMCard() {
     const s = ctx.X.surf, keys = C.ORIENT.map((o) => o[0]).concat(["Roof"]); let max = 0; for (const k of keys) max = Math.max(max, ...s[k].monthly);
-    const sc = K.scale({ ramp: "sun", lo: 0, hi: max / 0.66 });
+    const sc = K.scale({ classes: true, ramp: "sun", lo: 0, hi: max / 0.66 });
     const cell = (v) => { const c = sc.color(v), dark = sc.cols.indexOf(c) > 4; return `<td class="r" style="background:${c};color:${dark ? "#fff" : "#000"}" data-tip="${esc(fmt(v) + " kWh/m²")}">${fmt(K.U.v(v, "kWh/m²"))}</td>`; };
     const html = `<div style="overflow-x:auto"><table class="t"><tr><th>Surface</th>${C.MONTHS.map((m) => `<th class="r">${m}</th>`).join("")}<th class="r">Year</th></tr>${keys.map((k) => `<tr><th>${k === "Roof" ? "Roof" : k + " facade"}</th>${s[k].monthly.map(cell).join("")}<td class="r">${fmt(s[k].annual)}</td></tr>`).join("")}</table></div>`;
     return { html, csv: () => ["surface," + C.MONTHS.join(",") + ",year"].concat(keys.map((k) => [k].concat(s[k].monthly.map((v) => v.toFixed(2)), [s[k].annual.toFixed(1)]).join(","))).join("\n") };
@@ -603,7 +604,7 @@
   const zonesAt = (Z, i) => { const l = C.CC_KEYS.filter(([k]) => Z.S[k][i]).map((x) => x[1]); return l.length ? "Zones: " + esc(l.join(", ")) : ""; };
   function nvCard() { const m = ctx.R.nvMask; const sum = new Array(12).fill(0); for (let i = 0; i < N; i++) if (m[i]) sum[C.T.month[i] - 1]++; return { html: `<div class="row" style="max-width:520px;margin-bottom:6px"><label>Air from</label><input type="number" data-nv="tMin" value="${+K.U.v(st.nv.tMin, "°C").toFixed(1)}"><label>to</label><input type="number" data-nv="tMax" value="${+K.U.v(st.nv.tMax, "°C").toFixed(1)}"><label>°C, dew point up to</label><input type="number" data-nv="dpMax" value="${+K.U.v(st.nv.dpMax, "°C").toFixed(1)}"><label>°C</label></div>` + K.carpet({ vals: m, mask: ctx.mask, greyHex: greyHex(), label: "Natural ventilation hours", colorOf: (v) => (v ? "#6fbcd1" : "#f0f0f0"), legend: [["#6fbcd1", "Inside the limits"], ["#f0f0f0", "Outside"]], tip: (i) => `<b>${S.hourOf(i)}</b><br>${fmt(ctx.W.dbt[i], 1)} °C, dew point ${fmt(ctx.W.dpt[i], 1)} °C` }) + `<p class="note">By month: ${C.MONTHS.map((mo, k) => `${mo} ${sum[k]}`).join(", ")} hours.</p>`, csv: () => hourlyCsv([["inside the limits", m]]) }; }
   function precCard() { const R = ctx.R; if (!R.precOK) return { html: `<p class="note">No precipitation in this file.</p>` }; const ser = [{ name: "Precipitation", color: "#42aaa8", vals: R.precM }]; return { html: K.bars({ series: ser, unit: "mm", height: 220 }), csv: () => monthlyCsv(ser, "mm") }; }
-  function rainCard() { const R = ctx.R, r = ctx.X.rain; if (!R.precOK) return { html: `<p class="note">No precipitation in this file.</p>` }; const vals = C.ORIENT.map(([n, az]) => [n, r[n].annual, az]); const sc = K.scale({ ramp: "rain", lo: 0, hi: Math.max(1, ...vals.map((v) => v[1])) * 1.1 }); return { html: K.orient({ vals, unit: "l/m² a year", color: sc.color, label: "Driving rain" }), csv: () => ["orientation,annual l/m2"].concat(vals.map((v) => `${v[0]},${v[1].toFixed(2)}`)).join("\n") }; }
+  function rainCard() { const R = ctx.R, r = ctx.X.rain; if (!R.precOK) return { html: `<p class="note">No precipitation in this file.</p>` }; const vals = C.ORIENT.map(([n, az]) => [n, r[n].annual, az]); const sc = K.scale({ classes: true, ramp: "rain", lo: 0, hi: Math.max(1, ...vals.map((v) => v[1])) * 1.1 }); return { html: K.orient({ vals, unit: "l/m² a year", color: sc.color, label: "Driving rain" }), csv: () => ["orientation,annual l/m2"].concat(vals.map((v) => `${v[0]},${v[1].toFixed(2)}`)).join("\n") }; }
   function snowCard() { const R = ctx.R; if (!R.snowOK) return { html: `<p class="note">No snow depth in this file.</p>` }; const W = ctx.W, dmax = new Array(365).fill(0); for (let d = 0; d < 365; d++) for (let h = 0; h < 24; h++) dmax[d] = Math.max(dmax[d], W.snow[d * 24 + h] || 0); return { html: K.lines({ n: 365, series: [{ vals: dmax, color: "#42aaa8" }], unit: "cm", lo: 0, height: 200, tip: (k) => `<b>${S.dateOf(k)}</b><br>${fmt(dmax[k])} cm` }) }; }
   function utciMCard(u) { const M = ctx.R.utci[u.s].mon; const ser = K.UTCI_COLORS.map((c, k) => ({ name: C.UTCI_CLASSES[k][2], color: c, vals: M.map((x) => x[k]) })).filter((s) => s.vals.some((v) => v > 0)); return { html: K.bars({ series: ser, stacked: true, unit: "hours", height: 240 }) + legendHtml(ser.map((s) => [s.color, s.name])), csv: () => monthlyCsv(ser, "hours") }; }
   function qualityCard() {
