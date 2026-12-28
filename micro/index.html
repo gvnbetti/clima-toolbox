@@ -60,13 +60,39 @@
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
    sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017, Koopmans et al. 2020) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
-   do not edit it here: change Macro Clima and regenerate. Source fingerprint 8df7b88208b2.
+   do not edit it here: change Macro Clima and regenerate. Source fingerprint 74cd0228d4b8.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
 (function (root) {
   "use strict";
   const N = 8760, D2R = Math.PI / 180, R2D = 180 / Math.PI;
   const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const MSTART = MDAYS.reduce((a, d, i) => (a.push(i ? a[i - 1] + MDAYS[i - 1] : 0), a), []);
+  // field index, key, missing code (value at or above which the field is missing), unit
+  const FIELDS = [
+    [6, "dbt", 99.9], [7, "dpt", 99.9], [8, "rh", 999], [9, "p", 999999], [10, "etrh", 9999], [11, "etrn", 9999],
+    [12, "hir", 9999], [13, "ghi", 9999], [14, "dni", 9999], [15, "dhi", 9999], [16, "gil", 999900], [17, "dnil", 999900],
+    [18, "dil", 999900], [19, "zl", 9999], [20, "wd", 999], [21, "ws", 999], [22, "tsc", 99], [23, "osc", 99],
+    [24, "vis", 9999], [25, "ceil", 99999], [28, "pw", 999], [29, "aod", 0.999], [30, "snow", 999], [31, "dss", 99],
+    [32, "alb", 999], [33, "prec", 999], [34, "precr", 99]];
+  /* One year of data rows as 8,760 hourly rows, for every app that reads an EPW. The DATA PERIODS line gives the records per
+     hour; several are averaged (precipitation summed), leaving out missing values. 29 February is taken out. */
+  function hourlyYear(rows, dataPeriods) {
+    const perHour = Math.max(1, parseInt((dataPeriods || "").split(",")[2], 10) || 1), expect = N * perHour, expectLeap = 8784 * perHour, leap = rows.length === expectLeap;
+    if (rows.length !== expect && !leap) throw new Error(`The file has ${rows.length} data rows; a full year has ${expect} (or ${expectLeap} in a leap year).`);
+    if (leap) rows = rows.filter((f) => !(+f[1] === 2 && +f[2] === 29));
+    if (rows.length !== expect) throw new Error("The leap-year file could not be reduced to 365 days.");
+    if (perHour > 1) rows = Array.from({ length: N }, (_, h) => {
+      const block = rows.slice(h * perHour, (h + 1) * perHour), out = block[0].slice();
+      for (const [idx, k, miss] of FIELDS) {
+        let s = 0, n = 0;
+        for (const f of block) { const v = parseFloat(f[idx]); if (isFinite(v) && v < miss) { s += v; n++; } }
+        out[idx] = String(n ? (k === "prec" ? s : s / n) : miss);
+      }
+      return out;
+    });
+    return { rows, perHour, leap };
+  }
+  const perHourNote = (n) => (n > 1 ? `The file holds ${n} records per hour. They were averaged to hourly values.` : "");
   function timeArrays() {
     const month = new Uint8Array(N), day = new Uint8Array(N), hour = new Uint8Array(N), doy = new Uint16Array(N);
     for (let d = 0; d < 365; d++) {
@@ -416,7 +442,7 @@
     if (k.on) for (let i = 0; i < N; i++) { u.dbt[i] += k.cool[i]; u.rh[i] = Math.max(1, Math.min(100, 100 * pws(Math.min(W.dpt[i], W.dbt[i])) / pws(u.dbt[i]))); }
     return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }, k.on ? { dpt: Float64Array.from(W.dpt, (t, i) => Math.min(t, u.dbt[i])) } : null), uhi: u, canopy: k.on ? k : null, fut };
   }
-  const api = { FINGERPRINT: "8df7b88208b2", prepWeather, futureDelta, morphWeather, urbanHeatIsland, seasonMask, canopyCooling, CAP_CANOPY, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
+  const api = { FINGERPRINT: "74cd0228d4b8", hourlyYear, perHourNote, prepWeather, futureDelta, morphWeather, urbanHeatIsland, seasonMask, canopyCooling, CAP_CANOPY, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -741,7 +767,7 @@
 })(typeof self !== "undefined" ? self : this);
 
 </script>
-<script src="../macro/core.js?v=8e34da5c"></script>
+<script src="../macro/core.js?v=7d5dc357"></script>
 <script src="../macro/kit.js?v=b945c606"></script>
 <script>window.K.headScale = true;</script>
 <script src="../shared/ui/climate.js?v=bdaf37c9"></script>
@@ -750,7 +776,7 @@
 <script src="../shared/ui/export.js?v=6c4703fb"></script>
 <script src="analysis.js?v=a2c1582f"></script>
 <script src="guide.js?v=b4ef9139"></script>
-<script src="app.js?v=9dfae2ca"></script>
+<script src="app.js?v=03557de1"></script>
 <script src="../shared/ui/tour.js?v=9d4378c9" data-tour="micro"></script>
 </body>
 </html>

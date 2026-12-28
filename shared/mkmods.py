@@ -13,6 +13,7 @@ def block(lines, start_pat, end_pat, inclusive_end=True):
 
 parts = []
 parts += block(core, r'^  const N = 8760, D2R', r'^  const MSTART =')                       # constants
+parts += block(core, r'^  // field index, key', r'^  const FILL_INTERP', False)                # one year of an EPW as hourly rows
 parts += block(core, r'^  function timeArrays\(\)', r'^  const T = timeArrays\(\);')         # month of each hour
 parts += block(core, r'^  function julianDay', r'^  function solarArrays', False)            # NOAA sun position
 parts += block(core, r'^  function solarArrays', r'^  }')
@@ -64,7 +65,7 @@ js = f'''/* Clima Toolbox calculation core, shared by Macro Clima, Micro Clima a
     if (k.on) for (let i = 0; i < N; i++) {{ u.dbt[i] += k.cool[i]; u.rh[i] = Math.max(1, Math.min(100, 100 * pws(Math.min(W.dpt[i], W.dbt[i])) / pws(u.dbt[i]))); }}
     return {{ W: Object.assign({{}}, W, {{ dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }}, k.on ? {{ dpt: Float64Array.from(W.dpt, (t, i) => Math.min(t, u.dbt[i])) }} : null), uhi: u, canopy: k.on ? k : null, fut }};
   }}
-  const api = {{ FINGERPRINT: "{h}", prepWeather, futureDelta, morphWeather, urbanHeatIsland, seasonMask, canopyCooling, CAP_CANOPY, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES }};
+  const api = {{ FINGERPRINT: "{h}", hourlyYear, perHourNote, prepWeather, futureDelta, morphWeather, urbanHeatIsland, seasonMask, canopyCooling, CAP_CANOPY, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES }};
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 }})(typeof window !== "undefined" ? window : globalThis);

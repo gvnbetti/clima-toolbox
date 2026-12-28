@@ -26,13 +26,11 @@
     const L = text.split(/\r?\n/), h = L[0].split(",");
     if (h[0] !== "LOCATION") throw new Error("This file does not start with an EPW LOCATION line.");
     let rows = L.slice(8).filter((l) => l.trim()).map((l) => l.split(","));
-    if (rows.length === 8784) rows = rows.filter((r) => !(+r[1] === 2 && +r[2] === 29));
-    if (rows.length < 8760) throw new Error("The file has " + rows.length + " hourly rows; a full year of 8,760 is needed.");
-    rows = rows.slice(0, 8760);
+    const year = window.ClimaMods.hourlyYear(rows, L.slice(0, 8).find((l) => /^DATA PERIODS/i.test(l))); rows = year.rows; // the shared reader: several records per hour are averaged
     const col = (j, miss, fb) => Float64Array.from(rows.map((r) => { const x = +r[j]; return !isFinite(x) || x >= miss ? fb : x; }));
     const t = col(6, 99.9, 15);
     const td = Float64Array.from(rows.map((r, i) => { const x = +r[7]; return !isFinite(x) || x >= 99.9 ? t[i] - 5 : x; }));
-    return { name: h[1] || fname, file: fname, comments: L.slice(1, 8), cc: h[3] || "", koppen: "", source: "Uploaded: " + fname, lat: +h[6], lon: +h[7], tz: +h[8], elev: +h[9] || 0,
+    return { name: h[1] || fname, file: fname, comments: L.slice(1, 8), cc: h[3] || "", koppen: "", source: "Uploaded: " + fname, perHour: year.perHour, lat: +h[6], lon: +h[7], tz: +h[8], elev: +h[9] || 0,
       t, td, rh: col(8, 999, NaN), ir: col(12, 9999, 0), dni: col(14, 9999, 0), dhi: col(15, 9999, 0), ws: col(21, 999, 0), osc: col(23, 99, NaN), tsc: col(22, 99, NaN) }; // cloud cover, for hours without sky infrared
   }
   function useText(text, fname, out) {
@@ -149,7 +147,7 @@
 
   // ------------------------------------------------------------ controls
   function fillWx() { $("wx").innerHTML = st.wxList.map((w, i) => `<option value="${i}">${esc(w.name)}${w.koppen ? " (" + w.koppen + ")" : ""}</option>`).join(""); $("wx").value = st.wxIdx; }
-  function wxInfo() { const w = st.wxList[st.wxIdx]; $("wxinfo").textContent = `${w.source || ""}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C`; }
+  function wxInfo() { const w = st.wxList[st.wxIdx]; $("wxinfo").textContent = `${w.source || ""}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C` + (w.perHour > 1 ? ". " + window.ClimaMods.perHourNote(w.perHour) : ""); }
   const morphed = () => window.ClimaMods.morphedInfo(st.wxList[st.wxIdx].comments); // what Clima Morph already wrote into the file
   function selectWx(i) {
     st.wxIdx = i; $("wx").value = i;

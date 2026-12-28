@@ -35,6 +35,7 @@ transfer through the building elements, ventilation and heating or cooling syste
 
 | Part | Method | Source / validation |
 |---|---|---|
+| Weather files with several records per hour | Averaged to hourly values. The app says so under the file's name. | Shared core; validation/climate-reading/ |
 | Room heat balance | Hourly EN ISO 52016-1 method, with a single thermal zone and calculation nodes for each building element. | EN ISO 52016-1 (ISO, 2017); validation against ASHRAE Standard 140 (ASHRAE, 2020a) and EnergyPlus (Crawley et al., 2001) |
 | Run-up | Before the year, 1 January is repeated, at least 6 and at most 25 times, until the daily maximum and minimum of air and operative temperature change by no more than 0.4 K between repetitions. This is the warm-up of EnergyPlus, so that both start the year in the same state. | U.S. Department of Energy (2025); validation/thermal/ |
 | Sun position | NOAA solar calculator at the middle of each hour, from the calculation core shared with Macro and Micro Clima. Used by the thermal and the daylight model alike. | NOAA Global Monitoring Laboratory (n.d.); Meeus (1998); shared core; validation/climate-reading/ |

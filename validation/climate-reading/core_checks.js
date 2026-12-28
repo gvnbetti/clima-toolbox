@@ -3,6 +3,7 @@
 // 2 Ventilation zones: humidity limits after Givoni (1992, figure 4); the zone counts follow them.
 // 3 Sky radiation where the file has none: opaque cloud cover, then total cloud cover, then half cover; the source is named.
 // 4 Heat island: highest value once a day, near zero 4 h after sunrise, no step at 08:00.
+// 5 Weather files with several records per hour: Macro, Micro and Room Clima read the hourly means; incomplete years are refused.
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../.."), DIR = ROOT + "/macro/data/epw/";
 const C = require(ROOT + "/macro/core.js"), M = require(ROOT + "/shared/climamods.js");
 const page = { Clima: C, K: { fmt: String, esc: String } }; // the page's sections, without a page
@@ -34,5 +35,22 @@ check("heat island without a step at 08:00", step < 2.2, `largest change within 
   check("fallback named", F.src === "" && /opaque/.test(a.src) && /total/.test(b.src) && /assumed/.test(c.src));
   const d = (x) => Math.sqrt(mean(Array.from(x.ir, (v, i) => (v - F.ir[i]) ** 2))).toFixed(1);
   check("total cloud cover better than an assumed half cover", +d(b) < +d(c), `Berlin, difference from the file's own infrared, root mean square: opaque cover ${d(a)}, total cover ${d(b)}, half cover ${d(c)} W/m²`);
+}
+{
+  // Berlin with 2 and 4 records per hour: the values of each hour are spread around its own value, so their mean is known
+  const f = names.find((x) => /Berlin/.test(x)), L = fs.readFileSync(DIR + f, "latin1").replace(/\r/g, "").trimEnd().split("\n"), head = L.slice(0, 8), rows = L.slice(8);
+  const many = (n, rs) => [...head.map((l) => l.replace(/^(DATA PERIODS,\d+),\d+/, `$1,${n}`)), ...rs.flatMap((r) => Array.from({ length: n }, (_, j) => { const q = r.split(","); q[4] = String(60 * (j + 1) / n); for (const c of [6, 7]) q[c] = String(+q[c] + (j - (n - 1) / 2)); return q.join(","); }))].join("\n");
+  const leap = (rs) => { const i = 59 * 24; return [...rs.slice(0, i), ...rs.slice(i - 24, i).map((r) => { const q = r.split(","); q[1] = "2"; q[2] = "29"; return q.join(","); }), ...rs.slice(i)]; };
+  const cut = (file) => { const s = fs.readFileSync(ROOT + file, "utf8"), a = s.indexOf("function parseEPW"); return s.slice(a, s.indexOf("\n  }\n", a) + 4); };
+  const Register = { val: () => +reg.match(/"wx\.maxGap": \{ v: ([\d.]+)/)[1] };
+  const apps = { Macro: C.parseEPW, Micro: new Function("window", `return (${cut("/micro/app.js")})`)({ ClimaMods: M }), Room: new Function("CM", "Register", `return (${cut("/room/src/page.html")})`)(M, Register) };
+  const KEYS = { Macro: ["dbt", "dpt", "hir", "dni", "dhi", "ws"], Micro: ["t", "td", "ir", "dni", "dhi", "ws"], Room: ["t", "td", "ir", "dni", "dhi", "ws"] };
+  for (const [app, read] of Object.entries(apps)) {
+    const ref = read(L.join("\n"), f), diff = (W) => Math.max(...KEYS[app].map((k) => ref[k].reduce((m, v, i) => Math.max(m, Math.abs(v - W[k][i])), 0)));
+    const d = [many(2, rows), many(4, rows), many(1, leap(rows)), many(4, leap(rows))].map((t) => diff(read(t, f)));
+    check(`${app} Clima reads 2 and 4 records per hour as hourly means, also in a leap year`, Math.max(...d) < 1e-4, `largest difference ${Math.max(...d).toExponential(1)}`);
+    let refused = 0; for (const t of [[...head, ...rows.flatMap((r) => [r, r])].join("\n"), L.slice(0, -24).join("\n")]) try { read(t, f); } catch (e) { refused++; }
+    check(`${app} Clima refuses a file whose rows do not make one year`, refused === 2);
+  }
 }
 console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);
