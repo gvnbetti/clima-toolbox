@@ -115,6 +115,8 @@ Later changes to what the studies cover:
 - 0.25.0 changed the daylight words and the daylight target of dwellings in Room Clima (`targets/`), which leaves the search and robustness results as they are, and the wind in Micro Clima's enclosures and the strength of canopy cooling; the outdoor comfort studies were rerun, SOLWEIG for the 14 enclosures in Phoenix only.
 
 - 0.27.0 made Clima Morph the only app that changes a weather file and moved canopy cooling there from Micro Clima, with the same values. The checks of Clima Morph and Clima Compare were rerun on 25 December 2026.
+- After 0.28.0, Micro and Room Clima read weather files with several records per hour as hourly means, with Macro Clima's reader, now in the shared core. Before, they took the first 8,760 rows as the
+  year. Hourly files are read as before, so no study changes (`climate-reading/core_checks.js`, 29 December 2026).
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
 

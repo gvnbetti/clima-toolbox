@@ -19,6 +19,25 @@
     [18, "dil", 999900], [19, "zl", 9999], [20, "wd", 999], [21, "ws", 999], [22, "tsc", 99], [23, "osc", 99],
     [24, "vis", 9999], [25, "ceil", 99999], [28, "pw", 999], [29, "aod", 0.999], [30, "snow", 999], [31, "dss", 99],
     [32, "alb", 999], [33, "prec", 999], [34, "precr", 99]];
+  /* One year of data rows as 8,760 hourly rows, for every app that reads an EPW. The DATA PERIODS line gives the records per
+     hour; several are averaged (precipitation summed), leaving out missing values. 29 February is taken out. */
+  function hourlyYear(rows, dataPeriods) {
+    const perHour = Math.max(1, parseInt((dataPeriods || "").split(",")[2], 10) || 1), expect = N * perHour, expectLeap = 8784 * perHour, leap = rows.length === expectLeap;
+    if (rows.length !== expect && !leap) throw new Error(`The file has ${rows.length} data rows; a full year has ${expect} (or ${expectLeap} in a leap year).`);
+    if (leap) rows = rows.filter((f) => !(+f[1] === 2 && +f[2] === 29));
+    if (rows.length !== expect) throw new Error("The leap-year file could not be reduced to 365 days.");
+    if (perHour > 1) rows = Array.from({ length: N }, (_, h) => {
+      const block = rows.slice(h * perHour, (h + 1) * perHour), out = block[0].slice();
+      for (const [idx, k, miss] of FIELDS) {
+        let s = 0, n = 0;
+        for (const f of block) { const v = parseFloat(f[idx]); if (isFinite(v) && v < miss) { s += v; n++; } }
+        out[idx] = String(n ? (k === "prec" ? s : s / n) : miss);
+      }
+      return out;
+    });
+    return { rows, perHour, leap };
+  }
+  const perHourNote = (n) => (n > 1 ? `The file holds ${n} records per hour. They were averaged to hourly values.` : "");
   const FILL_INTERP = new Set(["dbt", "dpt", "rh", "p", "ws", "tsc", "osc", "hir", "vis", "pw", "alb"]);
 
   function parseEPW(text, fileName) {
@@ -40,8 +59,6 @@
     };
     if (!isFinite(meta.lat) || !isFinite(meta.lon) || Math.abs(meta.lat) > 90 || Math.abs(meta.lon) > 180) throw new Error("The LOCATION line has no valid latitude and longitude.");
     if (!isFinite(meta.tz) || Math.abs(meta.tz) > 14) throw new Error("The LOCATION line has no valid time zone.");
-    let perHour = 1;
-    if (head["DATA PERIODS"]) { const dp = head["DATA PERIODS"].split(","); perHour = Math.max(1, parseInt(dp[2], 10) || 1); }
     meta.dataPeriods = head["DATA PERIODS"] ? head["DATA PERIODS"].split(",").slice(1).join(",") : "";
     meta.typical = head["TYPICAL/EXTREME PERIODS"] || "";
     meta.design = head["DESIGN CONDITIONS"] || "";
@@ -49,33 +66,24 @@
     // data rows
     const rows = [];
     for (; i < lines.length; i++) { const L = lines[i]; if (!L.trim()) continue; const f = L.split(","); if (f.length < 22) throw new Error(`Row ${i + 1} has ${f.length} fields; an EPW data row has 35.`); rows.push(f); }
-    const expect = 8760 * perHour, expectLeap = 8784 * perHour;
-    if (rows.length !== expect && rows.length !== expectLeap) throw new Error(`The file has ${rows.length} data rows; a full year has ${expect} (or ${expectLeap} in a leap year).`);
-    const notes = [];
-    let keep = rows;
-    if (rows.length === expectLeap) {
-      keep = rows.filter((f) => !(+f[1] === 2 && +f[2] === 29));
-      if (keep.length !== expect) throw new Error("The leap-year file could not be reduced to 365 days.");
-      notes.push("The file covers a leap year. 29 February was removed so that every chart has 365 days.");
-    }
+    const { rows: keep, perHour, leap } = hourlyYear(rows, head["DATA PERIODS"]), notes = [];
+    if (leap) notes.push("The file covers a leap year. 29 February was removed so that every chart has 365 days.");
     const W = { meta, notes, missing: {}, filled: {}, flags: {} };
     for (const [, k] of FIELDS) W[k] = new Float32Array(N);
     const raw = {}; for (const [, k] of FIELDS) raw[k] = new Float32Array(N);
     const years = new Map();
     const flagCount = new Map();
     for (let h = 0; h < N; h++) {
-      const block = keep.slice(h * perHour, (h + 1) * perHour);
+      const f = keep[h];
       for (const [idx, k, miss] of FIELDS) {
-        let s = 0, n = 0, bad = 0;
-        for (const f of block) { const v = parseFloat(f[idx]); if (!isFinite(v) || v >= miss || (k === "aod" && v >= 0.999)) bad++; else { s += v; n++; } }
-        // precipitation sums over sub-hourly rows; everything else is averaged
-        raw[k][h] = n ? (k === "prec" ? s : s / n) : NaN;
-        if (bad === block.length) W.missing[k] = (W.missing[k] || 0) + 1;
+        const v = parseFloat(f[idx]), ok = isFinite(v) && v < miss;
+        raw[k][h] = ok ? v : NaN;
+        if (!ok) W.missing[k] = (W.missing[k] || 0) + 1;
       }
-      const y = +block[0][0]; years.set(y, (years.get(y) || 0) + 1);
-      const fl = (block[0][5] || "").trim(); if (fl) flagCount.set(fl, (flagCount.get(fl) || 0) + 1);
+      const y = +f[0]; years.set(y, (years.get(y) || 0) + 1);
+      const fl = (f[5] || "").trim(); if (fl) flagCount.set(fl, (flagCount.get(fl) || 0) + 1);
     }
-    if (perHour > 1) notes.push(`The file holds ${perHour} records per hour. They were averaged to hourly values (precipitation summed).`);
+    if (perHour > 1) notes.push(perHourNote(perHour).replace("values.", "values (precipitation summed)."));
     // check the first row starts on 1 January
     if (+keep[0][1] !== 1 || +keep[0][2] !== 1) notes.push(`The data start on ${keep[0][2]}/${keep[0][1]} rather than 1 January; rows were read in file order.`);
     // fill: interpolate short gaps for continuous variables, zero for radiation at night
@@ -855,6 +863,6 @@
     return X;
   }
 
-  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, skyCover, skyCoverSource, skyGuessHours, skyWarning, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, naComfort, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, seasonMask, canopyCooling, CAP_CANOPY, UHI_PRESETS, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
+  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, hourlyYear, perHourNote, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, skyCover, skyCoverSource, skyGuessHours, skyWarning, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, naComfort, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, seasonMask, canopyCooling, CAP_CANOPY, UHI_PRESETS, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Clima = api;
 })(this);

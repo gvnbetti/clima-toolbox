@@ -21,9 +21,7 @@
     const L = text.split(/\r?\n/), h = L[0].split(",");
     if (h[0] !== "LOCATION") throw new Error("This file does not start with an EPW LOCATION line.");
     let rows = L.slice(8).filter((l) => l.trim()).map((l) => l.split(","));
-    if (rows.length === 8784) rows = rows.filter((r) => !(+r[1] === 2 && +r[2] === 29));
-    if (rows.length < 8760) throw new Error("The file has " + rows.length + " hourly rows; a full year of 8,760 is needed.");
-    rows = rows.slice(0, 8760);
+    const year = CM.hourlyYear(rows, L.slice(0, 8).find((l) => /^DATA PERIODS/i.test(l))); rows = year.rows; // the shared reader: several records per hour are averaged
     /* v16: missing values are no longer replaced by constants. Gaps are filled by linear interpolation in time (wrapping
        the year) and listed; a file with more than the register's share of hours missing in a core variable is refused.
        Missing long-wave sky radiation is computed from air temperature, dew point and opaque sky cover (Clark and Allen,
@@ -49,7 +47,7 @@
     if (nIr) gaps.ir = { label: `Long-wave sky radiation (estimated from ${CM.skyCoverSource(SC)})`, hours: nIr };
     const cc = h[3] || "", rhr = raw(8, 999), comments = L.slice(0, 8).filter((l) => /^COMMENTS/i.test(l));
     const rh = Float64Array.from(rhr.map((x, i) => isNaN(x) ? 100 * CM.pws(Math.min(td[i], t[i])) / CM.pws(t[i]) : x));
-    return { name: h[1] || fname, cc, koppen: "", source: "Uploaded: " + fname, file: fname, comments, rh, region: null, regionGiven: null, gaps, skyGuess: nIr ? CM.skyGuessHours(SC) : 0,
+    return { name: h[1] || fname, cc, koppen: "", source: "Uploaded: " + fname, file: fname, comments, rh, region: null, regionGiven: null, gaps, perHour: year.perHour, skyGuess: nIr ? CM.skyGuessHours(SC) : 0,
       lat: +h[6], lon: +h[7], tz: +h[8], elev, t, td, p, ir, dni, dhi, ws, albedo: 0.2 };
   }
   /* v16: weather modifiers shared with Macro Clima and Micro Clima (climamods.js, copied from Macro Clima): future climate
@@ -1499,6 +1497,7 @@ self.onmessage=(e)=>{const m=e.data;
   function wxInfo() {
     const w = st.wx, g = w.gaps ? Object.values(w.gaps) : [];
     $("wxinfo").textContent = `${w.source}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C`
+      + (w.perHour > 1 ? ". " + CM.perHourNote(w.perHour).replace(/\.$/, "") : "")
       + (w.skyGuess ? ". " + CM.skyWarning(w.skyGuess).replace(/\.$/, "") : "") + (g.length ? `. Filled gaps: ${g.map((x) => `${x.label.toLowerCase()} ${x.hours} h`).join("; ")}.` : "");
   }
   function segs(id, key, after) {
