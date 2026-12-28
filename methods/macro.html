@@ -44,7 +44,12 @@ there into the calculation core shared with Micro and Room Clima (<a href="https
 <tbody>
 <tr>
 <td>Weather files with several records per hour</td>
-<td>Averaged to hourly values, precipitation summed. Missing values are left out of the mean.</td>
+<td>Averaged to hourly values, precipitation summed and wind direction averaged over the circle by wind speed. Missing values are left out of the mean.</td>
+<td>validation/climate-reading/</td>
+</tr>
+<tr>
+<td>Humidity</td>
+<td>Where a weather file gives only relative humidity or only dew point, the other is calculated from it and the air temperature. The notes on data quality say so.</td>
 <td>validation/climate-reading/</td>
 </tr>
 <tr>

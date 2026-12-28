@@ -19,7 +19,8 @@ there into the calculation core shared with Micro and Room Clima (`shared/climam
 
 | Topic | Method | Source |
 |---|---|---|
-| Weather files with several records per hour | Averaged to hourly values, precipitation summed. Missing values are left out of the mean. | validation/climate-reading/ |
+| Weather files with several records per hour | Averaged to hourly values, precipitation summed and wind direction averaged over the circle by wind speed. Missing values are left out of the mean. | validation/climate-reading/ |
+| Humidity | Where a weather file gives only relative humidity or only dew point, the other is calculated from it and the air temperature. The notes on data quality say so. | validation/climate-reading/ |
 | Time | Weather values are evaluated at the middle of each hour, following the EPW convention for solar radiation. | U.S. Department of Energy (2024) |
 | Sun position | NOAA solar calculator, based on Meeus, using the Julian day and accounting for atmospheric refraction. Calculated at mid-hour. | NOAA Global Monitoring Laboratory (n.d.); Meeus (1998) |
 | Solar radiation on surfaces | Perez 1990 transposition model, with ground reflectance taken from the weather file or set to 0.2 where unavailable. | Perez et al. (1990) |

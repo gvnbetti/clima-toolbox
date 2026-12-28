@@ -21,7 +21,7 @@ and UTCI come from the calculation core shared with Macro Clima and Room Clima
 | Part | Method | Source |
 |---|---|---|
 | Weather files with several records per hour | Averaged to hourly values. The app says so under the file's name. | Shared core; validation/climate-reading/ |
-| Air temperature and humidity | As in the weather file. For the heat island and the trees of a neighbourhood, or a warmer future, the file is changed in Clima Morph first. See [Future and urban climate](climate-scenarios.md). | Weather file |
+| Air temperature and humidity | As in the weather file. Humidity is taken from dew point, and where that is missing from relative humidity. For the heat island and the trees of a neighbourhood, or a warmer future, the file is changed in Clima Morph first. See [Future and urban climate](climate-scenarios.md). | Weather file |
 | Ground surface | One-dimensional implicit heat balance extending to 4 m depth, accounting for solar radiation, longwave exchange, convection and evaporation according to surface moisture availability. | Oke (1987); material properties documented in the guide, "Ground materials" |
 | Walls | Separate surface heat balances for each orientation, using a fixed indoor temperature. | Surface heat balance model |
 | Mean radiant temperature | Longwave radiation exchange calculated using view factors for the sky, ground, canopy and walls, combined with SolarCal for direct and diffuse solar exposure of the body, in standing or seated positions. | Arens et al. (2015) |

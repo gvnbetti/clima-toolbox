@@ -30,14 +30,14 @@ date = re.findall(r'([0-9]+ \w+\s+[0-9]{4})', md[md.index('The results were prod
 res_files = [str(p.relative_to(ROOT)) for p in (ROOT / 'validation').rglob('*') if p.suffix in ('.md', '.json') and '_work' not in p.parts and p.name != 'README.md' and 'history' not in p.parts]
 commit = subprocess.run(['git', 'log', '-1', '--format=%h', '--', *res_files], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
-page = f'''  <p>Every model in Clima Toolbox is checked against an established simulation tool, an open reference implementation, a published test or an exact solution. The checks compare models with models: they show that each tool computes what it claims and agrees with the tools the field relies on. They do not compare the tools with measured buildings or outdoor spaces.</p>
+page = f'''  <p>The main models in Clima Toolbox are checked against an established simulation tool, an open reference implementation, a published test or an exact solution. The parts not yet checked are listed under <a href="#limits">Known limits</a>. The checks compare models with models: they show that each tool computes what it claims and agrees with the tools the field relies on. They do not compare the tools with measured buildings or outdoor spaces.</p>
   <p>Each report in the repository gives the base cases, the assumptions, the reference and the scripts, so every result can be rerun.</p>
   <p class="stamp">Clima Toolbox {A.VERSION}: results of {date}, code at commit <a href="{GH}/commit/{commit}">{commit}</a></p>
 
   <h2>Results</h2>
   <div class="tw"><table><thead><tr><th>Model</th><th>Compared with</th><th>Result</th><th></th></tr></thead><tbody>{trs}</tbody></table></div>
 
-  <h2>Known limits</h2>
+  <h2 id="limits">Known limits</h2>
   <ul>{items}</ul>
 
   <h2>References</h2>

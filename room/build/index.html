@@ -229,7 +229,7 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
    Sun position (NOAA), sun on surfaces (Perez 1990), psychrometrics (Hyland-Wexler, as psychrolib), SolarCal (ASHRAE 55),
    sky longwave, UTCI (Broede et al. 2012), urban heat island (Theeuwes et al. 2017, Koopmans et al. 2020) and future climate (IPCC AR6 Atlas).
    The code below is copied verbatim from Macro Clima (core.js and app.js) by shared/mkmods.py;
-   do not edit it here: change Macro Clima and regenerate. Source fingerprint 74cd0228d4b8.
+   do not edit it here: change Macro Clima and regenerate. Source fingerprint 2c1799e401b7.
    Data: window.CLIMA_FUTURE (future.js) and window.CLIMA_REGIONS (regions.js), as in Macro Clima. */
 (function (root) {
   "use strict";
@@ -243,8 +243,19 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
     [18, "dil", 999900], [19, "zl", 9999], [20, "wd", 999], [21, "ws", 999], [22, "tsc", 99], [23, "osc", 99],
     [24, "vis", 9999], [25, "ceil", 99999], [28, "pw", 999], [29, "aod", 0.999], [30, "snow", 999], [31, "dss", 99],
     [32, "alb", 999], [33, "prec", 999], [34, "precr", 99]];
+  /* Mean wind direction of one hour, in degrees: records count by their wind speed, so calm ones drop out. Where they cancel
+     out or all are calm, the first direction given. block: rows; 20 and 21: direction and speed. */
+  function meanDirection(block) {
+    let x = 0, y = 0, w = 0, first = NaN;
+    for (const f of block) {
+      const d = parseFloat(f[20]), v = parseFloat(f[21]); if (!(d < 999)) continue; if (!isFinite(first)) first = d;
+      if (v > 0 && v < 999) { x += v * Math.cos(d * D2R); y += v * Math.sin(d * D2R); w += v; }
+    }
+    if (!(Math.hypot(x, y) > 1e-6 * w)) return first;
+    return (Math.round(Math.atan2(y, x) * R2D * 1e6) / 1e6 + 360) % 360;
+  }
   /* One year of data rows as 8,760 hourly rows, for every app that reads an EPW. The DATA PERIODS line gives the records per
-     hour; several are averaged (precipitation summed), leaving out missing values. 29 February is taken out. */
+     hour; several are averaged (precipitation summed, wind direction by wind speed), leaving out missing values. 29 February is taken out. */
   function hourlyYear(rows, dataPeriods) {
     const perHour = Math.max(1, parseInt((dataPeriods || "").split(",")[2], 10) || 1), expect = N * perHour, expectLeap = 8784 * perHour, leap = rows.length === expectLeap;
     if (rows.length !== expect && !leap) throw new Error(`The file has ${rows.length} data rows; a full year has ${expect} (or ${expectLeap} in a leap year).`);
@@ -257,6 +268,7 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
         for (const f of block) { const v = parseFloat(f[idx]); if (isFinite(v) && v < miss) { s += v; n++; } }
         out[idx] = String(n ? (k === "prec" ? s : s / n) : miss);
       }
+      const wd = meanDirection(block); if (isFinite(wd)) out[20] = String(wd);
       return out;
     });
     return { rows, perHour, leap };
@@ -328,6 +340,7 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
     for (let k = 0; k < 8; k++) { const f = pws(t) - pw, d = (pws(t + 0.01) - pws(t - 0.01)) / 0.02; t -= f / d; }
     return t;
   }
+  const dewFromRh = (t, rh) => Math.min(t, dewFromPw(Math.max(1, Math.min(100, rh)) / 100 * pws(t))); // rh in %, held at 1 % or more
   const enthalpy = (t, w) => 1.006 * t + w * (2501 + 1.86 * t); // kJ/kg
   function wetBulb(t, w, p) { // psychrometric wet bulb, bisection between dew point and dry bulb (as psychrolib)
     let lo = Math.min(t, dewFromPw(Math.max(1e-3, pwFromW(w, p)))), hi = t;
@@ -611,7 +624,7 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
     if (k.on) for (let i = 0; i < N; i++) { u.dbt[i] += k.cool[i]; u.rh[i] = Math.max(1, Math.min(100, 100 * pws(Math.min(W.dpt[i], W.dbt[i])) / pws(u.dbt[i]))); }
     return { W: Object.assign({}, W, { dbt: u.dbt, rh: u.rh, hir: skyIRFilled(W) }, k.on ? { dpt: Float64Array.from(W.dpt, (t, i) => Math.min(t, u.dbt[i])) } : null), uhi: u, canopy: k.on ? k : null, fut };
   }
-  const api = { FINGERPRINT: "74cd0228d4b8", hourlyYear, perHourNote, prepWeather, futureDelta, morphWeather, urbanHeatIsland, seasonMask, canopyCooling, CAP_CANOPY, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
+  const api = { FINGERPRINT: "2c1799e401b7", hourlyYear, perHourNote, prepWeather, futureDelta, morphWeather, urbanHeatIsland, seasonMask, canopyCooling, CAP_CANOPY, skyCover, skyCoverSource, skyGuessHours, skyWarning, naComfort, morphedInfo, regionOf, futRegion, regName, fileYears, isNWEurope, AIRPORT, FUT_LEVELS, futLab, UHI_PRESETS, REG_NAMES, pws, dewFromPw, dewFromRh, humRatio, pwFromW, enthalpy, wetBulb, solarArrays, sunPosition, T, poa, dniExtra, airmassKY, perezSkyClearness, fpStanding, solarCalDeltaMrt, FP_STANDING, ALT_RANGE, AZ_RANGE, SIGMA, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, longwaveDeltaMrt, utci, utciLimited, utciPoly, utciPvap, UTCI_CLASSES };
   root.ClimaMods = api; // also global in Node, so code that embeds this core (Micro Clima's engine) finds it there too
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

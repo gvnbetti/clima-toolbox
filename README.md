@@ -57,7 +57,7 @@ shared/       climamods.js: the calculation core shared by Macro, Micro and Room
               validation page from the keys in its "<!-- refs: ... -->" line (run before mkmethods/mkvalidation);
               fonts/ (IBM Plex, OFL), icons/ (the seven logos)
 docs/         methods/: what each app computes, with its models, assumptions and sources
-validation/   verification and validation of every model, by model: reports, scripts and results
+validation/   verification and validation of the models, by model: reports, scripts and results
               (thermal, daylight, climate reading, future climate, urban heat island, outdoor comfort, Clima Morph's file,
               Clima Compare)
 ```

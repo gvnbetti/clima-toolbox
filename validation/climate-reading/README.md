@@ -49,7 +49,8 @@ interface) and a comparison of methods with CBE Clima (Betti et al., 2024). Its 
 `core_checks.js` (22 December 2026) confirms that Macro Clima, Clima Compare and Room Clima give the same German annex band in every
 hour, that the ventilation zones keep to their humidity limits, and that the sky radiation falls back to opaque cloud cover, total cloud
 cover and half cover in this order. Since 29 December 2026 it also gives Macro, Micro and Room Clima the Berlin file with 2 and 4 records
-per hour, with and without 29 February: each app reads the hourly means of the original file, and refuses a file whose rows do not make one year.
+per hour, with and without 29 February: each app reads the hourly means of the original file, and refuses a file whose rows do not make one year. It also checks that wind direction is averaged over the circle (350° and
+10° give 0°), and that Macro Clima reaches nearly the same UTCI and strategy hours from a file without relative humidity or without dew point.
 
 **Run.** 29 November 2026, release 0.15.0; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0.
 

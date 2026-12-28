@@ -1,7 +1,7 @@
 # Validation of the Clima Toolbox tools
 
-Every model in the apps is checked against an established tool, an open reference implementation, a published test or
-an exact solution. Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
+The main models in the apps are checked against an established tool, an open reference implementation, a published test or
+an exact solution. The parts not yet checked are listed under "Known limits". Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
 **Release.** This overview holds for release 0.25.0. Each report says when its study was run; "Runs" below lists what has changed since.
@@ -53,6 +53,8 @@ hour by hour.
   efficiencies and the chilled-ceiling rule are not compared with a reference.
 - Micro Clima's wind factors are not checked against an independent model or measurements. Wind in streets comes from a published formula; shelter and courtyards are assumptions. In a windy, cool
   climate (San Francisco) twice the wind in streets changes the recommended shelter, elsewhere hardly (`outdoor-comfort/sensitivity.md`). Evaporation from grass and paving is not checked against a model either.
+- Macro Clima's PV potential: the sun on the panel is checked against pvlib, the steps after it (cell temperature, DC output, losses,
+  inverter) are not yet.
 - Not yet checked independently: the Givoni-Milne strategy zones of Macro Clima, except the humidity limit for
   ventilation and fans, read from Givoni (1992). The German national annex comfort band is the same in every app, but its
   text could only be compared with a withdrawn draft and a public guide.
@@ -116,7 +118,8 @@ Later changes to what the studies cover:
 
 - 0.27.0 made Clima Morph the only app that changes a weather file and moved canopy cooling there from Micro Clima, with the same values. The checks of Clima Morph and Clima Compare were rerun on 25 December 2026.
 - After 0.28.0, Micro and Room Clima read weather files with several records per hour as hourly means, with Macro Clima's reader, now in the shared core. Before, they took the first 8,760 rows as the
-  year. Hourly files are read as before, so no study changes (`climate-reading/core_checks.js`, 29 December 2026).
+  year. Hourly files are read as before, so no study changes (`climate-reading/core_checks.js`, 29 December 2026). Macro Clima and Clima Compare average the wind direction of such files over the circle,
+  and calculate relative humidity or dew point where a file lacks one of them. Clima Morph no longer writes "NaN" into the dew point and sky radiation of a file without relative humidity.
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
 

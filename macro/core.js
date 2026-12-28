@@ -19,8 +19,19 @@
     [18, "dil", 999900], [19, "zl", 9999], [20, "wd", 999], [21, "ws", 999], [22, "tsc", 99], [23, "osc", 99],
     [24, "vis", 9999], [25, "ceil", 99999], [28, "pw", 999], [29, "aod", 0.999], [30, "snow", 999], [31, "dss", 99],
     [32, "alb", 999], [33, "prec", 999], [34, "precr", 99]];
+  /* Mean wind direction of one hour, in degrees: records count by their wind speed, so calm ones drop out. Where they cancel
+     out or all are calm, the first direction given. block: rows; 20 and 21: direction and speed. */
+  function meanDirection(block) {
+    let x = 0, y = 0, w = 0, first = NaN;
+    for (const f of block) {
+      const d = parseFloat(f[20]), v = parseFloat(f[21]); if (!(d < 999)) continue; if (!isFinite(first)) first = d;
+      if (v > 0 && v < 999) { x += v * Math.cos(d * D2R); y += v * Math.sin(d * D2R); w += v; }
+    }
+    if (!(Math.hypot(x, y) > 1e-6 * w)) return first;
+    return (Math.round(Math.atan2(y, x) * R2D * 1e6) / 1e6 + 360) % 360;
+  }
   /* One year of data rows as 8,760 hourly rows, for every app that reads an EPW. The DATA PERIODS line gives the records per
-     hour; several are averaged (precipitation summed), leaving out missing values. 29 February is taken out. */
+     hour; several are averaged (precipitation summed, wind direction by wind speed), leaving out missing values. 29 February is taken out. */
   function hourlyYear(rows, dataPeriods) {
     const perHour = Math.max(1, parseInt((dataPeriods || "").split(",")[2], 10) || 1), expect = N * perHour, expectLeap = 8784 * perHour, leap = rows.length === expectLeap;
     if (rows.length !== expect && !leap) throw new Error(`The file has ${rows.length} data rows; a full year has ${expect} (or ${expectLeap} in a leap year).`);
@@ -33,6 +44,7 @@
         for (const f of block) { const v = parseFloat(f[idx]); if (isFinite(v) && v < miss) { s += v; n++; } }
         out[idx] = String(n ? (k === "prec" ? s : s / n) : miss);
       }
+      const wd = meanDirection(block); if (isFinite(wd)) out[20] = String(wd);
       return out;
     });
     return { rows, perHour, leap };
@@ -86,6 +98,16 @@
     if (perHour > 1) notes.push(perHourNote(perHour).replace("values.", "values (precipitation summed)."));
     // check the first row starts on 1 January
     if (+keep[0][1] !== 1 || +keep[0][2] !== 1) notes.push(`The data start on ${keep[0][2]}/${keep[0][1]} rather than 1 January; rows were read in file order.`);
+    // humidity: where only one of relative humidity and dew point is given, the other follows from it and the air temperature
+    W.derived = { rh: 0, dpt: 0 };
+    for (let h = 0; h < N; h++) {
+      const t = raw.dbt[h], td = raw.dpt[h], rh = raw.rh[h]; if (!isFinite(t)) continue;
+      if (!isFinite(rh) && isFinite(td)) { raw.rh[h] = 100 * pws(Math.min(td, t)) / pws(t); W.derived.rh++; }
+      else if (!isFinite(td) && isFinite(rh)) { raw.dpt[h] = dewFromRh(t, rh); W.derived.dpt++; }
+    }
+    const hoursOf = (n) => (n === N ? "every hour" : `${n} hour${n > 1 ? "s" : ""}`);
+    if (W.derived.rh) notes.push(`Relative humidity was calculated from dew point in ${hoursOf(W.derived.rh)}, where the file has none.`);
+    if (W.derived.dpt) notes.push(`Dew point was calculated from relative humidity in ${hoursOf(W.derived.dpt)}, where the file has none.`);
     // fill: interpolate short gaps for continuous variables, zero for radiation at night
     for (const [, k] of FIELDS) {
       const a = raw[k]; let nMiss = 0;
@@ -95,7 +117,6 @@
       if (FILL_INTERP.has(k)) { interpGaps(a); W.filled[k] = nMiss; }
       W[k].set(a);
     }
-    // relative humidity from dew point where only one is present
     W.years = [...years.entries()].sort((a, b) => b[1] - a[1]);
     W.flagTop = [...flagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
     return W;
@@ -192,6 +213,7 @@
     for (let k = 0; k < 8; k++) { const f = pws(t) - pw, d = (pws(t + 0.01) - pws(t - 0.01)) / 0.02; t -= f / d; }
     return t;
   }
+  const dewFromRh = (t, rh) => Math.min(t, dewFromPw(Math.max(1, Math.min(100, rh)) / 100 * pws(t))); // rh in %, held at 1 % or more
   const enthalpy = (t, w) => 1.006 * t + w * (2501 + 1.86 * t); // kJ/kg
   function wetBulb(t, w, p) { // psychrometric wet bulb, bisection between dew point and dry bulb (as psychrolib)
     let lo = Math.min(t, dewFromPw(Math.max(1e-3, pwFromW(w, p)))), hi = t;
@@ -863,6 +885,6 @@
     return X;
   }
 
-  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, hourlyYear, perHourNote, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, skyCover, skyCoverSource, skyGuessHours, skyWarning, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, naComfort, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, seasonMask, canopyCooling, CAP_CANOPY, UHI_PRESETS, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
+  const api = { N, MDAYS, MSTART, MONTHS, MONTHS_LONG, FIELDS, T, parseEPW, hourlyYear, perHourNote, sunPosition, solarArrays, sunPathLines, pws, humRatio, pwFromW, dewFromPw, dewFromRh, wetBulb, enthalpy, psychroArrays, poa, dniExtra, airmassKY, perezSkyClearness, surfaceIrradiation, ORIENT, fpStanding, solarCalDeltaMrt, skyTemperature, skyIR, clearSkyEmissivity, skyIRFilled, skyCover, skyCoverSource, skyGuessHours, skyWarning, longwaveDeltaMrt, solarCalDeltaMrtCBE, utci, utciLimited, utciPvap, UTCI_CLASSES, utciClass, pmv, dailyStats, runningMeanEN, prevailingMean, adaptiveBands, naComfort, degreeDays, gradtagzahl, extremes, runs, windRose, WIND_BINS, seasonOf, drivingRain, CC_DEFAULT, CC_KEYS, comfortCurves, curveAt, strategyZones, strategyCover, skyClass, processWeather, PV, pvPrep, pvRun, pvMap, pvPotential, pvRoof, urbanHeatIsland, morphedInfo, seasonMask, canopyCooling, CAP_CANOPY, UHI_PRESETS, isNWEurope, regionOf, futureDelta, morphWeather, dailyFromMonthly, maskingAnglePassias, iamMR, iamMRdiffuse, pvInverter };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Clima = api;
 })(this);

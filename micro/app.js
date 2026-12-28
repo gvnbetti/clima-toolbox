@@ -29,9 +29,10 @@
     const year = window.ClimaMods.hourlyYear(rows, L.slice(0, 8).find((l) => /^DATA PERIODS/i.test(l))); rows = year.rows; // the shared reader: several records per hour are averaged
     const col = (j, miss, fb) => Float64Array.from(rows.map((r) => { const x = +r[j]; return !isFinite(x) || x >= miss ? fb : x; }));
     const t = col(6, 99.9, 15);
-    const td = Float64Array.from(rows.map((r, i) => { const x = +r[7]; return !isFinite(x) || x >= 99.9 ? t[i] - 5 : x; }));
+    const rh = col(8, 999, NaN); let dewCalc = 0; // hours whose dew point comes from relative humidity
+    const td = Float64Array.from(rows.map((r, i) => { const x = +r[7]; if (isFinite(x) && x < 99.9) return x; if (isNaN(rh[i])) return t[i] - 5; dewCalc++; return window.ClimaMods.dewFromRh(t[i], rh[i]); }));
     return { name: h[1] || fname, file: fname, comments: L.slice(1, 8), cc: h[3] || "", koppen: "", source: "Uploaded: " + fname, perHour: year.perHour, lat: +h[6], lon: +h[7], tz: +h[8], elev: +h[9] || 0,
-      t, td, rh: col(8, 999, NaN), ir: col(12, 9999, 0), dni: col(14, 9999, 0), dhi: col(15, 9999, 0), ws: col(21, 999, 0), osc: col(23, 99, NaN), tsc: col(22, 99, NaN) }; // cloud cover, for hours without sky infrared
+      t, td, rh, dewCalc, ir: col(12, 9999, 0), dni: col(14, 9999, 0), dhi: col(15, 9999, 0), ws: col(21, 999, 0), osc: col(23, 99, NaN), tsc: col(22, 99, NaN) }; // cloud cover, for hours without sky infrared
   }
   function useText(text, fname, out) {
     try { const w = parseEPW(text, fname); st.wxList.push(w); fillWx(); selectWx(st.wxList.length - 1); out.textContent = ""; }
@@ -147,7 +148,7 @@
 
   // ------------------------------------------------------------ controls
   function fillWx() { $("wx").innerHTML = st.wxList.map((w, i) => `<option value="${i}">${esc(w.name)}${w.koppen ? " (" + w.koppen + ")" : ""}</option>`).join(""); $("wx").value = st.wxIdx; }
-  function wxInfo() { const w = st.wxList[st.wxIdx]; $("wxinfo").textContent = `${w.source || ""}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C` + (w.perHour > 1 ? ". " + window.ClimaMods.perHourNote(w.perHour) : ""); }
+  function wxInfo() { const w = st.wxList[st.wxIdx]; $("wxinfo").textContent = `${w.source || ""}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C` + (w.perHour > 1 ? ". " + window.ClimaMods.perHourNote(w.perHour).replace(/\.$/, "") : "") + (w.dewCalc ? `. Dew point calculated from relative humidity in ${w.dewCalc} h` : ""); }
   const morphed = () => window.ClimaMods.morphedInfo(st.wxList[st.wxIdx].comments); // what Clima Morph already wrote into the file
   function selectWx(i) {
     st.wxIdx = i; $("wx").value = i;
