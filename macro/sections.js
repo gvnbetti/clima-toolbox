@@ -405,10 +405,10 @@
     if (ctx.period) p += ` A typical year built from ${esc(ctx.period)}.`;
     if (W.years.length > 1) p += ` Its months come from ${n(fmt(W.years.length) + " different years", "c-quality")}, so values can step at month boundaries.`;
     out.push(p);
-    const core = ["dbt", "dpt", "rh", "p", "ghi", "dni", "dhi", "ws", "wd"], miss = core.filter((k) => W.missing[k] > 0);
+    const core = ["dbt", "dpt", "rh", "p", "ghi", "dni", "dhi", "ws", "wd"], gaps = (k) => (W.missing[k] || 0) - (W.derived[k] || 0), miss = core.filter((k) => gaps(k) > 0), derived = W.derived.rh || W.derived.dpt;
     const absent = ["gil", "tsc", "prec", "snow", "alb"].filter((k) => W.missing[k] === N || !Array.from(W[k]).some((v) => v > 0));
     const lab = { gil: "illuminance", tsc: "sky cover", prec: "precipitation", snow: "snow depth", alb: "albedo" };
-    out.push((miss.length ? `Missing hours in ${list(miss.map((k) => `${(V[k] || { label: k }).label.toLowerCase()} (${n(fmt(W.missing[k]), "c-quality")})`))}, filled by interpolation.` : `Temperature, humidity, pressure, radiation and wind have no missing hours.`) + (absent.length ? ` Empty or zero throughout: ${list(absent.map((k) => lab[k]))}.` : ""));
+    out.push((miss.length ? `Missing hours in ${list(miss.map((k) => `${(V[k] || { label: k }).label.toLowerCase()} (${n(fmt(gaps(k)), "c-quality")})`))}, filled by interpolation.` : (derived ? `Temperature, pressure, radiation and wind have no missing hours.` : `Temperature, humidity, pressure, radiation and wind have no missing hours.`)) + (absent.length ? ` Empty or zero throughout: ${list(absent.map((k) => lab[k]))}.` : ""));
     for (const t of W.notes) out.push(esc(t));
     return out;
   };
