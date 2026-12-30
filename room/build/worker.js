@@ -439,7 +439,8 @@
     "din.fc.scGlass": { v: 0.4, unit: "g", status: "standard", src: DIN + ", Table 7", text: "Solar control glass column of Table 7: g of 0.40 or less" },
 
     // ---------------------------------------------------------------- design runs (comfort, energy): controls of this app
-    "run.gains": { v: "DIN 4108-2", status: "decision", src: "Decision of 11 November 2026", text: "Comfort and energy come from the same runs, with the gains and schedules of DIN 4108-2. DIN V 18599-10:2018-09 gives lower gains for energy: 73 Wh/m² a day in a single office, 120 in a classroom, 90 in a multi-family house. What that changes: validation/thermal/din-weather/" },
+    "run.gains": { v: "DIN 4108-2", status: "decision", src: "Decision of 11 November 2026", text: "Comfort, the need for cooling and the design cooling load use the gains and schedules of DIN 4108-2, everywhere. So does energy outside Germany" },
+    "run.gains.de": { v: { office: 73, school: 120, dwelling: 90 }, unit: "Wh/(m² d)", status: "decision", src: "DIN V 18599-10:2018-09: table 5, single office (people 30, equipment 43) and classroom (100, 20); table 4, multi-family house. Decision of 31 December 2026", text: "Projects in Germany: energy for heating and cooling comes from a run of its own with these gains, spread over the hours and days of DIN 4108-2. The heat of the lights is not added. Holidays are not counted" },
     "run.day.levels": { v: [0, 1, 2], unit: "code", status: "decision", src: "Decision of 17 November 2026", text: "Day window ventilation: 0 none, 1 tilt windows, 2 side-hung windows open. Air flow from the opening by EN 16798-7; in the DIN 4108-2 check any day opening counts as 3 1/h" },
     "run.night.levels": { v: [0, 1, 5], unit: "code", status: "decision", src: "Decision of 17 November 2026", text: "Night ventilation: 0 none, 1 tilt windows secured at night (air flow by EN 16798-7; 2 1/h in the DIN 4108-2 check), 5 air across storeys (atrium, stair) or a fan system, 5 1/h as DIN 4108-2 (off by default)" },
     "vent.method": { v: { cst: 0.0035, cwnd: 0.001, k: 1800 }, unit: "q = k · A · √(C_st · h · ΔT), m³/h", status: "secondary", src: "EN 16798-7:2017, single-sided airing (coefficients as quoted by REHVA and AIVC, 2022); wind term off by decision of 17 November 2026", text: "Window air flow each hour from the effective opening area A, the sash height h and the indoor-outdoor temperature difference; wind is not credited, since site wind is unknown at concept stage. The method is built to underestimate. Openings on two facades are added as two single-sided openings, without cross ventilation" },
@@ -1729,7 +1730,10 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   const CCL = RV("cool.class"), DP30 = CCL.water[0] - CCL.dewMargin, DP50 = CCL.water[1] - CCL.dewMargin, DP_WIN = DP50;
   const wSat = (td, p) => { const pv = 611.2 * Math.exp(17.62 * td / (243.12 + td)); return 0.622 * pv / Math.max(pv + 1000, p - pv); };
   const coolClassK = (pk) => pk == null ? -1 : pk <= CCL.lims[0] ? 0 : pk <= CCL.lims[1] ? 1 : pk <= CCL.lims[2] ? 2 : 3;
-  function coolParts(c) { // delivered electricity for cooling and moisture removal at the class's efficiency and dew-point limit
+  // the energy side of a cooled run: projects in Germany have a run of its own for it (ctx.enK, register run.gains.de); peak load and class stay those of the comfort gains
+  const energySide = (c) => (c && c.en ? Object.assign({}, c, c.en) : c);
+  const EN_KEYS = ["qh", "qc", "qcs", "ql", "ql30", "ql50", "fanE", "fanH"];
+  function coolParts(c) { c = energySide(c); // delivered electricity for cooling and moisture removal at the class's efficiency and dew-point limit
     if (!c) return { k: -1, cop: CCL.cop[3], qs: 0, ql: 0, es: 0, el: 0, e: 0 };
     const k = coolClassK(c.cPeak), cop = k < 0 ? CCL.cop[3] : CCL.cop[k], qs = c.qcs != null ? c.qcs : Math.max(0, (c.qc || 0) - (c.ql || 0));
     const ql = k === 0 && c.ql30 != null ? c.ql30 : k === 1 && c.ql50 != null ? c.ql50 : (c.ql || 0);
@@ -1748,8 +1752,9 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     if (!wx._bands) wx._bands = C.bands(wx.t);
     const dinMask = useKey === "dwelling" ? new Uint8Array(8760).fill(1) : s.occ;
     if (!wx._supply) wx._supply = supplyAir(wx);
+    const enK = opt.enDe ? RV("run.gains.de")[useKey] / (useKey === "dwelling" ? RV("din.gain.res") : RV("din.gain.nonres")) : null;
     const wall = opt.wallDepth != null ? { depth: opt.wallDepth, glass: Math.max(0, opt.wallDepth - 0.1) } : WALL;
-    return { wx, use: u, useKey, occ: s.occ, pres: s.pres, rho, dinMask, BN: wx._bands, wall, dims: opt.dims || null, coolSet: opt.coolSet || 26, coolHi: opt.coolHi ? Float32Array.from(opt.coolHi) : null, coolHiFan: opt.coolHiFan ? Float32Array.from(opt.coolHiFan) : null, fanW: opt.fanW != null ? opt.fanW : null, gOcc: opt.gainOcc != null ? opt.gainOcc : null, blindCtl: opt.blindCtl || "auto", blindRule: opt.blindRule === "din" ? "din" : "orient", blinds: opt.blinds || null };
+    return { wx, use: u, useKey, enK, occ: s.occ, pres: s.pres, rho, dinMask, BN: wx._bands, wall, dims: opt.dims || null, coolSet: opt.coolSet || 26, coolHi: opt.coolHi ? Float32Array.from(opt.coolHi) : null, coolHiFan: opt.coolHiFan ? Float32Array.from(opt.coolHiFan) : null, fanW: opt.fanW != null ? opt.fanW : null, gOcc: opt.gainOcc != null ? opt.gainOcc : null, blindCtl: opt.blindCtl || "auto", blindRule: opt.blindRule === "din" ? "din" : "orient", blinds: opt.blinds || null };
   }
   // ground temperature at about 2 m: annual mean plus a damped, delayed 30-day mean (used only by the earth-tempered
   // supply, which is set aside; not part of any run)
@@ -1975,6 +1980,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     if (!only || only === "free") out.free = summary(ctx, simulate(ctx, c, "free"), false);
     if (!only || only === "heat") out.heat = summary(ctx, simulate(ctx, c, "heat"), true);
     if (!only || only === "cool") out.cool = summary(ctx, simulate(ctx, c, { cool: coolArr(ctx), coolFan: ctx.coolHiFan }), true);
+    if (out.cool && ctx.enK && !(ctx.enK === 1)) { const e = summary(ctx, simulate(Object.assign({}, ctx, { gainK: ctx.enK }), c, { cool: coolArr(ctx), coolFan: ctx.coolHiFan }), true); out.cool.en = {}; for (const k of EN_KEYS) if (e[k] != null) out.cool.en[k] = e[k]; }
     return out;
   }
   /* DIN 4108-2 summer protection check (v16), with the conditions of clause 8.4.2 only: the standard's gains (100 %
@@ -1995,7 +2001,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const out = []; for (let i = 0; i < k; i++) { const d = {}; keys.forEach((key) => { d[key] = cols[key][i]; }); out.push(d); }
     return out;
   }
-  const api = { warmUp, orientThr, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
+  const api = { warmUp, orientThr, energySide, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Sweep = api;
 })(this);
 
@@ -2282,7 +2288,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     // 0.15.0: cooling energy only where the room needs cooling (same rule as the page: DIN 4108-2, or the share above the band)
     const needC = !rk || rk.coolOut == null ? true : rk.dinLim != null ? !(din != null && din <= rk.dinLim)
       : rk.model === "din" ? !(row.heat["dinh_" + rk.region] != null && 100 * row.heat["dinh_" + rk.region] / rk.nOcc <= rk.coolOut) : !(H == null || H <= rk.coolOut);
-    return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? row.heat.qh / o.copH + (row.heat.fanE || 0) : row.cool.qh / o.copH + (needC ? S.coolParts(row.cool).e : 0) + (row.cool.fanE || 0)) + (row.heat.lightE || 0) };
+    return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? (row.cool && row.cool.en || row.heat).qh / o.copH + (row.heat.fanE || 0) : S.energySide(row.cool).qh / o.copH + (needC ? S.coolParts(row.cool).e : 0) + (S.energySide(row.cool).fanE || 0)) + (row.heat.lightE || 0) };
   }
   // lighting electricity, kWh/m²a, from the daylight of the design; also for designs simulated before their daylight was known
   const lightIn = (row) => { row.heat.lightE = row.cool.lightE = row.dl && row.dl.light ? row.dl.light : 0; return row; };
@@ -2476,11 +2482,11 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
 let ctx=null,M0=null,ctxF=null,ctxP=null,ctxS={};
 /* v16 phase 3: scenario contexts. clim: the run's weather at the scenario's warming level (sent as wxF), comfort band and
    cooling limit recomputed on it; poor: half the blind hours (night ventilation is switched off in the design itself) */
-const mkF=()=>{const m=M0,w=m.wxF;Object.assign(w,Geo.solarPosition(w.lat,w.lon,w.tz));const c=Sweep.context(w,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});
+const mkF=()=>{const m=M0,w=m.wxF;Object.assign(w,Geo.solarPosition(w.lat,w.lon,w.tz));const c=Sweep.context(w,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,enDe:m.enDe,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});
  if(m.coolNa){c.coolHi=Float32Array.from(c.BN.B['na_'+m.coolNa].hi);c._coolArr=null;if(m.coolHiFan){const o=new Float32Array(8760);for(let i=0;i<8760;i++)o[i]=c.coolHi[i]+Comfort.FAN_DT>=25?c.coolHi[i]+Comfort.FAN_DT:c.coolHi[i];c.coolHiFan=o;}}return c;};
 const two=(c)=>({heat:Sweep.runCombo(ctx,c,'heat').heat,cool:Sweep.runCombo(ctx,c,'cool').cool});
 self.onmessage=(e)=>{const m=e.data;
- if(m.type==='init'){const wx=m.wx;Object.assign(wx,Geo.solarPosition(wx.lat,wx.lon,wx.tz));ctx=Sweep.context(wx,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});M0=m;ctxF=null;ctxP=null;ctxS={};postMessage({type:'ready'});}
+ if(m.type==='init'){const wx=m.wx;Object.assign(wx,Geo.solarPosition(wx.lat,wx.lon,wx.tz));ctx=Sweep.context(wx,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,enDe:m.enDe,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});M0=m;ctxF=null;ctxP=null;ctxS={};postMessage({type:'ready'});}
  else if(m.type==='run'){const out=m.tasks.map(t=>{let r;
    if(t.kind==='dl') r=DaySweep.job(ctx,t.job);
    else if(t.kind==='fac') r=FacadeSearch.search(ctx,Object.assign(t.o,{onProgress:(n)=>postMessage({type:'prog',id:t.id,n})}));
