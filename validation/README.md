@@ -19,6 +19,7 @@ results; the scripts that produce them; and the result files they write. Every s
 | Daylight and energy targets (a choice of method) | Room Clima | EN 17037 levels in 32,400 room cases of the app; all designs of the search study | daylight steps set from the comparison (0.25.0): 40, 60, 70 % useful daylight in offices and schools, near the medians of the minimum, medium and high level; 60, 70, 80 % in dwellings. Energy targets: own proposal for temperate climates, without a published source; no design of the office in Ho Chi Minh City reaches the limit | `targets/` |
 | Climate reading: sun, surfaces, psychrometrics, UTCI, adaptive comfort (EN 16798-1, ASHRAE 55) | Macro Clima | pvlib (Holmgren et al., 2018), psychrolib (Meyer & Thevenard, 2019), pythermalcomfort (Tartarini & Schiavon, 2020) | sun within 0.02°; surfaces within 0.2 %; psychrometrics, UTCI and both adaptive bands identical | `climate-reading/` |
 | PV potential | Macro Clima, Clima Compare | pvlib (Holmgren et al., 2018): the PVWatts version 5 chain (Dobos, 2014) with the app's assumptions, 11 planes and 4 roof layouts in 13 climates | yearly yield within 0.11 %, monthly within 0.42 %, rows on a roof within 0.08 %, after correcting the size of the inverter | `climate-reading/` |
+| Givoni-Milne strategy zones | Macro Clima, Clima Compare | the criteria recalculated with pythermalcomfort, psychrolib and pvlib, 14 climates; Climate Consultant (Milne, n.d.) for Atlanta, as printed in Watson (2020) | code: 10 of 1.96 million answers differ; method: 10 of 16 zones within 100 hours a year of Climate Consultant, low-mass solar gain 443 h fewer, ventilation 359 h more | `climate-reading/` |
 | Future climate | Macro, Micro, Room Clima, Clima Morph, Clima Compare | IPCC AR6 Atlas data (Iturbide et al., 2021); official regions (Iturbide et al., 2020); pyepwmorph (McCarty, n.d.) after Belcher et al. (2005) | table written from the Atlas data (identical); region 99.99 %; morphing equal on the annual mean, dew point within 0.01 K, sky infrared within 0.1 W/m²; the same in every app, hour by hour | `future-climate/` |
 | Urban heat island | Macro, Micro, Room Clima, Clima Morph, Clima Compare | Theeuwes et al. (2017) with the hourly profile of Koopmans et al. (2020), independent implementation | identical within 0.0001 K; the three apps share one implementation | `urban-heat-island/` |
 | Exported weather file | Clima Morph | the shared core's hourly values read back; EnergyPlus 24.2 (U.S. Department of Energy, 2024); Ladybug (Sadeghipour Roudsari & Pak, 2013) | file within its rounding (0.05 °C, 0.5 %, 0.5 W/m²) in every hour; unchanged fields byte for byte; EnergyPlus and Ladybug read all 12 files | `clima-morph/` |
@@ -56,9 +57,9 @@ hour by hour.
   climate (San Francisco) twice the wind in streets changes the recommended shelter, elsewhere hardly (`outdoor-comfort/sensitivity.md`). Evaporation from grass and paving is not checked against a model either.
 - Macro Clima's PV potential agrees with pvlib for the same assumptions. The assumptions themselves (14 % losses, 0.37 % less power per
   kelvin, open-rack mounting) are fixed and not compared with measured yields.
-- Not yet checked independently: the Givoni-Milne strategy zones of Macro Clima, except the humidity limit for
-  ventilation and fans, read from Givoni (1992). The German national annex comfort band is the same in every app, but its
-  text could only be compared with a withdrawn draft and a public guide.
+- The criteria of the Givoni-Milne strategy zones are assumptions, reconstructed from Climate Consultant. They could be compared with that
+  program for one city only: hours of passive solar gain with low mass come out lower and hours of heating higher; ventilation and fans count more humid air on purpose (Givoni, 1992).
+- The German national annex comfort band is an assumption with stated sources, a withdrawn draft and a public guide. It is the same in every app, but not checked against the text of the standard.
 - Daylight blinds are modelled as a diffusing layer; the angle dependence of venetian slats is not modelled.
 - Daylight is compared in one room type (a cellular office) and for useful daylight only, against two-phase Radiance,
   which spreads the sun over sky patches. EN 17037 levels, sDA, ASE and the lighting estimate are not compared.
@@ -96,7 +97,7 @@ The results were produced between 20 November and 23 December 2026, with the cod
 | Rooms, window diagnostic, cooling, near-best designs; urban heat island | 22 December 2026 | 0.22.0 |
 | Clima Compare | 25 December 2026 | 0.27.0 |
 | Climate reading | 29 November 2026; the German band and the shared core 22 December | 0.15.0; 0.22.0 |
-| PV potential | 30 December 2026 | after 0.28.0 |
+| PV potential; strategy zones | 30 December 2026 | after 0.28.0 |
 | Clima Morph | hourly values 25 December 2026; reading by Ladybug 30 November, by EnergyPlus 27 November | 0.27.0; 0.17.0 and before |
 | Search | 22 December 2026; the Mannheim cases again on 23 December | 0.22.0; 0.23.0 |
 | Robust choice | 23 December 2026 | 0.24.0 |
@@ -127,7 +128,7 @@ Later changes to what the studies cover:
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
 
 ## References
-<!-- refs: ashrae140 crawley2001 usdoe2025 pyenergyplus ward1994 holmgren2018 meyer2019 tartarini2020 iturbide2021 iturbide2020 mccarty belcher2005 theeuwes2017 koopmans2020 givoni1992 roudsari2013 perez1990 clark1978 usdoe2024 pyradiance dobos2014 lindberg2008 betti2025 betti2025data carbonbudget_eu crrem_v205 sbti_embodied woytowicz2025 talvitie2026 -->
+<!-- refs: ashrae140 crawley2001 usdoe2025 pyenergyplus ward1994 holmgren2018 meyer2019 tartarini2020 iturbide2021 iturbide2020 mccarty belcher2005 theeuwes2017 koopmans2020 givoni1992 roudsari2013 perez1990 clark1978 usdoe2024 pyradiance dobos2014 watson2020 milneCC lindberg2008 betti2025 betti2025data carbonbudget_eu crrem_v205 sbti_embodied woytowicz2025 talvitie2026 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
@@ -165,6 +166,8 @@ McCarty, J. (n.d.). *pyepwmorph* (Version 3.6.1) [Computer software]. https://gi
 
 Meyer, D., & Thevenard, D. (2019). PsychroLib: A library of psychrometric functions to calculate thermodynamic properties of air. *Journal of Open Source Software, 4*(33), 1137. https://doi.org/10.21105/joss.01137
 
+Milne, M. (n.d.). *Climate Consultant* (Version 6) [Computer software]. UCLA Energy Design Tools Group. https://www.sbse.org/resources/climate-consultant
+
 Perez, R., Ineichen, P., Seals, R., Michalsky, J., & Stewart, R. (1990). Modeling daylight availability and irradiance components from direct and global irradiance. *Solar Energy, 44*(5), 271–289. https://doi.org/10.1016/0038-092X(90)90055-H
 
 Sadeghipour Roudsari, M., & Pak, M. (2013). Ladybug: A parametric environmental plugin for Grasshopper to help designers create an environmentally-conscious design. In *Proceedings of BS2013: 13th Conference of the International Building Performance Simulation Association*, Chambéry, France. IBPSA.
@@ -184,5 +187,7 @@ U.S. Department of Energy. (2025). *EnergyPlus version 25.2 documentation: Engin
 Wang, T. (n.d.). *pyenergyplus_lbnl: Standalone Python package of the EnergyPlus API* (Version 25.2.0) [Computer software]. Lawrence Berkeley National Laboratory. https://github.com/taoning/pyenergyplus
 
 Ward, G. J. (1994). The RADIANCE lighting simulation and rendering system. In *Proceedings of the 21st Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '94)* (pp. 459–472). ACM. https://doi.org/10.1145/192161.192286
+
+Watson, D. (2020). Bioclimatic design. In V. Loftness (Ed.), *Sustainable built environments* (pp. 19–41). Springer. https://doi.org/10.1007/978-1-0716-0684-1_225
 
 Woytowicz, J., Stöckle, L., Präger, L., & Lang, W. (2025). Determination of a dynamic top-down greenhouse gas budget for buildings in Germany. *IOP Conference Series: Earth and Environmental Science, 1554*, 012121. https://doi.org/10.1088/1755-1315/1554/1/012121

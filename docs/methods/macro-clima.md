@@ -51,8 +51,9 @@ flags implausible totals so that these readings can be interpreted with care.
 climatic conditions but do not cover every climate type, notably subarctic and equatorial climates.
 
 ## Limits
-**Passive strategy zones.** The Givoni-Milne zones are a reconstruction of published criteria. Their results have not
-yet been checked against Climate Consultant (Milne, n.d.), which is one of the established tools using this approach.
+**Passive strategy zones.** The Givoni-Milne zones are a reconstruction of published criteria; the criteria are assumptions. An independent calculation gives the same hours. Against Climate Consultant (Milne, n.d.), an established tool
+with this approach, they could be compared for one city, Atlanta, as printed in Watson (2020): 10 of 16 zones are within 100 hours a year. Passive solar gain with low mass has 443 hours fewer, heating 435 more. Ventilation and fans have about 350
+more, because the app counts more humid air for them (next paragraph).
 
 **Humidity limit for ventilation and fans.** Moving air makes more humid air acceptable. Natural and fan-forced ventilation
 count up to a humidity ratio of 17 g/kg, and up to 19 g/kg where every month averages at least 18 °C. Both limits are read from
@@ -88,7 +89,7 @@ climate extremes, sky classifications, rain, wind and the EPW file reader. The v
 the [validation records](../../validation/climate-reading/).
 
 ## References
-<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 martin2001 faiman2008 passias1984 martinez2010 dinNA amev2023 zhai2015 holmgren2018 reda2004 meyer2019 tartarini2020 -->
+<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 watson2020 givoni1969 givoni1992 milne1979 milneCC dobos2014 martin2001 faiman2008 passias1984 martinez2010 dinNA amev2023 zhai2015 holmgren2018 reda2004 meyer2019 tartarini2020 -->
 
 AMEV. (2023). *Planung, Ausführung und Betrieb von raumlufttechnischen Anlagen in öffentlichen Gebäuden (RLT-Anlagenbau 2023)*. Arbeitskreis Maschinen- und Elektrotechnik staatlicher und kommunaler Verwaltungen. https://www.amev-online.de
 
@@ -149,5 +150,7 @@ Tartarini, F., & Schiavon, S. (2020). pythermalcomfort: A Python package for the
 U.S. Department of Energy. (2024). *EnergyPlus version 24.2 documentation: Engineering reference; Auxiliary programs*. https://energyplus.net/documentation
 
 VDI. (2007). *VDI 4710 Blatt 2: Meteorologische Daten in der technischen Gebäudeausrüstung: Gradtage* [Withdrawn]. Verein Deutscher Ingenieure.
+
+Watson, D. (2020). Bioclimatic design. In V. Loftness (Ed.), *Sustainable built environments* (pp. 19–41). Springer. https://doi.org/10.1007/978-1-0716-0684-1_225
 
 Zhai, Y., Zhang, Y., Zhang, H., Pasut, W., Arens, E., & Meng, Q. (2015). Human comfort and perceived air quality in warm and humid environments with ceiling fans. *Building and Environment, 90*, 178–185.
