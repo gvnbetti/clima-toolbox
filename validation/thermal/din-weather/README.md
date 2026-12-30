@@ -19,8 +19,13 @@ See [results.md](results.md).
 - **School and dwelling:** heating rises by 3.1 and 1.6 kWh/m²a, cooling falls by 1.7 and 0.7 kWh/m²a.
 
 ## What follows
-The app keeps one run for comfort and energy. A separate energy run with DIN V 18599-10 would be closer to a German energy calculation, but adds a run to every design, and the energy targets would have to be set
-again. This is open.
+Decided on 31 December 2026: for projects in Germany, Room Clima takes the energy for heating and cooling from a run of its own with the gains of DIN V 18599-10. Comfort, the need for
+cooling, the design cooling load and its class keep the gains of DIN 4108-2, and so does energy outside Germany. `climate-reading/core_checks.js` checks both: energy equals a separate run
+with the new gains, and nothing else changes.
+
+In a full run (Mannheim office, two facades and a corner room, about 2,400 designs in the search) both cellular rooms keep their recommended design, with 3.2 kWh/m²a more energy. The corner room gets another one: a window of 50 % with a 1 m overhang instead of 35 % without. Of the designs in the search,
+1.9 % reach the energy target of 10 kWh/m²a instead of 7.2 %, and 97.9 % stay within the limit of 25 instead of 99.2 %. Targets of 12 and 27 kWh/m²a would be as strict as before. The run took 377 s
+instead of 280 s on two processor cores.
 
 ## Limits
 One room, three files, and only the sum of the gains. The test reference years are not in the repository; Climate.OneBuilding.org offers them as EPW files.

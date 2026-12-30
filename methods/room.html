@@ -92,8 +92,8 @@ transfer through the building elements, ventilation and heating or cooling syste
 </tr>
 <tr>
 <td>Internal gains and schedules</td>
-<td>DIN 4108-2, clause 8.4.2: 100 Wh/m² per day for residential spaces and 144 Wh/m² per day for non-residential spaces. Used for comfort and energy alike; the lower gains of DIN V 18599-10 (DIN, 2018) would raise the heating demand of offices by about a quarter.</td>
-<td>DIN 4108-2 (DIN, 2013); validation/thermal/din-weather/</td>
+<td>DIN 4108-2, clause 8.4.2: 100 Wh/m² per day for residential spaces and 144 Wh/m² per day for non-residential spaces. Used for comfort, for the question whether a room needs cooling and for the design cooling load. Energy uses the same gains outside Germany. For projects in Germany, energy comes from a run of its own with the gains of DIN V 18599-10 (DIN, 2018): 73 Wh/m² per day in offices, 120 in classrooms, 90 in dwellings, spread over the same hours.</td>
+<td>DIN 4108-2 (DIN, 2013); DIN V 18599-10 (DIN, 2018); validation/thermal/din-weather/</td>
 </tr>
 <tr>
 <td>Heating and cooling</td>
@@ -412,6 +412,8 @@ how fast windows and blinds react. The robust choice is the answer to this for t
 angle-dependent behaviour of individual slats is not modelled.</p>
 <p><strong>Glass light transmittance.</strong> One glass (τv 0.70) is simulated and scaled to the other glazing types; the τv values
 are typical, not product data, and the angle dependence is that of a single pane (see Daylight).</p>
+<p><strong>Energy in Germany.</strong> The gains of DIN V 18599-10 count people and equipment. The heat of the lights, which that standard adds separately, is left out, so heating comes out somewhat high
+in offices and classrooms. Hours and days of use are those of DIN 4108-2: a classroom is used on every weekday until 18:00 instead of 200 days until 15:00. The result is no energy certificate.</p>
 <p><strong>German summer assessment.</strong> The DIN 4108-2 assessment is an estimate when performed using a weather file other than
 the official test reference year for the relevant climate region.</p>
 <p><strong>Glare and views.</strong> The daylight assessment does not evaluate visual glare, view quality or the relationship between

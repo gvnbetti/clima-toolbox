@@ -1205,7 +1205,10 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   const CCL = RV("cool.class"), DP30 = CCL.water[0] - CCL.dewMargin, DP50 = CCL.water[1] - CCL.dewMargin, DP_WIN = DP50;
   const wSat = (td, p) => { const pv = 611.2 * Math.exp(17.62 * td / (243.12 + td)); return 0.622 * pv / Math.max(pv + 1000, p - pv); };
   const coolClassK = (pk) => pk == null ? -1 : pk <= CCL.lims[0] ? 0 : pk <= CCL.lims[1] ? 1 : pk <= CCL.lims[2] ? 2 : 3;
-  function coolParts(c) { // delivered electricity for cooling and moisture removal at the class's efficiency and dew-point limit
+  // the energy side of a cooled run: projects in Germany have a run of its own for it (ctx.enK, register run.gains.de); peak load and class stay those of the comfort gains
+  const energySide = (c) => (c && c.en ? Object.assign({}, c, c.en) : c);
+  const EN_KEYS = ["qh", "qc", "qcs", "ql", "ql30", "ql50", "fanE", "fanH"];
+  function coolParts(c) { c = energySide(c); // delivered electricity for cooling and moisture removal at the class's efficiency and dew-point limit
     if (!c) return { k: -1, cop: CCL.cop[3], qs: 0, ql: 0, es: 0, el: 0, e: 0 };
     const k = coolClassK(c.cPeak), cop = k < 0 ? CCL.cop[3] : CCL.cop[k], qs = c.qcs != null ? c.qcs : Math.max(0, (c.qc || 0) - (c.ql || 0));
     const ql = k === 0 && c.ql30 != null ? c.ql30 : k === 1 && c.ql50 != null ? c.ql50 : (c.ql || 0);
@@ -1224,8 +1227,9 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     if (!wx._bands) wx._bands = C.bands(wx.t);
     const dinMask = useKey === "dwelling" ? new Uint8Array(8760).fill(1) : s.occ;
     if (!wx._supply) wx._supply = supplyAir(wx);
+    const enK = opt.enDe ? RV("run.gains.de")[useKey] / (useKey === "dwelling" ? RV("din.gain.res") : RV("din.gain.nonres")) : null;
     const wall = opt.wallDepth != null ? { depth: opt.wallDepth, glass: Math.max(0, opt.wallDepth - 0.1) } : WALL;
-    return { wx, use: u, useKey, occ: s.occ, pres: s.pres, rho, dinMask, BN: wx._bands, wall, dims: opt.dims || null, coolSet: opt.coolSet || 26, coolHi: opt.coolHi ? Float32Array.from(opt.coolHi) : null, coolHiFan: opt.coolHiFan ? Float32Array.from(opt.coolHiFan) : null, fanW: opt.fanW != null ? opt.fanW : null, gOcc: opt.gainOcc != null ? opt.gainOcc : null, blindCtl: opt.blindCtl || "auto", blindRule: opt.blindRule === "din" ? "din" : "orient", blinds: opt.blinds || null };
+    return { wx, use: u, useKey, enK, occ: s.occ, pres: s.pres, rho, dinMask, BN: wx._bands, wall, dims: opt.dims || null, coolSet: opt.coolSet || 26, coolHi: opt.coolHi ? Float32Array.from(opt.coolHi) : null, coolHiFan: opt.coolHiFan ? Float32Array.from(opt.coolHiFan) : null, fanW: opt.fanW != null ? opt.fanW : null, gOcc: opt.gainOcc != null ? opt.gainOcc : null, blindCtl: opt.blindCtl || "auto", blindRule: opt.blindRule === "din" ? "din" : "orient", blinds: opt.blinds || null };
   }
   // ground temperature at about 2 m: annual mean plus a damped, delayed 30-day mean (used only by the earth-tempered
   // supply, which is set aside; not part of any run)
@@ -1451,6 +1455,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     if (!only || only === "free") out.free = summary(ctx, simulate(ctx, c, "free"), false);
     if (!only || only === "heat") out.heat = summary(ctx, simulate(ctx, c, "heat"), true);
     if (!only || only === "cool") out.cool = summary(ctx, simulate(ctx, c, { cool: coolArr(ctx), coolFan: ctx.coolHiFan }), true);
+    if (out.cool && ctx.enK && !(ctx.enK === 1)) { const e = summary(ctx, simulate(Object.assign({}, ctx, { gainK: ctx.enK }), c, { cool: coolArr(ctx), coolFan: ctx.coolHiFan }), true); out.cool.en = {}; for (const k of EN_KEYS) if (e[k] != null) out.cool.en[k] = e[k]; }
     return out;
   }
   /* DIN 4108-2 summer protection check (v16), with the conditions of clause 8.4.2 only: the standard's gains (100 %
@@ -1471,7 +1476,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const out = []; for (let i = 0; i < k; i++) { const d = {}; keys.forEach((key) => { d[key] = cols[key][i]; }); out.push(d); }
     return out;
   }
-  const api = { warmUp, orientThr, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
+  const api = { warmUp, orientThr, energySide, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Sweep = api;
 })(this);
 
@@ -1758,7 +1763,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     // 0.15.0: cooling energy only where the room needs cooling (same rule as the page: DIN 4108-2, or the share above the band)
     const needC = !rk || rk.coolOut == null ? true : rk.dinLim != null ? !(din != null && din <= rk.dinLim)
       : rk.model === "din" ? !(row.heat["dinh_" + rk.region] != null && 100 * row.heat["dinh_" + rk.region] / rk.nOcc <= rk.coolOut) : !(H == null || H <= rk.coolOut);
-    return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? row.heat.qh / o.copH + (row.heat.fanE || 0) : row.cool.qh / o.copH + (needC ? S.coolParts(row.cool).e : 0) + (row.cool.fanE || 0)) + (row.heat.lightE || 0) };
+    return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? (row.cool && row.cool.en || row.heat).qh / o.copH + (row.heat.fanE || 0) : S.energySide(row.cool).qh / o.copH + (needC ? S.coolParts(row.cool).e : 0) + (S.energySide(row.cool).fanE || 0)) + (row.heat.lightE || 0) };
   }
   // lighting electricity, kWh/m²a, from the daylight of the design; also for designs simulated before their daylight was known
   const lightIn = (row) => { row.heat.lightE = row.cool.lightE = row.dl && row.dl.light ? row.dl.light : 0; return row; };
