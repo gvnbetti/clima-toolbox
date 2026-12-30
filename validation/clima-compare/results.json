@@ -128,6 +128,360 @@
   "pass": true,
   "note": "No southern-hemisphere file is bundled; the test uses Berlin's data rolled by 182 days with the latitude negated, so after the shift both files must match hour by hour."
  },
+ "real_pair": {
+  "pair": [
+   "DEU_BE_Berlin-Tegel.AP.103820_TMYx.epw",
+   "AUS_NSW.Sydney.947670_IWEC.epw"
+  ],
+  "off": {
+   "shifted": null,
+   "warmest": [
+    7,
+    2
+   ],
+   "coldest": [
+    1,
+    7
+   ],
+   "B": {
+    "mean": 17.85326484059362,
+    "ghi": 1652.165,
+    "hdd": 249.2375020980835,
+    "cdd": 633.8499908447266,
+    "nv": 6012,
+    "zones": [
+     1606,
+     1234,
+     5,
+     4245,
+     1018,
+     1637,
+     211,
+     224,
+     129,
+     150,
+     121,
+     145,
+     662,
+     19,
+     1270,
+     23
+    ],
+    "sumMax": 25.507777786254884,
+    "winMin": 8.597826081773508
+   },
+   "note": "Off: both files on their own calendar.",
+   "states": ""
+  },
+  "on": {
+   "shifted": "B",
+   "warmest": [
+    7,
+    8
+   ],
+   "coldest": [
+    1,
+    1
+   ],
+   "B": {
+    "mean": 17.85326484059362,
+    "ghi": 1652.165,
+    "hdd": 249.2375020980835,
+    "cdd": 633.8499908447266,
+    "nv": 6012,
+    "zones": [
+     1606,
+     1234,
+     5,
+     4245,
+     1018,
+     1637,
+     211,
+     224,
+     129,
+     150,
+     121,
+     145,
+     662,
+     19,
+     1270,
+     23
+    ],
+    "sumMax": 25.507777786254884,
+    "winMin": 8.597826081773508
+   },
+   "note": "On: file B, south of the equator, is shown half a year later, so summer meets summer.",
+   "states": "File B shown half a year later"
+  },
+  "pass": true,
+  "rule": "with the shift the warmest and the coldest month of both files lie at most one month apart (without it five or six); every annual and seasonal figure of Sydney stays the same; the drawings say which file was shifted"
+ },
+ "filter": {
+  "cases": [
+   {
+    "files": "Berlin, Sydney shifted",
+    "file": "A",
+    "filter": [
+     6,
+     8,
+     10,
+     15
+    ],
+    "hours": 552,
+    "dp18": 13,
+    "wind": 4.87572453505751,
+    "nv": 372,
+    "calm": 0,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Berlin, Sydney shifted",
+    "file": "B",
+    "filter": [
+     6,
+     8,
+     10,
+     15
+    ],
+    "hours": 552,
+    "dp18": 141,
+    "wind": 5.617572372806245,
+    "nv": 189,
+    "calm": 9,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Berlin, Sydney shifted",
+    "file": "A",
+    "filter": [
+     11,
+     2,
+     0,
+     23
+    ],
+    "hours": 2880,
+    "dp18": 0,
+    "wind": 4.387187408987018,
+    "nv": 177,
+    "calm": 6,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Berlin, Sydney shifted",
+    "file": "B",
+    "filter": [
+     11,
+     2,
+     0,
+     23
+    ],
+    "hours": 2880,
+    "dp18": 0,
+    "wind": 2.3555208039159576,
+    "nv": 2315,
+    "calm": 820,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Berlin, Sydney shifted",
+    "file": "A",
+    "filter": [
+     1,
+     12,
+     22,
+     5
+    ],
+    "hours": 2920,
+    "dp18": 9,
+    "wind": 3.2105136294989554,
+    "nv": 1268,
+    "calm": 75,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Berlin, Sydney shifted",
+    "file": "B",
+    "filter": [
+     1,
+     12,
+     22,
+     5
+    ],
+    "hours": 2920,
+    "dp18": 258,
+    "wind": 2.221438320999174,
+    "nv": 1877,
+    "calm": 1093,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Berlin, Sydney shifted",
+    "file": "A",
+    "filter": [
+     4,
+     4,
+     12,
+     12
+    ],
+    "hours": 30,
+    "dp18": 0,
+    "wind": 4.58999989827474,
+    "nv": 21,
+    "calm": 0,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Berlin, Sydney shifted",
+    "file": "B",
+    "filter": [
+     4,
+     4,
+     12,
+     12
+    ],
+    "hours": 30,
+    "dp18": 0,
+    "wind": 7.28333322207133,
+    "nv": 21,
+    "calm": 0,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Madrid, Shanghai",
+    "file": "A",
+    "filter": [
+     6,
+     8,
+     10,
+     15
+    ],
+    "hours": 552,
+    "dp18": 0,
+    "wind": 2.343297107509621,
+    "nv": 80,
+    "calm": 16,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Madrid, Shanghai",
+    "file": "B",
+    "filter": [
+     6,
+     8,
+     10,
+     15
+    ],
+    "hours": 552,
+    "dp18": 517,
+    "wind": 4.978079709021942,
+    "nv": 9,
+    "calm": 6,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Madrid, Shanghai",
+    "file": "A",
+    "filter": [
+     11,
+     2,
+     0,
+     23
+    ],
+    "hours": 2880,
+    "dp18": 0,
+    "wind": 2.0464583325458485,
+    "nv": 843,
+    "calm": 178,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Madrid, Shanghai",
+    "file": "B",
+    "filter": [
+     11,
+     2,
+     0,
+     23
+    ],
+    "hours": 2880,
+    "dp18": 0,
+    "wind": 3.7339930556714536,
+    "nv": 1245,
+    "calm": 55,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Madrid, Shanghai",
+    "file": "A",
+    "filter": [
+     1,
+     12,
+     22,
+     5
+    ],
+    "hours": 2920,
+    "dp18": 4,
+    "wind": 1.7265068512307862,
+    "nv": 1463,
+    "calm": 468,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Madrid, Shanghai",
+    "file": "B",
+    "filter": [
+     1,
+     12,
+     22,
+     5
+    ],
+    "hours": 2920,
+    "dp18": 993,
+    "wind": 3.4424999993141383,
+    "nv": 935,
+    "calm": 85,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Madrid, Shanghai",
+    "file": "A",
+    "filter": [
+     4,
+     4,
+     12,
+     12
+    ],
+    "hours": 30,
+    "dp18": 0,
+    "wind": 3.1499999701976775,
+    "nv": 27,
+    "calm": 0,
+    "largest_difference": 0.0
+   },
+   {
+    "files": "Madrid, Shanghai",
+    "file": "B",
+    "filter": [
+     4,
+     4,
+     12,
+     12
+    ],
+    "hours": 30,
+    "dp18": 2,
+    "wind": 5.033333333333333,
+    "nv": 23,
+    "calm": 0,
+    "largest_difference": 0
+   }
+  ],
+  "largest_difference": 0.0,
+  "halves_add_up": true,
+  "swap_changes_sign_only": true,
+  "removed_filter_restores": true,
+  "pass": true,
+  "rule": "hours in the filter, hours with a dew point above 18 \u00b0C, natural ventilation hours, calm hours and mean wind speed equal a recount from the weather files with pvlib's equation of time; morning and afternoon add up to the year; without the filter everything is as before"
+ },
  "readings": {
   "numbers": 41,
   "badLinks": [],

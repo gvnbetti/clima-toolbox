@@ -23,6 +23,7 @@
     <div id="placeBox" hidden>
       <h3 id="place"></h3>
       <div class="foot"><button type="button" class="link" id="changeFile">Change the files</button><button type="button" class="link" id="swapBtn">Swap A and B</button></div>
+      <button type="button" class="state" id="stateBtn" hidden></button>
       <nav id="toc" aria-label="Sheets"></nav>
       <label class="tocsel"><span class="note">Sheet</span><select id="tocSel"></select></label>
       <div class="foot"><button type="button" class="link" id="settingsBtn">Settings</button><button type="button" class="link" id="guideBtn">Guide</button></div>
@@ -41,6 +42,10 @@
 <aside id="settings" class="drawer" aria-label="Settings" aria-hidden="true">
   <div class="ghead"><h2>Settings</h2><button type="button" class="btn" id="settingsClose">Close</button></div>
   <div class="gbody">
+    <section><h3>Months and hours</h3><p class="note">Now: <span id="filtsum">whole year</span>. Hours are in solar time, for both files. Drawings that follow the filter say so; the key figures and the written reading always describe the whole year.</p>
+      <div class="row"><label for="m1">Months</label><select id="m1"></select><label for="m2">to</label><select id="m2"></select></div>
+      <div class="row"><label for="h1">Hours</label><select id="h1"></select><label for="h2">to</label><select id="h2"></select></div>
+      <button type="button" class="link" id="resetfilter">Whole year, all hours</button></section>
     <section><h3>Seasons</h3><label class="chk"><input type="checkbox" id="season"> Shift one file by half a year, to align the seasons</label><p class="note" id="seasonnote"></p></section>
     <section><h3>Comfort model</h3><select id="adm" aria-label="Adaptive comfort model"></select><p class="note">One model for both files, so the hours compare. At first it follows file B: the German annex for German stations, EN 16798-1 category II elsewhere in Europe, ASHRAE 55 at 80 % acceptability in the rest of the world.</p></section>
     <section><h3>Degree days</h3><div class="row"><label for="hdd">Heating base</label><input type="number" id="hdd" value="15" step="0.5"><span>°C</span></div><div class="row"><label for="cdd">Cooling base</label><input type="number" id="cdd" value="18" step="0.5"><span>°C</span></div></section>
@@ -60,9 +65,9 @@
 <script src="../shared/ui/climate.js?v=bdaf37c9"></script>
 <script src="../shared/ui/lines.js?v=e3e27991"></script>
 <script src="../shared/ui/export.js?v=6c4703fb"></script>
-<script src="guide.js?v=3df4e2b1"></script>
+<script src="guide.js?v=4b76fe61"></script>
 <script src="../shared/ui/sheets.js?v=90e9f199"></script>
-<script src="app.js?v=6bc87aa6"></script>
-<script src="../shared/ui/tour.js?v=9d4378c9" data-tour="compare"></script>
+<script src="app.js?v=a2057976"></script>
+<script src="../shared/ui/tour.js?v=224a1c29" data-tour="compare"></script>
 </body>
 </html>

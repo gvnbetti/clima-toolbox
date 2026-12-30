@@ -36,6 +36,10 @@ season of A meets the opposite season of B. The shift moves the hours on the cal
 totals and counts stay as they are, and seasonal figures always use each file's own seasons. Month labels follow the
 calendar of the file that does not move.
 
+**Months and hours.** As in Macro Clima, the comparison can be limited to some months and hours. Hours are apparent solar hours: the middle of each clock hour decides to which solar hour it belongs, with the
+offset described above. Months follow the calendar of the charts, including the season shift. Drawings by solar hour, humidity, sun path, sky, wind, the psychrometric chart, strategy zones, adaptive comfort, natural ventilation and outdoor thermal stress follow
+the filter. Daily temperature, degree days, irradiation, PV, precipitation, the key figures and the reading always describe the whole year. Every drawing names what it shows.
+
 **The reading.** The written reading at the top follows fixed rules, and every number in it links to the card it
 comes from. It answers four questions in order. How different are the two climates overall: Köppen-Geiger class,
 annual mean temperature, the 1st and 99th percentiles, solar radiation on the horizontal, hours with a dew point above
@@ -66,7 +70,8 @@ file.
 ## Validation
 For each file the figures equal Macro Clima's for the same settings; a file compared with itself gives zero in every
 difference; swapping A and B changes the sign of every difference and nothing else; the sun's height centres on 12:00
-solar time in every bundled file; and the season shift lines up a southern twin of Berlin with Berlin hour by hour:
+solar time in every bundled file; the season shift lines up a southern twin of Berlin with Berlin hour by hour, and Sydney's warmest and coldest months
+with Berlin's within one month; and filtered figures equal an independent recount from the weather files:
 see [Clima Compare](../../validation/clima-compare/).
 
 ## References

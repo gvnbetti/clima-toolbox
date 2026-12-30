@@ -13,7 +13,7 @@
     ["IND_MH_Mumbai-Shivaji.Intl.AP.430030_TMYx.epw.txt", "Mumbai Airport, India"], ["SGP_SG_Singapore-Changi.Intl.AP.486980_Custom.epw.txt", "Singapore Changi Airport"],
     ["CHN_SH_Shanghai-Hongqiao.Intl.AP.583670_TMYx.epw.txt", "Shanghai Hongqiao Airport, China"], ["MEX_CMX_Ciudad.Mexico.Central.766800_TMYx.epw.txt", "Mexico City Central, Mexico"]];
   const STRIP = [0, 1, 3, 4, 2, 5, 6, 7, 8, 9, 10]; // the year plates of Macro Clima, in its order
-  const st = { season: false, adm: null, admTouched: false, hdd: 15, cdd: 18, nv: { tMin: 10, tMax: 24, dpMax: 16 }, cc: JSON.parse(JSON.stringify(C.CC_DEFAULT)), ui: {}, scaleOv: {} };
+  const st = { filter: { m1: 1, m2: 12, h1: 0, h2: 23 }, season: false, adm: null, admTouched: false, hdd: 15, cdd: 18, nv: { tMin: 10, tMax: 24, dpMax: 16 }, cc: JSON.parse(JSON.stringify(C.CC_DEFAULT)), ui: {}, scaleOv: {} };
   const src = { A: null, B: null }, F = { A: null, B: null };
   let catalogue = null, catPromise = null;
   const ROSE_COLORS = [null].concat(K.CLASS.wind.cols.slice(1)); // as in Macro Clima
@@ -117,9 +117,26 @@
     const o = s === "A" ? "B" : "A";
     return `File ${s} is shown half a year (182 days) later, so its January appears under July and its July under January. Month labels follow the calendar of file ${o}.`;
   }
+  /* ---------------- months and hours: Macro Clima's filter, in solar time, on the calendar the charts show ---------------- */
+  const filterOn = () => { const f = st.filter; return !(f.m1 === 1 && f.m2 === 12 && f.h1 === 0 && f.h2 === 23); };
+  const within = (x, a, b) => (a <= b ? x >= a && x <= b : x >= a || x <= b); // from November to February, from 22:00 to 06:00
+  const inFilter = (day, solarHour) => within(C.T.month[day * 24], st.filter.m1, st.filter.m2) && within(solarHour, st.filter.h1, st.filter.h2);
+  const hh = (h) => String(h).padStart(2, "0") + ":00";
+  const filterText = () => { const f = st.filter, p = []; if (f.m1 !== 1 || f.m2 !== 12) p.push(f.m1 === f.m2 ? C.MONTHS_LONG[f.m1 - 1] : `${C.MONTHS_LONG[f.m1 - 1]} to ${C.MONTHS_LONG[f.m2 - 1]}`); if (f.h1 !== 0 || f.h2 !== 23) p.push(`${hh(f.h1)} to ${hh(f.h2 + 1)} solar time`); return p.join(", "); };
+  // null without a filter; otherwise 1 for every hour that counts. solarMask: for arrays in solar hours, as shown
+  function solarMask() { if (!filterOn()) return null; const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = inFilter((i / 24) | 0, i % 24) ? 1 : 0; return m; }
+  // fileMask: for the hours of a file in its own order; the middle of each clock hour decides, on the day the charts show it
+  function fileMask(f) {
+    if (!filterOn()) return null; const m = new Uint8Array(N), sh = shifted() === f.k ? SH : 0;
+    for (let i = 0; i < N; i++) { const d = (i / 24) | 0, x = Math.floor(i % 24 + 0.5 + f.off[d]), h = ((x % 24) + 24) % 24; m[i] = inFilter((d + sh + Math.floor(x / 24) + 365) % 365, h) ? 1 : 0; }
+    return m;
+  }
+  const viewMask = (f) => { const m = fileMask(f); return m && shifted() === f.k ? rotH(m) : m; }; // for arrays from view(f).h
+  const both = (a, b) => (!a ? b : !b ? a : a.map((x, i) => (x && b[i] ? 1 : 0)));
+  const count = (a, m) => { let c = 0; for (let i = 0; i < N; i++) if (a[i] && (!m || m[i])) c++; return c; };
   // monthly helpers on a view
-  const mMean = (a) => S.monthlyMean(a);
-  const mSum = (a) => S.monthlySum(a);
+  const mMean = (a, m) => S.monthlyMean(a, m);
+  const mSum = (a, m) => S.monthlySum(a, m);
   const mCount = (pred) => { const o = new Array(12).fill(0); for (let i = 0; i < N; i++) if (pred(i)) o[C.T.month[i] - 1]++; return o; };
 
   /* ---------------- relations between the two files ---------------- */
@@ -163,9 +180,9 @@
 
   /* ---------------- charts that hold two files ---------------- */
   // twelve monthly average days, both files in each panel, solar time
-  function profiles2(a, b, unit, dec) {
+  function profiles2(a, b, unit, dec, mask) {
     const narrow = (K.curW || 760) < 480, cols = narrow ? 4 : 12, nrow = 12 / cols, W = K.curW || 760, x0 = 46, gap = narrow ? 4 : 0, h = narrow ? 120 : 170, rowH = h + 34, H = 16 + nrow * rowH, pw = (W - x0 - 8 - gap * (cols - 1)) / cols;
-    const stat = (vals) => { const out = []; for (let m = 0; m < 12; m++) { const mn = new Array(24).fill(0), cnt = new Array(24).fill(0), mi = new Array(24).fill(Infinity), ma = new Array(24).fill(-Infinity); for (let d = C.MSTART[m]; d < C.MSTART[m] + C.MDAYS[m]; d++) for (let hr = 0; hr < 24; hr++) { const v = vals[d * 24 + hr]; if (!isFinite(v)) continue; mn[hr] += v; cnt[hr]++; mi[hr] = Math.min(mi[hr], v); ma[hr] = Math.max(ma[hr], v); } out.push({ mean: mn.map((s, k) => (cnt[k] ? s / cnt[k] : NaN)), min: mi.map((v) => (isFinite(v) ? v : NaN)), max: ma.map((v) => (isFinite(v) ? v : NaN)) }); } return out; };
+    const stat = (vals) => { const out = []; for (let m = 0; m < 12; m++) { const mn = new Array(24).fill(0), cnt = new Array(24).fill(0), mi = new Array(24).fill(Infinity), ma = new Array(24).fill(-Infinity); for (let d = C.MSTART[m]; d < C.MSTART[m] + C.MDAYS[m]; d++) for (let hr = 0; hr < 24; hr++) { const v = vals[d * 24 + hr]; if (!isFinite(v) || (mask && !mask[d * 24 + hr])) continue; mn[hr] += v; cnt[hr]++; mi[hr] = Math.min(mi[hr], v); ma[hr] = Math.max(ma[hr], v); } out.push({ mean: mn.map((s, k) => (cnt[k] ? s / cnt[k] : NaN)), min: mi.map((v) => (isFinite(v) ? v : NaN)), max: ma.map((v) => (isFinite(v) ? v : NaN)) }); } return out; };
     const SA = stat(a), SB = stat(b);
     let [lo, hi] = rangeOf(SA.concat(SB).flatMap((s) => [s.min, s.max]), 0.05);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average day of each month, A and B">`;
@@ -175,10 +192,12 @@
       s += `<rect x="${px}" y="${y0}" width="${pw}" height="${h}" fill="none" stroke="#000"/>`;
       for (const [st0, col] of [[SA[m], COL.A], [SB[m], COL.B]]) {
         let band = "", line = "", pen = false;
-        for (let k = 0; k < 24; k++) band += (k ? "L" : "M") + X(k).toFixed(1) + "," + Y(isFinite(st0.max[k]) ? st0.max[k] : lo).toFixed(1);
-        for (let k = 23; k >= 0; k--) band += "L" + X(k).toFixed(1) + "," + Y(isFinite(st0.min[k]) ? st0.min[k] : lo).toFixed(1);
+        for (let k = 0, a0 = -1; k <= 24; k++) { // one piece of band for each run of hours with values
+          if (k < 24 && isFinite(st0.max[k])) { if (a0 < 0) a0 = k; continue; } if (a0 < 0) continue;
+          for (let j = a0; j < k; j++) band += (j > a0 ? "L" : "M") + X(j).toFixed(1) + "," + Y(st0.max[j]).toFixed(1); for (let j = k - 1; j >= a0; j--) band += "L" + X(j).toFixed(1) + "," + Y(st0.min[j]).toFixed(1); band += "Z"; a0 = -1;
+        }
         for (let k = 0; k < 24; k++) { if (!isFinite(st0.mean[k])) { pen = false; continue; } line += (pen ? "L" : "M") + X(k).toFixed(1) + "," + Y(st0.mean[k]).toFixed(1); pen = true; }
-        if (st0.mean.some(isFinite)) s += `<path d="${band}Z" fill="${col}" fill-opacity="0.13"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2"/>`;
+        if (st0.mean.some(isFinite)) s += `<path d="${band}" fill="${col}" fill-opacity="0.13"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2"/>`;
       }
       s += `<text x="${px + pw / 2}" y="${y0 + h + 15}" text-anchor="middle">${C.MONTHS[m]}</text>`;
       const hid = K.hover((lx) => { const k = Math.max(0, Math.min(23, Math.floor((lx - px) / pw * 24))); return `<b>${C.MONTHS_LONG[m]}, ${String(k).padStart(2, "0")}:00 to ${String(k + 1).padStart(2, "0")}:00 solar time</b><br>A: mean ${fmt(SA[m].mean[k], dec)} ${unit}, range ${fmt(SA[m].min[k], dec)} to ${fmt(SA[m].max[k], dec)}<br>B: mean ${fmt(SB[m].mean[k], dec)} ${unit}, range ${fmt(SB[m].min[k], dec)} to ${fmt(SB[m].max[k], dec)}<br>B − A: ${sg(SB[m].mean[k] - SA[m].mean[k], dec)} ${dUnit(unit)}`; });
@@ -189,15 +208,15 @@
   const dUnit = (u) => (u === "°C" ? "K" : u);
   const PW = () => ((K.curW || 520) < 700 ? K.curW : Math.floor((K.curW - 24) / 2)); // width of a chart in a pair: half a wide card, or the phone
   // A, B on one colour scale, then the difference B − A on a diverging scale
-  function carpets3(key, va, vb) {
+  function carpets3(key, va, vb, mask) {
     const V = S.V[key], dec = V.dec, unit = V.unit, du = dUnit(unit);
     const sc = S.scaleFor(key, { st: { scaleOv: st.scaleOv, range: "fixed" }, W: F.A.W, X: F.A.X });
     const d = new Float32Array(N); for (let i = 0; i < N; i++) d[i] = vb[i] - va[i];
-    let m = pctAbs(d, 0.98); m = Math.max(m, 1e-6); const tm = K.niceTicks(0, m, 3); m = tm[tm.length - 1] || m;
+    let m = pctAbs(mask ? d.map((x, i) => (mask[i] ? x : NaN)) : d, 0.98); m = Math.max(m, 1e-6); const tm = K.niceTicks(0, m, 3); m = tm[tm.length - 1] || m;
     const ovd = st.scaleOv["cd:" + key]; const sd = K.scale({ ramp: "delta", lo: ovd ? ovd.lo : -m, hi: ovd ? ovd.hi : m, key: "cd:" + key });
     const isU = V.utci, colA = (v) => (isU ? K.UTCI_COLORS[C.utciClass(v)] : sc.color(v));
     const tip = (i) => `<b>${hourName(i, true)}</b><br>A: ${fmt(va[i], dec)} ${unit}<br>B: ${fmt(vb[i], dec)} ${unit}<br>B − A: ${sg(d[i], dec)} ${du}`;
-    const one = (vals, label, colorOf, scale, u) => K.carpet({ vals, scale: isU && scale === sc ? null : scale, unit: u, label, colorOf, tip, legend: isU && scale === sc ? K.UTCI_COLORS.map((c, k) => [c, C.UTCI_CLASSES[k][2]]) : null });
+    const one = (vals, label, colorOf, scale, u) => K.carpet({ vals, mask, scale: isU && scale === sc ? null : scale, unit: u, label, colorOf, tip, legend: isU && scale === sc ? K.UTCI_COLORS.map((c, k) => [c, C.UTCI_CLASSES[k][2]]) : null });
     const bar = (x, u) => (x ? K.scaleBar(x, u, Math.min(K.curW, 520)) : ""), pa = one(va, "A", colA, sc, unit), pb = one(vb, "B", colA, sc, unit), pd = one(d, "B minus A", (v) => sd.color(v), sd, du); K.lastScale = isU ? null : { sc, unit };
     const html = `<div class="stack"><div><h4>${tag("A")} ${esc(nameOf(F.A))}</h4>${pa}</div><div><h4>${tag("B")} ${esc(nameOf(F.B))}</h4>${pb}</div><div><h4>B − A, ${esc(du)}</h4>${bar(sd, du)}${pd}</div></div>`;
     return { html, d };
@@ -217,28 +236,28 @@
     { id: "temperature", title: "Temperature and humidity", cards: [
       { id: "c-daily", title: "Daily temperature through the year", t: () => "daily temperature through the year, °C", sub: "Daily range and mean of each file, with the adaptive comfort band", wide: true, tools: [{ k: "b", label: "Comfort band", options: [["both", "Comfort band of both"], ["A", "Comfort band of A"], ["B", "Comfort band of B"], ["none", "No comfort band"]], def: "both" }], render: dailyCard },
       { id: "c-monthT", title: "Monthly temperature", t: () => "monthly temperature, °C", sub: "Mean daily maximum, mean and mean daily minimum", wide: true, render: monthTCard },
-      { id: "c-profiles", title: "Average day of each month", t: (u) => "average day of each month, " + vt(u.v), sub: "Mean and range at each solar hour", wide: true, tools: [varSel(["dbt", "rh", "dpt", "w", "ghi", "ws", "utci_sw"], "dbt")], render: profilesCard },
-      { id: "c-carpet", title: "Hour by hour", t: (u) => vt(u.v), sub: "Each column a day, each row a solar hour; A and B on one scale, then B − A", wide: true, tools: [varSel(VAR_KEYS, "dbt")], render: carpetCard },
-      { id: "c-humid", title: "Humidity by month", t: () => "dew point and humid hours by month", sub: "Mean dew point, and hours with the dew point above 18 °C", wide: true, render: humidCard },
+      { id: "c-profiles", filter: true, title: "Average day of each month", t: (u) => "average day of each month, " + vt(u.v), sub: "Mean and range at each solar hour", wide: true, tools: [varSel(["dbt", "rh", "dpt", "w", "ghi", "ws", "utci_sw"], "dbt")], render: profilesCard },
+      { id: "c-carpet", filter: true, title: "Hour by hour", t: (u) => vt(u.v), sub: "Each column a day, each row a solar hour; A and B on one scale, then B − A", wide: true, tools: [varSel(VAR_KEYS, "dbt")], render: carpetCard },
+      { id: "c-humid", filter: true, title: "Humidity by month", t: () => "dew point and humid hours by month", sub: "Mean dew point, and hours with the dew point above 18 °C", wide: true, render: humidCard },
       { id: "c-dd", title: "Degree days by month", t: () => "degree days by month, Kd", sub: "Heating and cooling, from daily means", wide: true, render: ddCard }] },
     { id: "sun", title: "Sun and light", cards: [
-      { id: "c-sunpath", title: "Sun path", t: () => "sun path, coloured by air temperature, °C", sub: "Every daylight hour of the year", wide: true, render: sunpathCard },
+      { id: "c-sunpath", filter: true, title: "Sun path", t: () => "sun path, coloured by air temperature, °C", sub: "Every daylight hour of the year", wide: true, render: sunpathCard },
       { id: "c-orient", title: "Irradiation by orientation", t: (u) => "irradiation by orientation, kWh/m²" + (u.p === "year" ? "" : ", " + u.p), sub: "Vertical facades and the roof", wide: true, tools: [{ k: "p", label: "Period", options: [["year", "Whole year"], ["summer", "Summer of each file"], ["winter", "Winter of each file"]], def: "year" }], render: orientCard },
       { id: "c-rad", title: "Daily solar radiation on the horizontal", t: () => "solar radiation on the horizontal, kWh/m² a day", sub: "Monthly mean, global and diffuse", wide: true, render: radCard },
-      { id: "c-sky", title: "Sky condition by month", t: (u) => "sky by month, " + (u.h === "day" ? "daylight hours" : "hours"), sub: "Hours by total sky cover", wide: true, tools: [{ k: "h", label: "Hours", options: [["day", "Daylight hours only"], ["all", "All hours"]], def: "day" }], render: skyCard },
+      { id: "c-sky", filter: true, title: "Sky condition by month", t: (u) => "sky by month, " + (u.h === "day" ? "daylight hours" : "hours"), sub: "Hours by total sky cover", wide: true, tools: [{ k: "h", label: "Hours", options: [["day", "Daylight hours only"], ["all", "All hours"]], def: "day" }], render: skyCard },
       { id: "c-lux", title: "Daylight", t: () => "daylight, hours", sub: "Hours above outdoor illuminance thresholds", render: luxCard },
       { id: "c-pv", title: "PV potential", t: () => "solar electricity, kWh/kWp a year", sub: "Best fixed plane and facades", render: pvCard }] },
     { id: "wind", title: "Wind and water", cards: [
-      { id: "c-rose", title: "Wind roses", t: (u) => "wind roses, % of hours" + (u.s === "year" ? "" : ", " + u.s.toLowerCase()), sub: "Share of hours by direction and speed, on one scale", wide: true, tools: [{ k: "s", label: "Season", options: SEASON_OPTS, def: "year" }], render: roseCard },
-      { id: "c-wind", title: "Wind speed by month", t: () => "wind speed by month, m/s", sub: "Mean of all hours", wide: true, render: windCard },
+      { id: "c-rose", filter: true, title: "Wind roses", t: (u) => "wind roses, % of hours" + (u.s === "year" ? "" : ", " + u.s.toLowerCase()), sub: "Share of hours by direction and speed, on one scale", wide: true, tools: [{ k: "s", label: "Season", options: SEASON_OPTS, def: "year" }], render: roseCard },
+      { id: "c-wind", filter: true, title: "Wind speed by month", t: () => "wind speed by month, m/s", sub: "Mean of all hours", wide: true, render: windCard },
       { id: "c-prec", title: "Precipitation by month", t: () => "precipitation by month, mm", wide: true, render: precCard },
       { id: "c-rain", title: "Driving rain by orientation", t: () => "wind-driven rain by orientation, l/m² a year", sub: "ISO 15927-3 airfield index", render: rainCard }] },
     { id: "comfort", title: "Comfort and strategies", cards: [
-      { id: "c-psy", title: "Psychrometric chart", t: () => "psychrometric chart", sub: "Every hour of both files", wide: true, tools: [{ k: "z", label: "Zones", options: [["comfort", "Comfort zone"], ["none", "No zones"], ["all", "All strategy zones"]], def: "comfort" }], render: psyCard },
-      { id: "c-zones", title: "Hours in each strategy zone", t: () => "hours in each strategy zone", sub: "Givoni-Milne zones with the Climate Consultant criteria", wide: true, render: zonesCard },
-      { id: "c-adapt", title: "Adaptive comfort", t: () => "adaptive comfort, hours", sub: "Outdoor air against the indoor comfort band of the chosen model", render: adaptCard },
-      { id: "c-nv", title: "Natural ventilation hours", t: () => "natural ventilation hours", sub: "Air 10 to 24 °C with dew point up to 16 °C", render: nvCard },
-      { id: "c-utci", title: "Outdoor thermal stress by month", t: (u) => "thermal stress by month, " + UTCI_OPTS.find((o) => o[0] === u.s)[1].toLowerCase() + ", hours", wide: true, tools: [{ k: "s", label: "Condition", options: UTCI_OPTS, def: "sunWind" }], render: utciCard }] },
+      { id: "c-psy", filter: true, title: "Psychrometric chart", t: () => "psychrometric chart", sub: "Every hour of both files", wide: true, tools: [{ k: "z", label: "Zones", options: [["comfort", "Comfort zone"], ["none", "No zones"], ["all", "All strategy zones"]], def: "comfort" }], render: psyCard },
+      { id: "c-zones", filter: true, title: "Hours in each strategy zone", t: () => "hours in each strategy zone", sub: "Givoni-Milne zones with the Climate Consultant criteria", wide: true, render: zonesCard },
+      { id: "c-adapt", filter: true, title: "Adaptive comfort", t: () => "adaptive comfort, hours", sub: "Outdoor air against the indoor comfort band of the chosen model", render: adaptCard },
+      { id: "c-nv", filter: true, title: "Natural ventilation hours", t: () => "natural ventilation hours", sub: "Air 10 to 24 °C with dew point up to 16 °C", render: nvCard },
+      { id: "c-utci", filter: true, title: "Outdoor thermal stress by month", t: (u) => "thermal stress by month, " + UTCI_OPTS.find((o) => o[0] === u.s)[1].toLowerCase() + ", hours", wide: true, tools: [{ k: "s", label: "Condition", options: UTCI_OPTS, def: "sunWind" }], render: utciCard }] },
     { id: "data", title: "Data", cards: [
       { id: "c-quality", title: "Data quality", t: () => "data quality", sub: "Fields, gaps and years of each file", wide: true, render: qualityCard }] }];
   const CARD = {}; SECTIONS.forEach((s) => s.cards.forEach((c) => (CARD[c.id] = c)));
@@ -332,7 +351,7 @@
   function profilesCard(u) {
     const V = S.V[u.v], key = u.v, nearest = V.sc.ramp === "dir";
     const a = view(F.A).sol(V.get(F.A.W, F.A.X), key, nearest), b = view(F.B).sol(V.get(F.B.W, F.B.X), key, nearest);
-    const p = profiles2(a, b, V.unit, V.dec);
+    const p = profiles2(a, b, V.unit, V.dec, solarMask());
     return { html: p.svg + abLegend([["#9a9a9a", "Band: lowest to highest value at that hour in the month", 1]]) + `<p class="note">Hours in local apparent solar time: 12:00 is when the sun is highest, in both files.${shifted() ? " " + esc(shiftText()) : ""}</p>`,
       csv: () => { const r = ["month,solar hour,A mean,B mean,A min,A max,B min,B max (" + V.unit + ")"]; for (let m = 0; m < 12; m++) for (let h = 0; h < 24; h++) r.push([C.MONTHS[m], h, p.SA[m].mean[h], p.SB[m].mean[h], p.SA[m].min[h], p.SA[m].max[h], p.SB[m].min[h], p.SB[m].max[h]].map((x, j) => (j > 1 ? (isFinite(x) ? (+x).toFixed(3) : "") : x)).join(",")); return r.join("\n"); } };
   }
@@ -340,13 +359,13 @@
     const V = S.V[u.v], key = u.v, nearest = V.sc.ramp === "dir";
     if (S.missingVar(key, { W: F.A.W, X: F.A.X }) || S.missingVar(key, { W: F.B.W, X: F.B.X })) return { html: `<p class="note">One of the files holds no values for this variable.</p>` };
     const a = view(F.A).sol(V.get(F.A.W, F.A.X), key, nearest), b = view(F.B).sol(V.get(F.B.W, F.B.X), key, nearest);
-    const r = carpets3(key, a, b);
+    const mask = solarMask(), r = carpets3(key, a, b, mask);
     return { html: r.html + `<p class="note">Rows are hours of local apparent solar time, so noon is the sun's highest point in both files. Values are interpolated between the two neighbouring file hours.${shifted() ? " " + esc(shiftText()) : ""}</p>`,
-      csv: () => ["day,solar hour,A,B,B - A (" + V.unit + ")"].concat(Array.from({ length: N }, (_, i) => `${Math.floor(i / 24) + 1},${i % 24},${(+a[i]).toFixed(3)},${(+b[i]).toFixed(3)},${(+r.d[i]).toFixed(3)}`)).join("\n") };
+      csv: () => ["day,solar hour,A,B,B - A (" + V.unit + ")" + (mask ? ",in the filter" : "")].concat(Array.from({ length: N }, (_, i) => `${Math.floor(i / 24) + 1},${i % 24},${(+a[i]).toFixed(3)},${(+b[i]).toFixed(3)},${(+r.d[i]).toFixed(3)}${mask ? "," + mask[i] : ""}`)).join("\n") };
   }
   function humidCard() {
-    const va = view(F.A), vb = view(F.B), dA = mMean(va.h(F.A.W.dpt, "dpt")), dB = mMean(vb.h(F.B.W.dpt, "dpt"));
-    const pa = va.h(F.A.W.dpt, "dpt"), pb = vb.h(F.B.W.dpt, "dpt"), hA = mCount((i) => pa[i] > 18), hB = mCount((i) => pb[i] > 18);
+    const va = view(F.A), vb = view(F.B), kA = viewMask(F.A), kB = viewMask(F.B), dA = mMean(va.h(F.A.W.dpt, "dpt"), kA), dB = mMean(vb.h(F.B.W.dpt, "dpt"), kB);
+    const pa = va.h(F.A.W.dpt, "dpt"), pb = vb.h(F.B.W.dpt, "dpt"), hA = mCount((i) => pa[i] > 18 && (!kA || kA[i])), hB = mCount((i) => pb[i] > 18 && (!kB || kB[i]));
     const ser = [{ name: "A", color: COL.A, vals: hA }, { name: "B", color: COL.B, vals: hB }];
     const tab = [{ name: "A, mean dew point", vals: dA, color: COL.A }, { name: "B, mean dew point", vals: dB, color: COL.B }, { name: "B − A", vals: dB.map((x, k) => x - dA[k]), color: "#9a9a9a", diff: true }];
     return { html: `<div class="pair"><div><h4>Mean dew point, °C</h4>${K.lines({ n: 12, series: [{ vals: dA, color: COL.A }, { vals: dB, color: COL.B }], unit: "°C", height: 230, dots: true, xName: (i) => C.MONTHS_LONG[i], W: PW(), label: "Mean dew point" })}</div><div><h4>Hours with dew point above 18 °C</h4>${K.bars({ series: ser, unit: "h", height: 230, W: PW(), label: "Humid hours" })}</div></div>` + abLegend() + monthlyTable(tab, "Dew point in °C, difference in K. Above a dew point of about 18 °C the air feels humid and sweat evaporates slowly", 1),
@@ -360,9 +379,9 @@
   }
   function sunpathCard() {
     const sc = S.scaleFor("dbt", { st: { scaleOv: st.scaleOv, range: "fixed" }, W: F.A.W, X: F.A.X }), full = K.curW, half = PW();
-    const one = (f) => { const X = f.X, W = f.W, p = []; for (let i = 0; i < N; i++) if (X.alt[i] > 0) p.push({ i, alt: X.alt[i], az: X.az[i], c: sc.color(W.dbt[i]) || "#9a9a9a" }); K.curW = half; const svg = K.sunPath({ lat: W.meta.lat, lines: C.sunPathLines(W.meta.lat, W.meta.lon, W.meta.tz), points: p, scale: sc, unit: "°C", label: "Sun path " + f.k, tip: (i) => `<b>${f.k}: ${S.hourOf(i)}</b><br>altitude ${fmt(X.alt[i], 1)}°, azimuth ${fmt(X.az[i], 1)}°<br>air ${fmt(W.dbt[i], 1)} °C` }); K.curW = full; K.lastScale = { sc, unit: "°C" }; return svg; };
+    const one = (f) => { const X = f.X, W = f.W, p = [], mk = fileMask(f); for (let i = 0; i < N; i++) if (X.alt[i] > 0 && (!mk || mk[i])) p.push({ i, alt: X.alt[i], az: X.az[i], c: sc.color(W.dbt[i]) || "#9a9a9a" }); K.curW = half; const svg = K.sunPath({ lat: W.meta.lat, lines: C.sunPathLines(W.meta.lat, W.meta.lon, W.meta.tz), points: p, scale: sc, unit: "°C", label: "Sun path " + f.k, tip: (i) => `<b>${f.k}: ${S.hourOf(i)}</b><br>altitude ${fmt(X.alt[i], 1)}°, azimuth ${fmt(X.az[i], 1)}°<br>air ${fmt(W.dbt[i], 1)} °C` }); K.curW = full; K.lastScale = { sc, unit: "°C" }; return svg; };
     return { html: `<div class="pair"><div><h4>${tag("A")} ${esc(nameOf(F.A))}, ${fmt(Math.abs(F.A.W.meta.lat), 1)}° ${F.A.W.meta.lat >= 0 ? "N" : "S"}</h4>${one(F.A)}</div><div><h4>${tag("B")} ${esc(nameOf(F.B))}, ${fmt(Math.abs(F.B.W.meta.lat), 1)}° ${F.B.W.meta.lat >= 0 ? "N" : "S"}</h4>${one(F.B)}</div></div><p class="note">Equidistant view, north at the top. Arcs are the 21st of each month; the figure-of-eight lines trace one clock hour across the year. One colour scale for both.</p>`,
-      csv: () => ["file,hour of year,solar altitude (deg),solar azimuth (deg),air (C)"].concat(SIDES.flatMap((k) => Array.from({ length: N }, (_, i) => i).filter((i) => F[k].X.alt[i] > 0).map((i) => `${k},${i + 1},${F[k].X.alt[i].toFixed(2)},${F[k].X.az[i].toFixed(2)},${F[k].W.dbt[i].toFixed(1)}`))).join("\n") };
+      csv: () => ["file,hour of year,solar altitude (deg),solar azimuth (deg),air (C)"].concat(SIDES.flatMap((k) => Array.from({ length: N }, (_, i) => i).filter(((mk) => (i) => F[k].X.alt[i] > 0 && (!mk || mk[i]))(fileMask(F[k]))).map((i) => `${k},${i + 1},${F[k].X.alt[i].toFixed(2)},${F[k].X.az[i].toFixed(2)},${F[k].W.dbt[i].toFixed(1)}`))).join("\n") };
   }
   function orientCard(u) {
     const keys = C.ORIENT.map((o) => o[0]).concat(["Roof"]);
@@ -381,7 +400,7 @@
   }
   function skyCard(u) {
     const day = u.h === "day", out = [];
-    const one = (f) => { const v = view(f), tsc = v.h(f.W.tsc, "tsc"), alt = v.h(f.X.alt, "alt"), ok = Array.from(f.W.tsc).some((x) => x > 0) && !(f.W.missing && f.W.missing.tsc >= N * 0.5); if (!ok) return null; const c = [0, 1, 2].map(() => new Array(12).fill(0)); for (let i = 0; i < N; i++) { if (day && !(alt[i] > 0)) continue; const x = tsc[i]; if (!isFinite(x)) continue; c[x <= 2 ? 0 : x <= 7 ? 1 : 2][C.T.month[i] - 1]++; } return c; };
+    const one = (f) => { const v = view(f), mk = viewMask(f), tsc = v.h(f.W.tsc, "tsc"), alt = v.h(f.X.alt, "alt"), ok = Array.from(f.W.tsc).some((x) => x > 0) && !(f.W.missing && f.W.missing.tsc >= N * 0.5); if (!ok) return null; const c = [0, 1, 2].map(() => new Array(12).fill(0)); for (let i = 0; i < N; i++) { if ((day && !(alt[i] > 0)) || (mk && !mk[i])) continue; const x = tsc[i]; if (!isFinite(x)) continue; c[x <= 2 ? 0 : x <= 7 ? 1 : 2][C.T.month[i] - 1]++; } return c; };
     const cA = one(F.A), cB = one(F.B), names = ["Clear, 0 to 2 tenths", "Partly cloudy, 3 to 7 tenths", "Overcast, 8 to 10 tenths"], cols = ["#6db3e4", "#e4e7e9", "#646b73"];
     const top = (c) => (c ? Math.max(...C.MONTHS.map((_, m) => c[0][m] + c[1][m] + c[2][m])) : 0), hi = Math.max(top(cA), top(cB)) * 1.08 || 1; // one scale for both
     const chart = (c) => (c ? K.bars({ series: names.map((n, k) => ({ name: n, color: cols[k], vals: c[k] })), stacked: true, unit: "h", height: 220, W: PW(), hi }) : `<p class="note">This file holds no sky cover.</p>`);
@@ -401,7 +420,8 @@
     return { html: cmpTable(rows) + `<p class="note">Best orientation: ${esc(az(pa.map.best))} for A, ${esc(az(pb.map.best))} for B. Yield per kWp after reflection, heat and system losses, with the fixed assumptions of Macro Clima (PVWatts).</p>`, csv: () => csvTable(rows) };
   }
   function roseCard(u) {
-    const ro = (f) => (u.s === "year" ? f.R.rose : f.R.seasons[u.s]), ra = ro(F.A), rb = ro(F.B);
+    const seasonOnly = (f) => { if (u.s === "year") return null; const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = C.seasonOf(C.T.month[i], f.W.meta.lat).name === u.s ? 1 : 0; return m; };
+    const ro = (f) => (filterOn() ? C.windRose(f.W, both(fileMask(f), seasonOnly(f))) : u.s === "year" ? f.R.rose : f.R.seasons[u.s]), ra = ro(F.A), rb = ro(F.B);
     let pmax = 0; for (const r of [ra, rb]) { let mx = 0; for (const c of r.counts) mx = Math.max(mx, c.reduce((a, b) => a + b, 0)); pmax = Math.max(pmax, Math.ceil(100 * mx / (r.total || 1) / 2) * 2); }
     const one = (r, k) => K.rose({ rose: r, colors: ROSE_COLORS, r: Math.min(150, PW() / 2 - 32), pmax, label: "Wind rose " + k });
     const lg = legendHtml(ROSE_COLORS.slice(1).map((c, k) => [c, K.binName(k + 1)]));
@@ -410,7 +430,7 @@
       csv: () => { const r = ["file,direction," + ROSE_COLORS.slice(1).map((_, k) => K.binName(k + 1)).join(",") + ",calm hours,total hours"]; for (const [k, x] of [["A", ra], ["B", rb]]) x.counts.forEach((c, s) => r.push([k, K.dirName(s * x.step)].concat(c.slice(1)).concat([s ? "" : x.calm, s ? "" : x.total]).join(","))); return r.join("\n"); } };
   }
   function windCard() {
-    const wA = mMean(view(F.A).h(F.A.W.ws, "ws")), wB = mMean(view(F.B).h(F.B.W.ws, "ws"));
+    const wA = mMean(view(F.A).h(F.A.W.ws, "ws"), viewMask(F.A)), wB = mMean(view(F.B).h(F.B.W.ws, "ws"), viewMask(F.B));
     const tab = [{ name: "A", vals: wA, color: COL.A }, { name: "B", vals: wB, color: COL.B }, { name: "B − A", vals: wB.map((x, k) => x - wA[k]), color: "#9a9a9a", diff: true }];
     return { html: K.lines({ n: 12, series: [{ vals: wA, color: COL.A }, { vals: wB, color: COL.B }], unit: "m/s", height: 230, dots: true, lo: 0, xName: (i) => C.MONTHS_LONG[i], label: "Wind speed by month" }) + abLegend() + monthlyTable(tab, "m/s, at the station, usually 10 m above open ground", 1), csv: () => monthlyCsv(tab, "m/s") };
   }
@@ -434,42 +454,44 @@
     let clip = `M${Xp(tLo)},${Yp(0)}`; for (let t = tLo; t <= tHi; t += 0.5) clip += `L${Xp(t).toFixed(1)},${Yp(Math.min(wHi, wsat(t))).toFixed(1)}`; clip += `L${Xp(tHi)},${Yp(0)}Z`;
     // point clouds on a canvas: A first, B on top, each hour a dot
     const cv = document.createElement("canvas"); cv.width = Math.round(w * 2); cv.height = Math.round(h * 2); const g = cv.getContext("2d");
-    g.globalAlpha = 0.2;
-    for (let i = 0; i < N; i++) for (const k of (i % 2 ? ["B", "A"] : SIDES)) { const f = F[k], t = f.W.dbt[i], wv = f.X.w[i] * 1000; if (!(t >= tLo && t <= tHi && wv >= 0 && wv <= wHi)) continue; g.fillStyle = COL[k]; g.beginPath(); g.arc((Xp(t) - x0) * 2, (Yp(wv) - y0) * 2, 2.2, 0, 7); g.fill(); }
+    g.globalAlpha = 0.2; const mk = { A: fileMask(F.A), B: fileMask(F.B) }, zh = (f, k) => (mk[f.k] ? count(f.X.zones.S[k], mk[f.k]) : f.X.zones.hours[k]);
+    for (let i = 0; i < N; i++) for (const k of (i % 2 ? ["B", "A"] : SIDES)) { if (mk[k] && !mk[k][i]) continue; const f = F[k], t = f.W.dbt[i], wv = f.X.w[i] * 1000; if (!(t >= tLo && t <= tHi && wv >= 0 && wv <= wHi)) continue; g.fillStyle = COL[k]; g.beginPath(); g.arc((Xp(t) - x0) * 2, (Yp(wv) - y0) * 2, 2.2, 0, 7); g.fill(); }
     let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Psychrometric chart, A and B"><defs><clipPath id="psyclipc"><path d="${clip}"/></clipPath></defs>`;
     s += `<image href="${cv.toDataURL("image/png")}" x="${x0}" y="${y0}" width="${w}" height="${h}" clip-path="url(#psyclipc)"/>`;
     for (const rh of nar ? [20, 40, 60, 80, 100] : [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]) { let d = ""; for (let t = tLo; t <= tHi; t += 0.5) { const wv = 1000 * C.humRatio(C.pws(t) * rh / 100, p); if (wv > wHi) break; d += (d ? "L" : "M") + Xp(t).toFixed(1) + "," + Yp(wv).toFixed(1); } s += `<path d="${d}" fill="none" stroke="${rh === 100 ? "#000" : "#9a9a9a"}" stroke-width="${rh === 100 ? 2 : 1}"/>`; const tl = rh === 100 ? 30 : 40, wl = 1000 * C.humRatio(C.pws(tl) * rh / 100, p); if (wl < wHi - 0.5 && rh % 20 === 0) s += `<text x="${Xp(tl) + 2}" y="${Yp(wl) - 2}" class="halo">${rh}%</text>`; }
     s += `<g class="ax"><line x1="${x0}" x2="${x0 + w}" y1="${y0 + h}" y2="${y0 + h}"/>`; for (const [t, lab] of K.U.ticks(tLo, tHi, nar ? 6 : 12, "°C")) { if (t < tLo - 1e-6 || t > tHi + 1e-6) continue; s += `<line x1="${Xp(t)}" x2="${Xp(t)}" y1="${y0 + h}" y2="${y0 + h + 4}"/><text x="${Xp(t)}" y="${y0 + h + 16}" text-anchor="middle">${fmt(lab)}</text>`; } s += `<text x="${x0 + w}" y="${y0 + h + 32}" text-anchor="end">dry bulb temperature, °C</text>`;
     s += `<line x1="${x0 + w}" x2="${x0 + w}" y1="${y0}" y2="${y0 + h}"/>`; for (const [wv, lab] of K.U.ticks(0, wHi, 6, "g/kg")) { if (wv < -1e-6 || wv > wHi + 1e-6) continue; s += `<line x1="${x0 + w}" x2="${x0 + w + 4}" y1="${Yp(wv)}" y2="${Yp(wv)}"/><text x="${x0 + w + 7}" y="${Yp(wv) + 3.5}">${fmt(lab)}</text>`; } s += `<text x="${x0 + w}" y="${y0 - 4}" text-anchor="end">humidity ratio, g/kg</text></g>`;
     const Z = F.A.X.zones, show = u.z === "none" ? [] : u.z === "all" ? C.CC_KEYS.map((k) => k[0]) : ["comfort"];
-    for (const z of S.zoneOutlines(Z, Z.params, show, { tLo, tHi, wHi, x0, y0, w, h }).sort((a, b) => a.lx - b.lx).map((z, i) => Object.assign(z, { ly: y0 + h - 8 - (i % 4) * 16 }))) s += `<path d="${z.d}" fill="${u.z === "comfort" ? "none" : z.col}" fill-opacity="0.05" stroke="${u.z === "comfort" ? "var(--ink)" : z.col}" stroke-width="2" clip-path="url(#psyclipc)" data-tip="${esc(`${z.name}: A ${fmt(F.A.X.zones.hours[z.k])} h, B ${fmt(F.B.X.zones.hours[z.k])} h`)}"/>${u.z === "all" ? "" : `<text x="${z.lx}" y="${z.ly}" class="halo">${esc(z.short)}</text>`}`;
+    for (const z of S.zoneOutlines(Z, Z.params, show, { tLo, tHi, wHi, x0, y0, w, h }).sort((a, b) => a.lx - b.lx).map((z, i) => Object.assign(z, { ly: y0 + h - 8 - (i % 4) * 16 }))) s += `<path d="${z.d}" fill="${u.z === "comfort" ? "none" : z.col}" fill-opacity="0.05" stroke="${u.z === "comfort" ? "var(--ink)" : z.col}" stroke-width="2" clip-path="url(#psyclipc)" data-tip="${esc(`${z.name}: A ${fmt(zh(F.A, z.k))} h, B ${fmt(zh(F.B, z.k))} h`)}"/>${u.z === "all" ? "" : `<text x="${z.lx}" y="${z.ly}" class="halo">${esc(z.short)}</text>`}`;
     s += `</svg>`;
     const zl = u.z === "all" ? `<div class="legend">${C.CC_KEYS.filter(([k]) => S.CC_COLOR[k] && Z.hours[k] !== undefined && !["heat", "cool"].includes(k)).map(([k, l]) => `<span><i style="background:${S.CC_COLOR[k]}"></i>${esc(l)}</span>`).join("")}</div>` : "";
-    return { html: s + abLegend() + zl + `<p class="note">Each dot is one hour. Where the two clouds overlap, the climates share conditions. The zones use the same criteria for both files (Climate Consultant, as in Macro Clima).</p>`, csv: () => ["file,hour of year,dry bulb (C),humidity ratio (g/kg)"].concat(SIDES.flatMap((k) => Array.from({ length: N }, (_, i) => `${k},${i + 1},${F[k].W.dbt[i].toFixed(1)},${(F[k].X.w[i] * 1000).toFixed(2)}`))).join("\n") };
+    return { html: s + abLegend() + zl + `<p class="note">Each dot is one hour. Where the two clouds overlap, the climates share conditions. The zones use the same criteria for both files (Climate Consultant, as in Macro Clima).</p>`, csv: () => ["file,hour of year,dry bulb (C),humidity ratio (g/kg)"].concat(SIDES.flatMap((k) => Array.from({ length: N }, (_, i) => i).filter((i) => !mk[k] || mk[k][i]).map((i) => `${k},${i + 1},${F[k].W.dbt[i].toFixed(1)},${(F[k].X.w[i] * 1000).toFixed(2)}`))).join("\n") };
   }
   function zonesCard() {
-    const za = F.A.X.zones.hours, zb = F.B.X.zones.hours;
+    const of = (f) => { const m = fileMask(f); return m ? Object.fromEntries(C.CC_KEYS.map(([k]) => [k, count(f.X.zones.S[k], m)])) : f.X.zones.hours; }, tot = (f) => { const m = fileMask(f); return m ? count(m) || 1 : N; };
+    const za = of(F.A), zb = of(F.B), nA = tot(F.A), nB = tot(F.B);
     const rows = C.CC_KEYS.map(([k, l]) => [l, za[k], zb[k], "h", 0]);
     const fam = (k) => { const x = S.CC_FAMILY[k]; return x >= 0 ? S.FAMILIES[x][2] : "#595959"; };
-    const html = `<div style="overflow-x:auto"><table class="t cmp"><tr><th>Zone</th><th class="r ca">A, h</th><th class="r cb">B, h</th><th class="r">B − A, h</th><th class="r ca">A, share</th><th class="r cb">B, share</th></tr>${C.CC_KEYS.map(([k, l]) => `<tr><td><span class="swatch" style="background:${fam(k)}"></span> ${esc(l)}</td><td class="r">${fmt(za[k])}</td><td class="r">${fmt(zb[k])}</td><td class="r d">${sg(zb[k] - za[k], 0)}</td><td class="r">${fmt(100 * za[k] / N, 1)} %</td><td class="r">${fmt(100 * zb[k] / N, 1)} %</td></tr>`).join("")}</table></div><p class="note">Hours of the year in which each strategy could keep indoor conditions comfortable on its own, with the criteria of Macro Clima. Zones overlap, so their hours do not add up.</p>`;
+    const html = `<div style="overflow-x:auto"><table class="t cmp"><tr><th>Zone</th><th class="r ca">A, h</th><th class="r cb">B, h</th><th class="r">B − A, h</th><th class="r ca">A, share</th><th class="r cb">B, share</th></tr>${C.CC_KEYS.map(([k, l]) => `<tr><td><span class="swatch" style="background:${fam(k)}"></span> ${esc(l)}</td><td class="r">${fmt(za[k])}</td><td class="r">${fmt(zb[k])}</td><td class="r d">${sg(zb[k] - za[k], 0)}</td><td class="r">${fmt(100 * za[k] / nA, 1)} %</td><td class="r">${fmt(100 * zb[k] / nB, 1)} %</td></tr>`).join("")}</table></div><p class="note">Hours${filterOn() ? " in the filter" : " of the year"} in which each strategy could keep indoor conditions comfortable on its own, with the criteria of Macro Clima. Zones overlap, so their hours do not add up.</p>`;
     return { html, csv: () => csvTable(rows) };
   }
   function adaptCard() {
-    const key = st.adm, a = F.A.R.adapt[key], b = F.B.R.adapt[key];
-    const rows = [["Inside the band", a.ins, b.ins, "h", 0], ["Above the band", a.above, b.above, "h", 0], ["Below the band", a.below, b.below, "h", 0], ["Days outside the range the standard covers", a.outDays, b.outDays, "d", 0]];
+    const key = st.adm, of = (f) => { const m = fileMask(f); if (!m) return f.R.adapt[key]; const bd = S.adaptiveBand(f.X, key), r = { ins: 0, above: 0, below: 0 }; for (let i = 0; i < N; i++) if (m[i]) { const t = f.W.dbt[i], [lo, hi] = S.bandAt(bd, key, i, t); r[t > hi ? "above" : t < lo ? "below" : "ins"]++; } return r; };
+    const a = of(F.A), b = of(F.B);
+    const rows = [["Inside the band", a.ins, b.ins, "h", 0], ["Above the band", a.above, b.above, "h", 0], ["Below the band", a.below, b.below, "h", 0]].concat(filterOn() ? [] : [["Days outside the range the standard covers", a.outDays, b.outDays, "d", 0]]);
     return { html: cmpTable(rows) + `<p class="note">${esc(S.ADAPT_LABEL[key])}. Outdoor air temperature hour by hour against the band of indoor operative temperatures that occupants of free-running buildings accept. It shows how often outdoor air alone lies in the comfortable range; a building shifts and damps it.</p>`, csv: () => csvTable(rows) };
   }
   function nvCard() {
-    const mA = view(F.A).h(F.A.R.nvMask), mB = view(F.B).h(F.B.R.nvMask), a = mCount((i) => mA[i]), b = mCount((i) => mB[i]);
+    const mA = both(view(F.A).h(F.A.R.nvMask), viewMask(F.A)), mB = both(view(F.B).h(F.B.R.nvMask), viewMask(F.B)), a = mCount((i) => mA[i]), b = mCount((i) => mB[i]);
     const ser = [{ name: "A", color: COL.A, vals: a }, { name: "B", color: COL.B, vals: b }];
-    return { html: K.bars({ series: ser, unit: "h", height: 220, label: "Natural ventilation hours" }) + abLegend() + cmpTable([["Natural ventilation hours", F.A.R.nv, F.B.R.nv, "h", 0]]) + (shifted() ? `<p class="note">${esc(shiftText())}</p>` : ""), csv: () => monthlyCsv(ser, "h") };
+    return { html: K.bars({ series: ser, unit: "h", height: 220, label: "Natural ventilation hours" }) + abLegend() + cmpTable([["Natural ventilation hours", count(mA), count(mB), "h", 0]]) + (shifted() ? `<p class="note">${esc(shiftText())}</p>` : ""), csv: () => monthlyCsv(ser, "h") };
   }
   function utciCard(u) {
-    const one = (f) => { const a = view(f).h(f.X.utci[u.s], "utci:" + u.s), M = Array.from({ length: 12 }, () => new Array(10).fill(0)); for (let i = 0; i < N; i++) { const c = C.utciClass(a[i]); if (c >= 0) M[C.T.month[i] - 1][c]++; } return M; };
+    const one = (f) => { const mk = viewMask(f), a = view(f).h(f.X.utci[u.s], "utci:" + u.s), M = Array.from({ length: 12 }, () => new Array(10).fill(0)); for (let i = 0; i < N; i++) { if (mk && !mk[i]) continue; const c = C.utciClass(a[i]); if (c >= 0) M[C.T.month[i] - 1][c]++; } return M; };
     const MA = one(F.A), MB = one(F.B);
     const hi = Math.max(...MA.concat(MB).map((x) => x.reduce((a, b) => a + b, 0))) * 1.08 || 1; // one scale for both
     const chart = (M) => K.bars({ series: K.UTCI_COLORS.map((c, k) => ({ name: C.UTCI_CLASSES[k][2], color: c, vals: M.map((x) => x[k]) })), stacked: true, unit: "h", height: 230, W: PW(), hi });
-    const ra = F.A.R.utci[u.s], rb = F.B.R.utci[u.s], rows = [["Heat stress (UTCI above 26 °C)", ra.heat, rb.heat, "h", 0], ["No thermal stress (9 to 26 °C)", ra.none, rb.none, "h", 0], ["Cold stress (UTCI below 9 °C)", ra.cold, rb.cold, "h", 0]];
+    const sums = (M) => { const q = (a, b) => M.reduce((s, x) => s + x.slice(a, b).reduce((p, y) => p + y, 0), 0); return { cold: q(0, 5), none: q(5, 6), heat: q(6, 10) }; }, ra = sums(MA), rb = sums(MB), rows = [["Heat stress (UTCI above 26 °C)", ra.heat, rb.heat, "h", 0], ["No thermal stress (9 to 26 °C)", ra.none, rb.none, "h", 0], ["Cold stress (UTCI below 9 °C)", ra.cold, rb.cold, "h", 0]];
     return { html: `<div class="pair"><div><h4>${tag("A")} ${esc(nameOf(F.A))}</h4>${chart(MA)}</div><div><h4>${tag("B")} ${esc(nameOf(F.B))}</h4>${chart(MB)}</div></div>` + legendHtml(K.UTCI_COLORS.map((c, k) => [c, C.UTCI_CLASSES[k][2]])) + cmpTable(rows) + (shifted() ? `<p class="note">${esc(shiftText())}</p>` : ""), csv: () => csvTable(rows) };
   }
   function qualityCard() {
@@ -561,7 +583,7 @@
       body.querySelectorAll("svg").forEach((s) => { const vb = (s.getAttribute("viewBox") || "").split(/\s+/); if (vb.length === 4 && !s.closest("table")) s.style.maxWidth = vb[2] + "px"; });
       el.querySelector(".scale").innerHTML = sc ? K.scaleBar(sc.sc, sc.unit, Math.min(K.curW, 520)) : "";
       el.querySelector("h3").textContent = `${pair()}, ${c.t(uOf(c))}`;
-      el.querySelector(".states").innerHTML = (shifted() ? [`File ${shifted()} shown half a year later`] : []).concat(sc && st.scaleOv[sc.sc.key] ? ["Colour scale set by hand"] : []).map((t) => `<div class="state">${esc(t)}</div>`).join("");
+      el.querySelector(".states").innerHTML = (filterOn() ? [c.filter ? `Filter: ${filterText()}` : "Whole year: this drawing does not follow the filter"] : []).concat(shifted() ? [`File ${shifted()} shown half a year later`] : []).concat(sc && st.scaleOv[sc.sc.key] ? ["Colour scale set by hand"] : []).map((t) => `<div class="state">${esc(t)}</div>`).join("");
     } catch (e) { console.error(id, e); body.innerHTML = `<p class="err">This drawing could not be made: ${esc(e.message)}</p>`; }
     requestAnimationFrame(() => { body.style.minHeight = ""; });
   }
@@ -620,7 +642,8 @@
     $("mod" + k).innerHTML = notes.map((x) => `<span>${x}</span>`).join("");
   }
   function syncGlobal() {
-    $("season").checked = st.season;
+    $("season").checked = st.season; for (const k of ["m1", "m2", "h1", "h2"]) $(k).value = st.filter[k];
+    $("filtsum").textContent = filterOn() ? filterText() : "whole year"; $("stateBtn").hidden = !filterOn(); $("stateBtn").textContent = `Filter: ${filterText()}`;
     const s = shifted();
     $("seasonnote").innerHTML = !st.season ? "Off: both files on their own calendar." : !F.A || !F.B ? "On: applies once both files are loaded." : (F.A.W.meta.lat < 0) !== (F.B.W.meta.lat < 0) ? `On: file ${s}, south of the equator, is shown half a year later, so summer meets summer.` : `On: both files lie on the same side of the equator, so file B is shown half a year later. Each season of A now meets the opposite season of B.`;
     if (!st.admTouched) st.adm = S.defaultAdaptive(F.B ? F.B.W.meta.country : F.A ? F.A.W.meta.country : "DEU");
@@ -631,12 +654,14 @@
   function readHash() {
     const q = new URLSearchParams(location.hash.slice(1));
     st.season = q.get("season") === "1"; if (SECTIONS.some((x) => x.id === q.get("sheet"))) sheet = q.get("sheet");
+    const f = (q.get("filter") || "").split("-").map(Number), ok = f.length === 4 && f.every(Number.isInteger) && [f[0], f[1]].every((x) => x >= 1 && x <= 12) && [f[2], f[3]].every((x) => x >= 0 && x <= 23);
+    st.filter = ok ? { m1: f[0], m2: f[1], h1: f[2], h2: f[3] } : { m1: 1, m2: 12, h1: 0, h2: 23 };
     const a = q.get("adm"); if (a && S.ADAPT_LABEL[a]) { st.adm = a; st.admTouched = true; }
     const h = parseFloat(q.get("hdd")), c = parseFloat(q.get("cdd")); if (isFinite(h)) st.hdd = h; if (isFinite(c)) st.cdd = c;
   }
   function writeHash() {
     const q = new URLSearchParams();
-    if (sheet !== "summary") q.set("sheet", sheet); if (st.season) q.set("season", "1"); if (st.admTouched) q.set("adm", st.adm); if (st.hdd !== 15) q.set("hdd", st.hdd); if (st.cdd !== 18) q.set("cdd", st.cdd);
+    if (sheet !== "summary") q.set("sheet", sheet); if (filterOn()) q.set("filter", [st.filter.m1, st.filter.m2, st.filter.h1, st.filter.h2].join("-")); if (st.season) q.set("season", "1"); if (st.admTouched) q.set("adm", st.adm); if (st.hdd !== 15) q.set("hdd", st.hdd); if (st.cdd !== 18) q.set("cdd", st.cdd);
     history.replaceState(null, "", location.pathname + location.search + (q.toString() ? "#" + q.toString() : ""));
   }
 
@@ -704,6 +729,11 @@
     drop.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadFile(drop.dataset.drop, f); });
   }
   $("swapBtn").onclick = () => { st.admTouched = true; [src.A, src.B] = [src.B, src.A]; [F.A, F.B] = [F.B, F.A]; for (const k of SIDES) if (F[k]) { F[k].k = k; F[k].cache = new Map(); } refresh(); };
+  $("m1").innerHTML = $("m2").innerHTML = C.MONTHS_LONG.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+  $("h1").innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${hh(h)}</option>`).join(""); $("h2").innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${hh(h + 1)}</option>`).join("");
+  for (const k of ["m1", "m2", "h1", "h2"]) $(k).onchange = () => { st.filter[k] = +$(k).value; refresh(); };
+  $("resetfilter").onclick = () => { st.filter = { m1: 1, m2: 12, h1: 0, h2: 23 }; refresh(); };
+  $("stateBtn").onclick = () => panel(true);
   $("season").onchange = (e) => { st.season = e.target.checked; for (const k of SIDES) if (F[k]) F[k].cache = new Map(); refresh(); };
   $("adm").onchange = (e) => { st.adm = e.target.value; st.admTouched = true; refresh(); };
   const ddIn = () => { const h = parseFloat($("hdd").value), c = parseFloat($("cdd").value); if (isFinite(h)) st.hdd = h; if (isFinite(c)) st.cdd = c; resummarise(); refresh(); };
@@ -725,5 +755,5 @@
   addEventListener("hashchange", () => { readHash(); for (const k of SIDES) if (src[k]) processSide(k); refresh(); });
   buildGuide(); readHash(); refresh(); catalogueReady();
   // for tests: the processed files and the view helpers
-  window.ClimaCompare = { F, st, view, shifted, toSolar, readingParas, identical, samePlace, render, refresh, setSource: (...x) => { choosing = false; return setSource(...x); }, CARD, rendered, renderCard };
+  window.ClimaCompare = { fileMask, viewMask, solarMask, F, st, view, shifted, toSolar, readingParas, identical, samePlace, render, refresh, setSource: (...x) => { choosing = false; return setSource(...x); }, CARD, rendered, renderCard };
 })();
