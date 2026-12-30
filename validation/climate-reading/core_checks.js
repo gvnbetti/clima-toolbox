@@ -8,6 +8,7 @@
 // 7 Files without relative humidity or without dew point: the missing one is calculated, and results stay close to the full file's;
 //   Clima Morph writes no empty (NaN) cells from them.
 // 8 Imperial units (macro/kit.js): temperatures, differences, ranges and minus signs in a text, and back.
+// 9 Room Clima's register: every assumption says why it stays one.
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../.."), DIR = ROOT + "/macro/data/epw/";
 const C = require(ROOT + "/macro/core.js"), M = require(ROOT + "/shared/climamods.js");
 const page = { Clima: C, K: { fmt: String, esc: String } }; // the page's sections, without a page
@@ -82,5 +83,9 @@ check("heat island without a step at 08:00", step < 2.2, `largest change within 
   const si = T.every(([a]) => U.text(a) === a); U.sys = "ip"; const off = T.filter(([a, b]) => U.text(a) !== b), twice = T.filter(([, b]) => U.text(b) !== b);
   const back = ["°C", "K", "m/s", "kWh/m²", "g/kg", "mm"].every((u) => [-40, 0, 3, 21.5].every((v) => Math.abs(U.inv(U.v(v, u), u) - v) < 1e-9));
   check("imperial units: temperatures, differences, ranges and minus signs", si && !off.length && !twice.length && back, off.concat(twice).map(([a]) => a + " gives " + U.text(a)).join("; "));
+}
+{
+  const E = Object.entries(require(ROOT + "/room/src/register.js").REG), no = E.filter(([, r]) => r.status === "assumption" && !r.why).map(([k]) => k);
+  check("every assumption in Room Clima's register gives its reason", E.length > 80 && !no.length, no.join(", "));
 }
 console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);
