@@ -43,7 +43,7 @@ unusual weather conditions are therefore under-represented by design. They shoul
 extreme-weather risk.
 
 They also do not describe any single year. A model that is compared with measured energy use needs the weather of the measured year. Clima Map has no such files and links to
-two sources: NASA POWER, free (NASA Langley Research Center, n.d.), and EPW.tools, a commercial service (Bianchi, n.d.). Their files were not checked for Clima Toolbox.
+NASA POWER, which offers them free of charge (NASA Langley Research Center, n.d.). They were not checked for Clima Toolbox.
 
 ## Validation
 Clima Map does not perform climate calculations or simulations that require numerical validation. Its output is based
@@ -54,9 +54,7 @@ The reliability of the selection therefore depends on the accuracy and completen
 the user's assessment of how representative a station is for the site.
 
 ## References
-<!-- refs: lawrie2022 usdoe_weather osm wilcox2008 nasapower epwtools -->
-
-Bianchi, C. (n.d.). *EPW.tools* [Web service]. https://epw.tools
+<!-- refs: lawrie2022 usdoe_weather osm wilcox2008 nasapower -->
 
 Lawrie, L. K., & Crawley, D. B. (2022). *Development of global typical meteorological years (TMYx)*. Climate.OneBuilding.Org. https://climate.onebuilding.org
 
