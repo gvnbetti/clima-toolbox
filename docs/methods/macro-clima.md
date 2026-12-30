@@ -67,11 +67,11 @@ values can be edited. With elevated air speeds even more humid air can be comfor
 the chart rebuilds his. The temperature limit stays 3 K (fans 2.5 K) above the comfort zone, while Givoni allows up to 30 °C, or 32 °C
 for the second group, so the hours are on the low side.
 
-**German adaptive comfort.** The band of the national annex (DIN EN 16798-1/NA; DIN, 2021) follows the hourly mean outdoor
-temperature, as its section NA.4.1 states, and not a running mean. The comfort temperature is 22 °C up to 16 °C outdoors, 26 °C from
-32 °C, and 18 + 0.25 × outdoor temperature between them, ± 2 K for category II. The text used is the draft of June 2021, since
-withdrawn; the current guide of the German public building administrations gives the same formula and the same hourly mean
-(AMEV, 2023). Macro Clima, Clima Compare and Room Clima use the same formula. In the chart of daily temperatures the band is
+**German adaptive comfort.** The band of the national annex of DIN EN 16798-1 (DIN, 2022) follows the hourly mean outdoor
+temperature, not a running mean. The comfort temperature is 22 °C up to 16 °C outdoors, 26 °C from
+32 °C, and 18 + 0.25 × outdoor temperature between them, ± 2 K for category II. The formula was taken from the draft of June 2021,
+which went into the edition of March 2022. The band of that edition, as shown by Hutter et al. (2023), and the guide of the German public building
+administrations (AMEV, 2023) agree with it. Macro Clima, Clima Compare and Room Clima use the same formula. In the chart of daily temperatures the band is
 drawn at each day's mean; the hours inside, above and below it are counted hour by hour. There is no open reference
 implementation for comparison.
 
@@ -91,7 +91,7 @@ climate extremes, sky classifications, rain, wind and the EPW file reader. The v
 the [validation records](../../validation/climate-reading/).
 
 ## References
-<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 watson2020 givoni1969 givoni1992 milne1979 milneCC dobos2014 martin2001 faiman2008 passias1984 martinez2010 dinNA amev2023 zhai2015 holmgren2018 reda2004 meyer2019 tartarini2020 -->
+<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 watson2020 givoni1969 givoni1992 milne1979 milneCC dobos2014 martin2001 faiman2008 passias1984 martinez2010 dinNA hutter2023 amev2023 zhai2015 holmgren2018 reda2004 meyer2019 tartarini2020 -->
 
 AMEV. (2023). *Planung, Ausführung und Betrieb von raumlufttechnischen Anlagen in öffentlichen Gebäuden (RLT-Anlagenbau 2023)*. Arbeitskreis Maschinen- und Elektrotechnik staatlicher und kommunaler Verwaltungen. https://www.amev-online.de
 
@@ -107,7 +107,7 @@ CEN. (2019). *EN 16798-1:2019 Energy performance of buildings: Ventilation for b
 
 Deutscher Wetterdienst. (n.d.). *Wetter- und Klimalexikon*. https://www.dwd.de/lexikon
 
-DIN. (2021). *E DIN EN 16798-1/NA:2021-06 Nationaler Anhang: Nationale Ergänzungen und Hinweise zur Anwendung: Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1* [Draft standard, withdrawn]. Beuth.
+DIN. (2022). *DIN EN 16798-1:2022-03 Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1: Eingangsparameter für das Innenraumklima* [with the German national annex]. Beuth.
 
 Dobos, A. P. (2014). *PVWatts version 5 manual* (NREL/TP-6A20-62641). National Renewable Energy Laboratory.
 
@@ -118,6 +118,8 @@ Givoni, B. (1969). *Man, climate and architecture*. Elsevier.
 Givoni, B. (1992). Comfort, climate analysis and building design guidelines. *Energy and Buildings, 18*(1), 11–23. https://doi.org/10.1016/0378-7788(92)90047-K
 
 Holmgren, W. F., Hansen, C. W., & Mikofski, M. A. (2018). pvlib python: A python package for modeling solar energy systems. *Journal of Open Source Software, 3*(29), 884. https://doi.org/10.21105/joss.00884
+
+Hutter, C., Eberle, A., Wöhrle, H., Neubert, L., Hausladen, G., & Endres, E. (2023). *Kühle Gebäude im Sommer: Anforderungen und Methoden des sommerlichen Wärmeschutzes* (Climate Change 14/2023). Umweltbundesamt.
 
 Hyland, R. W., & Wexler, A. (1983). Formulations for the thermodynamic properties of the saturated phases of H2O from 173.15 K to 473.15 K. *ASHRAE Transactions, 89*(2A), 500–519.
 

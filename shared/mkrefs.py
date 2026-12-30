@@ -7,7 +7,7 @@ Same author and year across the whole documentation get a, b, ... in title order
 import glob, os, re, sys, unicodedata
 sys.path.insert(0, os.path.dirname(__file__)); from bib import B
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = sorted(glob.glob(f"{ROOT}/docs/methods/*.md") + glob.glob(f"{ROOT}/validation/README.md") + glob.glob(f"{ROOT}/validation/*/README.md"))
+FILES = sorted(glob.glob(f"{ROOT}/docs/methods/*.md") + glob.glob(f"{ROOT}/validation/README.md") + glob.glob(f"{ROOT}/validation/*/README.md") + glob.glob(f"{ROOT}/validation/*/*/README.md"))
 MARK = re.compile(r"<!-- refs: ([^>]*) -->")
 def skey(e): return unicodedata.normalize("NFKD", e).encode("ascii", "ignore").decode().lower().replace("*", "")
 pages = {}

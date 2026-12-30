@@ -255,8 +255,8 @@ comfort target depends in Mannheim on how fast windows and blinds react. Results
   7 % overheating in EnergyPlus.
 - Cooling is compared for the sensible need and load only. The removal of moisture, the seasonal efficiencies of the classes and the rule
   for radiant cooling (dew-point limit, windows closed while it runs) are not compared with a reference.
-- The DIN 4108-2 check in the app uses the bundled weather. A formal proof uses the DWD test reference year (Bundesinstitut für Bau-,
-  Stadt- und Raumforschung, 2017).
+- The DIN 4108-2 check in the app uses the weather file of the user. A formal proof uses the test reference year of the region (Bundesinstitut für Bau-,
+  Stadt- und Raumforschung, 2011). [What difference this makes](din-weather/README.md).
 
 ## How to rerun
 ```
@@ -290,13 +290,13 @@ reported precision: `engine/history/results_ep24.2_21nov.md`, `room-types/histor
 `room-types/history/` also keeps the run of 19 November 2026 (three climates, the earlier Mannheim weather file).
 
 ## References
-<!-- refs: iso52016 crawley2001 ashrae140 usdoe2024 usdoe2025 pyenergyplus cen673 din4108 wetter2014 modelica_bestest ashrae140b wilcox2008 cen16798_7 bbsr2017 walton1983 -->
+<!-- refs: iso52016 crawley2001 ashrae140 usdoe2024 usdoe2025 pyenergyplus cen673 din4108 wetter2014 modelica_bestest ashrae140b wilcox2008 cen16798_7 bbsr2011 walton1983 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
 ASHRAE. (2023). *Addendum b to ANSI/ASHRAE Standard 140-2020* [Software acceptance criteria]. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
-Bundesinstitut für Bau-, Stadt- und Raumforschung. (2017). *Ortsgenaue Testreferenzjahre von Deutschland für mittlere, extreme und zukünftige Witterungsverhältnisse*. BBSR; Deutscher Wetterdienst.
+Bundesinstitut für Bau-, Stadt- und Raumforschung. (2011). *Aktualisierte und erweiterte Testreferenzjahre von Deutschland für mittlere und extreme Witterungsverhältnisse*. BBSR; Deutscher Wetterdienst.
 
 CEN. (2011). *EN 673:2011 Glass in building: Determination of thermal transmittance (U value): Calculation method*. European Committee for Standardization.
 
