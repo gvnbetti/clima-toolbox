@@ -1,11 +1,13 @@
 /* Clima Micro: the page. Reads the engine (in index.html, also run in workers), analysis.js, guide.js and Macro's chart kit. */
 (function () {
   "use strict";
-  const MC = window.MC, MA = window.MA, G = window.MCGUIDE, K = window.K, WXDATA = JSON.parse(document.getElementById("wxdata").textContent);
+  const MC = window.MC, MA = window.MA, G = window.MCGUIDE, K = window.K, U = K.U, WXDATA = JSON.parse(document.getElementById("wxdata").textContent);
   const $ = (id) => document.getElementById(id);
   const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const sgn = (x, d) => ((v) => (+v === 0 ? "±" : x > 0 ? "+" : "−") + v)(Math.abs(x).toFixed(d == null ? 0 : d));
   const pct = (x) => Math.round(100 * x) + "%";
+  // temperatures in the chosen units (macro/kit.js): the number, a limit of the UTCI classes, a mean with its minus sign
+  const tC = (v, d) => U.v(v, "°C").toFixed(d == null ? 1 : d), TL = () => U.lab("°C"), LIM = (v) => tC(v, 0).replace("-", "−"), uh = (x) => U.text(esc(x)); // uh: text of the page, escaped
   const N0 = (x) => Math.round(x).toLocaleString("en-GB");
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const qm = (id, label) => `<button type="button" class="q" data-gl="${id}" aria-label="About ${esc(label || G.SEC[id].t)}">?</button>`;
@@ -80,9 +82,9 @@
   }
   const tipHide = () => { tip.style.display = "none"; };
   function tipFor(el) {
-    if (el.dataset.tip) return esc(el.dataset.tip);
-    if (el.dataset.gl && G.SEC[el.dataset.gl]) return `<b>${esc(G.SEC[el.dataset.gl].t)}</b><br>${esc(G.SEC[el.dataset.gl].h)}`;
-    if (el.dataset.hx && HX[el.dataset.hx]) return HX[el.dataset.hx](el.dataset.k);
+    if (el.dataset.tip) return uh(el.dataset.tip);
+    if (el.dataset.gl && G.SEC[el.dataset.gl]) return `<b>${esc(G.SEC[el.dataset.gl].t)}</b><br>${uh(G.SEC[el.dataset.gl].h)}`;
+    if (el.dataset.hx && HX[el.dataset.hx]) return U.text(HX[el.dataset.hx](el.dataset.k));
     return null;
   }
   document.addEventListener("pointermove", (e) => {
@@ -148,7 +150,7 @@
 
   // ------------------------------------------------------------ controls
   function fillWx() { $("wx").innerHTML = st.wxList.map((w, i) => `<option value="${i}">${esc(w.name)}${w.koppen ? " (" + w.koppen + ")" : ""}</option>`).join(""); $("wx").value = st.wxIdx; }
-  function wxInfo() { const w = st.wxList[st.wxIdx]; $("wxinfo").textContent = `${w.source || ""}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C` + (w.perHour > 1 ? ". " + window.ClimaMods.perHourNote(w.perHour).replace(/\.$/, "") : "") + (w.dewCalc ? `. Dew point calculated from relative humidity in ${w.dewCalc} h` : ""); }
+  function wxInfo() { const w = st.wxList[st.wxIdx]; $("wxinfo").textContent = `${w.source || ""}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${tC(w.t.reduce((s, x) => s + x, 0) / 8760)} ${TL()}` + (w.perHour > 1 ? ". " + window.ClimaMods.perHourNote(w.perHour).replace(/\.$/, "") : "") + (w.dewCalc ? `. Dew point calculated from relative humidity in ${w.dewCalc} h` : ""); }
   const morphed = () => window.ClimaMods.morphedInfo(st.wxList[st.wxIdx].comments); // what Clima Morph already wrote into the file
   function selectWx(i) {
     st.wxIdx = i; $("wx").value = i;
@@ -196,7 +198,7 @@
   // what each closed group is set to, and the climate of the file
   function sums() {
     const P = st.P, n = (a, one, many) => `${a.length} ${a.length === 1 ? one : many || one}`, on = P && P.months.filter(Boolean).length, h2 = (h) => String(h).padStart(2, "0") + ":00";
-    $("wxline").innerHTML = window.climateLine(morphed(), "../");
+    $("wxline").innerHTML = U.text(window.climateLine(morphed(), "../")); $("v_units").textContent = U.sys === "ip" ? "Imperial" : U.wind === "kmh" ? "SI, wind in km/h" : "SI";
     if (P) $("v_use").textContent = `${MA.USES[P.use].name.replace(/, all year$/, "")}, ${h2(P.h0)} to ${h2(P.h1)}, ${on === 12 ? "all year" : on + " months"}${P.weekdays ? ", weekdays" : ""}, ${P.seated ? "seated" : "standing"}`;
     $("v_opt").textContent = `${st.sel.s.length} shading, ${n(st.sel.g, "ground")}, ${n(st.sel.w, "wind")}, ${n(st.sel.e, "enclosure", "enclosures")}`;
     $("v_leaf").textContent = `${MONTHS[st.leafFrom]} to ${MONTHS[st.leafTo]}`;
@@ -332,7 +334,7 @@ self.onmessage = (m) => { const d = m.data;
     else if (c.irEstimated) n.push(["warm", `This weather file has no usable sky infrared data for most hours. Sky longwave radiation is estimated from ${c.irEstimated} (Clark and Allen, as Macro Clima and EnergyPlus), which makes night-time and shaded values less certain.`]);
     if (R.flags) n.push(["info", `${N0(R.flags)} scenario-hours fell outside the range of the UTCI polynomial and were held at its limits. ${qm("utci", "UTCI")}`]);
     n.push(["info", `Wind shelter, wind in courtyards and the moisture of gravel are assumptions; other values are sourced or derived. How the app was checked: ${qm("verify", "verification")}`]);
-    $("notes").innerHTML = n.map(([k, t]) => `<p>${t}</p>`).join("");
+    $("notes").innerHTML = U.text(n.map(([k, t]) => `<p>${t}</p>`).join(""));
   }
 
   // ------------------------------------------------------------ drawings: every one can be saved (shared/ui/export.js)
@@ -344,19 +346,19 @@ self.onmessage = (m) => { const d = m.data;
     if (R.mi) L.push(`Modified climate: ${R.mi.short}`);
     L.push(`${MA.USES[st.P.use].name}, ${periodWords()}, ${st.P.seated ? "seated" : "standing"}`);
     if (i != null) L.push(`${i === st.A.best ? "Best combination" : "Your combination"}: ${combo(i)}`);
-    return L.map((t) => `<div class="state" data-keep>${esc(t)}</div>`).join("");
+    return L.map((t) => `<div class="state" data-keep>${uh(t)}</div>`).join("");
   }
   // o: id, title, sub, gl (guide section), body, pick (controls), i (combination shown), csv, wide, scale
   function drawing(o) {
     const b = ["svg", "png"].concat(o.csv ? ["csv"] : []).map((k) => `<button type="button" data-exp="${k}" data-d="${o.id}">${k.toUpperCase()}</button>`).join("");
-    return `<article class="drawing${o.half ? "" : " wide"}" id="d-${o.id}"><div class="head"><h3>${esc(place())}, ${o.title}</h3><div class="save">${b}${o.gl ? `<button type="button" data-gl="${o.gl}" aria-label="About this, in the guide">?</button>` : ""}</div>${o.sub ? `<div class="sub">${o.sub}</div>` : ""}<div class="states only-saved">${states(o.i)}</div>${o.scale ? `<div class="scale">${o.scale}</div>` : ""}${o.pick ? `<div class="pick">${o.pick}</div>` : ""}</div><div class="body">${o.body}</div></article>`;
+    return U.text(`<article class="drawing${o.half ? "" : " wide"}" id="d-${o.id}"><div class="head"><h3>${esc(place())}, ${o.title}</h3><div class="save">${b}${o.gl ? `<button type="button" data-gl="${o.gl}" aria-label="About this, in the guide">?</button>` : ""}</div>${o.sub ? `<div class="sub">${o.sub}</div>` : ""}<div class="states only-saved">${states(o.i)}</div>${o.scale ? `<div class="scale">${o.scale}</div>` : ""}${o.pick ? `<div class="pick">${o.pick}</div>` : ""}</div><div class="body">${o.body}</div></article>`);
   }
   const CSV = {};
   const tableCsv = (el) => [...el.querySelectorAll("table")].map((t) => [...t.rows].map((r) => [...r.cells].map((c) => `"${c.textContent.trim().replace(/"/g, '""')}"`).join(",")).join("\n")).join("\n\n");
   function sources() {
     const w = st.R.wx, d = new Date();
     return [`Weather: ${w.source || w.file || "weather file"}${w.cc ? ", " + w.cc : ""}, ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°. UTCI after Bröde et al. (2012). Acceptable: UTCI from 9 to 26 °C, for a person walking; the sun on the body follows the posture. ${st.R.scen.length} combinations of 8,760 hours. Compared with the ${HARD}.`,
-      `Clima Micro, Clima Toolbox ${document.documentElement.dataset.release || ""}, climatoolbox.org/micro, ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`];
+      `Clima Micro, Clima Toolbox ${document.documentElement.dataset.release || ""}, climatoolbox.org/micro, ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`].map(U.text);
   }
   document.addEventListener("click", async (e) => {
     const b = e.target.closest && e.target.closest("[data-exp]"); if (!b) return;
@@ -376,7 +378,7 @@ self.onmessage = (m) => { const d = m.data;
   const RENDER = { measures: renderMeasures, matter: renderMatter, year: renderYear, month: renderMonth, all: renderAllScen };
   const OLDTAB = { design: "measures", eff: "all" }, tabOf = (h) => OLDTAB[h] || (RENDER[h] ? h : ""); // addresses of earlier versions
   function show() { if (!st.A) return; K.curW = width(); K.lastScale = null; RENDER[st.tab](); fit($("p-" + st.tab)); }
-  const head = (p) => `<header><h2>${esc(st.R.wx.name)}, ${esc(MA.USES[st.P.use].name.toLowerCase())}</h2><p>${p}</p><div class="states">${states(shownIdx())}</div></header>`;
+  const head = (p) => U.text(`<header><h2>${esc(st.R.wx.name)}, ${esc(MA.USES[st.P.use].name.toLowerCase())}</h2><p>${p}</p><div class="states">${states(shownIdx())}</div></header>`);
   const cards = (h) => `<div class="cards">${h}</div>`;
 
   // ------------------------------------------------------------ the space, drawn: shade, ground, shelter, walls
@@ -519,7 +521,7 @@ self.onmessage = (m) => { const d = m.data;
     let tm = 0, tmb = 0, nn = 0, tgx = -999, tgxb = -999; const tmk = TM(), b = R.scen[A.bi];
     for (let h = 0; h < 8760; h++) { if (x.tg[h] > tgx) tgx = x.tg[h]; if (b.tg[h] > tgxb) tgxb = b.tg[h]; if (A.hmM[h]) { tm += x[tmk][h]; tmb += b[tmk][h]; nn++; } }
     const ds = deployedShare(ci), C1 = (v) => v.toFixed(1).replace("-", "−"), fig = [["Acceptable hours", N0(tb.acc), N0(tc.acc), COLTIP.acc], ["Share of the hours in use, %", C1(100 * tb.share), C1(100 * tc.share), COLTIP.acc], ["Heat stress, h", N0(tb.heat), N0(tc.heat), COLTIP.heat], ["Cold stress, h", N0(tb.cold), N0(tc.cold), COLTIP.cold],
-      ["Mean radiant temperature, °C", C1(tmb / 10 / Math.max(1, nn)), C1(tm / 10 / Math.max(1, nn)), "Mean over the hours in use."], ["Hottest ground, °C", (tgxb / 10).toFixed(0), (tgx / 10).toFixed(0), "Highest hourly ground surface temperature of the year."]].concat(ds != null ? [["Shade deployed, % of the hours", "", (100 * ds).toFixed(0), "Responsive shade: deployed only when it improves comfort."]] : []);
+      ["Mean radiant temperature, °C", tC(tmb / 10 / Math.max(1, nn)).replace("-", "−"), tC(tm / 10 / Math.max(1, nn)).replace("-", "−"), "Mean over the hours in use."], ["Hottest ground, °C", tC(tgxb / 10, 0), tC(tgx / 10, 0), "Highest hourly ground surface temperature of the year."]].concat(ds != null ? [["Shade deployed, % of the hours", "", (100 * ds).toFixed(0), "Responsive shade: deployed only when it improves comfort."]] : []);
     const gb = gridOf(A.bi), gs = gridOf(ci), gB = gridOf(A.best), maps = [["Hard plaza", heatSvg(gb)]].concat(isPlaza ? [] : [[nm[0].toUpperCase() + nm.slice(1), heatSvg(gs)], ["Change against the hard plaza", heatSvg(gs, true, gb)]]); if (!isBest) maps.push(["Change against the best", heatSvg(gs, true, gB)]);
     const own = st.from === "plaza", W = width(phone() ? 1 : 2), seg = [["plaza", "On the hard plaza"], ["space", "In your space"]].map(([k, t]) => `<button type="button" data-from="${k}" aria-pressed="${st.from === k}">${t}</button>`).join("");
     $("p-measures").innerHTML = head(`The hard plaza is acceptable in <b>${pct(tb.share)}</b> of ${N0(n)} hours in use, the best of ${R.scen.length} combinations in <b>${pct(tbest.share)}</b>. Press a measure to take it into your space.`) +
@@ -541,15 +543,15 @@ self.onmessage = (m) => { const d = m.data;
 
   // colours: the ten classes of UTCI as in Clima Macro; green and red for change
   const UC = K.UTCI_COLORS, GAIN = "#1f8c8f", LOSS = "#cb3a2e";
-  const CLASS_LEG = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => [k, k === 5 ? "No thermal stress, 9 to 26" : MA.CATS[k].replace(" stress", "") + ", " + ["", "−40 to −27", "−27 to −13", "−13 to 0", "0 to 9", "", "26 to 32", "32 to 38", "38 to 46", "above 46"][k]]);
+  const classLeg = () => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => [k, `${k === 5 ? MA.CATS[k] : MA.CATS[k].replace(" stress", "")}, ${k === 9 ? `above ${LIM(MA.TH[8])}` : `${LIM(MA.TH[k - 1])} to ${LIM(MA.TH[k])}`}`]);
   const CHG_LEG = [[GAIN, 1, "became acceptable"], ["#9fd0d1", 1, "improved, still stressed"], ["#f0f0f0", 1, "unchanged"], ["#e9a9a3", 1, "worse"], [LOSS, 1, "became unacceptable"]];
-  const classLegend = (more) => `<div class="legend">${CLASS_LEG.map(([k, t]) => `<span><i style="background:${UC[k]}"></i>${t}</span>`).join("")}${more ? `<span>${more}</span>` : ""}</div>`;
+  const classLegend = (more) => `<div class="legend">${classLeg().map(([k, t]) => `<span><i style="background:${UC[k]}"></i>${t}</span>`).join("")}${more ? `<span>${more}</span>` : ""}</div>`;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const pale = (h, a) => "#" + rgb(h).map((v) => Math.round(255 + a * (v - 255)).toString(16).padStart(2, "0")).join("");
   function heatSvg(g, base, gb) { // months across, hours down, as in the year plates
     const W = 288, x0 = 32, cw = 21, ch = 7, y0 = 4, H = y0 + 24 * ch + 20;
     const id = hx((k) => { k = +k; const m = Math.floor(k / 24), h = k % 24, occ = g.occ[k] > 0, hd = `<b>${MONTHS[m]}, ${h}:00 to ${h + 1}:00</b>${occ ? "" : " (not in use)"}`;
-      if (base) return `${hd}<br>Acceptable: ${isNaN(gb.share[k]) ? "–" : pct(gb.share[k])} → ${isNaN(g.share[k]) ? "–" : pct(g.share[k])} of the hours in use<br>Mean UTCI ${gb.mean[k].toFixed(1)} → ${g.mean[k].toFixed(1)} °C`;
+      if (base) return `${hd}<br>Acceptable: ${isNaN(gb.share[k]) ? "–" : pct(gb.share[k])} → ${isNaN(g.share[k]) ? "–" : pct(g.share[k])} of the hours in use<br>Mean UTCI ${gb.mean[k].toFixed(1)} °C → ${g.mean[k].toFixed(1)} °C`;
       return `${hd}<br>Mean UTCI ${g.mean[k].toFixed(1)} °C, ${MA.CATS[MA.cat(g.mean[k])].toLowerCase()}${occ ? `<br>Acceptable in ${g.acc[k]} of ${g.occ[k]} hours in use` : ""}`; });
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
     for (let m = 0; m < 12; m++) { s += `<text x="${x0 + m * cw + cw / 2}" y="${H - 4}" text-anchor="middle">${"JFMAMJJASOND"[m]}</text>`;
@@ -601,15 +603,15 @@ self.onmessage = (m) => { const d = m.data;
   function dayChart(x, b, m, nm) {
     const c = st.R.c, F = st.A.F, tmk = TM(), acc = (f) => { const s = new Float64Array(24), n = new Int32Array(24); for (let i = 0; i < 8760; i++) if (MC.MONTH[i] === m) { s[MC.HOUR[i]] += f(i); n[MC.HOUR[i]]++; } return Array.from(s, (v, h) => v / n[h]); };
     const L = [[acc((i) => x[F][i] / 10), `UTCI, ${nm.toLowerCase()}`, "#000", 3], [acc((i) => b[F][i] / 10), "UTCI, hard plaza", "#000", 1.5, "5 4"], [acc((i) => x[tmk][i] / 10), "Mean radiant temperature", "#e87a2a", 2], [acc((i) => x.tg[i] / 10), "Ground surface", "#6d3714", 2], [acc((i) => c.ta[i]), "Air", "#3f6bbd", 2]];
-    const all = [9, 26].concat(...L.map((l) => l[0])), lo = Math.floor(Math.min(...all) / 5) * 5, hi = Math.ceil(Math.max(...all) / 5) * 5, W = K.curW, H = 340, x0 = 36, y0 = 20, pw = W - x0 - 1, ph = 280, X = (h) => x0 + pw * (h + 0.5) / 24, Y = (v) => y0 + ph * (1 - (v - lo) / (hi - lo)), P = st.P;
+    const all = [9, 26].concat(...L.map((l) => l[0])).map((v) => U.v(v, "°C")), s0 = U.sys === "ip" ? 10 : 5, lo = Math.floor(Math.min(...all) / s0) * s0, hi = Math.ceil(Math.max(...all) / s0) * s0, W = K.curW, H = 340, x0 = 36, y0 = 20, pw = W - x0 - 1, ph = 280, X = (h) => x0 + pw * (h + 0.5) / 24, Ys = (v) => y0 + ph * (1 - (v - lo) / (hi - lo)), Y = (v) => Ys(U.v(v, "°C")), P = st.P; // lo, hi and the lines of the grid are in the chosen units
     const id = hx((h) => { h = +h; return `<b>${MONTHS[m]}, ${h}:00 to ${h + 1}:00, average</b><br>${L.map((l) => `${l[1]}: ${l[0][h].toFixed(1)} °C`).join("<br>")}`; });
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average day"><rect x="${x0}" y="${Y(26)}" width="${pw}" height="${Y(9) - Y(26)}" fill="${UC[5]}" fill-opacity=".25"/><text x="${x0}" y="12">°C</text>`;
-    for (let v = lo; v <= hi; v += hi - lo > 40 ? 10 : 5) s += `<path d="M${x0} ${Y(v)}h${pw}" stroke="#c8c8c8"/><text x="${x0 - 6}" y="${Y(v) + 4}" text-anchor="end">${String(v).replace("-", "−")}</text>`;
+    for (let v = lo; v <= hi; v += hi - lo > 8 * s0 ? 2 * s0 : s0) s += `<path d="M${x0} ${Ys(v)}h${pw}" stroke="#c8c8c8"/><text x="${x0 - 6}" y="${Ys(v) + 4}" text-anchor="end">${String(v).replace("-", "−")}</text>`;
     for (let h = 0; h < 24; h++) if (P.h0 < P.h1 ? h >= P.h0 && h < P.h1 : h >= P.h0 || h < P.h1) s += `<rect x="${(x0 + pw * h / 24).toFixed(1)}" y="${y0 + ph}" width="${(pw / 24 + 0.3).toFixed(1)}" height="6" fill="#000"/>`;
     (W < 560 ? [0, 6, 12, 18, 24] : [0, 3, 6, 9, 12, 15, 18, 21, 24]).forEach((h) => { s += `<text x="${x0 + pw * h / 24}" y="${y0 + ph + 22}" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}">${String(h).padStart(2, "0")}:00</text>`; });
     L.slice().reverse().forEach((l) => { s += `<polyline fill="none" stroke="${l[2]}" stroke-width="${l[3]}"${l[4] ? ` stroke-dasharray="${l[4]}"` : ""} points="${l[0].map((v, h) => X(h).toFixed(1) + "," + Y(v).toFixed(1)).join(" ")}"/>`; });
     for (let h = 0; h < 24; h++) s += `<rect data-hx="${id}" data-k="${h}" x="${(x0 + pw * h / 24).toFixed(1)}" y="${y0}" width="${(pw / 24).toFixed(1)}" height="${ph}" fill="transparent"/>`;
-    return s + `<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" fill="none" stroke="#000"/></svg><div class="lines">${L.map((l) => `<div><svg width="32" height="12" viewBox="0 0 32 12"><path d="M0 6h32" stroke="${l[2]}" stroke-width="${l[3]}"${l[4] ? ` stroke-dasharray="${l[4]}"` : ""}/></svg> ${esc(l[1])}</div>`).join("")}</div><div class="legend">${L.slice(2).map((l) => `<span><i style="background:${l[2]}"></i>${esc(l[1])}</span>`).join("")}<span><i style="background:#000"></i>${esc(L[0][1])}</span><span><i style="background:#fff"></i>UTCI, hard plaza (dashed)</span><span><i style="background:${pale(UC[5], 0.25)}"></i>No thermal stress, 9 to 26</span></div><p class="note">The black bar under the chart marks the hours in use.</p>`;
+    return s + `<rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" fill="none" stroke="#000"/></svg><div class="lines">${L.map((l) => `<div><svg width="32" height="12" viewBox="0 0 32 12"><path d="M0 6h32" stroke="${l[2]}" stroke-width="${l[3]}"${l[4] ? ` stroke-dasharray="${l[4]}"` : ""}/></svg> ${esc(l[1])}</div>`).join("")}</div><div class="legend">${L.slice(2).map((l) => `<span><i style="background:${l[2]}"></i>${esc(l[1])}</span>`).join("")}<span><i style="background:#000"></i>${esc(L[0][1])}</span><span><i style="background:#fff"></i>UTCI, hard plaza (dashed)</span><span><i style="background:${pale(UC[5], 0.25)}"></i>No thermal stress, ${LIM(9)} to ${LIM(26)}</span></div><p class="note">The black bar under the chart marks the hours in use.</p>`;
   }
 
   // ------------------------------------------------------------ sheet 5: all combinations
@@ -625,7 +627,7 @@ self.onmessage = (m) => { const d = m.data;
     rows.sort((a, b) => st.sort.d * (val(a, st.sort.k) - val(b, st.sort.k)) || a.rank - b.rank);
     const shown = st.showAll ? rows : rows.slice(0, 40), cur = shownIdx();
     const fsel = (k) => `<select data-f="${k}" aria-label="${PNAMES[k]}"><option value="">${PNAMES[k]}: all</option>${R.vals[k].map((v) => `<option value="${v}"${String(st.filt[k]) === String(v) ? " selected" : ""}>${LIST[k]()[v].name}</option>`).join("")}</select>`;
-    const cells = (r) => [r.rank, SH()[r.x.s].name, GR()[r.x.g].name, WI()[r.x.w].name].concat(enc ? [EN()[r.x.e].name] : []).concat([(100 * r.t.share).toFixed(1), r.i === A.bi ? "the plaza" : sgn(100 * (r.t.share - tb.share), 1), N0(r.t.heat), N0(r.t.h32), N0(r.t.h38), N0(r.t.cold), r.t.mean.toFixed(1).replace("-", "−")]);
+    const cells = (r, si) => [r.rank, SH()[r.x.s].name, GR()[r.x.g].name, WI()[r.x.w].name].concat(enc ? [EN()[r.x.e].name] : []).concat([(100 * r.t.share).toFixed(1), r.i === A.bi ? "the plaza" : sgn(100 * (r.t.share - tb.share), 1), N0(r.t.heat), N0(r.t.h32), N0(r.t.h38), N0(r.t.cold), (si ? r.t.mean.toFixed(1) : tC(r.t.mean)).replace("-", "−")]);
     const flt = Object.keys(st.filt).filter((k) => st.filt[k] !== "").map((k) => LIST[k]()[+st.filt[k]].name.toLowerCase());
     $("p-all").innerHTML = head("Press a row to see it on the other sheets, a heading to sort.") + cards(drawing({ id: "all", title: `${shown.length < rows.length ? `the first ${shown.length} of ` : ""}${rows.length} combinations`, csv: 1, gl: "allscen",
       sub: `Hard plaza: ${pct(tb.share)} acceptable.${flt.length ? ` Only: ${flt.join(", ")}.` : ""}`, pick: used().map(fsel).join(""),
@@ -635,7 +637,7 @@ self.onmessage = (m) => { const d = m.data;
     root.querySelectorAll("[data-f]").forEach((s) => { s.onchange = () => { st.filt[s.dataset.f] = s.value; keep(); }; });
     root.querySelectorAll("tr.click").forEach((tr) => { const go = () => { const x = R.scen[+tr.dataset.i]; st.cur = { s: x.s, g: x.g, w: x.w, e: x.e }; st.curPinned = x !== R.scen[A.best]; showTab("measures", true); }; tr.onclick = go; tr.onkeydown = (e) => { if (e.key === "Enter") go(); }; });
     if ($("showall")) $("showall").onclick = () => { st.showAll = !st.showAll; keep(); };
-    CSV.all = () => [cols.map((c) => `"${c[1]}"`).join(",")].concat(rows.map((r) => cells(r).map((v) => `"${String(v).replace(/−/g, "-").replace(/(\d),(\d)/g, "$1$2")}"`).join(","))).join("\n");
+    CSV.all = () => [cols.map((c) => `"${c[1]}"`).join(",")].concat(rows.map((r) => cells(r, true).map((v) => `"${String(v).replace(/−/g, "-").replace(/(\d),(\d)/g, "$1$2")}"`).join(","))).join("\n");
   }
 
   // ------------------------------------------------------------ on the same sheet: average effects
@@ -660,6 +662,7 @@ self.onmessage = (m) => { const d = m.data;
 
   // ------------------------------------------------------------ start: run the first city so the page opens with results
   initControls();
+  window.ClimaUnits.init($("units"), () => { wxInfo(); sums(); if (st.A) { const y = scrollY; renderAll(); scrollTo(0, y); } });
   { const h = location.hash.slice(1); showTab(tabOf(h) || "measures"); }
   addEventListener("hashchange", () => { const h = tabOf(location.hash.slice(1)); if (h && h !== st.tab) showTab(h); });
   window.MicroClima = { st, run, analyse: () => st.A, openGuide };

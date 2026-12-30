@@ -47,6 +47,8 @@ A file that Clima Morph has already changed is recognised by the note in its COM
 A change that is in the file is not applied again. The other change can still be added; for another setting of the same
 change, the original file is needed.
 
+**Units.** Calculations run in SI. Imperial units change only what is shown; weather files and CSV files stay in SI.
+
 ## Limits
 The limits of the modifiers apply to the file: the sequence of weather is that of the recorded years, so future heat
 waves are not made longer or stronger; the heat island is a neighbourhood average calibrated in north-western Europe;

@@ -7,6 +7,7 @@
 // 6 Wind direction of several records per hour: a mean over the circle, by wind speed.
 // 7 Files without relative humidity or without dew point: the missing one is calculated, and results stay close to the full file's;
 //   Clima Morph writes no empty (NaN) cells from them.
+// 8 Imperial units (macro/kit.js): temperatures, differences, ranges and minus signs in a text, and back.
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../.."), DIR = ROOT + "/macro/data/epw/";
 const C = require(ROOT + "/macro/core.js"), M = require(ROOT + "/shared/climamods.js");
 const page = { Clima: C, K: { fmt: String, esc: String } }; // the page's sections, without a page
@@ -72,5 +73,14 @@ check("heat island without a step at 08:00", step < 2.2, `largest change within 
     check(`a file without ${name} gives nearly the full file's results`, u.every(isFinite) && rms(u, F.utci.sunWind) < 0.1 && dz <= 20 && W.notes.some((t) => /calculated from/.test(t)),
       `UTCI ${rms(u, F.utci.sunWind).toFixed(3)} K RMS, strategy hours within ${dz} h, natural ventilation ${h.natVent} h (full file ${h0.natVent} h), fans ${h.fan} h (${h0.fan} h)`);
   }
+}
+{
+  const w = { Clima: C }; new Function(fs.readFileSync(ROOT + "/macro/kit.js", "utf8")).call(w); const U = w.K.U;
+  const T = [["12.5 °C", "54.5 °F"], ["-4.0 °C", "24.8 °F"], ["−4.0 °C", "24.8 °F"], ["−30 °C", "−22 °F"], ["3 K", "5 °F"], ["3.0 K", "5.4 °F"], ["−6.8 K", "−12.2 °F"], ["+2 °C", "+3.6 °F"], ["+1.5 °C around 2030", "+2.7 °F around 2030"],
+    ["9 to 26 °C", "48 to 79 °F"], ["−13 to 0 °C", "9 to 32 °F"], ["10.0 to 24.5 °C", "50.0 to 76.1 °F"], ["1,084 kWh/m²", "344 kBtu/ft²"], ["2 to 4 m/s", "4 to 9 mph"], ["2,500 Kd", "4,500 °F·d"], ["dew point, °C", "dew point, °F"], ["warming, K", "warming, °F"], ["differences in K.", "differences in °F."], ["Pomerantz, K. (2005)", "Pomerantz, K. (2005)"], ["25.4 mm", "1.00 in"],
+    ["52.56° N, 13.31° E", "52.56° N, 13.31° E"], ["1,063 kWh/kWp", "1,063 kWh/kWp"], ["1.51 W/mK", "0.87 Btu/h·ft·°F"], ["40 %, H/W 0.5", "40 %, H/W 0.5"]];
+  const si = T.every(([a]) => U.text(a) === a); U.sys = "ip"; const off = T.filter(([a, b]) => U.text(a) !== b), twice = T.filter(([, b]) => U.text(b) !== b);
+  const back = ["°C", "K", "m/s", "kWh/m²", "g/kg", "mm"].every((u) => [-40, 0, 3, 21.5].every((v) => Math.abs(U.inv(U.v(v, u), u) - v) < 1e-9));
+  check("imperial units: temperatures, differences, ranges and minus signs", si && !off.length && !twice.length && back, off.concat(twice).map(([a]) => a + " gives " + U.text(a)).join("; "));
 }
 console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);

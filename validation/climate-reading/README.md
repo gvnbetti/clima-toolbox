@@ -96,6 +96,9 @@ cover and half cover in this order. Since 29 December 2026 it also gives Macro, 
 per hour, with and without 29 February: each app reads the hourly means of the original file, and refuses a file whose rows do not make one year. It also checks that wind direction is averaged over the circle (350° and
 10° give 0°), and that Macro Clima reaches nearly the same UTCI and strategy hours from a file without relative humidity or without dew point.
 
+**Imperial units** (30 December 2026). `core_checks.js` converts 24 typical texts (temperatures, differences, ranges, minus signs) and back. `shared/ui/units_test.py` reads every sheet of Macro and
+Compare, and all of Morph and Micro, in a browser in both systems: every temperature with its unit is the SI value converted, no SI unit is left in texts, hovers and saved drawings, no drawing is empty, and the CSV files are identical.
+
 **Run.** 29 November 2026, release 0.15.0; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0. PV potential and strategy zones: 30 December 2026, after release 0.28.0.
 
 ## References

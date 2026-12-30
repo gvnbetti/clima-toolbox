@@ -50,6 +50,8 @@ flags implausible totals so that these readings can be interpreted with care.
 **Climate comparisons.** The "At a glance" comparison uses nine reference climates. These illustrate a range of
 climatic conditions but do not cover every climate type, notably subarctic and equatorial climates.
 
+**Units.** Calculations run in SI. Imperial units change only what is shown; weather files and CSV files stay in SI.
+
 ## Limits
 **Passive strategy zones.** The Givoni-Milne zones are a reconstruction of published criteria; the criteria are assumptions. An independent calculation gives the same hours. Against Climate Consultant (Milne, n.d.), an established tool
 with this approach, they could be compared for one city, Atlanta, as printed in Watson (2020): 10 of 16 zones are within 100 hours a year. Passive solar gain with low mass has 443 hours fewer, heating 435 more. Ventilation and fans have about 350

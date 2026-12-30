@@ -20,6 +20,7 @@
       <p>The setting is the mean over the surrounding blocks. The trees of your own space are set in Micro Clima, where they act through shade and cooler surfaces.</p>
       <p>The canopy values of the presets (20 %, 10 % and 5 %) are typical values, not measurements. All lie below 40 %, so they do not cool the air. The study measured summer days in Madison, Wisconsin; elsewhere and in spring and autumn the estimate is indicative.</p>
       <p class="src">Ziter et al. (2019). <a href="${M}" target="_blank" rel="noopener">Methods</a>.</p>` },
+    { id: "units", t: "Units", h: `<p>International (SI) or imperial (IP), chosen in the settings; wind can also be shown in km/h. The choice holds in Macro, Compare, Morph and Micro. All calculations run in SI and only what is shown changes. The levels of global warming are defined in °C; +1.5, +2 and +3 °C read +2.7, +3.6 and +5.4 °F. The weather file, the CSV files and this guide stay in SI.</p>` },
     { id: "out", t: "The file you download", h: `<p>The download is the source file with these fields changed:</p>
       <ul><li>Dry-bulb temperature (field 7), 0.1 °C: future climate, heat island and tree canopy.</li>
       <li>Dew point (field 8), 0.1 °C: future climate only.</li>
