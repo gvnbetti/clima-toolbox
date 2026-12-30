@@ -23,7 +23,7 @@
     <h1>Room</h1>
     <button type="button" class="link tourbtn" id="tourBtn">Quick tour</button>
     <div id="side" hidden><p id="sideplace"></p><nav class="rtabs" id="rtabs" aria-label="Results"></nav>
-      <div class="sidefoot"><button type="button" class="link" id="ptin">Show inputs</button><button type="button" class="link" id="ptsave">Save results</button><button type="button" class="link" id="ptload">Load results</button><button type="button" class="link" id="ptrep" title="An HTML file: for each facade the states compared and the design image of each">Report</button></div></div>
+      <div class="sidefoot"><button type="button" class="link" id="ptin">Show inputs</button><button type="button" class="link" id="ptsave">Save results</button><button type="button" class="link" id="ptload">Load results</button><button type="button" class="link" id="ptrep" title="An HTML file: inputs, recommended design and verdict, then for each facade the states compared and the design image of each">Report</button><button type="button" class="link" id="ptpdf" title="The same report in the print window of the browser: choose Save as PDF there">Report as PDF</button></div></div>
     <div id="exphone"><p class="note">A run takes several minutes on a phone.</p><button type="button" class="solid" onclick="document.getElementById('exrun').click()">Open a finished example</button></div>
     <div id="inputs"><section class="in grp"><h3>Climate</h3>
         <select id="wx" aria-label="Weather file"></select>
@@ -4386,7 +4386,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("ptin").onclick = () => foldInputs(!st.inFold);
     $("ptsave").onclick = () => $("savres").click();
     $("ptload").onclick = () => $("loadfile").click();
-    $("ptrep").onclick = () => makeReport();
+    $("ptrep").onclick = () => makeReport("html"); $("ptpdf").onclick = () => makeReport("pdf");
     $("ptfine").onclick = (e) => { e.preventDefault(); if (st.view !== "ov") openView("ov"); const d = $("finedet"); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: "start" }), 50); } };
   }
   // the choices fixed by the user in Suggest optimum, per room and facade, and the best design that keeps them
@@ -5003,7 +5003,7 @@ self.onmessage=(e)=>{const m=e.data;
         <td><b>${VSHORT[cv.v]}</b>${scn.length ? `<br><small>${scn.map((s) => `${s.lab}: ${s.x ? (s.v === "none" ? "no cooling" : `cooling likely (${pct(s.x.share)} of hours above the band)`) : "running…"}`).join("; ")}</small>` : ""}</td>
         <td><b class="${r.t.E ? "" : "bad"}">${r.m.E <= targetNow() ? "At or below the target" : r.t.E ? "Within the limit" : "Above the limit"}</b><br><small>${fmt(r.m.E)} ${UE}</small></td>
         <td><b>${kgTxt(K.tot)}</b><br><small>embodied ${fmt(Math.round(K.emb))}, operation ${fmt(Math.round(K.op))}</small></td></tr>`;
-      if (asr.length) h += `<tr><td></td><td colspan="${dinRule() ? 6 : 5}" class="small"><span class="bad">ASR A3.6: ${asr.map((o) => o.warn).join("; ")}.</span></td></tr>`;
+      if (asr.length) h += `<tr><td></td><td colspan="${dinRule() ? 6 : 5}" class="small"><span class="bad">Window opening ${asr.map((o) => o.warn).join("; ")}.</span></td></tr>`;
     });
     h += `</tbody></table></div>`;
     if (robOn()) h += `<p class="small"><b>Used differently</b> (${Robust.KEYS.map((k) => SLIPW[k]).join(", ")}; one at a time): ${rows.map((r, i) => { const t = weakTxt(sc, A[i], r); if (!t) slipOf(sc, A[i], r); return `${orientLabel(sc, A[i])}: ${t ? lcF(t.replace(/\.$/, "")) : "testing…"}`; }).join("; ")}.</p>`;
@@ -5658,7 +5658,8 @@ self.onmessage=(e)=>{const m=e.data;
       } }).then((cv) => new Promise((res, rej) => cv.toBlob((b) => b ? res(b) : rej(new Error("No image")), "image/png")));
   }
   /* 0.20.0 (#35): the report. One section per facade: the states compared, then the design image of every state, all
-     treated alike. An HTML file with the images inside; printing it to PDF gives one facade per page break. */
+     treated alike. Before them, since #26, a summary of the run: inputs, recommended design, verdict. "Report" saves an HTML file with the images inside;
+     "Report as PDF" opens the browser's print window with the same pages. Nothing is sent to a server. */
   async function settleFacade(sc, a, x) {
     const t1 = Date.now() + 40000;
     while (Date.now() < t1) {
@@ -5668,8 +5669,8 @@ self.onmessage=(e)=>{const m=e.data;
     }
     renderAll(); await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   }
-  async function makeReport() {
-    const btn = $("ptrep"); if (!st.fac || $("savres").disabled) { setStatus("The report can be made once the run has finished."); return; }
+  async function makeReport(kind) {
+    const btn = $(kind === "pdf" ? "ptpdf" : "ptrep"), lab = btn.textContent; if (!st.fac || $("savres").disabled) { setStatus("The report can be made once the run has finished."); return; }
     const keep = { view: st.view, wi: st.wi, swMode: st.swMode, locks: JSON.parse(JSON.stringify(st.locks || {})), act: Object.assign({}, st.act), sel: st.sel, lk: st._lastKey, y: window.scrollY };
     const toUrl = (b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
     const tot = st.types.reduce((k, sc) => k + facList(sc).reduce((m, a) => m + 1 + statesOf(sc, a).length, 0), 0), pages = []; let n = 0;
@@ -5681,20 +5682,41 @@ self.onmessage=(e)=>{const m=e.data;
             st.view = sc + "|" + a; st.scen = sc; st.fa = a; st._lastKey = lkKey(sc, a); applyState(sc, a, x); renderAll(); await settleFacade(sc, a, x);
             imgs.push({ x, url: await toUrl(await tabShot(sc, a, $("v4fac"), "v4fac", 1.25)) }); }
           pages.push({ sc, a, imgs, table: cmpTableHtml(sc, a), star: starOf(sc, a) }); } }
-      await saveFile(safeName(`${st.wx.name}_Room_Clima_report`) + ".html", new Blob([reportHtml(pages)], { type: "text/html" })); setStatus("");
+      Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel });
+      const html = reportHtml(pages); if (kind === "pdf") await printHtml(html); else await saveFile(safeName(`${st.wx.name}_Room_Clima_report`) + ".html", new Blob([html], { type: "text/html" })); setStatus("");
     } catch (e) { setStatus("The report failed: " + (e.message || e)); }
-    finally { Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel, _lastKey: keep.lk }); document.body.classList.remove("rc-report"); btn.disabled = false; btn.textContent = "Report"; renderAll(); window.scrollTo(0, keep.y); }
+    finally { Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel, _lastKey: keep.lk }); document.body.classList.remove("rc-report"); btn.disabled = false; btn.textContent = lab; renderAll(); window.scrollTo(0, keep.y); }
+  }
+  // the report in the browser's print window, where it can be saved as PDF; the frame stays until the next report, since some browsers print late
+  async function printHtml(html) {
+    const old = $("repframe"); if (old) old.remove();
+    const f = document.createElement("iframe"); f.id = "repframe"; f.title = "Report"; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    await new Promise((res) => { f.onload = res; f.srcdoc = html; document.body.appendChild(f); });
+    await Promise.all([...f.contentDocument.images].map((i) => i.decode().catch(() => {})));
+    f.contentWindow.focus(); f.contentWindow.print();
+  }
+  // first pages of the report: what was asked, what is recommended, how it performs
+  function reportSummary() {
+    const M = MODELS[st.model], mods = st.modsRun && modLabel(st.modsRun), row = (k, v) => v ? `<tr><th scope="row">${k}</th><td>${v}</td></tr>` : "";
+    const inputs = `<h2>Inputs</h2><table class="rin">${row("Weather file", `${esc(st.wx.name)}${st.wx.source ? ", " + esc(st.wx.source) : ""}${st.wx.file && st.wx.file !== st.wx.name ? ", " + esc(st.wx.file) : ""}`)}${row("Changes to the weather", mods ? esc(mods) : "none")}
+      ${row("Use", esc(cap(st.use)))}${row("Room", `${st.dims.map((x) => +x.toFixed(2)).join(" × ")} m (width × depth × height)`)}${row("Rooms and facades", st.types.map((sc) => `${esc(SCLAB[sc])}: ${facList(sc).map((a) => esc(orientFull(sc, a))).join(", ")}`).join("; "))}
+      ${row("Comfort", `${esc(M.label)}${M.cats.length ? ", " + esc(M.catLabel(st.cat[st.model])) : ""}`)}
+      ${row("Targets", `${esc(dlName())} ${st.dlm === "EN" ? "at the EN 17037 minimum" : "at least " + Math.round(dlTNow() * 100) + " %"}; overheating at most ${fmt(limitNow())} K·h/a${st.model === "din" ? "" : ` and ${fmt(st.maxOut)} % of occupied hours`}; energy at most ${fmt(upperNow())} ${UE}, target ${fmt(targetNow())} ${UE}`)}
+      ${row("Priority", esc(cap(prioName())))}${row("Heat pump, heating", `seasonal efficiency ${fmt(st.copH)}`)}${row("Electricity", `${gridNow()} kg CO₂e/kWh over ${Register.val("carbon.years")} years`)}</table>`;
+    const res = st.types.map((sc) => { const B = buildResult(sc); if (!B || !B.best) return ""; const rows = B.A.map((a) => B.best.per[a]);
+      return `<h2>${esc(SCLAB[sc])}: recommended design</h2><div class="tw"><table><thead><tr><th></th>${B.A.map((a) => `<th>${esc(orientFull(sc, a))}</th>`).join("")}</tr></thead><tbody>${MEASURES(sc).map((p) => `<tr><th scope="row">${esc(NAME4[p])}</th>${rows.map((r) => `<td>${esc(choice4(p, r.dz[p]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${verdictHtml(sc, B).replace(/<(\/?)h2>/g, "<$1h3>").replace(/ Change them under [^<]*?\./, "").replace("; register scen.*", "").replace(/, and package [A-Z] does better there/g, ", and another design does better there").replace(/, still the best of the shortlist/g, ", and no other design of the shortlist does better")}`; }).join("");
+    return inputs + res;
   }
   function reportHtml(pages) {
     const mods = st.modsRun && modLabel(st.modsRun), day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const css = `body{font:16px/24px Ronzino,Arial,sans-serif;color:#000;max-width:1100px;margin:24px auto;padding:0 16px}h1{font-size:36px;line-height:40px;margin:0 0 8px;font-weight:500;letter-spacing:-.03em}h2{font-size:24px;line-height:32px;margin:0 0 8px;font-weight:500}h3{font-size:16px;margin:24px 0 0;font-weight:500}.mute,small,table{font:12px/16px B612,Verdana,sans-serif}section{break-before:page;padding-top:16px;border-top:5px solid #000;margin-top:24px}img{width:100%;border:1px solid #000}
-      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}
+      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}.rin th{width:200px}.bad{color:#b00000}.lead{margin:8px 0}h2{margin-top:32px}h2,h3,.v4h{break-after:avoid}tr{break-inside:avoid}
       @media print{body{margin:0;max-width:none}section{margin-top:0;border-top:0}img{break-inside:avoid}}`;
     const head = `<h1>Room report</h1><p class="mute">${esc(st.wx.name)}${mods ? " (" + esc(mods) + ")" : ""} · ${esc(cap(st.use))} · priority ${esc(prioName())} · Clima Toolbox ${esc(release())} · ${day}</p>
-      <p>For each facade: the states compared, then the design of each state (switches, the room in 3D, results). Optimum is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. Optimised states fix some choices and let the rest find the best combination; manual states fix every switch. ★ marks the state shown under All rooms.</p>`;
+      <p>First the inputs, the recommended design and how it performs. Then, for each facade: the states compared, then the design of each state (switches, the room in 3D, results). Optimum is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. Optimised states fix some choices and let the rest find the best combination; manual states fix every switch. ★ marks the state shown under All rooms.</p>`;
     const body = pages.map((pg) => `<section><h2>${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}</h2>${pg.table}
       ${pg.imgs.map(({ x, url }) => `<h3>${(pg.star ? pg.star.id === x.id : x.kind === "rec") ? "★ " : ""}${esc(x.name)}</h3><p class="mute">${esc(stateDesc(pg.sc, pg.a, x))}</p><img src="${url}" alt="${escA(x.name)}">`).join("")}</section>`).join("");
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${body}<p class="mute" style="margin-top:28px">Clima Toolbox ${esc(release())}, climatoolbox.org/room</p></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${reportSummary()}${body}<p class="mute" style="margin-top:28px">Clima Toolbox ${esc(release())}, climatoolbox.org/room</p></body></html>`;
   }
   async function doExport(kind, fmt0) {
     const sc = st.scen, a = st.fa, base = `${st.wx.name}_${SCLAB[sc]}_${orientLabel(sc, a)}`;
