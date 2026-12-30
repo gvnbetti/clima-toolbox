@@ -18,6 +18,7 @@ results; the scripts that produce them; and the result files they write. Every s
 | Blind control rule (a choice of method) | Room Clima | eight rules on the same rooms with the app's own engine, 6 climates × 8 facades | default from 0.16.0 (room air > 23 °C, thresholds by facade below DIN 4108-2): overheating 71 to 104 % of the earlier comfort-driven rule, north 50 to 100 %; daylight 0.6 to 12 points higher | `blinds/` |
 | Daylight and energy targets (a choice of method) | Room Clima | EN 17037 levels in 32,400 room cases of the app; all designs of the search study | daylight steps set from the comparison (0.25.0): 40, 60, 70 % useful daylight in offices and schools, near the medians of the minimum, medium and high level; 60, 70, 80 % in dwellings. Energy targets: own proposal for temperate climates, without a published source; no design of the office in Ho Chi Minh City reaches the limit | `targets/` |
 | Climate reading: sun, surfaces, psychrometrics, UTCI, adaptive comfort (EN 16798-1, ASHRAE 55) | Macro Clima | pvlib (Holmgren et al., 2018), psychrolib (Meyer & Thevenard, 2019), pythermalcomfort (Tartarini & Schiavon, 2020) | sun within 0.02°; surfaces within 0.2 %; psychrometrics, UTCI and both adaptive bands identical | `climate-reading/` |
+| PV potential | Macro Clima, Clima Compare | pvlib (Holmgren et al., 2018): the PVWatts version 5 chain (Dobos, 2014) with the app's assumptions, 11 planes and 4 roof layouts in 13 climates | yearly yield within 0.11 %, monthly within 0.42 %, rows on a roof within 0.08 %, after correcting the size of the inverter | `climate-reading/` |
 | Future climate | Macro, Micro, Room Clima, Clima Morph, Clima Compare | IPCC AR6 Atlas data (Iturbide et al., 2021); official regions (Iturbide et al., 2020); pyepwmorph (McCarty, n.d.) after Belcher et al. (2005) | table written from the Atlas data (identical); region 99.99 %; morphing equal on the annual mean, dew point within 0.01 K, sky infrared within 0.1 W/m²; the same in every app, hour by hour | `future-climate/` |
 | Urban heat island | Macro, Micro, Room Clima, Clima Morph, Clima Compare | Theeuwes et al. (2017) with the hourly profile of Koopmans et al. (2020), independent implementation | identical within 0.0001 K; the three apps share one implementation | `urban-heat-island/` |
 | Exported weather file | Clima Morph | the shared core's hourly values read back; EnergyPlus 24.2 (U.S. Department of Energy, 2024); Ladybug (Sadeghipour Roudsari & Pak, 2013) | file within its rounding (0.05 °C, 0.5 %, 0.5 W/m²) in every hour; unchanged fields byte for byte; EnergyPlus and Ladybug read all 12 files | `clima-morph/` |
@@ -53,8 +54,8 @@ hour by hour.
   efficiencies and the chilled-ceiling rule are not compared with a reference.
 - Micro Clima's wind factors are not checked against an independent model or measurements. Wind in streets comes from a published formula; shelter and courtyards are assumptions. In a windy, cool
   climate (San Francisco) twice the wind in streets changes the recommended shelter, elsewhere hardly (`outdoor-comfort/sensitivity.md`). Evaporation from grass and paving is not checked against a model either.
-- Macro Clima's PV potential: the sun on the panel is checked against pvlib, the steps after it (cell temperature, DC output, losses,
-  inverter) are not yet.
+- Macro Clima's PV potential agrees with pvlib for the same assumptions. The assumptions themselves (14 % losses, 0.37 % less power per
+  kelvin, open-rack mounting) are fixed and not compared with measured yields.
 - Not yet checked independently: the Givoni-Milne strategy zones of Macro Clima, except the humidity limit for
   ventilation and fans, read from Givoni (1992). The German national annex comfort band is the same in every app, but its
   text could only be compared with a withdrawn draft and a public guide.
@@ -95,6 +96,7 @@ The results were produced between 20 November and 23 December 2026, with the cod
 | Rooms, window diagnostic, cooling, near-best designs; urban heat island | 22 December 2026 | 0.22.0 |
 | Clima Compare | 25 December 2026 | 0.27.0 |
 | Climate reading | 29 November 2026; the German band and the shared core 22 December | 0.15.0; 0.22.0 |
+| PV potential | 30 December 2026 | after 0.28.0 |
 | Clima Morph | hourly values 25 December 2026; reading by Ladybug 30 November, by EnergyPlus 27 November | 0.27.0; 0.17.0 and before |
 | Search | 22 December 2026; the Mannheim cases again on 23 December | 0.22.0; 0.23.0 |
 | Robust choice | 23 December 2026 | 0.24.0 |
@@ -120,11 +122,12 @@ Later changes to what the studies cover:
 - After 0.28.0, Micro and Room Clima read weather files with several records per hour as hourly means, with Macro Clima's reader, now in the shared core. Before, they took the first 8,760 rows as the
   year. Hourly files are read as before, so no study changes (`climate-reading/core_checks.js`, 29 December 2026). Macro Clima and Clima Compare average the wind direction of such files over the circle,
   and calculate relative humidity or dew point where a file lacks one of them. Clima Morph no longer writes "NaN" into the dew point and sky radiation of a file without relative humidity.
+- After 0.28.0, the inverter in Macro Clima's PV potential is sized by its AC rating, as PVWatts defines it: yearly yields change by −0.4 to +0.3 % (`climate-reading/`).
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
 
 ## References
-<!-- refs: ashrae140 crawley2001 usdoe2025 pyenergyplus ward1994 holmgren2018 meyer2019 tartarini2020 iturbide2021 iturbide2020 mccarty belcher2005 theeuwes2017 koopmans2020 givoni1992 roudsari2013 perez1990 clark1978 usdoe2024 pyradiance lindberg2008 betti2025 betti2025data carbonbudget_eu crrem_v205 sbti_embodied woytowicz2025 talvitie2026 -->
+<!-- refs: ashrae140 crawley2001 usdoe2025 pyenergyplus ward1994 holmgren2018 meyer2019 tartarini2020 iturbide2021 iturbide2020 mccarty belcher2005 theeuwes2017 koopmans2020 givoni1992 roudsari2013 perez1990 clark1978 usdoe2024 pyradiance dobos2014 lindberg2008 betti2025 betti2025data carbonbudget_eu crrem_v205 sbti_embodied woytowicz2025 talvitie2026 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
@@ -141,6 +144,8 @@ Clark, G., & Allen, C. P. (1978). The estimation of atmospheric radiation for cl
 Crawley, D. B., Lawrie, L. K., Winkelmann, F. C., Buhl, W. F., Huang, Y. J., Pedersen, C. O., Strand, R. K., Liesen, R. J., Fisher, D. E., Witte, M. J., & Glazer, J. (2001). EnergyPlus: Creating a new-generation building energy simulation program. *Energy and Buildings, 33*(4), 319–331. https://doi.org/10.1016/S0378-7788(00)00114-6
 
 CRREM. (2025). *CRREM pathways* (Version 2.05) [Data set]. Carbon Risk Real Estate Monitor. https://www.crrem.org
+
+Dobos, A. P. (2014). *PVWatts version 5 manual* (NREL/TP-6A20-62641). National Renewable Energy Laboratory.
 
 Givoni, B. (1992). Comfort, climate analysis and building design guidelines. *Energy and Buildings, 18*(1), 11–23. https://doi.org/10.1016/0378-7788(92)90047-K
 
