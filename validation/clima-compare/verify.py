@@ -1,7 +1,7 @@
 """Clima Compare verification (spec section 11). Runs both apps in headless Chrome against the repository served at
 http://localhost:8765 (python3 -m http.server 8765 from the repository root) and writes results.json.
 Usage: python3 validation/clima-compare/verify.py [chrome executable]"""
-import sys, subprocess, json, asyncio, csv, io, pathlib
+import sys, subprocess, json, asyncio, csv, io, pathlib, hashlib, urllib.request
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = "http://localhost:8765/"
@@ -14,7 +14,31 @@ const r = X.morph(fs.readFileSync('macro/data/epw/' + f + '.txt', 'latin1'), f, 
 process.stdout.write(JSON.stringify([r.text, r.fileName]))"""
 def morphed(f, level, ctx): return json.loads(subprocess.run(["node", "-e", MORPH, f, str(level), ctx or ""], cwd=ROOT, capture_output=True, check=True, text=True).stdout)
 BERLIN, CAIRO = "DEU_BE_Berlin-Tegel.AP.103820_TMYx.epw", "EGY_QH_Cairo.Intl.AP.623660_TMYx.epw"
+# a real southern file, not bundled: Sydney, IWEC (ASHRAE), from a public repository at a fixed commit
+SYDNEY, SYD_SHA = "AUS_NSW.Sydney.947670_IWEC.epw", "3d21f139673996c60241a93dbfb7013a5b259d6763b91d42ca5323846e4b3f63"
+def sydney():
+    p = ROOT / "validation/_work" / SYDNEY; p.parent.mkdir(exist_ok=True)
+    if not p.exists(): urllib.request.urlretrieve("https://raw.githubusercontent.com/ugr-sail/sinergym/56744b4d2055d6d73cef856605b57728f9b1f5c5/sinergym/data/weather/" + SYDNEY, p)
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == SYD_SHA, "Sydney file changed"
+    return p.read_text(encoding="latin-1")
 OUT = {}
+
+def recount(text, shift, flt):
+    """Filtered figures of one file, from its text alone: solar time from pvlib's equation of time. shift: days the file is shown later."""
+    import numpy as np, pandas as pd, pvlib
+    L = text.replace("\r", "").splitlines(); h = L[0].split(","); lon, tz = float(h[7]), float(h[8]); X = np.array([[float(x) for x in r.split(",")[6:22]] for r in L[8:8 + 8760]])
+    t, td, wd, ws = X[:, 0], X[:, 1], X[:, 14], X[:, 15]; days = pd.date_range("2019-01-01 12:00", periods=365, freq="D")
+    eot = pvlib.solarposition.get_solarposition(days.tz_localize("UTC") - pd.Timedelta(hours=tz), float(h[6]), lon)["equation_of_time"].to_numpy()
+    i = np.arange(8760); d = i // 24; sol = np.floor(i % 24 + 0.5 + (eot[d] + 4 * lon - 60 * tz) / 60).astype(int); shown = (d + shift + sol // 24) % 365; month = days.month.to_numpy()[shown]; hour = sol % 24
+    w = lambda x, a, b: (x >= a) & (x <= b) if a <= b else (x >= a) | (x <= b)
+    m = w(month, flt[0], flt[1]) & w(hour, flt[2], flt[3])
+    return {"hours": int(m.sum()), "dp18": int((td[m] > 18).sum()), "wind": float(ws[m].mean()), "nv": int(((t >= 10) & (t <= 24) & (td <= 16))[m].sum()), "calm": int((ws[m] < 0.5).sum())}
+
+FIGS = """() => { const CC = window.ClimaCompare, C = window.Clima, S = window.Sections, o = {}; for (const k of ["A", "B"]) { const f = CC.F[k], m = CC.fileMask(f) || new Uint8Array(8760).fill(1), n = (g) => { let c = 0; for (let i = 0; i < 8760; i++) if (m[i] && g(i)) c++; return c; }, r = C.windRose(f.W, m);
+  o[k] = { hours: n(() => true), dp18: n((i) => f.W.dpt[i] > 18), wind: r.mean, nv: n((i) => f.R.nvMask[i]), calm: r.calm }; } return o; }"""
+SHOWN = """(ids) => Object.fromEntries(ids.map((id) => [id, [...document.querySelectorAll(`#${id} table tr`)].map((tr) => [...tr.cells].map((c) => c.textContent.trim()))]))"""
+async def set_filter(pg, f):
+    await pg.evaluate("(f) => { const s = window.ClimaCompare.st; s.filter = { m1: f[0], m2: f[1], h1: f[2], h2: f[3] }; window.ClimaCompare.refresh(); }", list(f)); await render_all(pg)
 
 async def compare_page(br):
     pg = await br.new_page(viewport={"width": 1400, "height": 1000})
@@ -130,13 +154,45 @@ async def main():
         OUT["season_shift"] = {"off": off, "on": on, "pass": off["shifted"] is None and on["shifted"] == "B" and on["hoursDiffering"] == 0 and on["warmA"] == on["warmB"] and abs(on["meanB"] - off["meanB"]) < 1e-9,
                                "note": "No southern-hemisphere file is bundled; the test uses Berlin's data rolled by 182 days with the latitude negated, so after the shift both files must match hour by hour."}
 
+        # 5b. a real pair: Berlin and Sydney
+        text = sydney(); pgs = await compare_page(br); await load(pgs, "A", BERLIN); await load(pgs, "B", SYDNEY, text=text)
+        MON = """() => { const CC = window.ClimaCompare, m = (k) => window.Sections.monthlyMean(CC.view(CC.F[k]).h(CC.F[k].W.dbt)), a = m("A"), b = m("B"), top = (x) => x.indexOf(Math.max(...x)), low = (x) => x.indexOf(Math.min(...x)), R = CC.F.B.R;
+          return { shifted: CC.shifted(), warmest: [top(a) + 1, top(b) + 1], coldest: [low(a) + 1, low(b) + 1], B: { mean: R.mean, ghi: R.ghi, hdd: R.hdd.annual, cdd: R.cdd.annual, nv: R.nv, zones: Object.values(R && CC.F.B.X.zones.hours), sumMax: R.sumMax, winMin: R.winMin }, note: document.getElementById("seasonnote").textContent, states: document.querySelector("#c-monthT .states").innerText }; }"""
+        await render_all(pgs); off = await pgs.evaluate(MON)
+        await pgs.evaluate("() => { const e = document.getElementById('season'); e.checked = true; e.onchange({ target: e }); }"); await render_all(pgs); on = await pgs.evaluate(MON)
+        near = lambda x: min((x[0] - x[1]) % 12, (x[1] - x[0]) % 12)
+        OUT["real_pair"] = {"pair": [BERLIN, SYDNEY], "off": off, "on": on, "pass": off["shifted"] is None and on["shifted"] == "B" and near(off["warmest"]) >= 5 and near(on["warmest"]) <= 1 and near(on["coldest"]) <= 1 and off["B"] == on["B"] and "half a year later" in on["states"],
+                            "rule": "with the shift the warmest and the coldest month of both files lie at most one month apart (without it five or six); every annual and seasonal figure of Sydney stays the same; the drawings say which file was shifted"}
+
+        # 7. months and hours filter: figures recounted from the files; two halves add up to the whole; swap changes signs only
+        cases = [("Berlin, Sydney shifted", pgs, BERLIN, text, 182), ]
+        pgf = await compare_page(br); MADRID, SHANGHAI = "ESP_MD_Madrid.WS.082200_TMYx.epw", "CHN_SH_Shanghai-Hongqiao.Intl.AP.583670_TMYx.epw"; await load(pgf, "A", MADRID); await load(pgf, "B", SHANGHAI)
+        cases.append(("Madrid, Shanghai", pgf, MADRID, (EPW / (SHANGHAI + ".txt")).read_text(encoding="latin-1"), 0))
+        rows, worst, halves, sign, whole = [], 0.0, True, True, True
+        for label, page, a, btext, shift in cases:
+            atext = (EPW / (a + ".txt")).read_text(encoding="latin-1"); await render_all(page); full = await page.evaluate(FIGS); base = await diffs(page)
+            for flt in [(6, 8, 10, 15), (11, 2, 0, 23), (1, 12, 22, 5), (4, 4, 12, 12)]:
+                await set_filter(page, flt); got = await page.evaluate(FIGS)
+                for k, t, sh in (("A", atext, 0), ("B", btext, shift)):
+                    ref = recount(t, sh, flt); dif = {x: abs(got[k][x] - ref[x]) for x in ref}; worst = max(worst, *dif.values()); rows.append({"files": label, "file": k, "filter": flt, **got[k], "largest_difference": round(max(dif.values()), 5)})
+                d1 = await diffs(page); await page.click("#swapBtn"); await page.wait_for_timeout(300); await render_all(page); d2 = await diffs(page); await page.click("#swapBtn"); await page.wait_for_timeout(300)
+                if shift == 0: sign = sign and all(abs(num(x) + num(y)) < 1e-9 for c in d1 for x, y in zip(d1[c], d2[c]) if "–" not in x)
+            ids = ["c-zones", "c-nv", "c-adapt", "c-utci"]; await set_filter(page, (1, 12, 0, 11)); h1 = await page.evaluate(SHOWN, ids); await set_filter(page, (1, 12, 12, 23)); h2 = await page.evaluate(SHOWN, ids); await set_filter(page, (1, 12, 0, 23)); al = await page.evaluate(SHOWN, ids)
+            val = lambda c: num(c[1]) if len(c) > 1 and c[1][:1].isdigit() else None
+            for c in ids:
+                for x, y, z in zip(h1[c], h2[c], al[c]):
+                    if val(z) is not None: halves = halves and abs(val(x) + val(y) - val(z)) < 1e-9
+            whole = whole and await page.evaluate(FIGS) == full and await diffs(page) == base
+        OUT["filter"] = {"cases": rows, "largest_difference": round(worst, 5), "halves_add_up": halves, "swap_changes_sign_only": sign, "removed_filter_restores": whole, "pass": worst < 0.001 and halves and sign and whole,
+                         "rule": "hours in the filter, hours with a dew point above 18 °C, natural ventilation hours, calm hours and mean wind speed equal a recount from the weather files with pvlib's equation of time; morning and afternoon add up to the year; without the filter everything is as before"}
+
         # 6. readings: every number links to an existing card; numbers linked to the glance table appear in it
         await pg.click("#swapBtn"); await pg.wait_for_timeout(1500); await render_all(pg)
         chk = await pg.evaluate("""() => { const CC = window.ClimaCompare, ns = [...document.querySelectorAll('.reading .n')], bad = [], miss = []; const g = document.querySelector('#c-glance').innerText;
           for (const s of ns) { if (!CC.CARD[s.dataset.card]) bad.push(s.dataset.card); if (s.dataset.card === 'c-glance') { const t = s.textContent.replace(/\\s(°C|K|h|%|kWh\\/m²)$/, '').replace('−', '-'); if (!g.replace(/−/g, '-').includes(t)) miss.push(s.textContent); } } return { numbers: ns.length, badLinks: bad, notInGlance: miss }; }""")
         OUT["readings"] = dict(chk, **{"pass": chk["numbers"] > 20 and not chk["badLinks"] and not chk["notInGlance"]})
 
-        OUT["page_errors"] = pg.errs + pg2.errs + pg4.errs + pg5.errs
+        OUT["page_errors"] = pg.errs + pg2.errs + pg4.errs + pg5.errs + pgs.errs + pgf.errs
         await br.close()
     OUT["all_pass"] = all(v.get("pass") for k, v in OUT.items() if isinstance(v, dict)) and not OUT["page_errors"]
     (pathlib.Path(__file__).parent / "results.json").write_text(json.dumps(OUT, indent=1))

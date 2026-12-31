@@ -18,6 +18,8 @@ they should, and that the written reading points to the right numbers. The model
   unchanged.
 - Season shift: a southern twin of Berlin lines up with Berlin hour by hour once shifted (0 of 8,760 hours differ);
   annual figures do not move.
+- A real pair: with the shift, Sydney's warmest month falls in August and its coldest in January on Berlin's calendar (Berlin: July and January); without it in February and July. Annual and seasonal figures do not move.
+- Months and hours filter: for four filters and two pairs, five figures per file equal a recount from the weather files exactly; morning and afternoon add up to the year.
 - Reading: all 41 numbers link to an existing card; every number linked to the key figures appears in that table.
 
 ## Base cases
@@ -26,7 +28,9 @@ Weather files bundled with Macro Clima. Identity: Berlin-Tegel (as recorded) and
 Berlin-Tegel and Cairo. Solar time: Madrid, Mumbai, Shanghai, Berlin-Tegel, Mexico City and Singapore, in which solar noon falls between
 0.1 h before and 1.3 h after clock noon (annual mean).
 
-No bundled file lies south of the equator. The season test therefore builds a southern twin of Berlin: the data
+The real pair is Berlin-Tegel and Sydney (IWEC, ASHRAE; read from a public repository at a fixed commit, not bundled). The filter is tested on this pair with the shift on, and on Madrid and Shanghai, whose clocks differ most from solar time.
+
+No bundled file lies south of the equator. The exact season test therefore builds a southern twin of Berlin: the data
 columns rolled forward by 182 days, the latitude in the header negated, the date columns unchanged. Its weather is
 Berlin's, half a year apart; once the shift moves it back, both files must agree in every hour.
 
@@ -46,7 +50,12 @@ Berlin's, half a year apart; once the shift moves it back, both files must agree
 5. **Season shift.** Berlin against its southern twin, with the switch off and on. Pass: off, nothing is shifted;
    on, the southern file is shifted, every hour of its temperature matches Berlin's, the warmest month falls in the
    same place, and its annual mean is unchanged.
-6. **Reading.** Pass: every linked number points to an existing card; every number linked to the key figures appears
+6. **A real pair.** Berlin against Sydney, with the switch off and on. Two real climates cannot match hour by hour. Pass: with the shift, the warmest and the coldest month of both lie at most one month apart; all annual
+   and seasonal figures of Sydney are unchanged; the drawings name the shifted file. Month labels follow Berlin's calendar, with a note, rather than reading "first summer month" as first specified.
+7. **Months and hours filter.** Filters: June to August 10:00 to 16:00; November to February; 22:00 to 06:00; April at noon. Hours counted, hours with a dew point above 18 °C, natural ventilation hours, calm hours and mean wind
+   speed are counted again in Python from the text of each weather file, with the equation of time of pvlib (Holmgren et al., 2018). Pass: no difference above 0.001. Also: two halves of the day add up to the year for strategy zones,
+   ventilation, adaptive comfort and thermal stress; swapping changes signs only; removing the filter restores every value.
+8. **Reading.** Pass: every linked number points to an existing card; every number linked to the key figures appears
    in that table's text.
 
 ## Results
@@ -69,7 +78,12 @@ drawn before and after the move for Berlin-Tegel and Cairo, and the resulting pa
 ## Rerun
 ```
 python3 -m http.server 8765            # from the repository root
-python3 validation/clima-compare/verify.py [path to Chrome]
+python3 validation/clima-compare/verify.py [path to Chrome]     # pip install playwright pvlib
 ```
 
-**Run.** 22 December 2026, release 0.22.0. All six checks pass, as on 30 November 2026 on release 0.17.0.
+**Run.** 30 December 2026, after release 0.28.0. All eight checks pass; the six earlier ones also passed on 22 December 2026 (0.22.0) and 30 November 2026 (0.17.0).
+
+## References
+<!-- refs: holmgren2018 -->
+
+Holmgren, W. F., Hansen, C. W., & Mikofski, M. A. (2018). pvlib python: A python package for modeling solar energy systems. *Journal of Open Source Software, 3*(29), 884. https://doi.org/10.21105/joss.00884

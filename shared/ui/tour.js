@@ -24,7 +24,7 @@
       { at: ["#toc", ".sheetbar"], t: "The sheets", x: "Each sheet compares one part of the climate. A is always blue, B always orange." },
       { at: "#main .part:not([hidden]) > header", t: "In words", x: "What stays the same and what changes. Press an underlined number to see the drawing it comes from." },
       { at: "#main .part:not([hidden]) .drawing .save", t: "Save a drawing", x: "SVG and PNG save the drawing with its title and units, CSV saves the numbers. The question mark explains it." },
-      { at: "#settingsBtn", t: "Settings", x: "Align the seasons of the two hemispheres, or change the comfort model." }],
+      { at: "#settingsBtn", t: "Settings", x: "Look at some months or hours only, align the seasons of the two hemispheres, or change the comfort model." }],
     macro: [
       { at: "#open .ways > section:nth-child(1)", t: "Your own file", x: "Drop a weather file here, as an EPW or a ZIP. It stays in your browser." },
       { at: "#open .ways > section:nth-child(2)", t: "No file yet?", x: "Map finds the right file for your place." },
