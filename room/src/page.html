@@ -107,7 +107,7 @@ self.onmessage=(e)=>{const m=e.data;
    else if(t.kind==='swap') r=FacadeSearch.swaps(ctx,t.o);
    else if(t.kind==='topup'||t.kind==='refine') r=FacadeSearch.topUp(ctx,Object.assign({},t.o,{onProgress:(n)=>postMessage({type:'prog',id:t.id,n,k:'refine'})}));
    else if(t.kind==='din') r=Sweep.runDin(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
-   else if(t.kind==='fmap') r=DaySweep.floorMap(ctx,t.scenario,t.wwr,t.fixed,t.az,t.tvk);
+   else if(t.kind==='fmap') r=DaySweep.floorMap(ctx,t.scenario,t.wwr,t.fixed,t.az,t.tvk,t.blind);
    else if(t.kind==='one') r=two(Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
    else if(t.kind==='slip') r=Robust.run(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz),ctxS,t.ks);
    else if(t.kind==='scen'){const c0=t.sk==='clim'?(ctxF||(ctxF=mkF())):(ctxP||(ctxP=Object.assign({},ctx,{blindHalf:true,_coolArr:null})));const d=Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz);if(t.sk==='poor')d.nightAch=0;r={heat:Sweep.runCombo(c0,d,'heat').heat,cool:Sweep.runCombo(c0,d,'cool').cool};}
@@ -2537,9 +2537,9 @@ self.onmessage=(e)=>{const m=e.data;
   // floor maps of useful daylight for the 3D rooms: about a second each, so they run in the workers and are kept
   function fmapOf(sc, dz, a) {
     st.fmap = st.fmap || {};
-    const tvk = DS.tvKey(dz.uglass, dz.gglass), az = azOf(a), key = [dlScen(sc), dz.wwr, dz.fixed, az, tvk].join("|");
+    const tvk = DS.tvKey(dz.uglass, dz.gglass), az = azOf(a), blind = S.SHADE_LEVELS[st.use][dz.shading] || "none", key = [dlScen(sc), dz.wwr, dz.fixed, az, tvk, blind].join("|"); // since #26 with the blinds as operated, as the daylight figure
     if (st.fmap[key]) return st.fmap[key];
-    if (!fmPending.has(key) && workers.length) { fmPending.add(key); queue.unshift({ kind: "fmap", id: key, scenario: dlScen(sc), wwr: dz.wwr, fixed: dz.fixed, az, tvk }); setTimeout(wake, 0); }
+    if (!fmPending.has(key) && workers.length) { fmPending.add(key); queue.unshift({ kind: "fmap", id: key, scenario: dlScen(sc), wwr: dz.wwr, fixed: dz.fixed, az, tvk, blind }); setTimeout(wake, 0); }
     return null;
   }
   function wiRow(sc, a, dz) {
@@ -2973,16 +2973,23 @@ self.onmessage=(e)=>{const m=e.data;
         const per = {}; st.types.forEach((sc) => { if (B[sc]) B[sc].A.forEach((a) => { const r = B[sc].best.per[a]; per[sc + a] = { r, co2: carbonOf(r).tot }; }); });
         out.push(Object.assign({ per }, x)); }
     } finally { Object.assign(st, keep); }
+    // the room of every design in 3D, with its useful daylight on the floor (fmapOf, made in the workers)
+    tell("rooms in 3D"); const all = out.flatMap((x) => st.types.flatMap((sc) => facList(sc).filter((a) => x.per[sc + a]).map((a) => ({ sc, a, d: x.per[sc + a] })))), t2 = Date.now() + 120000;
+    for (;;) { all.forEach((q) => { q.d.fm = q.d.fm || fmapOf(q.sc, q.d.r.dz, q.a); }); if (all.every((q) => q.d.fm)) break; if (Date.now() > t2) throw new Error("the 3D rooms were not finished in time"); await new Promise((r) => setTimeout(r, 200)); }
     return out;
   }
-  // one row per different design; only the measures in which the rows differ are named
+  // one column per different design, with its room in 3D; only the measures in which the designs differ are named
   function prioTable(P, sc, a) {
-    const G = []; P.slice().sort((x, y) => y.now - x.now).forEach((x) => { const d = x.per[sc + a]; if (!d) return; const k = FS.keyOf(d.r.dz), g = G.find((q) => q.k === k); if (g) g.L.push(x); else G.push({ k, L: [x], r: d.r, co2: d.co2 }); });
+    const G = []; P.slice().sort((x, y) => y.now - x.now).forEach((x) => { const d = x.per[sc + a]; if (!d) return; const k = FS.keyOf(d.r.dz), g = G.find((q) => q.k === k); if (g) g.L.push(x); else G.push(Object.assign({ k, L: [x] }, d)); });
     if (!G.length) return ""; const h = `<h3>Other priorities</h3>`;
     if (G.length === 1) return h + `<p>Every priority leads to the same design here.</p>`;
     const vary = PKM.filter((p) => G.some((g) => g.r.dz[p] !== G[0].r.dz[p])), miss = (r) => [[r.t.S && r.t.A1, "daylight"], [r.t.C, "overheating"], [r.t.E, "energy"], [r.t.din !== false, "DIN 4108-2"]].filter((q) => !q[0]).map((q) => q[1]);
-    return h + `<table class="prio"><thead><tr><th>Priority</th><th>Design, where it differs</th><th>Daylight<small>${esc(DLU[st.dlm].replace(/,.*$/, ""))}</small></th><th>Overheating<small>K·h/a</small></th><th>Energy<small>${UE}</small></th><th>Carbon<small>kg CO₂e/m² over ${Register.val("carbon.years")} years</small></th></tr></thead><tbody>${G.map((g) => { const m = miss(g.r);
-      return `<tr><th scope="row">${g.L.map((x) => x.now ? `<b>${esc(x.lab)}</b> (this report)` : esc(x.lab)).join("<br>")}</th><td>${vary.map((p) => esc(lcF(choice4(p, g.r.dz[p]).replace(/ \(.*\)$/, "")))).join("; ")}${m.length ? `<br><span class="bad">Misses the target: ${listJoin(m)}</span>` : ""}</td><td>${dlVal(g.r.m.S)}</td><td>${fmt(Math.round(g.r.m.C))}</td><td>${fmt(g.r.m.E)}</td><td>${fmt(Math.round(g.co2))}</td></tr>`; }).join("")}</tbody></table>`;
+    const row = (lab, unit, f) => `<tr><th scope="row">${lab}${unit ? `<small>${unit}</small>` : ""}</th>${G.map((g) => `<td>${f(g)}</td>`).join("")}</tr>`, bad = G.some((g) => miss(g.r).length), A = root.RoomAxon;
+    return h + `<table class="prio" style="--n:${G.length}"><thead>${row("Priority", "", (g) => g.L.map((x) => x.now ? `<b>${esc(x.lab)}</b> (this report)` : esc(x.lab)).join("<br>"))}</thead><tbody>
+      ${row("Room", "", (g) => A.draw(g.fm, g.r.dz, { small: true, light: true, az: azOf(a) }))}${vary.map((p) => row(esc(NAME4[p]), "", (g) => esc(choice4(p, g.r.dz[p]).replace(/ \(.*\)$/, "").replace(/ window-to-wall ratio$/, "")))).join("")}
+      ${row("Daylight", esc(DLU[st.dlm].replace(/,.*$/, "")), (g) => dlVal(g.r.m.S))}${row("Overheating", "K·h/a", (g) => fmt(Math.round(g.r.m.C)))}${row("Energy", UE, (g) => fmt(g.r.m.E))}${row("Carbon", `kg CO₂e/m² over ${Register.val("carbon.years")} years`, (g) => fmt(Math.round(g.co2)))}
+      ${bad ? row("Misses the target", "", (g) => miss(g.r).length ? `<span class="bad">${cap(listJoin(miss(g.r)))}</span>` : "none") : ""}</tbody></table>
+      <p class="small lgd">On the floor: useful daylight with the blinds as operated, % of the hours in use. ${A.LIGHT.map((c, i) => `<span><i style="background:${c}"></i>${A.NAMES[i].replace(" %", "")}</span>`).join(" ")}</p>`;
   }
   async function makeReport(kind) {
     const btn = $(kind === "pdf" ? "ptpdf" : "ptrep"), lab = btn.textContent; if (!st.fac || $("savres").disabled) { setStatus("The report can be made once the run has finished."); return; }
@@ -2992,7 +2999,7 @@ self.onmessage=(e)=>{const m=e.data;
     const tot = st.types.reduce((k, sc) => k + facList(sc).reduce((m, a) => m + 1 + statesOf(sc, a).length, 0), 0), pages = []; let n = 0;
     btn.disabled = true; document.body.classList.add("rc-report");
     try {
-      const P = await prioResults((lab) => { btn.textContent = "Report: priorities"; setStatus(`Making the report: designs for the priority ${lab}`); });
+      const P = await prioResults((lab) => { btn.textContent = "Report: priorities"; setStatus(`Making the report: other priorities, ${lab}`); });
       for (const sc of st.types) { const B = buildResult(sc); if (!B) continue;
         for (const a of B.A) { const imgs = [];
           for (const x of [OPT0].concat(statesOf(sc, a))) { n++; btn.textContent = `Report: ${n} of ${tot}`; setStatus(`Making the report: image ${n} of ${tot}`);
@@ -3028,7 +3035,7 @@ self.onmessage=(e)=>{const m=e.data;
   function reportHtml(pages) {
     const mods = st.modsRun && modLabel(st.modsRun), day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const css = `body{font:16px/24px Ronzino,Arial,sans-serif;color:#000;max-width:1100px;margin:24px auto;padding:0 16px}h1{font-size:36px;line-height:40px;margin:0 0 8px;font-weight:500;letter-spacing:-.03em}h2{font-size:24px;line-height:32px;margin:0 0 8px;font-weight:500}h3{font-size:16px;margin:24px 0 0;font-weight:500}.mute,small,table{font:12px/16px B612,Verdana,sans-serif}section{break-before:page;padding-top:16px;border-top:5px solid #000;margin-top:24px}img{width:100%;border:1px solid #000}
-      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}.rin th{width:200px}.bad{color:#b00000}.lead{margin:8px 0}h2{margin-top:32px}h2,h3,.v4h{break-after:avoid}tr,li,nav{break-inside:avoid}h2[id^="r-"]{break-before:page;margin-top:0}a{color:inherit}.small,.cond{font-size:14px;line-height:20px}.condh{break-after:avoid;margin-bottom:4px}.prio th[scope]{width:22%}section .mute{break-after:avoid}.brand{font-weight:500;margin:0 0 16px}.warn{border:2px solid #000;padding:8px 16px;margin:8px 0}ol,ul{margin:0 0 16px;padding-left:24px}
+      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}.rin th{width:200px}.bad{color:#b00000}.lead{margin:8px 0}h2{margin-top:32px}h2,h3,.v4h{break-after:avoid}tr,li,nav{break-inside:avoid}h2[id^="r-"]{break-before:page;margin-top:0}a{color:inherit}.small,.cond{font-size:14px;line-height:20px}.condh{break-after:avoid;margin-bottom:4px}.prio{table-layout:fixed}.prio th[scope]{width:19%}.prio svg{display:block;width:100%;max-width:150px;height:auto;overflow:visible}.prio td{padding-left:12px}.prio,.lgd{break-inside:avoid}.lgd span{white-space:nowrap;margin-left:8px}.lgd i{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid #000;print-color-adjust:exact;-webkit-print-color-adjust:exact}section .mute{break-after:avoid}.brand{font-weight:500;margin:0 0 16px}.warn{border:2px solid #000;padding:8px 16px;margin:8px 0}ol,ul{margin:0 0 16px;padding-left:24px}
       @media print{body{margin:0;max-width:none;font-size:14px;line-height:20px}.small,.cond{font-size:12px;line-height:16px}p{margin:8px 0}th,td{padding:3px 8px}section{margin-top:0;border-top:0}img{break-inside:avoid;width:auto;max-width:100%;max-height:235mm}}`;
     const link = settingsLink(), own = st.runWx && st.wxList.indexOf(st.runWx) >= WXDATA.length, rooms = st.types.filter((sc) => pages.some((pg) => pg.sc === sc)), pid = (pg) => `f-${pg.sc}-${pg.a}`;
     const head = `<p class="brand"><a href="https://climatoolbox.org/">Clima Toolbox</a> · <a href="https://climatoolbox.org/room/">Room Clima</a></p><h1>Room report</h1>

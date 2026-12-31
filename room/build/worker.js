@@ -2119,6 +2119,12 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     }
     return { E, Es };
   }
+  // blind hours from a heated run of the reference room with this window, orientation and blind type (same rule as the design runs)
+  function blindUse(ctx, scenario, az, wwr, fixed, lv, H) {
+    const d = Object.assign({ scenario: scenario === "corner_top" ? "corner" : scenario, azimuth: az, wwr, fixed, shading: lv, fans: 0, supply: "outdoor", roof: "standard" }, BREF);
+    const sim = S.simulate(ctx, d, "heat", true), sh = S.shadeOf(ctx, d);
+    return { down: Float32Array.from(H.all, (i) => sim.bdown[i] / sim.nWin), sh };
+  }
   function job(ctx, j, opt) {
     opt = opt || FAST;
     SKY1 = SKY1 || DL.skyPatches(1);
@@ -2128,12 +2134,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     for (let a = 0; a < 8; a++) {
       if (j.azs && !j.azs.includes(a)) { out.push(null); continue; } // v16 phase 3.2: only the orientations of the run
       const az = (S.PARAMS.azimuth[a] + (j.rot || 0) + 360) % 360, sk = skyFor(ctx, az, SKY1), H = hourSets(sk, ctx), il = DL.illuminance(dc, sk, H.all), res = {};
-      // blind hours from a heated run of the reference room with this window, orientation and blind type (same rule as the design runs)
-      const facOf = (lv) => {
-        const d = Object.assign({ scenario: j.scenario === "corner_top" ? "corner" : j.scenario, azimuth: az, wwr: j.wwr, fixed: j.fixed, shading: lv, fans: 0, supply: "outdoor", roof: "standard" }, BREF);
-        const sim = S.simulate(ctx, d, "heat", true), sh = S.shadeOf(ctx, d);
-        return { down: Float32Array.from(H.all, (i) => sim.bdown[i] / sim.nWin), sh };
-      };
+      const facOf = (lv) => blindUse(ctx, j.scenario, az, j.wwr, j.fixed, lv, H);
       const fx = { interior: facOf(1), exterior: facOf(2) }, wl = DL.windowLight(dc, sk, H.all), nH = H.all.length;
       for (const tk of Object.keys(TV)) {
         const r0 = readings(il.E, il.Es, nS, H, TV[tk] / TAU0, tb, null, band, light); res[tk] = r0;
@@ -2145,14 +2146,16 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   }
   // key of the daylight readings for a design: glass, and the blind type of its shading level
   const dlKey = (ctx, dz) => { const t = tvKey(dz.uglass, dz.gglass), k = dz.shading != null ? S.SHADE_LEVELS[ctx.useKey][dz.shading] : "none"; return k && k !== "none" ? t + "|" + k : t; };
-  // per-sensor maps for one option at full resolution: UDI-a and UDI-e shares (Reading A time base), sun hours
-  function floorMap(ctx, scenario, wwr, fixedKey, az, tvk) {
+  /* per-sensor map for one option at full resolution: share of the hours with useful daylight, in the range of the use and with
+     the blinds as operated (blind: "interior", "exterior" or none), so its mean is the useful daylight of the design */
+  function floorMap(ctx, scenario, wwr, fixedKey, az, tvk, blind) {
     SKY1 = SKY1 || DL.skyPatches(1);
-    const c = room(ctx, scenario, wwr, fixedKey), nS = c.sensors.length, sk = skyFor(ctx, az, SKY1), H = hourSets(sk, ctx), tb = ctx.useKey === "dwelling" ? "day" : "occ";
-    const il = DL.illuminance(DL.coefficients(c, { sky: SKY1 }), sk, H.all), sc = TV[tvk] / TAU0, nH = H.all.length, A = tb === "day" ? H.day : H.occ, nA = A.reduce((x, y) => x + y, 0);
-    const ua = new Float32Array(nS), ue = new Float32Array(nS), sun = new Float32Array(nS);
-    for (let s = 0; s < nS; s++) { let a1 = 0, e1 = 0, n = 0; for (let t = 0; t < nH; t++) { const e = il.E[s * nH + t] * sc; if (A[t]) { if (e >= 300 && e <= 3000) a1++; if (e > 3000) e1++; } if (H.occ[t] && il.Es[s * nH + t] * sc > 1000) n++; } ua[s] = a1 / nA; ue[s] = e1 / nA; sun[s] = n; }
-    return { room: c, ua, ue, sun, all: readings(il.E, il.Es, nS, H, sc, tb), tb };
+    const res = ctx.useKey === "dwelling", c = room(ctx, scenario, wwr, fixedKey), nS = c.sensors.length, sk = skyFor(ctx, az, SKY1), H = hourSets(sk, ctx), tb = res ? "day" : "occ", band = res ? UDI.res : UDI.nonres;
+    const dc = DL.coefficients(c, { sky: SKY1 }), sc = TV[tvk] / TAU0, nH = H.all.length, A = tb === "day" ? H.day : H.occ, nA = A.reduce((x, y) => x + y, 0); let il = DL.illuminance(dc, sk, H.all);
+    if (blind && blind !== "none") il = withBlind(dc, il, DL.windowLight(dc, sk, H.all), blindUse(ctx, scenario, az, wwr, fixedKey, S.SHADE_LEVELS[ctx.useKey].indexOf(blind), H), nS, nH);
+    const ua = new Float32Array(nS);
+    for (let s = 0; s < nS; s++) { let n = 0; for (let t = 0; t < nH; t++) if (A[t]) { const e = il.E[s * nH + t] * sc; if (e >= band[0] && e <= band[1]) n++; } ua[s] = n / nA; }
+    return { room: c, ua, tb };
   }
   const api = { job, floorMap, room, sensors, readings, TV, tvKey, TAU0, dlKey, hourSets, skyFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.DaySweep = api;
@@ -2493,7 +2496,7 @@ self.onmessage=(e)=>{const m=e.data;
    else if(t.kind==='swap') r=FacadeSearch.swaps(ctx,t.o);
    else if(t.kind==='topup'||t.kind==='refine') r=FacadeSearch.topUp(ctx,Object.assign({},t.o,{onProgress:(n)=>postMessage({type:'prog',id:t.id,n,k:'refine'})}));
    else if(t.kind==='din') r=Sweep.runDin(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
-   else if(t.kind==='fmap') r=DaySweep.floorMap(ctx,t.scenario,t.wwr,t.fixed,t.az,t.tvk);
+   else if(t.kind==='fmap') r=DaySweep.floorMap(ctx,t.scenario,t.wwr,t.fixed,t.az,t.tvk,t.blind);
    else if(t.kind==='one') r=two(Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
    else if(t.kind==='slip') r=Robust.run(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz),ctxS,t.ks);
    else if(t.kind==='scen'){const c0=t.sk==='clim'?(ctxF||(ctxF=mkF())):(ctxP||(ctxP=Object.assign({},ctx,{blindHalf:true,_coolArr:null})));const d=Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz);if(t.sk==='poor')d.nightAch=0;r={heat:Sweep.runCombo(c0,d,'heat').heat,cool:Sweep.runCombo(c0,d,'cool').cool};}

@@ -10,6 +10,7 @@
 // 8 Imperial units (macro/kit.js): temperatures, differences, ranges and minus signs in a text, and back.
 // 9 Room Clima's register: every assumption says why it stays one.
 // 10 Room Clima, Germany: energy takes the gains of DIN V 18599-10, everything else is unchanged.
+// 11 Room Clima: the coloured floor of the 3D room has the mean of the useful daylight figure beside it, with every kind of blind.
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../.."), DIR = ROOT + "/macro/data/epw/";
 const C = require(ROOT + "/macro/core.js"), M = require(ROOT + "/shared/climamods.js");
 const page = { Clima: C, K: { fmt: String, esc: String } }; // the page's sections, without a page
@@ -98,5 +99,11 @@ check("heat island without a step at 08:00", step < 2.2, `largest change within 
     runs = runs && ["qh", "qcs", "ql", "qc", "fanE"].every((q) => e[q] === x[q]); more = more && e.qh > a.cool.qh && e.qcs <= a.cool.qcs; say.push(`${use} heating ${a.cool.qh} to ${e.qh}, cooling ${a.cool.qc} to ${e.qc} kWh/m²a`);
   }
   check("Room Clima in Germany: comfort, peak load and class unchanged", same); check("Room Clima in Germany: energy equals a run with the gains of DIN V 18599-10", runs && more, say.join("; "));
+}
+{
+  const { S, sb, wx } = require(ROOT + "/room/tests/h16.js"), DS = sb.DaySweep, W = wx("Mannheim"), tk = DS.tvKey(0.8, 0.3), ai = S.PARAMS.azimuth.indexOf(180), off = [];
+  for (const use of ["office", "dwelling"]) { const ctx = S.context(W, use, {}), J = DS.job(ctx, { scenario: "cellular", wwr: 0.5, fixed: "oh10", azs: [ai] })[ai];
+    for (const b of ["none", "interior", "exterior"]) { const u = DS.floorMap(ctx, "cellular", 0.5, "oh10", 180, tk, b).ua, m = 100 * u.reduce((x, y) => x + y, 0) / u.length, f = J[b === "none" ? tk : tk + "|" + b].udi; if (Math.abs(m - f) > 1.5) off.push(`${use}, ${b}: floor ${m.toFixed(1)} %, figure ${f} %`); } }
+  check("Room Clima: the coloured floor agrees with the daylight figure", !off.length, off.join("; "));
 }
 console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);

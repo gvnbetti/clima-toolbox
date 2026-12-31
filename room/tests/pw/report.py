@@ -29,8 +29,10 @@ with sync_playwright() as p:
     # the table of priorities against the buttons of the page, facade by facade
     secs = re.findall(r'<section id="f-(\w+)-(\d)">(.*?)</section>', strip(html), flags=re.S); shown = {}
     for sc, a, t in secs:
-        for tr in re.findall(r'<tr><th scope="row">((?:(?!</th>).)*)</th>((?:(?!</tr>).)*)</tr>', re.search(r'<table class="prio">.*?</table>', t, flags=re.S)[0]):
-            for lab in re.sub(r'</?b>| \(this report\)', '', tr[0]).split('<br>'): shown[(lab, sc, a)] = [c.replace(',', '') for c in re.findall(r'<td>([^<]*)</td>', tr[1])[-4:]]
+        T = re.search(r'<table class="prio".*?</table>', t, flags=re.S)[0]; rows = {re.sub(r'<small>.*', '', h): re.findall(r'<td>(.*?)</td>', c, flags=re.S) for h, c in re.findall(r'<tr><th scope="row">(.*?)</th>(.*?)</tr>', T, flags=re.S)}
+        check(f'{sc} {a}: every design has its room in 3D, no two alike', all(x.count('<svg') == 1 and len(x) > 1500 and 'NaN' not in x for x in rows['Room']) and len(set(rows['Room'])) > 1)
+        for n, labs in enumerate(rows['Priority']):
+            for lab in re.sub(r'</?b>| \(this report\)', '', labs).split('<br>'): shown[(lab, sc, a)] = [rows[k][n].replace(',', '') for k in ('Daylight', 'Overheating', 'Energy')]
     want, early = {}, {}; ALL = "App.state.types.flatMap((sc) => { const B = App.audit.buildResult(sc); return B.A.map((a) => { const r = B.best.per[a]; return [sc, String(a), r.m.S, r.m.C, r.m.E]; }); })"
     f = b.new_page(viewport={'width': 1400, 'height': 1000}); f.goto(base + 'room/build/index.html'); f.wait_for_timeout(1500); f.click('#exrun'); f.wait_for_function("!document.getElementById('savres').disabled", timeout=120000); f.wait_for_timeout(2000) # a page of its own, where nothing is calculated yet
     for i, lab in enumerate(f.evaluate("[...document.querySelectorAll('#ptseg button')].map((x) => x.textContent.trim())")):
