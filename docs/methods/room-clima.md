@@ -136,6 +136,8 @@ illuminance ranges:
 - Non-residential: 300 to 3,000 lx.
 - Residential: 100 to 2,000 lx.
 
+The coloured floor of the 3D room shows the same measure point by point, with the blinds as operated.
+
 The corresponding EN 17037 daylight levels (CEN, 2018) are also reported.
 
 **Electric lighting.** Where daylight falls below the target illuminance, supplementary LED lighting is estimated at
@@ -217,7 +219,7 @@ set by the robust choice under the chosen priority, and are found again when the
 switch; when the priority changes it keeps its design and is only scored again. Optimum, the recommended design, is always
 the first state. One state per facade is starred and shown on the Overview's room card. The states of a facade are
 compared in a table (daylight, overheating, energy, carbon, cooling, the DIN 4108-2 check, with the difference from
-Optimum) and in a chart of daylight against overheating. The report gives, facade by facade, the comparison and the
+Optimum) and in a chart of daylight against overheating. The report says at the top that it is generated automatically, and links to Room Clima with the settings of the run, so that the simulation can be repeated; a weather file of your own is not in the link and has to be opened again. A saved results file contains it, with all settings. It starts with the inputs, the recommended design and the verdict, and is saved as a PDF through the print window of the browser. A small table per facade shows what the other priorities would recommend, each with its room in 3D. The report then gives, facade by facade, the comparison and the
 design of every state. States are kept in the results file.
 
 **Recommendations for the room type.** The Overview gathers what the facades of one room type have in common. Each

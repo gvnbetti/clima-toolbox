@@ -125,6 +125,7 @@ Later changes to what the studies cover:
   year. Hourly files are read as before, so no study changes (`climate-reading/core_checks.js`, 29 December 2026). Macro Clima and Clima Compare average the wind direction of such files over the circle,
   and calculate relative humidity or dew point where a file lacks one of them. Clima Morph no longer writes "NaN" into the dew point and sky radiation of a file without relative humidity.
 - After 0.28.0, the inverter in Macro Clima's PV potential is sized by its AC rating, as PVWatts defines it: yearly yields change by −0.4 to +0.3 % (`climate-reading/`).
+- After 0.28.0, the coloured floor of the 3D room in Room Clima counts the blinds and uses the light range of the use, as the daylight figure does. Before, it showed the room without blinds, and dwellings with the range of offices. Figures and recommendations were not affected. `core_checks.js` compares the two.
 - After 0.28.0, Room Clima takes energy in Germany from a run with the gains of DIN V 18599-10 (`thermal/din-weather/`). The search, targets and robustness studies used the gains of DIN 4108-2 for energy; their Mannheim cases are not rerun.
 - After 0.28.0, Compare, Morph and Micro can show imperial units, like Macro. Calculations stay in SI (`climate-reading/`).
 
