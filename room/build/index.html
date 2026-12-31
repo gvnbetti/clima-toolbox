@@ -4640,6 +4640,46 @@ self.onmessage=(e)=>{const m=e.data;
     await saveFile(safeName(`RoomClima_${wx.name}_${st.use}_${doc.saved.slice(0, 10)}_results`) + ".zip", blob);
     return changed;
   }
+  /* A link that opens Room Clima with the settings of a run (report, #26). The settings stand after "#", which browsers do not
+     send to a server. A weather file of the user cannot travel in a link: its name and a check number do, and the app asks for it.
+     Whatever comes in through a link is checked against the choices of the app before it is used. */
+  const LK_READ = ["limit", "target", "upper", "dlT", "grid", "ceilCap", "maxOut", "robTol", "w", "prio"], LK_URL = "https://climatoolbox.org/room/build/";
+  const wxSum = (w) => { let h = 2166136261; for (const k of ["t", "td", "dni", "dhi", "ws"]) for (let i = 0; i < w[k].length; i++) h = Math.imul(h ^ Math.round(10 * (w[k][i] || 0)), 16777619) >>> 0; return h.toString(36); };
+  const runRelease = () => st.loaded ? st.loaded.release : release();
+  function settingsLink() {
+    if (st.modsRun && (st.modsRun.level || st.modsRun.uhi)) return ""; // a run from before 0.27.0 with a climate set in Room cannot be repeated
+    const src = st.stale && st.runIn ? st.runIn : st, w = st.runWx || st.wx, o = { v: 1, r: runRelease(), wx: [w.name, wxSum(w), st.wxList.indexOf(w) >= 0 && st.wxList.indexOf(w) < WXDATA.length ? 1 : 0], s: {} };
+    SL_IN.forEach((k) => { if (k !== "mods" && k !== "uhiLast" && k !== "wxIdx" && src[k] !== undefined) o.s[k] = src[k]; }); LK_READ.forEach((k) => { if (st[k] != null) o.s[k] = st[k]; });
+    return LK_URL + "#run=" + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  let lkWait = null; // settings waiting for the user's weather file
+  function lkClean(s) {
+    const num = (a, b) => (x) => typeof x === "number" && x >= a && x <= b, nul = (f) => (x) => x === null || f(x), one = (...l) => (x) => l.includes(x), bool = one(true, false), sel = (id) => (x) => [...$(id).options].some((q) => q.value === String(x));
+    const list = (f, n) => (x) => Array.isArray(x) && x.length <= (n || 8) && x.every(f) && new Set(x).size === x.length, dir = Number.isInteger, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const T = { use: (x) => own(S.USE, x), region: one("A", "B", "C"), model: (x) => own(MODELS, x), modelManual: bool, fans: bool, naFan: bool, refineWin: bool, mode: one("cool", "heat"),
+      cat: (x) => x && Object.keys(x).length === 3 && ["en", "ash", "na"].every((k) => MODELS[k].cats.includes(x[k])), dims: (x) => Array.isArray(x) && x.length === 3 && num(2, 12)(x[0]) && num(2, 12)(x[1]) && num(2.4, 5)(x[2]),
+      wall: sel("wall"), coolSet: num(20, 32), fanW: num(0, 10), blindCtl: sel("blindctl"), blindRule: sel("blindrule"), dlm: sel("dlm"), floor: sel("floor"), copH: num(0.1, 20), copC: num(0.1, 20), rot: num(-45, 45),
+      blinds: (x) => x && Object.keys(x).length === 2 && ["exterior", "interior"].every((k) => x[k] && nul(num(0, 1))(x[k].fc) && num(0, 1)(x[k].tau)), ori: list((a) => dir(a) && a >= 0 && a < 8), corners: list((a) => dir(a) && a >= 0 && a < 8), types: (x) => list((k) => S.SCENARIOS.includes(k))(x) && x.length > 0,
+      allow: (x) => x && typeof x === "object" && Object.keys(x).every((k) => own(S.PARAMS, k) && list((v) => S.PARAMS[k].includes(v), 20)(x[k]) && x[k].length > 0), limit: nul(num(0, 1e5)), target: nul(num(0, 1e4)), upper: nul(num(0, 1e4)), dlT: nul(num(0, 100)), grid: nul(num(0, 100)),
+      ceilCap: num(5, 300), maxOut: num(0, 50), robTol: sel("robtol"), w: (x) => Array.isArray(x) && x.length === 3 && x.every(num(0, 1)) && Math.abs(x[0] + x[1] + x[2] - 1) < 0.01, prio: one("carbon") };
+    const o = {}; for (const k of Object.keys(s)) { if (!own(T, k) || !T[k](s[k])) throw new Error(k); o[k] = s[k]; }
+    for (const k of ["use", "model", "cat", "dims", "ori", "corners", "types", "allow"]) if (!own(o, k)) throw new Error(k);
+    return o;
+  }
+  function lkApply(s) {
+    LK_READ.forEach((k) => { if (!["w", "ceilCap", "maxOut"].includes(k)) st[k] = null; }); Object.assign(st, JSON.parse(JSON.stringify(s))); st.wManual = true; st.wAuto = false;
+    if (inGermany(st.wx) && st.wxIdx >= WXDATA.length) st.wx.regionGiven = st.region;
+    planFromRun(); syncInputs(); setStale(true);
+  }
+  const lkNote = (t) => { $("loadnote").textContent = t; $("loadnote").hidden = false; };
+  function readLink() {
+    const m = /^#run=([\w-]{1,8000})$/.exec(location.hash); if (!m) return; let d, s;
+    try { d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)))); if (d.v !== 1 || !Array.isArray(d.wx)) throw new Error("version"); s = lkClean(d.s || {}); }
+    catch (e) { lkNote("The settings in this link could not be read. Room Clima opened with its own."); return; }
+    const other = d.r !== release() ? ` The report was made with ${d.r}, this is ${release()}: results can differ.` : "", name = String(d.wx[0]), i = st.wxList.findIndex((w, k) => k < WXDATA.length && w.name === name);
+    if (d.wx[2] === 1 && i >= 0) { selectBuiltin(i); lkApply(s); lkWait = null; lkNote(`Settings of a report for ${name}. Press Run to repeat it.` + (wxSum(st.wx) === d.wx[1] ? "" : " The weather file has changed since: results can differ.") + other); }
+    else { lkApply(s); lkWait = { s, name, sum: d.wx[1], other }; lkNote(`Settings of a report for ${name}. Its weather file cannot travel in a link: open the same file under Climate, then press Run.${other}`); }
+  }
   function askInline(text) {
     return new Promise((res) => {
       const b = $("slask"); b.querySelector("span").textContent = text; b.hidden = false;
@@ -4827,7 +4867,7 @@ self.onmessage=(e)=>{const m=e.data;
     dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) loadFile(f); };
     $("run").onclick = () => { if (st.stale || !st.fac) { st.mods = { level: 0, uhi: null }; st.modCache = null; } startRun(); }; // results saved before 0.27.0 may carry a climate set in Room; a new run reads the file as it is
     $("inputs").addEventListener("change", () => setTimeout(sums)); $("inputs").addEventListener("click", () => setTimeout(sums));
-  bindSaveLoad(); bindTop(); $("exrun").onclick = async () => { const b = $("exrun"); b.disabled = true; try { const r = await fetch("example.zip"); if (!r.ok) throw new Error(r.status); await loadResults(new File([await r.blob()], "the example, two offices and a corner office in Mannheim")); } catch (e) { $("loaderr").textContent = "The example could not be loaded."; } b.disabled = false; };
+  bindSaveLoad(); readLink(); addEventListener("hashchange", readLink); bindTop(); $("exrun").onclick = async () => { const b = $("exrun"); b.disabled = true; try { const r = await fetch("example.zip"); if (!r.ok) throw new Error(r.status); await loadResults(new File([await r.blob()], "the example, two offices and a corner office in Mannheim")); } catch (e) { $("loaderr").textContent = "The example could not be loaded."; } b.disabled = false; };
     pcPointer(); modsSync();
     let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.fac) renderAll(); }, 200); });
   }
@@ -4862,6 +4902,7 @@ self.onmessage=(e)=>{const m=e.data;
       const w = parseEPW(text, fname); w.region = regionFor(w);
       st.wxList.push(w); st.wxIdx = st.wxList.length - 1; st.wx = w; st.region = w.region;
       locDefaults(); fillControls(); $("region").value = st.region; wxInfo(); regionInfo(); modsSync(); (err || $("fileerr")).textContent = ""; setStale(true);
+      if (lkWait) { const l = lkWait, same = wxSum(w) === l.sum; if (same) lkWait = null; lkApply(l.s); lkNote((same ? "This is the weather file of the report. Press Run to repeat it." : `This is not the weather file of the report (${l.name}): the settings are kept, the results will differ.`) + l.other); }
       return true;
     } catch (e) { (err || $("fileerr")).textContent = e.message; return false; }
   }
@@ -4995,16 +5036,16 @@ self.onmessage=(e)=>{const m=e.data;
     const A = B.A, rows = A.map((a) => B.best.per[a]), Y = Register.val("carbon.years");
     let h = `<div class="v4h"><h2>Verdict</h2><span class="small">Fixed targets: useful daylight ${Math.round(dlTNow() * 100)}${st.dlm === "EN" ? " (EN 17037 minimum level)" : "%"}, overheating at most ${fmt(limitNow())} K·h/a${st.model === "din" ? "" : ` and at most ${fmt(st.maxOut)}% of occupied hours above the band`}, energy ${fmt(upperNow())} ${UE}${dinRule() ? ", DIN 4108-2" : ""}. Change them under Change the targets.</span></div>`;
     if (st.coolClimate) h += `<p class="small"><b>Cooling climate:</b> no design tested stays within the comfort limit without cooling, so comfort without cooling is shown as free-running performance (thermal autonomy), how the room does on its own in a typical year, and is not a target here; the targets are daylight, energy with cooling${dinRule() ? " and DIN 4108-2" : ""}.</p>`;
-    if (B.meetAll) h += `<p class="lead ok">The recommended design meets every target at ${A.length > 1 ? "every facade" : orientLabel(sc, A[0])}.</p>`;
+    if (B.meetAll) h += `<p class="lead ok">The recommended design meets every target at ${A.length > 1 ? "every facade" : orientFull(sc, A[0])}.</p>`;
     else { const wo = wayOut(sc, B);
-      h += `<p class="lead bad">No design tested meets every target at ${listJoin(B.miss.map((a) => orientLabel(sc, a)))}. The design shown there is the closest (the smallest largest shortfall, weighted by the priorities${dinRule() || st.floor !== "none" ? "; the daylight minimum and DIN 4108-2 are not traded" : ""}).</p><ul class="miss">${B.miss.map((a) => `<li><b>${orientLabel(sc, a)}</b>: ${missTxt(B.best.per[a])}.</li>`).join("")}</ul>${wo.length ? `<p class="small">What could close the gap, in order of effort: ${wo.join("; ")}.</p>` : ""}`; }
+      h += `<p class="lead bad">No design tested meets every target at ${listJoin(B.miss.map((a) => orientFull(sc, a)))}. The design shown there is the closest (the smallest largest shortfall, weighted by the priorities${dinRule() || st.floor !== "none" ? "; the daylight minimum and DIN 4108-2 are not traded" : ""}).</p><ul class="miss">${B.miss.map((a) => `<li><b>${orientFull(sc, a)}</b>: ${missTxt(B.best.per[a])}.</li>`).join("")}</ul>${wo.length ? `<p class="small">What could close the gap, in order of effort: ${wo.join("; ")}.</p>` : ""}`; }
     const sc2 = SCN();
     h += `<div class="tw"><table class="cmp vtab"><thead><tr><th>Facade</th><th>Daylight</th>${dinRule() ? "<th>DIN 4108-2</th>" : ""}<th>Free-running comfort<br><small>thermal autonomy, no cooling</small></th><th>Cooling</th><th>Energy</th><th>Carbon, ${Y} years</th></tr></thead><tbody>`;
     rows.forEach((r, i) => { const a = A[i], cv = coolVerdict(r, sc, a), K = carbonOf(r), sh = shareOf(r.r, r.dz);
       const scn = sc2.map(([sk, lab]) => { const x = scenOf(sk, sc, a, r); return x ? { lab, x, v: x.share != null && x.share <= st.maxOut ? "none" : "need" } : { lab, x: null }; });
       const cRange = scn.filter((s) => s.x).map((s) => s.x.m.C), cc = [r.m.C].concat(cRange);
       const asr = ["dayAch", "nightAch"].map((p) => openInfo(p, r.dz, sc)).filter((o) => o && o.warn);
-      h += `<tr><th scope="row">${orientLabel(sc, a)}</th>
+      h += `<tr><th scope="row">${orientFull(sc, a)}</th>
         <td><b class="${r.t.S && r.t.A1 ? "" : "bad"}">${cap(vWord(r))}</b><br><small>${dlVal(r.m.S)} useful${overlit(r) ? `; <span class="bad">over-lit ${fmt(r.dl.udiHi)}%</span>` : ""}</small></td>
         ${dinRule() ? (() => { const c = dinComply(sc, a, r, true); return `<td><b class="${c.ok ? "" : "bad"}">${c.exact ? (c.ok ? "Complies" : "Fails") : "Checking"}</b><br><small>${fmt(Math.round(c.kh))} of ${fmt(dinLim())} K·h/a</small></td>`; })() : ""}
         <td><b class="${r.t.C ? "" : "bad"}">${st.coolClimate ? "Free-running only" : r.t.C ? "Meets the target" : "Misses the target"}</b><br><small>${fmt(Math.round(r.m.C))} K·h/a${sh != null ? `, ${pct(sh)} of occupied hours above the band` : ""}${cRange.length ? `; ${fmt(Math.round(Math.min(...cc)))} to ${fmt(Math.round(Math.max(...cc)))} across scenarios` : ""}</small></td>
@@ -5014,23 +5055,33 @@ self.onmessage=(e)=>{const m=e.data;
       if (asr.length) h += `<tr><td></td><td colspan="${dinRule() ? 6 : 5}" class="small"><span class="bad">Window opening ${asr.map((o) => o.warn).join("; ")}.</span></td></tr>`;
     });
     h += `</tbody></table></div>`;
-    if (robOn()) h += `<p class="small"><b>Used differently</b> (${Robust.KEYS.map((k) => SLIPW[k]).join(", ")}; one at a time): ${rows.map((r, i) => { const t = weakTxt(sc, A[i], r); if (!t) slipOf(sc, A[i], r); return `${orientLabel(sc, A[i])}: ${t ? lcF(t.replace(/\.$/, "")) : "testing…"}`; }).join("; ")}.</p>`;
+    if (robOn()) h += `<p class="small"><b>Used differently</b> (${Robust.KEYS.map((k) => SLIPW[k]).join(", ")}; one at a time): ${rows.map((r, i) => { const t = weakTxt(sc, A[i], r); if (!t) slipOf(sc, A[i], r); return `${orientFull(sc, A[i])}: ${t ? lcF(t.replace(/\.$/, "")) : "testing…"}`; }).join("; ")}.</p>`;
     // robustness to the assumptions
-    const rob = A.map((a) => robustOf(sc, a, B.best.per[a])).filter(Boolean);
-    if (rob.length) h += `<p class="small"><b>Under other conditions</b> (${sc2.map((s) => s[1]).join(", ")}; register scen.*): ${rob.map((x) => `${orientLabel(sc, x.a)}: ${x.txt}`).join("; ")}.</p>`;
-    h += `<p class="small">Carbon: embodied carbon of the elements the options change (window, wall, blinds, fixed shading, mass, fans, night ventilation hardware, with replacements over ${Y} years) and operation at ${String(gridNow()).replace(".", ".")} kg CO₂e/kWh. Generic factors, to be replaced with the project's data. Not part of the score.</p>`;
+    h += conditionsHtml(sc, B);
+    h += `<p class="small vnote">Carbon: embodied carbon of the elements the options change (window, wall, blinds, fixed shading, mass, fans, night ventilation hardware, with replacements over ${Y} years) and operation at ${String(gridNow()).replace(".", ".")} kg CO₂e/kWh. Generic factors, to be replaced with the project's data. Not part of the score.</p>`;
     return h;
   }
-  // robustness of the recommended design: comfort limit kept, and still the best of the shortlist (recommended + packages)
-  function robustOf(sc, a, rec) {
-    const list = [rec].concat(packagesOf(sc, a, rec)), out = [];
-    for (const [sk, lab] of SCN()) {
-      const xs = list.map((r) => scenOf(sk, sc, a, r)); if (xs.some((x) => !x)) return { a, txt: "running…" };
-      const x0 = xs[0], best = xs.reduce((b, x) => x.q > b.q ? x : b, x0), i = xs.indexOf(best);
-      const keep = st.coolClimate ? `${fmt(Math.round(x0.m.C))} K·h/a without cooling, ${x0.t.all ? "meets the targets" : "misses " + (x0.t.E ? "the daylight target" : "the energy limit")}` : x0.t.C ? "holds the comfort target" : x0.m.C > limitNow() ? `${fmt(Math.round(x0.m.C))} K·h/a, above the limit` : `${pct(x0.m.H)} of hours above the band, above the ${fmt(st.maxOut)}% allowed`;
-      out.push(`${lab}: ${keep}${i > 0 ? `, and package ${String.fromCharCode(65 + i - 1)} does better there` : list.length > 1 ? ", still the best of the shortlist" : ""}`);
-    }
-    return out.length ? { a, txt: out.join("; ") } : null;
+  /* The recommended design under other conditions, facade by facade: is it still acceptable, does another design of the
+     shortlist (packagesOf) perform better there, which one, and by how much. */
+  function conditionsHtml(sc, B) {
+    const S0 = SCN(); if (!S0.length) return "";
+    const hv = (x) => x.m.H == null ? fmt(Math.round(x.m.C)) : pct(x.m.H), hu = (x) => x.m.H == null ? " K·h/a of overheating" : " of occupied hours above the band", over = (x) => hv(x) + hu(x);
+    // "80% window-to-wall ratio instead of 50%", "overhang 0.5 m deep instead of 1.0 m deep": what both choices share at the start is said once
+    const swap = (n, o) => { [n, o] = [n, o].map((t) => t.replace(/ \(.*\)$/, "")); if (/^\d+%/.test(n)) return `${n} instead of ${/^\d+%/.exec(o)[0]}`; const N = n.split(" "), O = o.split(" "); while (O.length > 2 && N.length > 2 && O[0] === N[0]) { O.shift(); N.shift(); } return `${n} instead of ${O.join(" ")}`; };
+    const h = S0.map(([sk, lab]) => `<p class="small condh"><b>Under other conditions: ${lab}</b></p><ul class="small cond">${B.A.map((a) => {
+      const rec = B.best.per[a], list = [rec].concat(packagesOf(sc, a, rec)), xs = list.map((r) => scenOf(sk, sc, a, r)), f = `<b>${orientFull(sc, a)}`;
+      if (xs.some((x) => !x)) return `<li>${f}:</b> running…</li>`;
+      const x0 = xs[0], best = xs.reduce((b, x) => x.q > b.q ? x : b, x0), alt = best === x0 ? null : list[xs.indexOf(best)], miss = [];
+      if (!st.coolClimate && !x0.t.C) miss.push(x0.m.C > limitNow() ? `${fmt(Math.round(x0.m.C))} K·h/a of overheating, ${fmt(limitNow())} allowed` : `${over(x0)}, ${fmt(st.maxOut)}% allowed`);
+      if (!x0.t.E) miss.push(`energy ${fmt(x0.m.E)} ${UE}, ${fmt(upperNow())} allowed`);
+      if (!(x0.t.S && x0.t.A1)) miss.push("the daylight target is missed");
+      const comfort = st.coolClimate ? `${over(x0)} without cooling` : x0.t.C ? `Still reaches the comfort target (${over(x0)})` : "";
+      let t = miss.length ? `${rec.t.all ? "no longer acceptable" : "not acceptable, as already today"}${x0.t.C || st.coolClimate ? "" : " without cooling"}.</b> ${cap(listJoin(miss))}` : `still acceptable.</b> ${comfort}`;
+      if (!alt) t += list.length > 1 ? `${miss.length ? ". No" : ", and no"} other design of the shortlist performs better.` : ".";
+      else { const d = PKM.filter((p) => rec.dz[p] !== alt.dz[p]).map((p) => `${swap(lcF(choice4(p, alt.dz[p])), lcF(choice4(p, rec.dz[p])))}`);
+        t += `. Another design performs better at this facade in these conditions${best.t.all ? miss.length ? " and is acceptable" : "" : ", but is not acceptable either"}: ${d.join("; ")}. It has ${hv(best)} instead of ${hv(x0)}${hu(x0)}, and needs ${fmt(best.m.E)} instead of ${fmt(x0.m.E)} ${UE}.${alt.t.all ? " It also reaches every target today." : ""}`; }
+      return `<li>${f}: ${t}</li>`; }).join("")}</ul>`).join("");
+    return h + `<p class="small vnote">Acceptable: every target of the verdict is reached, apart from DIN 4108-2, which is not tested here. Shortlist: the recommended design and up to ${PKG.n} others for the same facade that share the building-wide choices, do as well on the targets today and differ in at least ${PKG.minDiff} measures.</p>`;
   }
   // the design with the least whole-life carbon among those that meet every target at this facade (any building-wide measures)
   function lowCarbonOf(sc, a) { const fa = facade(sc, a); if (!fa) return null; const m = fa.ok.filter((r) => r.t && r.t.all); return m.length ? m.reduce((b, r) => carbonOf(r).tot < carbonOf(b).tot ? r : b, m[0]) : null; }
@@ -5679,6 +5730,7 @@ self.onmessage=(e)=>{const m=e.data;
   }
   async function makeReport(kind) {
     const btn = $(kind === "pdf" ? "ptpdf" : "ptrep"), lab = btn.textContent; if (!st.fac || $("savres").disabled) { setStatus("The report can be made once the run has finished."); return; }
+    if (st.stale) { setStatus("The inputs have changed since the run. Run again, then make the report."); return; }
     const keep = { view: st.view, wi: st.wi, swMode: st.swMode, locks: JSON.parse(JSON.stringify(st.locks || {})), act: Object.assign({}, st.act), sel: st.sel, lk: st._lastKey, y: window.scrollY };
     const toUrl = (b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
     const tot = st.types.reduce((k, sc) => k + facList(sc).reduce((m, a) => m + 1 + statesOf(sc, a).length, 0), 0), pages = []; let n = 0;
@@ -5706,25 +5758,32 @@ self.onmessage=(e)=>{const m=e.data;
   // first pages of the report: what was asked, what is recommended, how it performs
   function reportSummary() {
     const M = MODELS[st.model], mods = st.modsRun && modLabel(st.modsRun), row = (k, v) => v ? `<tr><th scope="row">${k}</th><td>${v}</td></tr>` : "";
-    const inputs = `<h2>Inputs</h2><table class="rin">${row("Weather file", `${esc(st.wx.name)}${st.wx.source ? ", " + esc(st.wx.source) : ""}${st.wx.file && st.wx.file !== st.wx.name ? ", " + esc(st.wx.file) : ""}`)}${row("Changes to the weather", mods ? esc(mods) : "none")}
+    const inputs = `<h2 id="inputs">Inputs</h2><table class="rin">${row("Weather file", `${esc(st.wx.name)}${st.wx.source ? ", " + esc(st.wx.source) : ""}${st.wx.file && st.wx.file !== st.wx.name ? ", " + esc(st.wx.file) : ""}`)}${row("Changes to the weather", mods ? esc(mods) : "none")}
       ${row("Use", esc(cap(st.use)))}${row("Room", `${st.dims.map((x) => +x.toFixed(2)).join(" × ")} m (width × depth × height)`)}${row("Rooms and facades", st.types.map((sc) => `${esc(SCLAB[sc])}: ${facList(sc).map((a) => esc(orientFull(sc, a))).join(", ")}`).join("; "))}
       ${row("Comfort", `${esc(M.label)}${M.cats.length ? ", " + esc(M.catLabel(st.cat[st.model])) : ""}`)}
       ${row("Targets", `${esc(dlName())} ${st.dlm === "EN" ? "at the EN 17037 minimum" : "at least " + Math.round(dlTNow() * 100) + " %"}; overheating at most ${fmt(limitNow())} K·h/a${st.model === "din" ? "" : ` and ${fmt(st.maxOut)} % of occupied hours`}; energy at most ${fmt(upperNow())} ${UE}, target ${fmt(targetNow())} ${UE}`)}
       ${row("Internal heat", `comfort: DIN 4108-2, ${Register.val(st.use === "dwelling" ? "din.gain.res" : "din.gain.nonres")} Wh/m² a day; energy: ${st.enDe ? `DIN V 18599-10, ${Register.val("run.gains.de")[st.use]} Wh/m² a day` : "the same"}`)}${row("Priority", esc(cap(prioName())))}${row("Heat pump, heating", `seasonal efficiency ${fmt(st.copH)}`)}${row("Electricity", `${gridNow()} kg CO₂e/kWh over ${Register.val("carbon.years")} years`)}</table>`;
+    const notes = new Set(); // explanations that would repeat with every room type: once, under "How to read"
     const res = st.types.map((sc) => { const B = buildResult(sc); if (!B || !B.best) return ""; const rows = B.A.map((a) => B.best.per[a]);
-      return `<h2>${esc(SCLAB[sc])}: recommended design</h2><div class="tw"><table><thead><tr><th></th>${B.A.map((a) => `<th>${esc(orientFull(sc, a))}</th>`).join("")}</tr></thead><tbody>${MEASURES(sc).map((p) => `<tr><th scope="row">${esc(NAME4[p])}</th>${rows.map((r) => `<td>${esc(choice4(p, r.dz[p]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${verdictHtml(sc, B).replace(/<(\/?)h2>/g, "<$1h3>").replace(/ Change them under [^<]*?\./, "").replace("; register scen.*", "").replace(/, and package [A-Z] does better there/g, ", and another design does better there").replace(/, still the best of the shortlist/g, ", and no other design of the shortlist does better")}`; }).join("");
-    return inputs + res;
+      return `<h2 id="r-${sc}">${esc(SCLAB[sc])}: recommended design</h2><div class="tw"><table><thead><tr><th></th>${B.A.map((a) => `<th>${esc(orientFull(sc, a))}</th>`).join("")}</tr></thead><tbody>${MEASURES(sc).map((p) => `<tr><th scope="row">${esc(NAME4[p])}</th>${rows.map((r) => `<td>${esc(choice4(p, r.dz[p]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${verdictHtml(sc, B).replace(/<(\/?)h2>/g, "<$1h3>").replace(/ Change them under [^<]*?\./, "").replace(/<p class="small vnote">.*?<\/p>/gs, (t) => { notes.add(t); return ""; })}`; }).join("");
+    return { html: inputs + res, notes: [...notes].join("") };
   }
   function reportHtml(pages) {
     const mods = st.modsRun && modLabel(st.modsRun), day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const css = `body{font:16px/24px Ronzino,Arial,sans-serif;color:#000;max-width:1100px;margin:24px auto;padding:0 16px}h1{font-size:36px;line-height:40px;margin:0 0 8px;font-weight:500;letter-spacing:-.03em}h2{font-size:24px;line-height:32px;margin:0 0 8px;font-weight:500}h3{font-size:16px;margin:24px 0 0;font-weight:500}.mute,small,table{font:12px/16px B612,Verdana,sans-serif}section{break-before:page;padding-top:16px;border-top:5px solid #000;margin-top:24px}img{width:100%;border:1px solid #000}
-      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}.rin th{width:200px}.bad{color:#b00000}.lead{margin:8px 0}h2{margin-top:32px}h2,h3,.v4h{break-after:avoid}tr{break-inside:avoid}
-      @media print{body{margin:0;max-width:none}section{margin-top:0;border-top:0}img{break-inside:avoid}}`;
-    const head = `<h1>Room report</h1><p class="mute">${esc(st.wx.name)}${mods ? " (" + esc(mods) + ")" : ""} · ${esc(cap(st.use))} · priority ${esc(prioName())} · Clima Toolbox ${esc(release())} · ${day}</p>
-      <p>First the inputs, the recommended design and how it performs. Then, for each facade: the states compared, then the design of each state (switches, the room in 3D, results). Optimum is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. Optimised states fix some choices and let the rest find the best combination; manual states fix every switch. ★ marks the state shown under All rooms.</p>`;
-    const body = pages.map((pg) => `<section><h2>${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}</h2>${pg.table}
+      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}.rin th{width:200px}.bad{color:#b00000}.lead{margin:8px 0}h2{margin-top:32px}h2,h3,.v4h{break-after:avoid}tr,li,nav{break-inside:avoid}h2[id^="r-"]{break-before:page;margin-top:0}a{color:inherit}.small,.cond{font-size:14px;line-height:20px}.condh{break-after:avoid;margin-bottom:4px}.brand{font-weight:500;margin:0 0 16px}.warn{border:2px solid #000;padding:8px 16px;margin:8px 0}ol,ul{margin:0 0 16px;padding-left:24px}
+      @media print{body{margin:0;max-width:none;font-size:14px;line-height:20px}.small,.cond{font-size:12px;line-height:16px}p{margin:8px 0}th,td{padding:3px 8px}section{margin-top:0;border-top:0}img{break-inside:avoid}}`;
+    const link = settingsLink(), own = st.runWx && st.wxList.indexOf(st.runWx) >= WXDATA.length, rooms = st.types.filter((sc) => pages.some((pg) => pg.sc === sc)), pid = (pg) => `f-${pg.sc}-${pg.a}`;
+    const head = `<p class="brand"><a href="https://climatoolbox.org/">Clima Toolbox</a> · <a href="https://climatoolbox.org/room/">Room Clima</a></p><h1>Room report</h1>
+      <p class="warn"><b>This is an automatically generated report.</b> Room Clima wrote it from a simulation; nobody has checked it. It supports early design and does not replace a proof or the advice of a specialist.</p>
+      <p class="mute">${esc(st.wx.name)}${mods ? " (" + esc(mods) + ")" : ""} · ${esc(cap(st.use))} · priority ${esc(prioName())} · calculated with ${esc(runRelease())} · ${day}</p>
+      ${link ? `<p><a href="${link}">Open Room Clima with these settings</a> and press Run to repeat the simulation.${own ? " You need the same weather file: it is not part of the link." : ""}</p>` : ""}
+      <nav><h2>Contents</h2><ol><li><a href="#inputs">Inputs</a></li>${rooms.map((sc) => `<li><a href="#r-${sc}">${esc(SCLAB[sc])}: recommended design and verdict</a></li>`).join("")}<li><a href="#states">How to read the results</a></li>${pages.map((pg) => `<li><a href="#${pid(pg)}">${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}: designs compared</a></li>`).join("")}</ol></nav>`;
+    const sum = reportSummary();
+    const terms = `<h2 id="states">How to read the results</h2><p class="small"><b>Optimum</b> is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. <b>Optimised states</b> fix some choices and let the rest find the best combination. <b>Manual states</b> fix every switch. ★ marks the state shown under All rooms.</p>${sum.notes}`;
+    const body = terms + pages.map((pg) => `<section id="${pid(pg)}"><h2>${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}</h2>${pg.table}
       ${pg.imgs.map(({ x, url }) => `<h3>${(pg.star ? pg.star.id === x.id : x.kind === "rec") ? "★ " : ""}${esc(x.name)}</h3><p class="mute">${esc(stateDesc(pg.sc, pg.a, x))}</p><img src="${url}" alt="${escA(x.name)}">`).join("")}</section>`).join("");
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${reportSummary()}${body}<p class="mute" style="margin-top:28px">Clima Toolbox ${esc(release())}, climatoolbox.org/room</p></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${sum.html}${body}<p class="mute" style="margin-top:28px">Automatically generated by Room Clima, ${esc(runRelease())}, climatoolbox.org/room</p></body></html>`;
   }
   async function doExport(kind, fmt0) {
     const sc = st.scen, a = st.fa, base = `${st.wx.name}_${SCLAB[sc]}_${orientLabel(sc, a)}`;
@@ -5737,7 +5796,7 @@ self.onmessage=(e)=>{const m=e.data;
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".xb"); if (!b) return; if (b.closest("summary")) e.preventDefault(); /* a button on a section heading does not open or close it */ const [k, f] = b.dataset.x.split("|"); doExport(k, f); });
 
-  window.App = { loadFile, selectBuiltin, builtins: () => st.wxList.slice(0, WXDATA.length), current: () => st.wx, state: st, audit: { briefCore, briefHtml, facade, buildResult, facList, orientLabel, lvWord, TH, BIG, sev, mag, queueLen: () => queue.length, busy: () => workers.some((w) => !w.idle) } };
+  window.App = { loadFile, wxSum, selectBuiltin, builtins: () => st.wxList.slice(0, WXDATA.length), current: () => st.wx, state: st, audit: { briefCore, briefHtml, facade, buildResult, facList, orientLabel, lvWord, TH, BIG, sev, mag, queueLen: () => queue.length, busy: () => workers.some((w) => !w.idle) } };
   $("emptydraw").innerHTML = "";
   init();
 })();
