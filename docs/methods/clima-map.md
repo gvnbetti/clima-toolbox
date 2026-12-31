@@ -42,6 +42,9 @@ Typical-year weather files represent typical conditions rather than extreme even
 unusual weather conditions are therefore under-represented by design. They should not be used to assess
 extreme-weather risk.
 
+They also do not describe any single year. A model that is compared with measured energy use needs the weather of the measured year. Clima Map has no such files and links to
+NASA POWER, which offers them free of charge (NASA Langley Research Center, n.d.). They were not checked for Clima Toolbox.
+
 ## Validation
 Clima Map does not perform climate calculations or simulations that require numerical validation. Its output is based
 on the published station catalogue and the original weather files, with station entries consolidated as described
@@ -51,9 +54,11 @@ The reliability of the selection therefore depends on the accuracy and completen
 the user's assessment of how representative a station is for the site.
 
 ## References
-<!-- refs: lawrie2022 usdoe_weather osm wilcox2008 -->
+<!-- refs: lawrie2022 usdoe_weather osm wilcox2008 nasapower -->
 
 Lawrie, L. K., & Crawley, D. B. (2022). *Development of global typical meteorological years (TMYx)*. Climate.OneBuilding.Org. https://climate.onebuilding.org
+
+NASA Langley Research Center. (n.d.). *Prediction Of Worldwide Energy Resources (POWER): Hourly API*. https://power.larc.nasa.gov/docs/services/api/temporal/hourly/
 
 OpenStreetMap contributors. (n.d.). *OpenStreetMap* and *Nominatim*. OpenStreetMap Foundation. https://www.openstreetmap.org, https://nominatim.org
 

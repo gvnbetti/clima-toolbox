@@ -117,6 +117,7 @@ B = {
 "vdi4710": "VDI. (2007). *VDI 4710 Blatt 2: Meteorologische Daten in der technischen Gebäudeausrüstung: Gradtage* [Withdrawn]. Verein Deutscher Ingenieure.",
 "ward1994": "Ward, G. J. (1994). The RADIANCE lighting simulation and rendering system. In *Proceedings of the 21st Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '94)* (pp. 459–472). ACM. https://doi.org/10.1145/192161.192286",
 "wetter2014": "Wetter, M., Zuo, W., Nouidui, T. S., & Pang, X. (2014). Modelica Buildings library. *Journal of Building Performance Simulation, 7*(4), 253–270. https://doi.org/10.1080/19401493.2013.765506",
+"nasapower": "NASA Langley Research Center. (n.d.). *Prediction Of Worldwide Energy Resources (POWER): Hourly API*. https://power.larc.nasa.gov/docs/services/api/temporal/hourly/",
 "wilcox2008": "Wilcox, S., & Marion, W. (2008). *Users manual for TMY3 data sets* (NREL/TP-581-43156). National Renewable Energy Laboratory.",
 "masson2000": "Masson, V. (2000). A physically-based scheme for the urban energy budget in atmospheric models. *Boundary-Layer Meteorology, 94*, 357–397. https://www.cnrm-game-meteo.fr/IMG/pdf/masson_2000_blm.pdf",
 "hagen1971": "Hagen, L. J., & Skidmore, E. L. (1971). Turbulent velocity fluctuations and vertical flow as affected by windbreak porosity. *Transactions of the ASAE, 14*(4), 634–637.",
