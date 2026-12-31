@@ -59,6 +59,8 @@ compare. By default the comfort model follows file B: the German annex for Germa
 elsewhere in Europe, ASHRAE 55 at 80 % acceptability in the rest of the world. The place name in the reading is the
 station's name without suffixes such as "Airport".
 
+**Units.** Calculations run in SI. Imperial units change only what is shown; weather files and CSV files stay in SI.
+
 ## Limits
 Differences between two files include differences between their data sets and their years, as well as between the
 climates; the app lists both and notes where they differ, but does not correct for them. Solar time uses each file

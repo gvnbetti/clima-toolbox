@@ -24,11 +24,12 @@
     <section><h3>Weather file</h3><div class="drop" id="drop"><p>Drop an EPW or ZIP file here.</p><label class="solid" for="file">Choose a file</label><input id="file" type="file" accept=".epw,.zip,application/zip,application/octet-stream,text/plain"></div>
       <p class="note" id="wxinfo"></p><p class="err" id="loaderr" role="alert" hidden></p><button type="button" class="link" id="again" hidden>Change the weather file</button></section>
     <section><h3>Future climate</h3><div class="seg" id="futSeg"><button data-v="0" aria-pressed="true">Present</button><button data-v="1.5" aria-pressed="false">+1.5 °C</button><button data-v="2" aria-pressed="false">+2 °C</button><button data-v="3" aria-pressed="false">+3 °C</button></div>
-      <p class="note">Global warming since 1850 to 1900: +1.5 °C around 2030, +2 °C around 2050, +3 °C around 2080 to 2100, earlier on high emissions.</p><div class="note notes" id="futnote"></div></section>
+      <p class="note" id="futwhen">Global warming since 1850 to 1900: +1.5 °C around 2030, +2 °C around 2050, +3 °C around 2080 to 2100, earlier on high emissions.</p><div class="note notes" id="futnote"></div></section>
     <section><h3>Urban context</h3><div class="seg two" id="uhiSeg"><button data-v="off" aria-pressed="true">As recorded</button><button data-v="suburban" aria-pressed="false">Suburban</button><button data-v="urban" aria-pressed="false">Urban</button><button data-v="dense" aria-pressed="false">Dense</button></div>
       <div id="uhibox"><p class="note" id="uhioff">Choose Suburban, Urban or Dense to set the neighbourhood and its trees.</p><div class="row"><label for="svf">Sky view factor</label><input id="svf" type="range" min="0.2" max="1" step="0.05"><output id="svfo"></output></div><div class="row"><label for="fveg">Vegetation fraction</label><input id="fveg" type="range" min="0" max="0.8" step="0.05"><output id="fvego"></output></div><div class="row"><label for="can">Tree canopy</label><input id="can" type="range" min="0" max="80" step="5"><output id="cano"></output></div>
         <p class="note">Means over the surrounding blocks. Trees cool the air by day only where their canopy covers 40 % of the ground or more. <button type="button" class="q" data-g="canopy" aria-label="About the tree canopy, in the guide">?</button></p></div>
       <div class="note notes" id="uhinote"></div></section>
+    <section id="units"></section>
     <div class="foot"><button type="button" class="link" id="linkBtn">Copy a link to these settings</button><button type="button" class="link" id="guideBtn">Guide</button></div>
   </div>
   <section class="act" id="act"><button type="button" class="solid" id="dlBtn" disabled>Download the EPW file</button><p class="note" id="dlnote">Choose a weather file, then a future climate, an urban context or both.</p></section>
@@ -45,8 +46,9 @@
 <aside id="guide" class="drawer" aria-label="Guide" aria-hidden="true"></aside>
 <script src="../macro/vendor/fflate-0.8.2/index.js?v=30e960a0"></script>
 <script src="../macro/core.js?v=f720612a"></script>
-<script src="../macro/kit.js?v=b945c606"></script>
+<script src="../macro/kit.js?v=09c9f64f"></script>
 <script>window.K.headScale = true;</script>
+<script src="../shared/ui/units.js?v=76059ea6"></script>
 <script src="../macro/future.js?v=4c759f43"></script>
 <script src="../macro/regions.js?v=1c3ed293"></script>
 <script src="../shared/climamods.js?v=2d6f106d"></script>
@@ -54,8 +56,8 @@
 <script src="../shared/ui/lines.js?v=e3e27991"></script>
 <script src="../shared/ui/export.js?v=6c4703fb"></script>
 <script src="epwout.js?v=fc250b57"></script>
-<script src="guide.js?v=f6ae3788"></script>
-<script src="app.js?v=235bb02c"></script>
+<script src="guide.js?v=92165beb"></script>
+<script src="app.js?v=ba98ed42"></script>
 <script src="../shared/ui/tour.js?v=224a1c29" data-tour="morph"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@
   };
 
   const PARTS = [
-    { t: "Using the app", s: ["start", "matrix", "reading", "recs", "detail", "carpets", "allscen", "effects", "export"] },
+    { t: "Using the app", s: ["start", "matrix", "reading", "recs", "detail", "carpets", "allscen", "effects", "units", "export"] },
     { t: "Comfort", s: ["utci", "accept", "posture"] },
     { t: "What is simulated", s: ["mrt", "solarcal", "shading", "responsive", "ground", "materials", "wind", "enclosure", "future"] },
     { t: "Limits and checks", s: ["limits", "verify", "sourcing", "sensitivity", "ladybug", "sources"] }];
@@ -72,6 +72,10 @@
       w: "Carpets have the day of the year across and the hour of the day down. Three are shown: a temperature (UTCI, mean radiant, air or ground surface), the UTCI stress class, and the change against the baseline. The change carpet codes each hour by what happened to comfort: became acceptable, improved but still stressed, unchanged, worse, became unacceptable. Improvement means moving toward the 9 to 26 °C band, so lower UTCI is better in heat and higher is better in cold.",
       y: "A plain temperature difference would mislead: a lower UTCI is good in July and bad in January. Coding the change by comfort makes the trade-offs visible directly.",
       a: "Heat maps and carpets share one orientation: time of year across, hour of day down. The heat maps show the change in acceptable hours only; the change carpet also shows hours that improved or worsened without crossing the comfort band, so it shows more. Both use the selected hours and months; other hours are faded. Point at any cell for the date, hour and values. \"Unchanged\" includes hours that are acceptable in both, and changes of less than 0.5 K in stressed hours." },
+    units: { t: "Units", h: "International (SI) or imperial (IP), chosen in the settings; wind can also be shown in km/h.",
+      w: "The choice holds in Macro, Compare, Morph and Micro. Drawings, tables, hovers and saved images follow it. CSV files and this guide stay in SI.",
+      y: "Teams that work in Fahrenheit can read and present the results without converting them.",
+      a: "All calculations run in SI and only what is shown changes. The UTCI classes are defined in °C, so their limits are uneven numbers in °F: 9 to 26 °C is 48 to 79 °F. Differences are converted without the 32 °F offset." },
     export: { t: "Saving images", h: "Each panel can be saved as PNG or SVG with its full frame: title, place, changes made to the weather file, use, hours, months, posture, combination and comparison, legend, axes, notes, app version and date.",
       w: "Panels: the measures, the space, the acceptable hours by season, what matters, the choice table, the month by hour heat maps, the monthly chart, each of the three carpets, the average day, the effects table and the scenario table. SVG keeps text and shapes editable; PNG is an image at three times screen resolution.",
       y: "A saved figure carries everything needed to read it, so it can go into a report or a presentation without a separate caption.",

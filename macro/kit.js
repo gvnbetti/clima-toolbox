@@ -16,7 +16,7 @@
     "W/m²": ["Btu/h·ft²", KBTU, 0, 0], "kWh/m²": ["kBtu/ft²", KBTU, 0, 0], "kWh/m² a year": ["kBtu/ft² a year", KBTU, 0, 0], "kWh/m² per day": ["kBtu/ft² per day", KBTU, 0, 1], "kWh/m² per month": ["kBtu/ft² per month", KBTU, 0, 0],
     "kWh/m² of panel": ["kWh/ft² of panel", FT2, 0, 1], "kWh/m² of roof": ["kWh/ft² of roof", FT2, 0, 1], "kWh per m²": ["kWh per ft²", FT2, 0, 1],
     "mm": ["in", 1 / 25.4, 0, 1], "l/m² a year": ["in a year", 1 / 25.4, 0, 1], "l/m²": ["in", 1 / 25.4, 0, 1], "cm": ["in", 1 / 2.54, 0, 1], "m": ["ft", 3.28084, 0, 0], "km": ["mi", 0.621371, 0, 0],
-    "g/kg": ["gr/lb", 7, 0, 0], "hPa": ["inHg", 0.02953, 0, 2], "klx": ["kfc", 1 / 10.7639, 0, 1], "m/s": ["mph", 2.23694, 0, 0] };
+    "g/kg": ["gr/lb", 7, 0, 0], "hPa": ["inHg", 0.02953, 0, 2], "klx": ["kfc", 1 / 10.7639, 0, 1], "m/s": ["mph", 2.23694, 0, 0], "W/mK": ["Btu/h·ft·°F", 0.577789, 0, 0], "MJ/m³K": ["Btu/ft³·°F", 14.9107, 0, 0] };
   const KMH = ["km/h", 3.6, 0, 0];
   const U = K.U = { sys: "si", wind: "ms" };
   U.c = (unit) => { if (!unit) return null; if (unit === "m/s" && U.sys !== "ip") return U.wind === "kmh" ? KMH : null; return U.sys === "ip" ? IP[unit] || null : null; };
@@ -27,11 +27,11 @@
   U.ticks = (lo, hi, n, unit) => { const c = U.c(unit); if (!c) return niceTicks(lo, hi, n).map((t) => [t, t]); const a = c[1] * lo + c[2], b = c[1] * hi + c[2]; return niceTicks(Math.min(a, b), Math.max(a, b), n).map((t) => [(t - c[2]) / c[1], t]); };
   // convert numbers with SI units inside an HTML or text string, then lone unit names
   const KEYS = Object.keys(IP).sort((a, b) => b.length - a.length), reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-  const NUM = "-?\\d[\\d,]*(?:\\.\\d+)?";
+  const NUM = "[-−]?\\d[\\d,]*(?:\\.\\d+)?"; // with a hyphen or a minus sign
   const RX = new RegExp(`(?<![\\w.,#/])(\\+?${NUM})(?:(\\s*(?:–|to|and)\\s*)(${NUM}))?([\\s\\u00a0]?)(${KEYS.map(reEsc).join("|")})(?![A-Za-zÀ-ÿ²³])`, "g");
   const LONE = ["°C", "kWh/m² of panel", "kWh/m² of roof", "kWh per m²", "kWh/m² a year", "kWh/m² per day", "kWh/m² per month", "kWh/m²", "W/m²", "m/s", "g/kg", "hPa", "klx", "Kd", "mm", "l/m² a year", "l/m²"];
-  const RX1 = new RegExp(`(?<![\\w/])(${LONE.map(reEsc).join("|")})(?![A-Za-zÀ-ÿ²³])`, "g");
-  const conv1 = (str, unit, dd) => { const c = U.c(unit), d = (dd != null ? dd : (str.split(".")[1] || "").length) + c[3], v = parseFloat(str.replace(/,/g, "")); return fmt(c[1] * v + c[2], d); };
+  const RX1 = new RegExp(`(?<![\\w/])(${LONE.map(reEsc).join("|")}|(?<=, )K(?![\\w.])|(?<= in )K(?!\\w))(?![A-Za-zÀ-ÿ²³])`, "g"); // "K" alone only after a comma or "in"; not the initial of an author
+  const conv1 = (str, unit, dd) => { const c = U.c(unit), d = (dd != null ? dd : (str.split(".")[1] || "").length) + c[3], v = parseFloat(str.replace(/,/g, "").replace("−", "-")), t = fmt(c[1] * v + c[2], d); return str[0] === "−" ? t.replace("-", "−") : t; };
   U.text = (html) => String(html).split(/(data:image\/[^"]+)/).map((x, i) => (i % 2 ? x : toUnits(x))).join(""); // pictures inside the page are left alone
   const toUnits = (html) => {
     if (U.sys !== "ip" && U.wind !== "kmh") return html;
@@ -119,7 +119,7 @@
 
   /* ---------- hover registry ---------- */
   K.hov = {}; let hovId = 0;
-  K.hover = (fn) => { const id = "h" + (++hovId); K.hov[id] = fn; return id; };
+  K.hover = (fn) => { const id = "h" + (++hovId); K.hov[id] = (x, y) => { const t = fn(x, y); return t ? U.text(t) : t; }; return id; }; // in the chosen units
   K.resetHover = () => { K.hov = {}; };
 
   /* ---------- axes helpers ---------- */

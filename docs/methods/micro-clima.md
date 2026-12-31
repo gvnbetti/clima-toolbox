@@ -83,6 +83,8 @@ sealed. The earlier 2 K was twice that.
 ones it takes some away (streets in Ho Chi Minh City 1 to 5 points). For a given space the recommended design stays the same in 68 of 90 cases; outside San Francisco the difference is at most 0.7 points. Canopy cooling, since release 0.27.0 a step of Clima Morph, matters
 only where trees cover at least 40 % of the neighbourhood. Results from earlier releases should be run again before they are compared with new ones.
 
+**Units.** Calculations run in SI. Imperial units change only what is shown; weather files and CSV files stay in SI.
+
 ## Limits
 **Wind.** Wind speed is adjusted using shelter and enclosure factors, rather than calculated through computational
 fluid dynamics (CFD). Gusts, corner effects, local wind acceleration and channelled flows are therefore not
