@@ -96,9 +96,9 @@ The results were produced between 20 November and 23 December 2026, with the cod
 |---|---|---|
 | Thermal engine (Standard 140, 14 climates) | 21 November 2026 | its windows are flush, so the later change to the sky view does not touch it |
 | Rooms, window diagnostic, cooling, near-best designs; urban heat island | 22 December 2026 | 0.22.0 |
-| Clima Compare | 30 December 2026 | after 0.28.0 |
+| Clima Compare | 30 December 2026 | 0.29.0 |
 | Climate reading | 29 November 2026; the German band and the shared core 22 December | 0.15.0; 0.22.0 |
-| PV potential; strategy zones | 30 December 2026 | after 0.28.0 |
+| PV potential; strategy zones | 30 December 2026 | 0.29.0 |
 | Clima Morph | hourly values 25 December 2026; reading by Ladybug 30 November, by EnergyPlus 27 November | 0.27.0; 0.17.0 and before |
 | Search | 22 December 2026; the Mannheim cases again on 23 December | 0.22.0; 0.23.0 |
 | Robust choice | 23 December 2026 | 0.24.0 |
@@ -121,14 +121,14 @@ Later changes to what the studies cover:
 - 0.25.0 changed the daylight words and the daylight target of dwellings in Room Clima (`targets/`), which leaves the search and robustness results as they are, and the wind in Micro Clima's enclosures and the strength of canopy cooling; the outdoor comfort studies were rerun, SOLWEIG for the 14 enclosures in Phoenix only.
 
 - 0.27.0 made Clima Morph the only app that changes a weather file and moved canopy cooling there from Micro Clima, with the same values. The checks of Clima Morph and Clima Compare were rerun on 25 December 2026.
-- After 0.28.0, Micro and Room Clima read weather files with several records per hour as hourly means, with Macro Clima's reader, now in the shared core. Before, they took the first 8,760 rows as the
+- 0.29.0: Micro and Room Clima read weather files with several records per hour as hourly means, with Macro Clima's reader, now in the shared core. Before, they took the first 8,760 rows as the
   year. Hourly files are read as before, so no study changes (`climate-reading/core_checks.js`, 29 December 2026). Macro Clima and Clima Compare average the wind direction of such files over the circle,
   and calculate relative humidity or dew point where a file lacks one of them. Clima Morph no longer writes "NaN" into the dew point and sky radiation of a file without relative humidity.
-- After 0.28.0, the inverter in Macro Clima's PV potential is sized by its AC rating, as PVWatts defines it: yearly yields change by −0.4 to +0.3 % (`climate-reading/`).
-- After 0.28.0, the coloured floor of the 3D room in Room Clima counts the blinds and uses the light range of the use, as the daylight figure does. Before, it showed the room without blinds, and dwellings with the range of offices. Figures and recommendations were not affected. `core_checks.js` compares the two.
-- After 0.28.0, Room Clima takes energy in Germany from a run with the gains of DIN V 18599-10 (`thermal/din-weather/`). The search, targets and robustness studies used the gains of DIN 4108-2 for energy; their Mannheim cases are not rerun.
-- After 0.28.0, Room Clima takes the carbon of electricity from the country of the weather file (means of CRREM v2.05), 0.25 kg CO₂e/kWh only where CRREM has no single value. In the example only the designs under Lowest overall carbon change. The search study was run with 0.25 and is not rerun; its comparison of search methods uses the same factor on both sides. `core_checks.js` tests which factor a country gets.
-- After 0.28.0, Compare, Morph and Micro can show imperial units, like Macro. Calculations stay in SI (`climate-reading/`).
+- 0.29.0: the inverter in Macro Clima's PV potential is sized by its AC rating, as PVWatts defines it: yearly yields change by −0.4 to +0.3 % (`climate-reading/`).
+- 0.29.0: the coloured floor of the 3D room in Room Clima counts the blinds and uses the light range of the use, as the daylight figure does. Before, it showed the room without blinds, and dwellings with the range of offices. Figures and recommendations were not affected. `core_checks.js` compares the two.
+- 0.29.0: Room Clima takes energy in Germany from a run with the gains of DIN V 18599-10 (`thermal/din-weather/`). The search, targets and robustness studies used the gains of DIN 4108-2 for energy; their Mannheim cases are not rerun.
+- 0.29.0: Room Clima takes the carbon of electricity from the country of the weather file (means of CRREM v2.05), 0.25 kg CO₂e/kWh only where CRREM has no single value. In the example only the designs under Lowest overall carbon change. The search study was run with 0.25 and is not rerun; its comparison of search methods uses the same factor on both sides. `core_checks.js` tests which factor a country gets.
+- 0.29.0: Compare, Morph and Micro can show imperial units, like Macro. Calculations stay in SI (`climate-reading/`).
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
 
