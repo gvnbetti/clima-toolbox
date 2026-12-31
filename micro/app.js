@@ -363,7 +363,7 @@ self.onmessage = (m) => { const d = m.data;
   document.addEventListener("click", async (e) => {
     const b = e.target.closest && e.target.closest("[data-exp]"); if (!b) return;
     const id = b.dataset.d, el = $("d-" + id), EX = window.ClimaExport, name = EX.name("micro " + el.querySelector("h3").textContent.replace(/,/g, ""));
-    try { if (b.dataset.exp === "csv") EX.download(name + ".csv", new Blob(["\ufeff" + (CSV[id] ? CSV[id]() : tableCsv(el))], { type: "text/csv;charset=utf-8" })); else await EX.save(b.dataset.exp, el, { name, source: sources() }); }
+    try { if (b.dataset.exp === "csv") EX.download(name + ".csv", new Blob(["\ufeff" + (CSV[id] ? CSV[id]() : tableCsv(el))], { type: "text/csv;charset=utf-8" })); else await EX.save(b.dataset.exp, el, { name, source: sources() }); climaCount("micro-export-" + b.dataset.exp, "Micro: chart or table saved as " + b.dataset.exp.toUpperCase()); }
     catch (x) { console.error(x); alert(x.message); }
   });
   const fit = (root) => root.querySelectorAll(".body svg[viewBox]").forEach((v) => { v.style.maxWidth = v.viewBox.baseVal.width + "px"; });

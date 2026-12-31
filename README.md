@@ -156,6 +156,20 @@ NREL/TP-581-43156. Both are published free of charge; the data keep their source
 The DIN 4108-2 summer check is defined on the German test reference years (TRY) of the DWD. Mannheim here is TMYx,
 so the bundled DIN result is indicative. For a formal check, load the TRY file for the site.
 
+## Visitor count
+
+GoatCounter counts page views and a few actions, only on climatoolbox.org and without cookies. The bar (`shared/addbar.py`) defines `climaCount(name, title)`; an app calls it once the
+action has succeeded. Names are fixed: never a place, file name, setting or result. A new action also needs a look at the privacy policy (`docs/impressum.html`).
+
+| App | Actions |
+|---|---|
+| Map | `map-open-morph`, `-compare`, `-macro`, `-micro`, `-room` |
+| Morph | `morph-file-saved` |
+| Macro, Compare, Micro, Budget | `macro-export-svg`, `-png`, `-csv`, and the same for the others |
+| Room | `room-run-started`, `room-run-finished`, `room-example-opened`, `room-report-pdf` (the report is ready and the print window opens; the browser does not say whether it was then saved or cancelled), `room-results-saved` |
+
+`python3 shared/count_test.py` presses the buttons on a local copy under the public address and lists what would be sent; nothing reaches the counter.
+
 ## Third-party material
 
 - IBM Plex fonts (SIL Open Font License 1.1), bundled in Room Clima.

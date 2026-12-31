@@ -217,7 +217,7 @@
   function download() {
     if (!R || !R.changed) return;
     const blob = new Blob([X.encode1252(R.text)], { type: "application/octet-stream" }), a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = R.fileName; document.body.appendChild(a); a.click(); a.remove();
+    a.href = URL.createObjectURL(blob); a.download = R.fileName; document.body.appendChild(a); a.click(); a.remove(); climaCount("morph-file-saved", "Morph: changed weather file saved");
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 

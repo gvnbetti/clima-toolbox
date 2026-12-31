@@ -8,6 +8,7 @@
   const grp = (k) => (k && "ABCDE".includes(k[0]) ? k[0] : "N");
   const show = { A: true, B: true, C: true, D: true, E: true, N: true };
   $("open").innerHTML = [["Morph", "morph/index.html"], ["Compare", "compare/index.html"], ["Macro", "macro/index.html"], ["Micro", "micro/index.html"], ["Room", "room/build/index.html"]].map(([n, p]) => `<a href="${BASE + p}">${n}</a>`).join("");
+  $("open").addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) climaCount("map-open-" + a.textContent.toLowerCase(), "Map: " + a.textContent + " opened"); });
 
   // ------------------------------------------------------------ map
   const dark = false; // light theme only, as the whole site

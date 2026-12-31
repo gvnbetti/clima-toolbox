@@ -827,15 +827,15 @@
     const c = CARD[id]; if (!rendered[id]) renderCard(id);
     try {
       const el = $(id), name = window.ClimaExport.name(el.querySelector("h3").textContent.replace(/,/g, ""));
-      if (kind === "csv") { const r = rendered[id]; if (!r.csv) throw new Error("This drawing has no table of numbers."); await saveFile(name + ".csv", new Blob(["\ufeff" + r.csv()], { type: "text/csv" })); return; }
-      await window.ClimaExport.save(kind, el, { name, source: sourceLines(), file: saveFile });
+      if (kind === "csv") { const r = rendered[id]; if (!r.csv) throw new Error("This drawing has no table of numbers."); await saveFile(name + ".csv", new Blob(["\ufeff" + r.csv()], { type: "text/csv" })); climaCount("macro-export-" + kind, "Macro: chart or table saved as " + kind.toUpperCase()); return; }
+      await window.ClimaExport.save(kind, el, { name, source: sourceLines(), file: saveFile }); climaCount("macro-export-" + kind, "Macro: chart or table saved as " + kind.toUpperCase());
     } catch (e) { toast(e.message || String(e)); }
   }
   function toast(m) { const t = $("tip"); t.innerHTML = esc(m); t.style.display = "block"; t.style.left = "50%"; t.style.top = "20px"; setTimeout(() => (t.style.display = "none"), 3500); }
   function allCsv() {
     const W = ctx.W, X = ctx.X, cols = Object.entries(S.V).map(([k, v]) => [`${v.label} (${v.unit})`, v.get(W, X)]);
     cols.push(["solar azimuth (deg)", X.az], ["strategy family", Uint8Array.from({ length: N }, (_, i) => S.familyOf(X.zones, i))]);
-    saveFile(window.ClimaExport.name(ctx.siteName + " hourly data") + ".csv", new Blob(["﻿" + hourlyCsv(cols)], { type: "text/csv" })).catch((e) => toast(e.message));
+    saveFile(window.ClimaExport.name(ctx.siteName + " hourly data") + ".csv", new Blob(["﻿" + hourlyCsv(cols)], { type: "text/csv" })).then(() => climaCount("macro-export-csv", "Macro: chart or table saved as CSV")).catch((e) => toast(e.message));
   }
 
   /* ---------------- tooltip ---------------- */

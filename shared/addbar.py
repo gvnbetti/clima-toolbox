@@ -45,7 +45,8 @@ CSS = '''<style>
 </style>'''
 
 # visitor count: GoatCounter, no cookies; only on the public site (not in Claude artifacts or local copies)
-COUNT = ('<script>(function(){if(!/(^|\\.)climatoolbox\\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;'
+# climaCount(name, title) counts an action (#109). Fixed names only: never a place, file name, setting or result. It does nothing where the counter is missing or blocked.
+COUNT = ('<script>window.climaCount=function(n,t){try{window.goatcounter.count({path:n,title:t,event:true})}catch(e){}};(function(){if(!/(^|\\.)climatoolbox\\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;'
          's.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="' + BASE + 'shared/goatcounter-count.js";document.head.appendChild(s)})();</script>')
 
 def bar(cur):

@@ -17,7 +17,7 @@
 </head>
 <body data-view="ov">
 <div class="page"><div class="frame">
-<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../../index.html">Clima Toolbox</a><a href="../../map/index.html">Map</a><a href="../../morph/index.html">Morph</a><a href="../../compare/index.html">Compare</a><a href="../../macro/index.html">Macro</a><a href="../../micro/index.html">Micro</a><a href="../../room/build/index.html" aria-current=page>Room</a><a href="../../budget/index.html">Budget</a><i></i><a href="../../methods.html">Methods</a><a href="../../validation.html">Validation</a><a href="../../about.html">About</a></nav><script>(function(c){if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120})(document.querySelector(".bar [aria-current]"))</script><script>(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar --><div class="app">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../../index.html">Clima Toolbox</a><a href="../../map/index.html">Map</a><a href="../../morph/index.html">Morph</a><a href="../../compare/index.html">Compare</a><a href="../../macro/index.html">Macro</a><a href="../../micro/index.html">Micro</a><a href="../../room/build/index.html" aria-current=page>Room</a><a href="../../budget/index.html">Budget</a><i></i><a href="../../methods.html">Methods</a><a href="../../validation.html">Validation</a><a href="../../about.html">About</a></nav><script>(function(c){if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120})(document.querySelector(".bar [aria-current]"))</script><script>window.climaCount=function(n,t){try{window.goatcounter.count({path:n,title:t,event:true})}catch(e){}};(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar --><div class="app">
   <aside id="aside"><div class="col">
   <div class="scr">
     <h1>Room</h1>
@@ -2918,7 +2918,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (!planTotal()) { setStatus("Choose at least one room: a side of the building or a corner."); return; }
     st.rot = st.plan.rot; st.ori = st.plan.ori.slice(); st.corners = st.plan.corners.filter(planCorner); st.types = planTypes();
     if (!st.types.includes(st.scen) || !facList(st.scen).length) st.scen = st.types.find((sc) => facList(sc).length) || st.types[0];
-    stopWorkers(); $("empty").hidden = true; $("results").hidden = false; setStale(false);
+    stopWorkers(); climaCount("room-run-started", "Room: run started"); $("empty").hidden = true; $("results").hidden = false; setStale(false);
     if (st.allow.opaque) { const k = st.allow.opaque.filter((v) => S.PARAMS.opaque.includes(v)); if (k.length && k.length < S.PARAMS.opaque.length) st.allow.opaque = k; else delete st.allow.opaque; fillStrategies(); }
     st.enDe = inGermany(st.wx); // energy with the gains of DIN V 18599-10
     st.runIn = snapIn(); st.runWx = st.wx; fillGrid(); st.loaded = null; $("loadnote").hidden = true;
@@ -2979,7 +2979,7 @@ self.onmessage=(e)=>{const m=e.data;
   function feed(w) {
     if (!queue.length) {
       w.idle = true;
-      if (workers.every((x) => x.idle)) { if (st.running && st.facQueued) { st.running = false; st.elapsed = (performance.now() - t0) / 1000; } scheduleRender(true); }
+      if (workers.every((x) => x.idle)) { if (st.running && st.facQueued) { st.running = false; st.elapsed = (performance.now() - t0) / 1000; climaCount("room-run-finished", "Room: run finished"); } scheduleRender(true); }
       return;
     }
     const tk = queue.splice(0, 1); w.idle = false; w.tStart = performance.now(); w.tKind = tk[0].kind; w.postMessage({ type: "run", tasks: tk });
@@ -4818,7 +4818,7 @@ self.onmessage=(e)=>{const m=e.data;
     const sb = $("savres");
     sb.onclick = async () => {
       $("loaderr").textContent = ""; sb.disabled = true; sb.textContent = "Saving the results";
-      try { const changed = await saveResults(); $("loaderr").textContent = changed ? "The inputs changed after the run; the file keeps the inputs of the run." : ""; }
+      try { const changed = await saveResults(); climaCount("room-results-saved", "Room: results saved"); $("loaderr").textContent = changed ? "The inputs changed after the run; the file keeps the inputs of the run." : ""; }
       catch (e) { $("loaderr").textContent = e && e.code === "declined" ? "Not saved." : "The results could not be saved: " + ((e && e.message) || e); }
       sb.textContent = "Save results"; slButtons();
     };
@@ -4882,7 +4882,7 @@ self.onmessage=(e)=>{const m=e.data;
     dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) loadFile(f); };
     $("run").onclick = () => { if (st.stale || !st.fac) { st.mods = { level: 0, uhi: null }; st.modCache = null; } startRun(); }; // results saved before 0.27.0 may carry a climate set in Room; a new run reads the file as it is
     $("inputs").addEventListener("change", () => setTimeout(sums)); $("inputs").addEventListener("click", () => setTimeout(sums));
-  bindSaveLoad(); readLink(); addEventListener("hashchange", readLink); bindTop(); $("exrun").onclick = async () => { const b = $("exrun"); b.disabled = true; try { const r = await fetch("example.zip"); if (!r.ok) throw new Error(r.status); await loadResults(new File([await r.blob()], "the example, two offices and a corner office in Mannheim")); } catch (e) { $("loaderr").textContent = "The example could not be loaded."; } b.disabled = false; };
+  bindSaveLoad(); readLink(); addEventListener("hashchange", readLink); bindTop(); $("exrun").onclick = async () => { const b = $("exrun"); b.disabled = true; try { const r = await fetch("example.zip"); if (!r.ok) throw new Error(r.status); await loadResults(new File([await r.blob()], "the example, two offices and a corner office in Mannheim")); climaCount("room-example-opened", "Room: example opened"); } catch (e) { $("loaderr").textContent = "The example could not be loaded."; } b.disabled = false; };
     pcPointer(); modsSync();
     let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.fac) renderAll(); }, 200); });
   }
@@ -5790,7 +5790,7 @@ self.onmessage=(e)=>{const m=e.data;
             imgs.push({ x, url: await toUrl(await tabShot(sc, a, $("v4fac"), "v4fac", 1.25)) }); }
           pages.push({ sc, a, imgs, table: cmpTableHtml(sc, a) + prioTable(P, sc, a), star: starOf(sc, a) }); } }
       Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel });
-      const html = reportHtml(pages); await printHtml(html); setStatus("");
+      const html = reportHtml(pages); await printHtml(html); setStatus(""); climaCount("room-report-pdf", "Room: PDF report made");
     } catch (e) { setStatus("The report failed: " + (e.message || e)); }
     finally { Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel, _lastKey: keep.lk }); document.body.classList.remove("rc-report"); btn.disabled = false; btn.textContent = lab; renderAll(); window.scrollTo(0, keep.y); }
   }
