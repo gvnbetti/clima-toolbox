@@ -3007,7 +3007,7 @@ self.onmessage=(e)=>{const m=e.data;
             imgs.push({ x, url: await toUrl(await tabShot(sc, a, $("v4fac"), "v4fac", 1.25)) }); }
           pages.push({ sc, a, imgs, table: cmpTableHtml(sc, a) + prioTable(P, sc, a), star: starOf(sc, a) }); } }
       Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel });
-      const html = reportHtml(pages); await printHtml(html); setStatus(st.wxList.indexOf(st.runWx || st.wx) >= WXDATA.length ? "To repeat this run later, also use Save results: the file contains your weather data." : "");
+      const html = reportHtml(pages); await printHtml(html); setStatus("");
     } catch (e) { setStatus("The report failed: " + (e.message || e)); }
     finally { Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel, _lastKey: keep.lk }); document.body.classList.remove("rc-report"); btn.disabled = false; btn.textContent = lab; renderAll(); window.scrollTo(0, keep.y); }
   }
