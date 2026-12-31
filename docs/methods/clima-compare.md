@@ -16,7 +16,7 @@ file with the same settings; it only aligns the two files, subtracts and describ
 Clima Morph is recognised, and its changes stand in the names and in every saved picture; see
 [Future and urban climate](climate-scenarios.md). Nothing is copied: Clima Compare loads Macro Clima's files. Sun position follows NOAA (n.d.) after Meeus (1998); irradiation on
 surfaces Perez et al. (1990); outdoor comfort the UTCI (Bröde et al., 2012); adaptive comfort EN 16798-1 (CEN, 2019),
-its German annex (DIN, 2021) or ASHRAE 55 (ASHRAE, 2020); strategy zones Givoni (1992) and Milne and Givoni (1979)
+its German annex (DIN, 2022) or ASHRAE 55 (ASHRAE, 2020); strategy zones Givoni (1992) and Milne and Givoni (1979)
 with the Climate Consultant criteria (Milne, n.d.); driving rain ISO 15927-3 (ISO, 2009).
 
 **Differences.** Every difference is B − A, in the unit of the figure; temperature differences are in kelvin, shares
@@ -85,7 +85,7 @@ Bröde, P., Fiala, D., Błażejczyk, K., Holmér, I., Jendritzky, G., Kampmann, 
 
 CEN. (2019). *EN 16798-1:2019 Energy performance of buildings: Ventilation for buildings: Part 1: Indoor environmental input parameters for design and assessment of energy performance of buildings addressing indoor air quality, thermal environment, lighting and acoustics (Module M1-6)*. European Committee for Standardization.
 
-DIN. (2021). *E DIN EN 16798-1/NA:2021-06 Nationaler Anhang: Nationale Ergänzungen und Hinweise zur Anwendung: Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1* [Draft standard, withdrawn]. Beuth.
+DIN. (2022). *DIN EN 16798-1:2022-03 Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1: Eingangsparameter für das Innenraumklima* [with the German national annex]. Beuth.
 
 Givoni, B. (1992). Comfort, climate analysis and building design guidelines. *Energy and Buildings, 18*(1), 11–23. https://doi.org/10.1016/0378-7788(92)90047-K
 

@@ -42,7 +42,7 @@ transfer through the building elements, ventilation and heating or cooling syste
 | Solar radiation on the facade | Perez 1990 transposition model, with ground albedo of 0.2. | Perez et al. (1990); shared core with Macro Clima; validation/climate-reading/ |
 | Shading | Hourly calculation of the sunlit fraction of the glazing, accounting for overhangs, fins, frames and window reveals. Uses the same geometry as the daylight model. | Geometric calculation; validation/thermal/room-types/ |
 | Room settings | Five changes to EN ISO 52016-1: exterior convective heat transfer based on station wind using the DOE-2 correlation; glazing transmission adjusted for angle of incidence; transmitted solar radiation distributed over opaque internal surfaces only; long-wave exchange with the sky over the square root of the sky view factor, as in EnergyPlus; the sky view of a window reduced by its reveal, overhang and fins, as in EnergyPlus. | U.S. Department of Energy (2024); Walton (1983); modelling decisions; validation/thermal/README.md |
-| Internal gains and schedules | DIN 4108-2, clause 8.4.2: 100 Wh/m² per day for residential spaces and 144 Wh/m² per day for non-residential spaces. | DIN 4108-2 (DIN, 2013) |
+| Internal gains and schedules | DIN 4108-2, clause 8.4.2: 100 Wh/m² per day for residential spaces and 144 Wh/m² per day for non-residential spaces. Used for comfort and energy alike; the lower gains of DIN V 18599-10 (DIN, 2018) would raise the heating demand of offices by about a quarter. | DIN 4108-2 (DIN, 2013); validation/thermal/din-weather/ |
 | Heating and cooling | Ideal heating and cooling. Delivered energy for heating uses the heat pump efficiency set in the inputs. Cooling energy and moisture removal are counted only in rooms that need cooling, that is, where the room without cooling fails DIN 4108-2 or is above the comfort band for more than the allowed share of occupied hours; the cooled run of a room that needs no cooling is used for its loads only. Cooling is classed by the design cooling load, the peak exceeded in 1% of the occupied cooling hours: no cooling, up to 30, up to 50, up to 100 and above 100 W/m² of floor, typically a cooled slab (water about 18 °C), a chilled ceiling (16 °C), chilled beams or fan coils, and air conditioning. Each class has its own seasonal efficiency for cooling and moisture removal (COP 6, 5, 4 and 3), since warmer chilled water raises chiller efficiency and allows free cooling, and its own dew-point limit for moisture removal (17 °C, 15 °C, otherwise 12 g/kg). The values are assumptions in the register. | Levine et al. (2007); Jiang (n.d.); register: cool.class |
 | Ventilation through windows | Hourly airflow calculated using the EN 16798-7 single-sided ventilation method, based on effective opening area, sash height and indoor-outdoor temperature difference. Wind is not credited because site-specific wind conditions are unknown at concept stage. The method is therefore deliberately conservative. The openable area is a standard sash of 0.6 × 1.5 m for a facade 2.7 m wide, scaled by the facade width (1.35 m² for a 4.05 m room), or the window itself where it is smaller; the opening height is 1.5 m, or the window height where lower. The same sash serves tilt windows (17% of it free at 10°) and fully opened windows, by day and at night. It does not grow with the window, since a large glazed facade is subdivided and only part of it opens. | EN 16798-7 (CEN, 2017) |
 | Window ventilation control | Day ventilation opens when room air temperature exceeds 23 °C, outdoor temperature is at least 1 K lower and at least 12 °C. Night ventilation operates after a warm day, when operative temperature exceeded 24 °C during the last occupied period and the room is at least 2 K warmer than outside. Airflow is reduced to prevent the room from falling below the heating setpoint plus 2 K. In the cooled run windows and cooling take turns: a window opens only when the room dew point, with the air it lets in and the moisture gains, stays below the chilled-ceiling water temperature minus 1 K (15 °C); when the room still needs cooling the window is shut and the room is cooled. | App control rules; register: cool.class |
@@ -59,7 +59,7 @@ international comfort standards as well as the specific requirements of German b
 |---|---|---|
 | EN 16798-1 adaptive (CEN, 2019) | t = 0.33 t<sub>rm</sub> + 18.8, categories I to III, using an exponential running mean with alpha 0.8. | Secondary |
 | ASHRAE 55 adaptive (ASHRAE, 2020b; de Dear & Brager, 1998) | t = 0.31 t<sub>pma</sub> + 17.8, with 80% and 90% acceptability, using a seven-day prevailing mean. | Secondary |
-| DIN EN 16798-1/NA, Germany (DIN, 2021) | 22 to 26 °C, with a slope of 0.25 between hourly mean outdoor temperatures of 16 and 32 °C and category-dependent tolerance. | Secondary |
+| National annex of DIN EN 16798-1, Germany (DIN, 2022) | 22 to 26 °C, with a slope of 0.25 between hourly mean outdoor temperatures of 16 and 32 °C and category-dependent tolerance. | Secondary |
 | Cooled rooms | Fixed upper comfort limits based on EN 16798-1 design values, with ASHRAE 55 limits following an app-specific modelling decision. | Secondary and decision |
 
 Overheating is measured as degree-hours above the applicable comfort band during occupied hours. Up to 5% of occupied
@@ -69,9 +69,10 @@ For Germany, Room Clima also performs the summer overheating assessment accordin
 the standard's prescribed conditions, including schedules, internal gains, air change rates, blind operation,
 reference temperatures for summer climate regions A, B and C, and the applicable limits of 1,200 or 500 K·h/a.
 
-When the assessment uses a weather file other than the official test reference year for the relevant region (Bundesinstitut für Bau-, Stadt- und
-Raumforschung, 2017), the
-result is an estimate rather than a formal compliance assessment. The app identifies this distinction explicitly.
+The standard names the test reference years of 2011 for the proof: Rostock, Potsdam and Mannheim for regions A, B and C (Bundesinstitut für Bau-, Stadt- und
+Raumforschung, 2011). With any other weather file the result is an estimate, and the app says so. In a comparison with 160 designs per use, the typical-year file
+of Mannheim gave the same verdict as the test reference year for 97 to 99 % of the designs, Berlin-Tegel for 91 to 95 %: see
+[the check on the weather of the standard](../../validation/thermal/din-weather/).
 
 The text of DIN 4108-2 is not included in this repository.
 
@@ -318,8 +319,15 @@ The calculation modules have been checked against established simulation tools, 
 These comparisons assess the implementation of the models and their agreement with established reference tools. They
 do not replace validation against measured performance in occupied buildings.
 
+## Sources that are not available
+Checked on 30 December 2026. The values concerned stay as they are.
+
+- **CIBSE TM65.4,** embodied carbon of cooling systems: the quantity estimates by class stay.
+- **An embodied-carbon dataset for windows, walls and thermal mass:** the generic values stay until project LCA data replace them.
+- **Three known buildings** with measured or certified performance: Room Clima is compared with other models, not with buildings.
+
 ## References
-<!-- refs: iso52016 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA cen15251 bbsr2017 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
+<!-- refs: iso52016 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA din18599_10 cen15251 bbsr2011 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
@@ -329,7 +337,7 @@ Ausschuss für Arbeitsstätten. (2012). *Technische Regeln für Arbeitsstätten:
 
 Bourgeois, D., Reinhart, C. F., & Ward, G. (2008). Standard daylight coefficient model for dynamic daylighting simulations. *Building Research & Information, 36*(1), 68–82. https://doi.org/10.1080/09613210701446325
 
-Bundesinstitut für Bau-, Stadt- und Raumforschung. (2017). *Ortsgenaue Testreferenzjahre von Deutschland für mittlere, extreme und zukünftige Witterungsverhältnisse*. BBSR; Deutscher Wetterdienst.
+Bundesinstitut für Bau-, Stadt- und Raumforschung. (2011). *Aktualisierte und erweiterte Testreferenzjahre von Deutschland für mittlere und extreme Witterungsverhältnisse*. BBSR; Deutscher Wetterdienst.
 
 CEN. (2004). *EN 14240:2004 Ventilation for buildings: Chilled ceilings: Testing and rating*. European Committee for Standardization.
 
@@ -347,7 +355,9 @@ de Dear, R. J., & Brager, G. S. (1998). Developing an adaptive model of thermal 
 
 DIN. (2013). *DIN 4108-2:2013-02 Wärmeschutz und Energie-Einsparung in Gebäuden: Teil 2: Mindestanforderungen an den Wärmeschutz*. Beuth.
 
-DIN. (2021). *E DIN EN 16798-1/NA:2021-06 Nationaler Anhang: Nationale Ergänzungen und Hinweise zur Anwendung: Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1* [Draft standard, withdrawn]. Beuth.
+DIN. (2018). *DIN V 18599-10:2018-09 Energetische Bewertung von Gebäuden: Teil 10: Nutzungsrandbedingungen, Klimadaten*. Beuth.
+
+DIN. (2022). *DIN EN 16798-1:2022-03 Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1: Eingangsparameter für das Innenraumklima* [with the German national annex]. Beuth.
 
 ISO. (2005). *ISO 7730:2005 Ergonomics of the thermal environment: Analytical determination and interpretation of thermal comfort using calculation of the PMV and PPD indices and local thermal comfort criteria*. International Organization for Standardization.
 

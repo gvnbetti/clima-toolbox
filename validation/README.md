@@ -10,6 +10,7 @@ results; the scripts that produce them; and the result files they write. Every s
 |---|---|---|---|---|
 | Hourly room model (EN ISO 52016-1 with five changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 4.8 %, cooling 12.7 % from the reference median | `thermal/` |
 | Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 held-out climates | hourly RMSE 0.50 K and 0.55 K, bias about −0.3 K; degree-hours above 26 °C −6 to −8 % (mild climates −14 to −34 %); same ranking (0.99), same best design in 69 of 72 and 95 of 96 groups, regret at most 1 % of the spread | `thermal/` |
+| DIN 4108-2 check on the weather of the standard; gains of DIN V 18599-10 | Room Clima | the test reference years of the three regions, 320 designs; the profiles of DIN V 18599-10 | same verdict for 97 to 99 % of designs in Mannheim, 91 to 95 % in Berlin; office heating +28 % with the lower gains | `thermal/din-weather/` |
 | Search for the best design | Room Clima | simulation of all 7,614 to 20,574 designs of six facades with the app's own engine | the best design found in 42 of 42 combinations of facade and priority, from 4 to 12 % of the designs; 330 of 345 designs on the trade-off front | `search/` |
 | Robust choice | Room Clima | test of every design near the best; EnergyPlus 25.2 with the app's control rules and the same cases of use | same design as the full test in 6 of 6 comparisons; order of the worst cases in EnergyPlus: rank correlation 0.93 to 1.00 | `robustness/` |
 | Cooling in Room Clima's rooms: need, design load, capacity class | Room Clima | EnergyPlus 25.2 with ideal loads, 432 rooms in 6 climates, the app's hourly operation | need −3 % over all rooms; design load without bias, standard deviation 3.7 W/m²; the same class in 411 of 432 rooms (95 %), never off by more than one | `thermal/cooling/` |
@@ -59,7 +60,7 @@ hour by hour.
   kelvin, open-rack mounting) are fixed and not compared with measured yields.
 - The criteria of the Givoni-Milne strategy zones are assumptions, reconstructed from Climate Consultant. They could be compared with that
   program for one city only: hours of passive solar gain with low mass come out lower and hours of heating higher; ventilation and fans count more humid air on purpose (Givoni, 1992).
-- The German national annex comfort band is an assumption with stated sources, a withdrawn draft and a public guide. It is the same in every app, but not checked against the text of the standard.
+- The German national annex comfort band comes from the draft that went into DIN EN 16798-1:2022-03. Two public sources agree with it; the text of the standard itself was not read. It is the same in every app.
 - Daylight blinds are modelled as a diffusing layer; the angle dependence of venetian slats is not modelled.
 - Daylight is compared in one room type (a cellular office) and for useful daylight only, against two-phase Radiance,
   which spreads the sun over sky patches. EN 17037 levels, sDA, ASE and the lighting estimate are not compared.

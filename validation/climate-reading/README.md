@@ -73,8 +73,8 @@ of the program; the airport's TMY3 file is assumed. Internal heat gain, which de
 **What follows.** The criteria stay assumptions, with their sources. The hours of low-mass solar gain are on the low side and those of heating on the high side by the standard of Climate Consultant. No criterion was changed to fit
 a single city. A check in more climates needs someone with the program: the hours of a few of the 13 reference files are enough.
 
-**German annex band.** It also stays an assumption with stated sources: a withdrawn draft (DIN, 2021) and a public guide that gives the same formula (AMEV, 2023). `core_checks.js` shows that every app uses the same formula. The text of the
-standard was not at hand (issue #22).
+**German annex band.** The formula comes from the draft national annex of 2021, which went into the current edition (DIN, 2022). Two public sources agree with it: the band of category II drawn from that edition by Hutter et al. (2023), 24 °C up to 16 °C outdoors and 28 °C from 32 °C at the upper edge, and a guide with the same formula (AMEV, 2023). `core_checks.js` shows that every app uses the same formula. The text of the
+standard itself was not read.
 
 ## How to rerun
 ```
@@ -102,7 +102,7 @@ Compare, and all of Morph and Micro, in a browser in both systems: every tempera
 **Run.** 29 November 2026, release 0.15.0; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0. PV potential and strategy zones: 30 December 2026, after release 0.28.0.
 
 ## References
-<!-- refs: ashrae55 cen16798_1 reda2004 holmgren2018 perez1990 meyer2019 tartarini2020 betti2023 dobos2014 martin2001 faiman2008 passias1984 martinez2010 watson2020 milne1979 milneCC givoni1992 iso7730 dinNA amev2023 -->
+<!-- refs: ashrae55 cen16798_1 reda2004 holmgren2018 perez1990 meyer2019 tartarini2020 betti2023 dobos2014 martin2001 faiman2008 passias1984 martinez2010 watson2020 milne1979 milneCC givoni1992 iso7730 dinNA hutter2023 amev2023 -->
 
 AMEV. (2023). *Planung, Ausführung und Betrieb von raumlufttechnischen Anlagen in öffentlichen Gebäuden (RLT-Anlagenbau 2023)*. Arbeitskreis Maschinen- und Elektrotechnik staatlicher und kommunaler Verwaltungen. https://www.amev-online.de
 
@@ -112,7 +112,7 @@ Betti, G., Tartarini, F., Nguyen, C., & Schiavon, S. (2024). CBE Clima Tool: A f
 
 CEN. (2019). *EN 16798-1:2019 Energy performance of buildings: Ventilation for buildings: Part 1: Indoor environmental input parameters for design and assessment of energy performance of buildings addressing indoor air quality, thermal environment, lighting and acoustics (Module M1-6)*. European Committee for Standardization.
 
-DIN. (2021). *E DIN EN 16798-1/NA:2021-06 Nationaler Anhang: Nationale Ergänzungen und Hinweise zur Anwendung: Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1* [Draft standard, withdrawn]. Beuth.
+DIN. (2022). *DIN EN 16798-1:2022-03 Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1: Eingangsparameter für das Innenraumklima* [with the German national annex]. Beuth.
 
 Dobos, A. P. (2014). *PVWatts version 5 manual* (NREL/TP-6A20-62641). National Renewable Energy Laboratory.
 
@@ -121,6 +121,8 @@ Faiman, D. (2008). Assessing the outdoor operating temperature of photovoltaic m
 Givoni, B. (1992). Comfort, climate analysis and building design guidelines. *Energy and Buildings, 18*(1), 11–23. https://doi.org/10.1016/0378-7788(92)90047-K
 
 Holmgren, W. F., Hansen, C. W., & Mikofski, M. A. (2018). pvlib python: A python package for modeling solar energy systems. *Journal of Open Source Software, 3*(29), 884. https://doi.org/10.21105/joss.00884
+
+Hutter, C., Eberle, A., Wöhrle, H., Neubert, L., Hausladen, G., & Endres, E. (2023). *Kühle Gebäude im Sommer: Anforderungen und Methoden des sommerlichen Wärmeschutzes* (Climate Change 14/2023). Umweltbundesamt.
 
 ISO. (2005). *ISO 7730:2005 Ergonomics of the thermal environment: Analytical determination and interpretation of thermal comfort using calculation of the PMV and PPD indices and local thermal comfort criteria*. International Organization for Standardization.
 
