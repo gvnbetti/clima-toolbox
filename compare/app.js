@@ -674,8 +674,8 @@
   async function doExport(kind, id) {
     if (!rendered[id]) renderCard(id); const r = rendered[id], el = $(id), X = window.ClimaExport, name = X.name(el.querySelector("h3").textContent.replace(/,/g, ""));
     try {
-      if (kind === "csv") { if (!r.csv) { toast("This drawing has no table of numbers."); return; } X.download(name + ".csv", new Blob(["\ufeff" + r.csv()], { type: "text/csv" })); return; }
-      await X.save(kind, el, { name, source: sourceLines() });
+      if (kind === "csv") { if (!r.csv) { toast("This drawing has no table of numbers."); return; } X.download(name + ".csv", new Blob(["\ufeff" + r.csv()], { type: "text/csv" })); climaCount("compare-export-" + kind, "Compare: chart or table saved as " + kind.toUpperCase()); return; }
+      await X.save(kind, el, { name, source: sourceLines() }); climaCount("compare-export-" + kind, "Compare: chart or table saved as " + kind.toUpperCase());
     } catch (e) { console.error(e); toast(e.message || String(e)); }
   }
   function toast(m) { const t = $("tip"); t.innerHTML = esc(m); t.style.display = "block"; t.style.left = "50%"; t.style.top = "20px"; setTimeout(() => (t.style.display = "none"), 3500); }

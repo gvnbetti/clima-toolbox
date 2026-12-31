@@ -338,7 +338,7 @@ const sourceLines = () => { const d = new Date(), P = S.method === 'fair' ? 'All
 const tableCsv = el => [...el.querySelectorAll('table')].map(t => [...t.rows].map(r => [...r.cells].map(c => { const i = c.querySelector('input, select'); return `"${(i ? (i.selectedOptions ? i.selectedOptions[0].text : i.value) : c.textContent).trim().replace(/"/g, '""')}"`; }).join(',')).join('\n')).join('\n\n');
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-exp]'); if (!b) return; const id = b.dataset.d, el = $('d-' + id), name = EX.name(el.querySelector('h3').textContent.replace(/,/g, '') + (id === 'main' ? ' ' + S.year + (S.method === 'fair' ? ' allocated' : ' sector pathway') : ''));
-  try { if (b.dataset.exp === 'csv') EX.download(name + '.csv', new Blob(['\ufeff' + (id === 'main' ? yearsCsv() : tableCsv(el))], { type: 'text/csv;charset=utf-8' })); else await EX.save(b.dataset.exp, el, { name, source: sourceLines() }); } catch (x) { console.error(x); alert(x.message); }
+  try { if (b.dataset.exp === 'csv') EX.download(name + '.csv', new Blob(['\ufeff' + (id === 'main' ? yearsCsv() : tableCsv(el))], { type: 'text/csv;charset=utf-8' })); else await EX.save(b.dataset.exp, el, { name, source: sourceLines() }); climaCount('budget-export-' + b.dataset.exp, 'Budget: chart or table saved as ' + b.dataset.exp.toUpperCase()); } catch (x) { console.error(x); alert(x.message); }
 });
 function yearsCsv() {
   const q = v => { const t = String(v ?? ''); return /[",\n;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
