@@ -122,12 +122,15 @@ python3 shared/seo.py --check
 ```
 `.github/workflows/indexnow.yml` tells Bing and other IndexNow search engines about changes to `main`. Google is told through the sitemap in Search Console.
 
-## Clima Budget data
+## CRREM data in Clima Budget and Room Clima
 
 The operational values in `budget/data/reference.js` derive from the CRREM v2.05 pathways (Carbon Risk Real Estate Monitor,
 www.crrem.org) and are used with CRREM's permission for non-commercial use, with attribution. They are not covered by
 the MIT and CC BY licences above: see `budget/DATA-NOTICE.md`. The data file is written by `budget/mkdata.py` from the
 build of the source repository; `validation/clima-budget/` checks it.
+
+The mean carbon factors of electricity by country in Room Clima (`carbon.grid.cc` in `room/src/register.js`) derive from the CRREM
+emission factors v2.05 under the same conditions; `room/mkgrid.py` writes them from the workbook, which is not in the repository.
 
 ## Not in this repository
 

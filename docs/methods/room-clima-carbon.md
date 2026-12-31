@@ -24,25 +24,39 @@ Bauwesen, n.d.-a) and DGNB (Deutsche Gesellschaft für Nachhaltiges Bauen, n.d.)
 **Replacement cycles.** An element with a service life of L years is counted according to the number of times it is
 installed during the study period: ⌈50 / L⌉.
 
-**Operational carbon.** Delivered energy is multiplied by an assumed electricity-grid factor of 0.25 kg CO₂e/kWh and by
-the 50-year study period.
+**Operational carbon.** Delivered energy is multiplied by the mean carbon factor of electricity over the study period and by 50 years. The country of the weather file sets the factor:
 
-The factor represents an assumed average over the study period, not today's grid intensity. Germany's electricity mix
-was approximately 0.41 kg CO₂e/kWh in 2024, including upstream emissions (Icha & Lauf, 2026). The factor can be changed in the app.
+- **40 countries** (30 in Europe, 10 in Asia and the Pacific): the mean of the yearly factors of CRREM v2.05 (CRREM, 2026) for 2026 to 2075. The years after 2050 take the value of 2050, as in
+  Clima Budget.
+- **Every other country:** 0.25 kg CO₂e/kWh, an assumption. This includes the United States and Canada, which CRREM divides into regions that a weather file does not name.
 
-**What the single factor leaves out.** It is the same for every country and every year.
+| Country | Mean factor, kg CO₂e/kWh |
+|---|---|
+| Germany | 0.098 |
+| Italy | 0.079 |
+| France | 0.024 |
+| United Kingdom | 0.019 |
+| Poland | 0.162 |
+| Japan | 0.251 |
+| India | 0.519 |
 
-- **For Germany it is high.** A straight line from 0.41 in 2024 to zero in 2045, the year for climate neutrality in the German climate law (Bundesrepublik Deutschland, 2024), gives a mean of
-  0.07 kg CO₂e/kWh for 2026 to 2075. At 10 kWh/m²a that is 37 kg CO₂e/m² over 50 years instead of 125.
-- **For a country with a slow transition it can be low.**
-- **What it changes.** A high factor favours designs that save energy, a low one designs that save material. It decides most under the priority Lowest overall carbon. Under the other
-  priorities carbon only separates designs with equal scores.
+All values are in the app under Method and limits (`carbon.grid.cc`). The factor can be changed in the app. The means are calculated from CRREM data by `room/mkgrid.py` and are not official CRREM values;
+the yearly values are not published here. CRREM permits this use for non-commercial purposes, see `budget/DATA-NOTICE.md`.
 
-**Difference from Clima Budget.** Clima Budget sums the operational pathways of CRREM (CRREM, 2025), in which both the emission factors and the energy use of buildings fall from year to
-year, by country. Room Clima multiplies the constant energy use of one room by one constant factor. The two results cannot be compared.
+**What the factor means for a design.** A high factor favours designs that save energy, a low one designs that save material. It decides most under the priority Lowest overall carbon; under the other
+priorities carbon only separates designs with nearly equal scores. In the example of the app (office in Mannheim, three rooms) the change from 0.25 to 0.098 gives another design at every room under
+Lowest overall carbon, and the same designs under the other priorities.
 
-**What is planned.** One factor per country and year, falling along the CRREM pathways. The data in this repository hold only finished budgets per m², from which the
-factor of electricity cannot be recovered, since energy use and other fuels are mixed in. Until the factors are at hand, 0.25 stays as a stated assumption.
+**Limits.**
+
+- **The factors are a scenario, not a forecast.** They fall as policy plans for most countries. If the grid improves more slowly, operational carbon is too low here. Whether CRREM is too optimistic
+  as the default is an open question for Room Clima and Clima Budget together ([issue 107](https://github.com/gvnbetti/clima-toolbox/issues/107)).
+- **Upstream emissions** of fuels seem not to be included for European countries. For Germany in 2024 the German Environment Agency gives
+  0.41 kg CO₂e/kWh with upstream emissions (Icha & Lauf, 2026), about a third more than CRREM.
+
+**Difference from Clima Budget.** Both apps use CRREM v2.05 and hold the value of 2050 after 2050. Clima Budget sums the operational pathways of CRREM (CRREM, 2025), in which the energy use of
+buildings falls from year to year as well, over 50 years from the completion year. Room Clima keeps the energy use of the room constant and counts 2026 to 2075. The two results
+cannot be compared directly.
 
 ## Embodied carbon of design options
 
@@ -95,10 +109,11 @@ The following results are calculated using the current code.
 | Night ventilation | 15 × 3 = 45 kg (2.3 kg/m² floor) | 0 |
 | **Embodied carbon** | **119.1 kg CO₂e/m² floor** | **86.8 kg CO₂e/m² floor** |
 
-Operational carbon adds 12.5 kg CO₂e/m² for every 1 kWh/m²a of delivered energy: 0.25 × 50.
+In Germany, operational carbon adds 4.9 kg CO₂e/m² for every 1 kWh/m²a of delivered energy: 0.098 × 50. Where the assumption
+of 0.25 applies, it adds 12.5.
 
-At 10 kWh/m²a, this amounts to 125 kg CO₂e/m² over 50 years, comparable in magnitude to the embodied carbon of the
-options. A design that saves 2 kWh/m²a therefore avoids approximately 25 kg CO₂e/m² over the study period. This
+At 10 kWh/m²a, this amounts to 49 kg CO₂e/m² over 50 years in Germany, about half the embodied carbon of the
+options above. A design that saves 2 kWh/m²a therefore avoids approximately 10 kg CO₂e/m² over the study period. This
 provides a useful way to compare additional embodied carbon against operational energy savings.
 
 ## How carbon influences the recommendation
@@ -115,17 +130,17 @@ The recommendation therefore prioritises meeting the comfort, energy and dayligh
 carbon to identify the better-performing option among eligible designs.
 
 ## References
-<!-- refs: oekobaudat bnb dgnb icha2026 cibse_tm65 ksg crrem_v205 -->
+<!-- refs: oekobaudat bnb dgnb icha2026 cibse_tm65 crrem_v205 crrem_ef -->
 
 Bundesministerium für Wohnen, Stadtentwicklung und Bauwesen. (n.d.-a). *Bewertungssystem Nachhaltiges Bauen (BNB)*. https://www.bnb-nachhaltigesbauen.de
 
 Bundesministerium für Wohnen, Stadtentwicklung und Bauwesen. (n.d.-b). *ÖKOBAUDAT*. https://www.oekobaudat.de
 
-Bundesrepublik Deutschland. (2024). *Bundes-Klimaschutzgesetz vom 12. Dezember 2019 (BGBl. I S. 2513), zuletzt geändert durch Artikel 1 des Gesetzes vom 15. Juli 2024 (BGBl. 2024 I Nr. 235)*. https://www.gesetze-im-internet.de/ksg/
-
 CIBSE. (2021). *TM65: Embodied carbon in building services: A calculation methodology*. Chartered Institution of Building Services Engineers.
 
 CRREM. (2025). *CRREM pathways* (Version 2.05) [Data set]. Carbon Risk Real Estate Monitor. https://www.crrem.org
+
+CRREM. (2026). *Emission factors* (Version 2.05) [Data set]. Carbon Risk Real Estate Monitor. https://www.crrem.org
 
 Deutsche Gesellschaft für Nachhaltiges Bauen. (n.d.). *DGNB System*. https://www.dgnb-system.de
 
