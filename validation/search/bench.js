@@ -10,7 +10,7 @@ function setup(id) {
   const J = JSON.parse(fs.readFileSync(path.join(OUT, id + ".json"), "utf8")), m = J.init, w = m.wx;
   for (const k of ["t", "td", "p", "ir", "dni", "dhi", "ws"]) w[k] = Float64Array.from(w[k]);
   Object.assign(w, sb.Geo.solarPosition(w.lat, w.lon, w.tz));
-  const ctx = S.context(w, m.use, { dims: m.dims, wallDepth: m.wall, coolSet: m.coolSet, coolHi: m.coolHi, coolHiFan: m.coolHiFan, gainOcc: m.gainOcc, fanW: m.fanW, blindCtl: m.blindCtl, blindRule: m.blindRule, blinds: m.blinds });
+  const ctx = S.context(w, m.use, { dims: m.dims, wallDepth: m.wall, coolSet: m.coolSet, coolHi: m.coolHi, coolHiFan: m.coolHiFan, gainOcc: m.gainOcc, enDe: m.enDe, fanW: m.fanW, blindCtl: m.blindCtl, blindRule: m.blindRule, blinds: m.blinds });
   // NOFANS=case,case: ceiling fans left out of both the search and the enumeration, to halve the run time
   if ((process.env.NOFANS || "").split(",").includes(id)) J.o.levels.fans = [0];
   return { ctx, o: J.o, J };
