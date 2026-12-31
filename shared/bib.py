@@ -61,6 +61,7 @@ B = {
 "dgnb": "Deutsche Gesellschaft für Nachhaltiges Bauen. (n.d.). *DGNB System*. https://www.dgnb-system.de",
 "din4108": "DIN. (2013). *DIN 4108-2:2013-02 Wärmeschutz und Energie-Einsparung in Gebäuden: Teil 2: Mindestanforderungen an den Wärmeschutz*. Beuth.",
 "dinNA": "DIN. (2021). *E DIN EN 16798-1/NA:2021-06 Nationaler Anhang: Nationale Ergänzungen und Hinweise zur Anwendung: Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1* [Draft standard, withdrawn]. Beuth.",
+"watson2020": "Watson, D. (2020). Bioclimatic design. In V. Loftness (Ed.), *Sustainable built environments* (pp. 19–41). Springer. https://doi.org/10.1007/978-1-0716-0684-1_225",
 "martin2001": "Martin, N., & Ruiz, J. M. (2001). Calculation of the PV modules angular losses under field conditions by means of an analytical model. *Solar Energy Materials and Solar Cells, 70*(1), 25–38. https://doi.org/10.1016/S0927-0248(00)00408-6",
 "faiman2008": "Faiman, D. (2008). Assessing the outdoor operating temperature of photovoltaic modules. *Progress in Photovoltaics: Research and Applications, 16*(4), 307–315. https://doi.org/10.1002/pip.813",
 "passias1984": "Passias, D., & Källbäck, B. (1984). Shading effects in rows of solar cell panels. *Solar Cells, 11*(3), 281–291. https://doi.org/10.1016/0379-6787(84)90017-6",

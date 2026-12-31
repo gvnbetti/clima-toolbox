@@ -6,7 +6,8 @@
 - psychrometrics;
 - UTCI;
 - the adaptive comfort bands of EN 16798-1 (CEN, 2019) and ASHRAE 55 (ASHRAE, 2020b);
-- the PV potential (PVWatts version 5; Dobos, 2014).
+- the PV potential (PVWatts version 5; Dobos, 2014);
+- the Givoni-Milne strategy zones (Milne & Givoni, 1979) with the criteria of Climate Consultant (Milne, n.d.).
 
 Each is checked against an open reference implementation on the 13 reference weather files of `weather/`.
 Future climate and urban heat island have their own folders.
@@ -20,6 +21,8 @@ Future climate and urban heat island have their own folders.
 - **Adaptive bands:** identical to pythermalcomfort for the same running mean, EN 16798-1 category II and ASHRAE 55
   80 % acceptability (within 1e-6 K).
 - **PV potential** (`pv.md`): yearly yield within 0.11 % of pvlib on 11 planes, monthly yield within 0.42 %; rows on a flat roof within 0.08 %.
+- **Strategy zones** (`zones.md`): the code gives the same answer as an independent calculation in all but 10 of 1.96 million cases. Against one published output of Climate Consultant, 10 of 16 zones are within 100 hours a year;
+  passive solar with low mass, ventilation, fans, heating and cooling differ by 350 to 440 hours, dehumidification by 112.
 
 | Part | Reference | Base cases |
 |---|---|---|
@@ -30,6 +33,8 @@ Future climate and urban heat island have their own folders.
 | Adaptive comfort, EN 16798-1 | pythermalcomfort `adaptive_en` and an independent exponential running mean | 13 files, every day |
 | Adaptive comfort, ASHRAE 55 | pythermalcomfort `adaptive_ashrae` and an independent 7-day prevailing mean | 13 files, every day with a prevailing mean of 10 to 33.5 °C |
 | PV potential | pvlib 0.16.1, its own sun position and the whole chain to AC power | 11 planes and 4 roof layouts with rows × 13 files |
+| Strategy zones, the code | the criteria recalculated with pythermalcomfort (PMV), psychrolib and pvlib | 16 zones × 14 files, every hour |
+| Strategy zones, the method | Climate Consultant, hours printed in Watson (2020), figure 3 | Atlanta, TMY3 |
 
 **Method choices made visible by the checks.**
 - **Running mean outdoor temperature.** The app uses the exponential running mean of EN 16798-1, run twice over the
@@ -50,11 +55,33 @@ often reached the old limit (Yellowknife, Denver), slightly down elsewhere, sinc
 
 **Not tested.** The assumptions themselves (14 % losses, 0.37 % per kelvin, open-rack mounting) and measured yields.
 
+## Strategy zones
+**The code.** `zones_verify.py` calculates every zone again from the criteria in `macro/core.js` (`CC_DEFAULT`): the comfort limits with the PMV model of ISO 7730 (ISO, 2005) in pythermalcomfort, humidity ratio and wet bulb with psychrolib, the sun on
+the facade facing the equator with pvlib. The outlines drawn on the psychrometric chart use the same limits.
+
+**The method.** Climate Consultant itself cannot be run here, and its criteria are only known from its screen. One published output lists the hours of all 16 zones: Atlanta, in Watson (2020). The chapter names neither the station nor the version
+of the program; the airport's TMY3 file is assumed. Internal heat gain, which depends on the lower comfort limit and the balance point of 12.8 °C, gives 2,222 against 2,223 hours, so file and lower limit are most likely the same.
+
+| Zones | Macro Clima against Climate Consultant | Why |
+|---|---|---|
+| Internal gains, evaporative cooling, shading, wind protection, humidification, mass with night ventilation | within 1 to 44 h | same criteria |
+| Comfort, thermal mass, high-mass solar gain, dehumidification | 85 to 112 h apart | comfort limits in summer and rules for mass not known exactly |
+| Natural ventilation, fans | 359 and 352 h more | a choice of the app: humid air counts up to 17 g/kg (Givoni, 1992). With the still-air limit of 12 g/kg it would be 164 and 152 h, against 174 and 107 |
+| Low-mass solar gain | 443 h fewer | the app's rule is stricter: 157 W/m² on the facade as the mean of three hours, at most 6 K below comfort. Climate Consultant's exact rule is not known |
+| Heating, cooling | 435 h more, 349 h fewer | what is left over by the zones above |
+
+**What follows.** The criteria stay assumptions, with their sources. The hours of low-mass solar gain are on the low side and those of heating on the high side by the standard of Climate Consultant. No criterion was changed to fit
+a single city. A check in more climates needs someone with the program: the hours of a few of the 13 reference files are enough.
+
+**German annex band.** It also stays an assumption with stated sources: a withdrawn draft (DIN, 2021) and a public guide that gives the same formula (AMEV, 2023). `core_checks.js` shows that every app uses the same formula. The text of the
+standard was not at hand (issue #22).
+
 ## How to rerun
 ```
 python3 weather/fetch.py
 cd climate-reading && node dump.js && python3 verify.py      # pip install pvlib pythermalcomfort psychrolib
 node pv_dump.js && python3 pv_verify.py                 # writes pv.md
+python3 zones_verify.py                                 # writes zones.md
 node core_checks.js                                     # needs no other tool
 ```
 
@@ -69,10 +96,12 @@ cover and half cover in this order. Since 29 December 2026 it also gives Macro, 
 per hour, with and without 29 February: each app reads the hourly means of the original file, and refuses a file whose rows do not make one year. It also checks that wind direction is averaged over the circle (350° and
 10° give 0°), and that Macro Clima reaches nearly the same UTCI and strategy hours from a file without relative humidity or without dew point.
 
-**Run.** 29 November 2026, release 0.15.0; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0. PV potential: 30 December 2026, after release 0.28.0.
+**Run.** 29 November 2026, release 0.15.0; the code it checks is unchanged up to release 0.16.0. Release 0.17.0 changed the shared core only for future climate and for files without sky radiation, which this study does not use, so its results stand for 0.17.0. PV potential and strategy zones: 30 December 2026, after release 0.28.0.
 
 ## References
-<!-- refs: ashrae55 cen16798_1 reda2004 holmgren2018 perez1990 meyer2019 tartarini2020 betti2023 dobos2014 martin2001 faiman2008 passias1984 martinez2010 -->
+<!-- refs: ashrae55 cen16798_1 reda2004 holmgren2018 perez1990 meyer2019 tartarini2020 betti2023 dobos2014 martin2001 faiman2008 passias1984 martinez2010 watson2020 milne1979 milneCC givoni1992 iso7730 dinNA amev2023 -->
+
+AMEV. (2023). *Planung, Ausführung und Betrieb von raumlufttechnischen Anlagen in öffentlichen Gebäuden (RLT-Anlagenbau 2023)*. Arbeitskreis Maschinen- und Elektrotechnik staatlicher und kommunaler Verwaltungen. https://www.amev-online.de
 
 ASHRAE. (2020b). *ANSI/ASHRAE Standard 55-2020: Thermal environmental conditions for human occupancy*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 
@@ -80,17 +109,27 @@ Betti, G., Tartarini, F., Nguyen, C., & Schiavon, S. (2024). CBE Clima Tool: A f
 
 CEN. (2019). *EN 16798-1:2019 Energy performance of buildings: Ventilation for buildings: Part 1: Indoor environmental input parameters for design and assessment of energy performance of buildings addressing indoor air quality, thermal environment, lighting and acoustics (Module M1-6)*. European Committee for Standardization.
 
+DIN. (2021). *E DIN EN 16798-1/NA:2021-06 Nationaler Anhang: Nationale Ergänzungen und Hinweise zur Anwendung: Energetische Bewertung von Gebäuden: Lüftung von Gebäuden: Teil 1* [Draft standard, withdrawn]. Beuth.
+
 Dobos, A. P. (2014). *PVWatts version 5 manual* (NREL/TP-6A20-62641). National Renewable Energy Laboratory.
 
 Faiman, D. (2008). Assessing the outdoor operating temperature of photovoltaic modules. *Progress in Photovoltaics: Research and Applications, 16*(4), 307–315. https://doi.org/10.1002/pip.813
 
+Givoni, B. (1992). Comfort, climate analysis and building design guidelines. *Energy and Buildings, 18*(1), 11–23. https://doi.org/10.1016/0378-7788(92)90047-K
+
 Holmgren, W. F., Hansen, C. W., & Mikofski, M. A. (2018). pvlib python: A python package for modeling solar energy systems. *Journal of Open Source Software, 3*(29), 884. https://doi.org/10.21105/joss.00884
+
+ISO. (2005). *ISO 7730:2005 Ergonomics of the thermal environment: Analytical determination and interpretation of thermal comfort using calculation of the PMV and PPD indices and local thermal comfort criteria*. International Organization for Standardization.
 
 Martin, N., & Ruiz, J. M. (2001). Calculation of the PV modules angular losses under field conditions by means of an analytical model. *Solar Energy Materials and Solar Cells, 70*(1), 25–38. https://doi.org/10.1016/S0927-0248(00)00408-6
 
 Martínez-Moreno, F., Muñoz, J., & Lorenzo, E. (2010). Experimental model to estimate shading losses on PV arrays. *Solar Energy Materials and Solar Cells, 94*(12), 2298–2303. https://doi.org/10.1016/j.solmat.2010.07.029
 
 Meyer, D., & Thevenard, D. (2019). PsychroLib: A library of psychrometric functions to calculate thermodynamic properties of air. *Journal of Open Source Software, 4*(33), 1137. https://doi.org/10.21105/joss.01137
+
+Milne, M. (n.d.). *Climate Consultant* (Version 6) [Computer software]. UCLA Energy Design Tools Group. https://www.sbse.org/resources/climate-consultant
+
+Milne, M., & Givoni, B. (1979). Architectural design based on climate. In D. Watson (Ed.), *Energy conservation through building design* (pp. 96–113). McGraw-Hill.
 
 Passias, D., & Källbäck, B. (1984). Shading effects in rows of solar cell panels. *Solar Cells, 11*(3), 281–291. https://doi.org/10.1016/0379-6787(84)90017-6
 
@@ -99,3 +138,5 @@ Perez, R., Ineichen, P., Seals, R., Michalsky, J., & Stewart, R. (1990). Modelin
 Reda, I., & Andreas, A. (2004). Solar position algorithm for solar radiation applications. *Solar Energy, 76*(5), 577–589. https://doi.org/10.1016/j.solener.2003.12.003
 
 Tartarini, F., & Schiavon, S. (2020). pythermalcomfort: A Python package for thermal comfort research. *SoftwareX, 12*, 100578. https://doi.org/10.1016/j.softx.2020.100578
+
+Watson, D. (2020). Bioclimatic design. In V. Loftness (Ed.), *Sustainable built environments* (pp. 19–41). Springer. https://doi.org/10.1007/978-1-0716-0684-1_225
