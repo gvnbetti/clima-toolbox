@@ -127,6 +127,7 @@ Later changes to what the studies cover:
 - After 0.28.0, the inverter in Macro Clima's PV potential is sized by its AC rating, as PVWatts defines it: yearly yields change by −0.4 to +0.3 % (`climate-reading/`).
 - After 0.28.0, the coloured floor of the 3D room in Room Clima counts the blinds and uses the light range of the use, as the daylight figure does. Before, it showed the room without blinds, and dwellings with the range of offices. Figures and recommendations were not affected. `core_checks.js` compares the two.
 - After 0.28.0, Room Clima takes energy in Germany from a run with the gains of DIN V 18599-10 (`thermal/din-weather/`). The search, targets and robustness studies used the gains of DIN 4108-2 for energy; their Mannheim cases are not rerun.
+- After 0.28.0, Room Clima takes the carbon of electricity from the country of the weather file (means of CRREM v2.05), 0.25 kg CO₂e/kWh only where CRREM has no single value. In the example only the designs under Lowest overall carbon change. The search study was run with 0.25 and is not rerun; its comparison of search methods uses the same factor on both sides. `core_checks.js` tests which factor a country gets.
 - After 0.28.0, Compare, Morph and Micro can show imperial units, like Macro. Calculations stay in SI (`climate-reading/`).
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.

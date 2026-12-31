@@ -144,7 +144,7 @@ self.onmessage=(e)=>{const m=e.data;
     stopWorkers(); $("empty").hidden = true; $("results").hidden = false; setStale(false);
     if (st.allow.opaque) { const k = st.allow.opaque.filter((v) => S.PARAMS.opaque.includes(v)); if (k.length && k.length < S.PARAMS.opaque.length) st.allow.opaque = k; else delete st.allow.opaque; fillStrategies(); }
     st.enDe = inGermany(st.wx); // energy with the gains of DIN V 18599-10
-    st.runIn = snapIn(); st.runWx = st.wx; st.loaded = null; $("loadnote").hidden = true;
+    st.runIn = snapIn(); st.runWx = st.wx; fillGrid(); st.loaded = null; $("loadnote").hidden = true;
     st.locks = {}; st.kept = {}; st.lockS = {}; st.states = {}; st.star = {}; st.act = {}; st._lastKey = null; st.view = "ov"; st.swMode = "manual"; foldInputs(true);
     st.modsRun = { level: st.mods.level, uhi: st.mods.uhi ? Object.assign({}, st.mods.uhi) : null }; modBand();
     st.gen++; const gen = st.gen;
@@ -381,7 +381,12 @@ self.onmessage=(e)=>{const m=e.data;
   // daylight target as a share 0..1 of the measure in use, by default where daylight is "sufficient" for the use; the EN 17037 rating: the minimum level
   const dlTDef = () => SC.dlScale(st.use, st.dlm)[0];
   const dlTNow = () => st.dlm === "EN" ? 1 / 3 : (st.dlT != null ? st.dlT : dlTDef()) / 100;
-  const gridNow = () => st.grid != null ? st.grid : Register.val("carbon.grid");
+  /* carbon of electricity: the value set by hand, else the mean of CRREM for the country of the weather file (#53), else the assumption;
+     results keep the country they were calculated for until the next run */
+  const gridCty = () => Register.gridOf((st.runWx || st.wx || {}).cc);
+  const gridNow = () => { const g = gridCty(); return st.grid != null ? st.grid : g ? g[1] : Register.val("carbon.grid"); };
+  const gridSrc = () => { const g = gridCty(); return st.grid != null ? "set by hand" : g ? `mean of CRREM for ${g[0]}, 2026 to 2075` : "assumption, no single CRREM value for this country"; };
+  const fillGrid = () => { $("grid").value = gridNow(); $("gridsrc").textContent = gridSrc() + (st.grid != null ? "; empty the field for the default" : ""); };
   /* lighting electricity always comes from the design's daylight, never from its thermal run: a design can be simulated before the
      daylight of its window size is known (the single changes asked for while the finer sizes start) or on its own (set by hand, or
      rerun in a warmer climate), and would otherwise count no lighting and rank too well */
@@ -407,7 +412,7 @@ self.onmessage=(e)=>{const m=e.data;
     return r && r[a] ? r[a][DS.dlKey(st.ctx, dz)] || r[a][DS.tvKey(dz.uglass, dz.gglass)] : null;
   }
   const dlScore = (sc, dz, a) => SC.daylight(dlOf(sc, dz, a), st.dlm, st.floor);
-  const readKey = (noDin) => JSON.stringify([!!st.coolClimate, noDin ? 0 : st.dinVer || 0, st.dlT, st.grid, st.mode, st.dlm, st.floor, st.model, st.cat, st.naFan, st.region, limitNow(), targetNow(), upperNow(), st.copH, st.copC, st.w, st.prio || null, st.maxOut, st.brush, Object.keys(st.excl).map((k) => [k, [...st.excl[k]]]), st.use]);
+  const readKey = (noDin) => JSON.stringify([!!st.coolClimate, noDin ? 0 : st.dinVer || 0, st.dlT, gridNow(), st.mode, st.dlm, st.floor, st.model, st.cat, st.naFan, st.region, limitNow(), targetNow(), upperNow(), st.copH, st.copC, st.w, st.prio || null, st.maxOut, st.brush, Object.keys(st.excl).map((k) => [k, [...st.excl[k]]]), st.use]);
   // one option scored under the current reading
   function scoreRow(sc, a, dz, r) {
     const dl = dlOf(sc, dz, a), dq = SC.daylight(dl, st.dlm, st.floor), ex = dinRule() ? st.dinC[[sc, a, FS.keyOf(dz)].join("|")] : null,
@@ -1469,7 +1474,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("tgt").classList.toggle("auto", st.target == null); $("upp").classList.toggle("auto", st.upper == null);
     $("copc").disabled = st.mode === "heat";
     $("enote").textContent = `${st.mode === "heat" ? "Heating need of the heated run ÷ COP; cooling not counted" : `Heated and cooled to ${coolTxt()}; heating and cooling need ÷ COP`}. Score 1 at or below the target, 0.5 at the limit. Defaults per room use: our own proposal for temperate climates, without a published source. In hot climates they may be out of reach; type to set your own.`;
-    $("dlt").value = st.dlT != null ? st.dlT : dlTDef(); $("grid").value = gridNow();
+    $("dlt").value = st.dlT != null ? st.dlT : dlTDef(); fillGrid();
   }
   // strategies to test (inputs): the levels of each measure that are feasible on this site
   const STRAT = ["wwr", "fixed", "shading", "dayAch", "nightAch", "fans", "mass", "opaque", "uglass", "gglass", "roof"];
@@ -1496,6 +1501,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("fanrow").hidden = st.model !== "na"; $("nafan").checked = !!st.naFan;
   }
   function wxInfo() {
+    fillGrid();
     const w = st.wx, g = w.gaps ? Object.values(w.gaps) : [];
     $("wxinfo").textContent = `${w.source}${w.cc ? ", " + w.cc : ""}; ${w.lat.toFixed(2)}°, ${w.lon.toFixed(2)}°; mean ${(w.t.reduce((s, x) => s + x, 0) / 8760).toFixed(1)} °C`
       + (w.perHour > 1 ? ". " + CM.perHourNote(w.perHour).replace(/\.$/, "") : "")
@@ -1959,7 +1965,7 @@ self.onmessage=(e)=>{const m=e.data;
     Object.keys(st.lockS).forEach((k) => { if (!st.lockS[k].done) delete st.lockS[k]; }); st.view = st.view || "ov"; st.swMode = st.swMode || "manual"; foldInputs(true);
     fmPending.clear(); scenPending.clear(); dinPending.clear();
     const dinC = st.dinC, eng = setupCtx(); st.dinC = dinC;
-    st.runIn = snapIn(); st.runWx = st.wx; st.running = false; st.mainRun = false; st.facQueued = true;
+    st.runIn = snapIn(); st.runWx = st.wx; fillGrid(); st.running = false; st.mainRun = false; st.facQueued = true;
     const fail = () => { stopWorkers(); spawn(gen, eng, fail); };
     spawn(gen, eng, fail);
     t0 = performance.now() - 1000 * (st.elapsed || 0);
@@ -2290,7 +2296,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (robOn()) h += `<p class="small"><b>Used differently</b> (${Robust.KEYS.map((k) => SLIPW[k]).join(", ")}; one at a time): ${rows.map((r, i) => { const t = weakTxt(sc, A[i], r); if (!t) slipOf(sc, A[i], r); return `${orientFull(sc, A[i])}: ${t ? lcF(t.replace(/\.$/, "")) : "testing…"}`; }).join("; ")}.</p>`;
     // robustness to the assumptions
     h += conditionsHtml(sc, B);
-    h += `<p class="small vnote">Carbon: embodied carbon of the elements the options change (window, wall, blinds, fixed shading, mass, fans, night ventilation hardware, with replacements over ${Y} years) and operation at ${String(gridNow()).replace(".", ".")} kg CO₂e/kWh. Generic factors, to be replaced with the project's data. Not part of the score.</p>`;
+    h += `<p class="small vnote">Carbon: embodied carbon of the elements the options change (window, wall, blinds, fixed shading, mass, fans, night ventilation hardware, with replacements over ${Y} years) and operation at ${gridNow()} kg CO₂e/kWh of electricity (${gridSrc()}). Embodied carbon from generic factors, to be replaced with the project's data. Not part of the score.</p>`;
     return h;
   }
   /* The recommended design under other conditions, facade by facade: is it still acceptable, does another design of the
@@ -3026,7 +3032,7 @@ self.onmessage=(e)=>{const m=e.data;
       ${row("Use", esc(cap(st.use)))}${row("Room", `${st.dims.map((x) => +x.toFixed(2)).join(" × ")} m (width × depth × height)`)}${row("Rooms and facades", st.types.map((sc) => `${esc(SCLAB[sc])}: ${facList(sc).map((a) => esc(orientFull(sc, a))).join(", ")}`).join("; "))}
       ${row("Comfort", `${esc(M.label)}${M.cats.length ? ", " + esc(M.catLabel(st.cat[st.model])) : ""}`)}
       ${row("Targets", `${esc(dlName())} ${st.dlm === "EN" ? "at the EN 17037 minimum" : "at least " + Math.round(dlTNow() * 100) + " %"}; overheating at most ${fmt(limitNow())} K·h/a${st.model === "din" ? "" : ` and ${fmt(st.maxOut)} % of occupied hours`}; energy at most ${fmt(upperNow())} ${UE}, target ${fmt(targetNow())} ${UE}`)}
-      ${row("Internal heat", `comfort: DIN 4108-2, ${Register.val(st.use === "dwelling" ? "din.gain.res" : "din.gain.nonres")} Wh/m² a day; energy: ${st.enDe ? `DIN V 18599-10, ${Register.val("run.gains.de")[st.use]} Wh/m² a day` : "the same"}`)}${row("Priority", esc(cap(prioName())))}${row("Heat pump, heating", `seasonal efficiency ${fmt(st.copH)}`)}${row("Electricity", `${gridNow()} kg CO₂e/kWh over ${Register.val("carbon.years")} years`)}</table>`;
+      ${row("Internal heat", `comfort: DIN 4108-2, ${Register.val(st.use === "dwelling" ? "din.gain.res" : "din.gain.nonres")} Wh/m² a day; energy: ${st.enDe ? `DIN V 18599-10, ${Register.val("run.gains.de")[st.use]} Wh/m² a day` : "the same"}`)}${row("Priority", esc(cap(prioName())))}${row("Heat pump, heating", `seasonal efficiency ${fmt(st.copH)}`)}${row("Electricity", `${gridNow()} kg CO₂e/kWh over ${Register.val("carbon.years")} years (${gridSrc()})`)}</table>`;
     const notes = new Set(); // explanations that would repeat with every room type: once, under "How to read"
     const res = st.types.map((sc) => { const B = buildResult(sc); if (!B || !B.best) return ""; const rows = B.A.map((a) => B.best.per[a]);
       return `<h2 id="r-${sc}">${esc(SCLAB[sc])}: recommended design</h2><div class="tw"><table><thead><tr><th></th>${B.A.map((a) => `<th>${esc(orientFull(sc, a))}</th>`).join("")}</tr></thead><tbody>${MEASURES(sc).map((p) => `<tr><th scope="row">${esc(NAME4[p])}</th>${rows.map((r) => `<td>${esc(choice4(p, r.dz[p]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${verdictHtml(sc, B).replace(/<(\/?)h2>/g, "<$1h3>").replace(/ Change them under [^<]*?\./, "").replace(/<p class="small vnote">.*?<\/p>/gs, (t) => { notes.add(t); return ""; })}`; }).join("");

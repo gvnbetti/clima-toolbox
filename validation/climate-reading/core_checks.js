@@ -106,4 +106,10 @@ check("heat island without a step at 08:00", step < 2.2, `largest change within 
     for (const b of ["none", "interior", "exterior"]) { const u = DS.floorMap(ctx, "cellular", 0.5, "oh10", 180, tk, b).ua, m = 100 * u.reduce((x, y) => x + y, 0) / u.length, f = J[b === "none" ? tk : tk + "|" + b].udi; if (Math.abs(m - f) > 1.5) off.push(`${use}, ${b}: floor ${m.toFixed(1)} %, figure ${f} %`); } }
   check("Room Clima: the coloured floor agrees with the daylight figure", !off.length, off.join("; "));
 }
+{
+  const R = require(ROOT + "/room/src/register.js"), T = R.REG["carbon.grid.cc"].v, g = (c) => (R.gridOf(c) || [])[1];
+  const none = ["USA", "ARE", "VNM", "", null, undefined, "__proto__", "constructor"].filter((c) => R.gridOf(c) !== null);
+  check("Room Clima: carbon of electricity by country, also from two-letter codes, and none where CRREM has none", Object.keys(T).length === 40 && Object.values(T).every(([n, v]) => n && v > 0 && v < 1) &&
+    g("DEU") === 0.098 && g("de") === g("DEU") && g(" GB ") === g("GBR") && g("GR") === g("GRC") && g("JP") === g("JPN") && !none.length, none.join(", "));
+}
 console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);
