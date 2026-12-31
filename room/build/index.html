@@ -666,7 +666,8 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
     "din.fc.scGlass": { v: 0.4, unit: "g", status: "standard", src: DIN + ", Table 7", text: "Solar control glass column of Table 7: g of 0.40 or less" },
 
     // ---------------------------------------------------------------- design runs (comfort, energy): controls of this app
-    "run.gains": { v: "DIN 4108-2", status: "decision", src: "Decision of 11 November 2026", text: "Comfort and energy come from the same runs, with the gains and schedules of DIN 4108-2. DIN V 18599-10:2018-09 gives lower gains for energy: 73 Wh/m² a day in a single office, 120 in a classroom, 90 in a multi-family house. What that changes: validation/thermal/din-weather/" },
+    "run.gains": { v: "DIN 4108-2", status: "decision", src: "Decision of 11 November 2026", text: "Comfort, the need for cooling and the design cooling load use the gains and schedules of DIN 4108-2, everywhere. So does energy outside Germany" },
+    "run.gains.de": { v: { office: 73, school: 120, dwelling: 90 }, unit: "Wh/(m² d)", status: "decision", src: "DIN V 18599-10:2018-09: table 5, single office (people 30, equipment 43) and classroom (100, 20); table 4, multi-family house. Decision of 31 December 2026", text: "Projects in Germany: energy for heating and cooling comes from a run of its own with these gains, spread over the hours and days of DIN 4108-2. The heat of the lights is not added. Holidays are not counted" },
     "run.day.levels": { v: [0, 1, 2], unit: "code", status: "decision", src: "Decision of 17 November 2026", text: "Day window ventilation: 0 none, 1 tilt windows, 2 side-hung windows open. Air flow from the opening by EN 16798-7; in the DIN 4108-2 check any day opening counts as 3 1/h" },
     "run.night.levels": { v: [0, 1, 5], unit: "code", status: "decision", src: "Decision of 17 November 2026", text: "Night ventilation: 0 none, 1 tilt windows secured at night (air flow by EN 16798-7; 2 1/h in the DIN 4108-2 check), 5 air across storeys (atrium, stair) or a fan system, 5 1/h as DIN 4108-2 (off by default)" },
     "vent.method": { v: { cst: 0.0035, cwnd: 0.001, k: 1800 }, unit: "q = k · A · √(C_st · h · ΔT), m³/h", status: "secondary", src: "EN 16798-7:2017, single-sided airing (coefficients as quoted by REHVA and AIVC, 2022); wind term off by decision of 17 November 2026", text: "Window air flow each hour from the effective opening area A, the sash height h and the indoor-outdoor temperature difference; wind is not credited, since site wind is unknown at concept stage. The method is built to underestimate. Openings on two facades are added as two single-sided openings, without cross ventilation" },
@@ -701,7 +702,7 @@ window.CLIMA_REGIONS = [{"id":"GIC","name":"Greenland/Iceland","type":"Land","ri
     "scen.poor": { v: { blinds: 0.5, night: 0 }, unit: "share of blind hours, night ventilation", status: "decision", src: "Brief section 6 (scenarios)", text: "Poor operation, only where the robust choice (rob.*) is off or not made: blinds come down only on every other day (half the blind hours) and windows stay shut at night. Day ventilation and everything else as designed" },
     "scen.rule": { v: "recommended and packages", status: "decision", src: D17, text: "The recommended design and the other packages of each facade are rerun in each scenario (daylight unchanged). The page states whether the recommended design still meets the comfort limit and stays the best of the shortlist. For information: the scenarios do not change the recommendation; robustness to use is rob.*" },
     "carbon.years": { v: 50, unit: "years", status: "standard", src: "BNB and DGNB reference study period", text: "Period for replacements and operational carbon" },
-    "carbon.grid": { v: 0.25, unit: "kg CO₂e per kWh of electricity", status: "assumption", why: "Kept until the factors by country and year are at hand (issue 53). It can be changed in the app", src: "UBA (Icha & Lauf 2026): 0.41 kg CO₂e/kWh for the German mix in 2024, with upstream emissions; falling under the Klimaschutzgesetz; 0.25 is an assumed mean over 50 years", text: "Operational carbon: delivered energy (all electric, heat pump) times this factor times 50 years. Editable in the reading panel" },
+    "carbon.grid": { v: 0.25, unit: "kg CO₂e per kWh of electricity", status: "assumption", why: "Kept until the factors by country and year are at hand (issue 53). It can be changed in the app", src: "UBA (Icha & Lauf 2026): 0.41 kg CO₂e/kWh for the German mix in 2024, with upstream emissions; falling under the Klimaschutzgesetz: a straight line to zero in 2045 would give a mean of 0.07 for 2026 to 2075. 0.25 is an assumed mean for all countries", text: "Operational carbon: delivered energy (all electric, heat pump) times this factor times 50 years. Editable in the reading panel" },
     "carbon.window": { v: { double: 55, triple: 75, coat: 3, life: 40 }, unit: "kg CO₂e per m² of window (A1 to A3), years", status: "assumption", why: "Stays until values from project LCA data replace it", src: "Generic values in the range of ÖKOBAUDAT records for timber-aluminium windows; replace with the Build-up LCA dataset", text: "Window with frame: double or triple glazing; solar control coating added for g 0.3 or less; one replacement within 50 years (BNB service life 40 years)" },
     "wall.levels": { v: { wall: [0.28, 0.21, 0.15], roof: [0.20, 0.17, 0.15] }, unit: "W/m²K", status: "decision", src: "0.28 and roof 0.20: GModG (until July 2026 GEG) Annex 1, reference building; Annex 3, highest mean U of opaque parts in new non-residential buildings, 0.28. 0.15: Passive House Institute, limit for opaque parts in the cool temperate climate. Decision of 22 December 2026", text: "Wall and roof insulation levels searched: the German legal level for new buildings, the Passive House limit and the middle between them. For homes 0.28 is the value of the reference building, not a limit for each wall. Used in every climate" },
     "carbon.wall": { v: { base: 45, perCm: 0.42, cm: { u28: 12, u21: 16, ph15: 23, u24: 14, u15: 24, u10: 36 } }, unit: "kg CO₂e per m² of wall, per cm of insulation", status: "assumption", why: "Stays until values from project LCA data replace it", src: "Generic values: masonry or concrete wall without insulation; mineral wool 35 kg/m³ at about 1.2 kg CO₂e/kg", text: "Opaque wall replaced by window: wall structure plus insulation thickness for the U-value level (12, 16 and 23 cm for 0.28, 0.21 and 0.15 W/m²K: 0.035 W/mK × (1/U − 0.17 m²K/W)); 14, 24 and 36 cm belong to the levels until release 0.22.0" },
@@ -1956,7 +1957,10 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   const CCL = RV("cool.class"), DP30 = CCL.water[0] - CCL.dewMargin, DP50 = CCL.water[1] - CCL.dewMargin, DP_WIN = DP50;
   const wSat = (td, p) => { const pv = 611.2 * Math.exp(17.62 * td / (243.12 + td)); return 0.622 * pv / Math.max(pv + 1000, p - pv); };
   const coolClassK = (pk) => pk == null ? -1 : pk <= CCL.lims[0] ? 0 : pk <= CCL.lims[1] ? 1 : pk <= CCL.lims[2] ? 2 : 3;
-  function coolParts(c) { // delivered electricity for cooling and moisture removal at the class's efficiency and dew-point limit
+  // the energy side of a cooled run: projects in Germany have a run of its own for it (ctx.enK, register run.gains.de); peak load and class stay those of the comfort gains
+  const energySide = (c) => (c && c.en ? Object.assign({}, c, c.en) : c);
+  const EN_KEYS = ["qh", "qc", "qcs", "ql", "ql30", "ql50", "fanE", "fanH"];
+  function coolParts(c) { c = energySide(c); // delivered electricity for cooling and moisture removal at the class's efficiency and dew-point limit
     if (!c) return { k: -1, cop: CCL.cop[3], qs: 0, ql: 0, es: 0, el: 0, e: 0 };
     const k = coolClassK(c.cPeak), cop = k < 0 ? CCL.cop[3] : CCL.cop[k], qs = c.qcs != null ? c.qcs : Math.max(0, (c.qc || 0) - (c.ql || 0));
     const ql = k === 0 && c.ql30 != null ? c.ql30 : k === 1 && c.ql50 != null ? c.ql50 : (c.ql || 0);
@@ -1975,8 +1979,9 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     if (!wx._bands) wx._bands = C.bands(wx.t);
     const dinMask = useKey === "dwelling" ? new Uint8Array(8760).fill(1) : s.occ;
     if (!wx._supply) wx._supply = supplyAir(wx);
+    const enK = opt.enDe ? RV("run.gains.de")[useKey] / (useKey === "dwelling" ? RV("din.gain.res") : RV("din.gain.nonres")) : null;
     const wall = opt.wallDepth != null ? { depth: opt.wallDepth, glass: Math.max(0, opt.wallDepth - 0.1) } : WALL;
-    return { wx, use: u, useKey, occ: s.occ, pres: s.pres, rho, dinMask, BN: wx._bands, wall, dims: opt.dims || null, coolSet: opt.coolSet || 26, coolHi: opt.coolHi ? Float32Array.from(opt.coolHi) : null, coolHiFan: opt.coolHiFan ? Float32Array.from(opt.coolHiFan) : null, fanW: opt.fanW != null ? opt.fanW : null, gOcc: opt.gainOcc != null ? opt.gainOcc : null, blindCtl: opt.blindCtl || "auto", blindRule: opt.blindRule === "din" ? "din" : "orient", blinds: opt.blinds || null };
+    return { wx, use: u, useKey, enK, occ: s.occ, pres: s.pres, rho, dinMask, BN: wx._bands, wall, dims: opt.dims || null, coolSet: opt.coolSet || 26, coolHi: opt.coolHi ? Float32Array.from(opt.coolHi) : null, coolHiFan: opt.coolHiFan ? Float32Array.from(opt.coolHiFan) : null, fanW: opt.fanW != null ? opt.fanW : null, gOcc: opt.gainOcc != null ? opt.gainOcc : null, blindCtl: opt.blindCtl || "auto", blindRule: opt.blindRule === "din" ? "din" : "orient", blinds: opt.blinds || null };
   }
   // ground temperature at about 2 m: annual mean plus a damped, delayed 30-day mean (used only by the earth-tempered
   // supply, which is set aside; not part of any run)
@@ -2202,6 +2207,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     if (!only || only === "free") out.free = summary(ctx, simulate(ctx, c, "free"), false);
     if (!only || only === "heat") out.heat = summary(ctx, simulate(ctx, c, "heat"), true);
     if (!only || only === "cool") out.cool = summary(ctx, simulate(ctx, c, { cool: coolArr(ctx), coolFan: ctx.coolHiFan }), true);
+    if (out.cool && ctx.enK && !(ctx.enK === 1)) { const e = summary(ctx, simulate(Object.assign({}, ctx, { gainK: ctx.enK }), c, { cool: coolArr(ctx), coolFan: ctx.coolHiFan }), true); out.cool.en = {}; for (const k of EN_KEYS) if (e[k] != null) out.cool.en[k] = e[k]; }
     return out;
   }
   /* DIN 4108-2 summer protection check (v16), with the conditions of clause 8.4.2 only: the standard's gains (100 %
@@ -2222,7 +2228,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const out = []; for (let i = 0; i < k; i++) { const d = {}; keys.forEach((key) => { d[key] = cols[key][i]; }); out.push(d); }
     return out;
   }
-  const api = { warmUp, orientThr, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
+  const api = { warmUp, orientThr, energySide, coolParts, coolClassK, DP30, DP50, CBIN, CBINS, USE, OPAQUE, panes, colOf, FIXED, WALL, SUPPLY, ROOF, supplyAir, blindsDown, SHADES, SHADE_LEVELS, SHADE_IRR, PARAMS, SCENARIOS, schedules, context, simulate, runCombo, runDin, T_WATER, FAN_W, designs, shadeOf, zoneParams, humidityRatio, isNorth, shadeSide, achOccOf, pctl, VR, openings, effArea, ventFlow, carbonOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Sweep = api;
 })(this);
 
@@ -2509,7 +2515,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     // 0.15.0: cooling energy only where the room needs cooling (same rule as the page: DIN 4108-2, or the share above the band)
     const needC = !rk || rk.coolOut == null ? true : rk.dinLim != null ? !(din != null && din <= rk.dinLim)
       : rk.model === "din" ? !(row.heat["dinh_" + rk.region] != null && 100 * row.heat["dinh_" + rk.region] / rk.nOcc <= rk.coolOut) : !(H == null || H <= rk.coolOut);
-    return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? row.heat.qh / o.copH + (row.heat.fanE || 0) : row.cool.qh / o.copH + (needC ? S.coolParts(row.cool).e : 0) + (row.cool.fanE || 0)) + (row.heat.lightE || 0) };
+    return { H, din, A1: dl.A1, S: dl.S, C: comfortOf(row.heat, o.key + fk), E: (o.mode === "heat" ? (row.cool && row.cool.en || row.heat).qh / o.copH + (row.heat.fanE || 0) : S.energySide(row.cool).qh / o.copH + (needC ? S.coolParts(row.cool).e : 0) + (S.energySide(row.cool).fanE || 0)) + (row.heat.lightE || 0) };
   }
   // lighting electricity, kWh/m²a, from the daylight of the design; also for designs simulated before their daylight was known
   const lightIn = (row) => { row.heat.lightE = row.cool.lightE = row.dl && row.dl.light ? row.dl.light : 0; return row; };
@@ -2858,11 +2864,11 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
 let ctx=null,M0=null,ctxF=null,ctxP=null,ctxS={};
 /* v16 phase 3: scenario contexts. clim: the run's weather at the scenario's warming level (sent as wxF), comfort band and
    cooling limit recomputed on it; poor: half the blind hours (night ventilation is switched off in the design itself) */
-const mkF=()=>{const m=M0,w=m.wxF;Object.assign(w,Geo.solarPosition(w.lat,w.lon,w.tz));const c=Sweep.context(w,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});
+const mkF=()=>{const m=M0,w=m.wxF;Object.assign(w,Geo.solarPosition(w.lat,w.lon,w.tz));const c=Sweep.context(w,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,enDe:m.enDe,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});
  if(m.coolNa){c.coolHi=Float32Array.from(c.BN.B['na_'+m.coolNa].hi);c._coolArr=null;if(m.coolHiFan){const o=new Float32Array(8760);for(let i=0;i<8760;i++)o[i]=c.coolHi[i]+Comfort.FAN_DT>=25?c.coolHi[i]+Comfort.FAN_DT:c.coolHi[i];c.coolHiFan=o;}}return c;};
 const two=(c)=>({heat:Sweep.runCombo(ctx,c,'heat').heat,cool:Sweep.runCombo(ctx,c,'cool').cool});
 self.onmessage=(e)=>{const m=e.data;
- if(m.type==='init'){const wx=m.wx;Object.assign(wx,Geo.solarPosition(wx.lat,wx.lon,wx.tz));ctx=Sweep.context(wx,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});M0=m;ctxF=null;ctxP=null;ctxS={};postMessage({type:'ready'});}
+ if(m.type==='init'){const wx=m.wx;Object.assign(wx,Geo.solarPosition(wx.lat,wx.lon,wx.tz));ctx=Sweep.context(wx,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,enDe:m.enDe,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});M0=m;ctxF=null;ctxP=null;ctxS={};postMessage({type:'ready'});}
  else if(m.type==='run'){const out=m.tasks.map(t=>{let r;
    if(t.kind==='dl') r=DaySweep.job(ctx,t.job);
    else if(t.kind==='fac') r=FacadeSearch.search(ctx,Object.assign(t.o,{onProgress:(n)=>postMessage({type:'prog',id:t.id,n})}));
@@ -2905,6 +2911,7 @@ self.onmessage=(e)=>{const m=e.data;
     if (!st.types.includes(st.scen) || !facList(st.scen).length) st.scen = st.types.find((sc) => facList(sc).length) || st.types[0];
     stopWorkers(); $("empty").hidden = true; $("results").hidden = false; setStale(false);
     if (st.allow.opaque) { const k = st.allow.opaque.filter((v) => S.PARAMS.opaque.includes(v)); if (k.length && k.length < S.PARAMS.opaque.length) st.allow.opaque = k; else delete st.allow.opaque; fillStrategies(); }
+    st.enDe = inGermany(st.wx); // energy with the gains of DIN V 18599-10
     st.runIn = snapIn(); st.runWx = st.wx; st.loaded = null; $("loadnote").hidden = true;
     st.locks = {}; st.kept = {}; st.lockS = {}; st.states = {}; st.star = {}; st.act = {}; st._lastKey = null; st.view = "ov"; st.swMode = "manual"; foldInputs(true);
     st.modsRun = { level: st.mods.level, uhi: st.mods.uhi ? Object.assign({}, st.mods.uhi) : null }; modBand();
@@ -2924,7 +2931,7 @@ self.onmessage=(e)=>{const m=e.data;
   function setupCtx() {
     const eng = forEngine(st.wx);
     st.ctxWx = Object.assign({}, eng, G.solarPosition(eng.lat, eng.lon, eng.tz));
-    st.ctx = S.context(st.ctxWx, st.use, { dims: st.dims, wallDepth: st.wall, coolSet: st.coolSet, gainOcc: gainNow(), fanW: st.fanW, blindCtl: st.blindCtl, blindRule: st.blindRule, blinds: JSON.parse(JSON.stringify(st.blinds)) }); st.gainRun = gainNow(); st.fanWRun = st.fanW; st.blindCtlRun = st.blindCtl; st.blindRuleRun = st.blindRule; st.blindsRun = JSON.parse(JSON.stringify(st.blinds)); st.dinC = {}; dinPending.clear(); st.ctx.coolHi = coolHiNow(st.ctx); st.ctx.coolHiFan = coolHiFanNow(st.ctx, st.ctx.coolHi); st.coolKeyRun = coolKeyNow();
+    st.ctx = S.context(st.ctxWx, st.use, { dims: st.dims, wallDepth: st.wall, coolSet: st.coolSet, gainOcc: gainNow(), enDe: st.enDe, fanW: st.fanW, blindCtl: st.blindCtl, blindRule: st.blindRule, blinds: JSON.parse(JSON.stringify(st.blinds)) }); st.gainRun = gainNow(); st.fanWRun = st.fanW; st.blindCtlRun = st.blindCtl; st.blindRuleRun = st.blindRule; st.blindsRun = JSON.parse(JSON.stringify(st.blinds)); st.dinC = {}; dinPending.clear(); st.ctx.coolHi = coolHiNow(st.ctx); st.ctx.coolHiFan = coolHiFanNow(st.ctx, st.ctx.coolHi); st.coolKeyRun = coolKeyNow();
     return eng;
   }
   // the calculation workers of a run; a loaded run gets them too, idle, for the checks computed on demand
@@ -2955,7 +2962,7 @@ self.onmessage=(e)=>{const m=e.data;
         feed(w);
       };
       w.onerror = (e) => { if (!w.ready && st.wmode === "file") { st.wmode = "inline"; onFail(); return; } setStatus("A calculation failed: " + e.message); };
-      w.postMessage({ type: "init", wx: eng, use: st.use, dims: st.dims, wall: st.wall, coolSet: st.coolSet, coolHi: Array.from(st.ctx.coolHi), coolHiFan: st.ctx.coolHiFan ? Array.from(st.ctx.coolHiFan) : null, gainOcc: st.gainRun, fanW: st.fanWRun, blindCtl: st.blindCtlRun, blindRule: st.blindRuleRun, blinds: st.blindsRun, wxF: st.scenLv ? forEngineAt(st.scenLv) : null, coolNa: st.model === "na" ? st.cat.na : null });
+      w.postMessage({ type: "init", wx: eng, use: st.use, dims: st.dims, wall: st.wall, coolSet: st.coolSet, coolHi: Array.from(st.ctx.coolHi), coolHiFan: st.ctx.coolHiFan ? Array.from(st.ctx.coolHiFan) : null, gainOcc: st.gainRun, enDe: !!st.enDe, fanW: st.fanWRun, blindCtl: st.blindCtlRun, blindRule: st.blindRuleRun, blinds: st.blindsRun, wxF: st.scenLv ? forEngineAt(st.scenLv) : null, coolNa: st.model === "na" ? st.cat.na : null });
       workers.push(w);
     }
   }
@@ -3113,9 +3120,9 @@ self.onmessage=(e)=>{const m=e.data;
      the band (it applies with and without cooling, as read here). EN 16798-1 and ASHRAE 55: their adaptive models are for rooms
      without mechanical cooling, so a cooled room is held at a fixed limit (EN category I 25.5, II 26, III 27 °C; ASHRAE 55
      26 °C for 80 % and 25.5 °C for 90 % acceptability; register cool.fix.*). DIN 4108-2: the reference temperature of the region. */
-  /* v16 (decision of 11 November 2026): every run uses the internal gains and schedules of DIN 4108-2, 8.4.2 b and e
-     (100 Wh/m²d over all hours for dwellings, 144 Wh/m²d over 7 to 18 h on weekdays otherwise). Energy runs will take the
-     DIN V 18599-10 profiles once they are added; until then they use the same. */
+  /* v16 (decision of 11 November 2026): comfort uses the internal gains and schedules of DIN 4108-2, 8.4.2 b and e
+     (100 Wh/m²d over all hours for dwellings, 144 Wh/m²d over 7 to 18 h on weekdays otherwise). Energy uses the same, except in
+     Germany: there a run of its own takes the gains of DIN V 18599-10 (decision of 31 December 2026, register run.gains.de). */
   const DIN_GAIN = { dwelling: S.USE.dwelling.gainOcc, office: S.USE.office.gainOcc, school: S.USE.school.gainOcc };
   const gainNow = () => DIN_GAIN[st.use];
   const EN_FIX = Register.val("cool.fix.en"), ASH_FIX = Register.val("cool.fix.ash");
@@ -3147,7 +3154,7 @@ self.onmessage=(e)=>{const m=e.data;
      daylight of its window size is known (the single changes asked for while the finer sizes start) or on its own (set by hand, or
      rerun in a warmer climate), and would otherwise count no lighting and rank too well */
   const lightOf = (dl) => (dl && dl.light) || 0;
-  const energyOf = (r, need, light) => (st.mode === "heat" ? r.heat.qh / st.copH + (r.heat.fanE || 0) : r.cool.qh / st.copH + (need === false ? 0 : S.coolParts(r.cool).e) + (r.cool.fanE || 0)) + light;
+  const energyOf = (r, need, light) => (st.mode === "heat" ? (r.cool && r.cool.en || r.heat).qh / st.copH + (r.heat.fanE || 0) : S.energySide(r.cool).qh / st.copH + (need === false ? 0 : S.coolParts(r.cool).e) + (S.energySide(r.cool).fanE || 0)) + light;
   const needCool = (sc, a, dz, r) => coolCls({ sc, a, dz, r }) > 0; // 0.15.0: cooling energy only where cooling is needed
   const comfortOf = (r, dz) => FS.comfortOf(r.heat, compKey(dz));
   const scoreOpts = (sc) => ({ w: st.w, limit: limitNow(), target: targetNow(), upper: upperNow(), dlT: dlTNow(), dinLim: dinRule() ? dinLim() : null, maxOut: st.model === "din" ? null : st.maxOut, noC: !!st.coolClimate });
@@ -4222,7 +4229,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("model").innerHTML = Object.keys(MODELS).map((k) => `<option value="${k}">${MODELS[k].label}</option>`).join("");
     $("model").value = st.model; fillCat(); fillRoom(); if ($("strat") && typeof fillStrategies === "function") try { fillStrategies(); } catch (e) { } if ($("modelloc") && $("dlSeg")) try { syncReading(); } catch (e) { }
   }
-  function fillRoom() { $("rw").value = st.dims[0]; $("rd").value = st.dims[1]; $("rh").value = st.dims[2]; $("wall").value = String(st.wall); $("cool").value = st.coolSet; $("fanw").value = st.fanW; $("gainnote").textContent = st.use === "dwelling" ? "Internal gains as DIN 4108-2: 100 Wh/m² a day over all hours (about 4.2 W/m²)." : `Internal gains as DIN 4108-2: 144 Wh/m² a day over 7 to 18 h on weekdays (about ${fmt(Math.round(DIN_GAIN[st.use] * 10) / 10)} W/m²), no holidays. Energy figures use the same until the DIN V 18599-10 profiles are added.`; fillLimit(); fillAnchors(); }
+  function fillRoom() { $("rw").value = st.dims[0]; $("rd").value = st.dims[1]; $("rh").value = st.dims[2]; $("wall").value = String(st.wall); $("cool").value = st.coolSet; $("fanw").value = st.fanW; $("gainnote").textContent = st.use === "dwelling" ? "Internal gains as DIN 4108-2: 100 Wh/m² a day over all hours (about 4.2 W/m²)." : `Internal gains as DIN 4108-2: 144 Wh/m² a day over 7 to 18 h on weekdays (about ${fmt(Math.round(DIN_GAIN[st.use] * 10) / 10)} W/m²), no holidays.`; $("gainnote").textContent += st.wx && inGermany(st.wx) ? ` Energy, in Germany: ${Register.val("run.gains.de")[st.use]} Wh/m² a day as DIN V 18599-10.` : " Energy uses the same."; fillLimit(); fillAnchors(); }
   function fillRob() { $("robtol").value = String(Math.round(robTol() * 1000) / 10); }
   function fillLimit() { fillRob(); $("limit").value = limitNow(); $("coph").value = st.copH; $("limu").textContent = st.model === "din" ? "K·h/a" : "K·h/a above the band"; }
   function fillAnchors() {
@@ -4673,6 +4680,7 @@ self.onmessage=(e)=>{const m=e.data;
     // results from before 0.23.0 keep the wall U-values they were searched with, until the next run
     if (Object.values(st.fac).some((L) => (L || []).some((F) => F && (F.rows || []).some((x) => !S.PARAMS.opaque.includes(x.dz.opaque)))) && !st.allow.opaque) st.allow.opaque = ["u24", "u15", "u10"];
     // results from before 0.24.0 keep the best design as planned; the robust choice can be switched on under Reading
+    st.enDe = !!doc.st.enDe; // results from before keep energy with the gains of DIN 4108-2
     st.slipR = doc.st.slipR || {}; st.robSet = doc.st.robSet || {}; st.robTol = doc.st.robSet ? (doc.st.robTol == null ? null : doc.st.robTol) : 0; slipPending.clear(); st.nSlip = doc.st.nSlip || 0; st.optWait = null;
     st.locks = st.locks || {}; st.kept = st.kept || {}; st.lockS = st.lockS || {}; st.states = st.states || {}; st.star = st.star || {}; st.act = st.act || {}; st._lastKey = null; st.renaming = null;
     Object.keys(st.kept).forEach((k) => { const L = st.states[k] = st.states[k] || [], x = { id: "k" + L.length, name: "Kept design", kind: "man", dz: st.kept[k] }; L.push(x); st.star[k] = x.id; }); st.kept = {}; // before 0.20.0
@@ -5378,7 +5386,7 @@ self.onmessage=(e)=>{const m=e.data;
       h += dr4({ id: "results", title: "Results", states: designStates(sc, a, wi ? { dz } : rec), body: body + `<div class="legend"><span><i style="background:#000"></i>${wi ? "This design" : "The recommendation"}</span>${wi ? `<span><i style="background:#fff"></i>The recommendation</span>` : ""}</div>` });
       const xc = coolVerdict(show, sc, a), xr = wi ? coolVerdict(rec, sc, a) : null, chg = xr && xr.v !== xc.v && xc.v !== "wait" && xr.v !== "wait";
       h += `<div class="cooln"><h4>Cooling</h4><p>${VSHORT[xc.v]}${xc.v === "none" ? "" : xc.peak != null ? `, peak ${fmt(xc.peak)} W/m²` : ""}</p><p class="note">${xc.v === "none" ? noCoolTxt(xc) + ". " : ""}${chg ? `The recommendation: ${VSHORT[xr.v].toLowerCase()}.` : ""}</p>`;
-      const c = show.r.cool; h += `<p class="note">${st.mode === "cool" ? `Delivered energy: heating ${fmt(c.qh / st.copH)}${xc.v === "none" ? "" : `, cooling ${fmt(S.coolParts(c).es)}, removing moisture ${fmt(S.coolParts(c).el)} (COP ${S.coolParts(c).cop} for its cooling class)`}${c.fanE ? `, ceiling fans ${fmt(c.fanE)} (${fmt(c.fanH)} h at ${fmt(st.fanWRun)} W/m²)` : ""}${lightOf(show.dl) ? `, lighting ${fmt(lightOf(show.dl))}` : ""} ${UE}.` : `Heating need ${fmt(show.r.heat.qh)} ${UE}, delivered ${fmt(show.m.E)} ${UE}.`}</p>${coldWinTxt(show.dz)}</div>`;
+      const c = S.energySide(show.r.cool); h += `<p class="note">${st.mode === "cool" ? `Delivered energy: heating ${fmt(c.qh / st.copH)}${xc.v === "none" ? "" : `, cooling ${fmt(S.coolParts(c).es)}, removing moisture ${fmt(S.coolParts(c).el)} (COP ${S.coolParts(c).cop} for its cooling class)`}${c.fanE ? `, ceiling fans ${fmt(c.fanE)} (${fmt(c.fanH)} h at ${fmt(st.fanWRun)} W/m²)` : ""}${lightOf(show.dl) ? `, lighting ${fmt(lightOf(show.dl))}` : ""} ${UE}.` : `Heating need ${fmt(show.r.heat.qh)} ${UE}, delivered ${fmt(show.m.E)} ${UE}.`}</p>${coldWinTxt(show.dz)}</div>`;
       h += robBoxHtml(sc, a, show); if (B.rob && B.rob.done && !wi) { const t = robCost(sc, a, show); if (t) h += `<p class="note">${t}</p>`; }
     }
     // building-wide changes: the other facades with the same change
@@ -5615,7 +5623,7 @@ self.onmessage=(e)=>{const m=e.data;
     const fa = facade(sc, a); if (!fa) return "";
     const M = MEASURES(sc), q = (v) => /[",;\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
     const head = ["room type", "facade"].concat(M.map((p) => NAME4[p]), [`daylight (${DLU[st.dlm]})`, "overheating without cooling, K·h/a", `delivered energy, ${UE}`, "heating, kWh/m²a delivered", "sensible cooling, kWh/m²a delivered", "moisture removal, kWh/m²a delivered", "peak sensible cooling load, W/m²", `DIN 4108-2, K·h/a above ${C.DIN_REF[st.region]} °C with the standard's gains (designs shown only)`, "hours above the comfort band without cooling, % of occupied hours", "used differently: worst case, share of the comfort target in % (designs tested only)", "used differently: worst case", "cooling result", "complies with DIN 4108-2", "meets daylight minimum", "on the Pareto front", "score, 0 to 100"]);
-    const lines = fa.rows.map((r) => [SCLAB[sc], orientLabel(sc, a)].concat(M.map((p) => choice4(p, r.dz[p])), [dlVal(r.m.S), Math.round(r.m.C), r1(r.m.E), r1(r.r.cool.qh / st.copH), r1(S.coolParts(r.r.cool).es), r1(S.coolParts(r.r.cool).el), r.r.cool.cPeak != null ? r.r.cool.cPeak : "", ...(() => { const x = coolVerdict(r, sc, a, true); return [x.dkh == null ? "" : Math.round(x.dkh),  x.share == null ? "" : r1(x.share), ...(() => { const s = slipOf(sc, a, r, false); return s ? [Math.round(100 * s.worst), s.wk ? SLIPW[s.wk] : "as planned"] : ["", ""]; })(), x.v === "wait" ? "" : VSHORT[x.v], (() => { const c = dinComply(sc, a, r, false); return c.ok === true ? (c.exact ? "yes" : "yes (estimate from the design run)") : c.ok === false ? "no" : "not checked"; })()]; })(), r.m.A1 ? "yes" : "no", fa.front.has(r) ? "yes" : "no", pts(r.D)]));
+    const lines = fa.rows.map((r) => [SCLAB[sc], orientLabel(sc, a)].concat(M.map((p) => choice4(p, r.dz[p])), [dlVal(r.m.S), Math.round(r.m.C), r1(r.m.E), r1(S.energySide(r.r.cool).qh / st.copH), r1(S.coolParts(r.r.cool).es), r1(S.coolParts(r.r.cool).el), r.r.cool.cPeak != null ? r.r.cool.cPeak : "", ...(() => { const x = coolVerdict(r, sc, a, true); return [x.dkh == null ? "" : Math.round(x.dkh),  x.share == null ? "" : r1(x.share), ...(() => { const s = slipOf(sc, a, r, false); return s ? [Math.round(100 * s.worst), s.wk ? SLIPW[s.wk] : "as planned"] : ["", ""]; })(), x.v === "wait" ? "" : VSHORT[x.v], (() => { const c = dinComply(sc, a, r, false); return c.ok === true ? (c.exact ? "yes" : "yes (estimate from the design run)") : c.ok === false ? "no" : "not checked"; })()]; })(), r.m.A1 ? "yes" : "no", fa.front.has(r) ? "yes" : "no", pts(r.D)]));
     return [head].concat(lines).map((l) => l.map(q).join(",")).join("\n");
   }
   /* 0.19.0 (#34): the whole facade tab as one image, a record of the choices for this facade and of what they do. The

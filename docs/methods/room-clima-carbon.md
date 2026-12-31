@@ -28,8 +28,21 @@ installed during the study period: ⌈50 / L⌉.
 the 50-year study period.
 
 The factor represents an assumed average over the study period, not today's grid intensity. Germany's electricity mix
-was approximately 0.41 kg CO₂e/kWh in 2024, including upstream emissions (Icha & Lauf, 2026). The lower factor reflects the expected decarbonisation of electricity
-generation. It can be changed in the app.
+was approximately 0.41 kg CO₂e/kWh in 2024, including upstream emissions (Icha & Lauf, 2026). The factor can be changed in the app.
+
+**What the single factor leaves out.** It is the same for every country and every year.
+
+- **For Germany it is high.** A straight line from 0.41 in 2024 to zero in 2045, the year for climate neutrality in the German climate law (Bundesrepublik Deutschland, 2024), gives a mean of
+  0.07 kg CO₂e/kWh for 2026 to 2075. At 10 kWh/m²a that is 37 kg CO₂e/m² over 50 years instead of 125.
+- **For a country with a slow transition it can be low.**
+- **What it changes.** A high factor favours designs that save energy, a low one designs that save material. It decides most under the priority Lowest overall carbon. Under the other
+  priorities carbon only separates designs with equal scores.
+
+**Difference from Clima Budget.** Clima Budget sums the operational pathways of CRREM (CRREM, 2025), in which both the emission factors and the energy use of buildings fall from year to
+year, by country. Room Clima multiplies the constant energy use of one room by one constant factor. The two results cannot be compared.
+
+**What is planned.** One factor per country and year, falling along the CRREM pathways. The data in this repository hold only finished budgets per m², from which the
+factor of electricity cannot be recovered, since energy use and other fuels are mixed in. Until the factors are at hand, 0.25 stays as a stated assumption.
 
 ## Embodied carbon of design options
 
@@ -74,13 +87,13 @@ The following results are calculated using the current code.
 | Element | Design A: 50% window, triple glazing, exterior blind, 0.5 m overhang, medium thermal mass, night tilt ventilation and fans | Design B: 30% window, double glazing, interior blind and heavy thermal mass |
 |---|---|---|
 | Window | 5.4 m² × 75 × 2 = 810 kg (41.7 kg/m² floor) | 3.24 m² × 55 × 2 = 356 kg (18.3 kg/m² floor) |
-| Wall | 5.4 m² × (45 + 0.42 × 24) = 297 kg (15.3 kg/m² floor) | 7.56 m² × (45 + 0.42 × 14) = 385 kg (19.8 kg/m² floor) |
+| Wall | 5.4 m² × (45 + 0.42 × 23) = 295 kg (15.2 kg/m² floor) | 7.56 m² × (45 + 0.42 × 12) = 378 kg (19.5 kg/m² floor) |
 | Blinds | 5.4 m² × 40 × 2 = 432 kg (22.2 kg/m² floor) | 3.24 m² × 6 × 4 = 78 kg (4.0 kg/m² floor) |
 | Overhang | 90 × 0.5 × 3.6 = 162 kg (8.3 kg/m² floor) | 0 |
 | Thermal mass | 15.0 kg/m² floor | 45.0 kg/m² floor |
 | Fans | 35 × 2 × 4 = 280 kg (14.4 kg/m² floor) | 0 |
 | Night ventilation | 15 × 3 = 45 kg (2.3 kg/m² floor) | 0 |
-| **Embodied carbon** | **119.2 kg CO₂e/m² floor** | **87.1 kg CO₂e/m² floor** |
+| **Embodied carbon** | **119.1 kg CO₂e/m² floor** | **86.8 kg CO₂e/m² floor** |
 
 Operational carbon adds 12.5 kg CO₂e/m² for every 1 kWh/m²a of delivered energy: 0.25 × 50.
 
@@ -102,13 +115,17 @@ The recommendation therefore prioritises meeting the comfort, energy and dayligh
 carbon to identify the better-performing option among eligible designs.
 
 ## References
-<!-- refs: oekobaudat bnb dgnb icha2026 cibse_tm65 -->
+<!-- refs: oekobaudat bnb dgnb icha2026 cibse_tm65 ksg crrem_v205 -->
 
 Bundesministerium für Wohnen, Stadtentwicklung und Bauwesen. (n.d.-a). *Bewertungssystem Nachhaltiges Bauen (BNB)*. https://www.bnb-nachhaltigesbauen.de
 
 Bundesministerium für Wohnen, Stadtentwicklung und Bauwesen. (n.d.-b). *ÖKOBAUDAT*. https://www.oekobaudat.de
 
+Bundesrepublik Deutschland. (2024). *Bundes-Klimaschutzgesetz vom 12. Dezember 2019 (BGBl. I S. 2513), zuletzt geändert durch Artikel 1 des Gesetzes vom 15. Juli 2024 (BGBl. 2024 I Nr. 235)*. https://www.gesetze-im-internet.de/ksg/
+
 CIBSE. (2021). *TM65: Embodied carbon in building services: A calculation methodology*. Chartered Institution of Building Services Engineers.
+
+CRREM. (2025). *CRREM pathways* (Version 2.05) [Data set]. Carbon Risk Real Estate Monitor. https://www.crrem.org
 
 Deutsche Gesellschaft für Nachhaltiges Bauen. (n.d.). *DGNB System*. https://www.dgnb-system.de
 

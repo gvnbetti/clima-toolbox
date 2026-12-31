@@ -9,6 +9,7 @@
 //   Clima Morph writes no empty (NaN) cells from them.
 // 8 Imperial units (macro/kit.js): temperatures, differences, ranges and minus signs in a text, and back.
 // 9 Room Clima's register: every assumption says why it stays one.
+// 10 Room Clima, Germany: energy takes the gains of DIN V 18599-10, everything else is unchanged.
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../.."), DIR = ROOT + "/macro/data/epw/";
 const C = require(ROOT + "/macro/core.js"), M = require(ROOT + "/shared/climamods.js");
 const page = { Clima: C, K: { fmt: String, esc: String } }; // the page's sections, without a page
@@ -87,5 +88,15 @@ check("heat island without a step at 08:00", step < 2.2, `largest change within 
 {
   const E = Object.entries(require(ROOT + "/room/src/register.js").REG), no = E.filter(([, r]) => r.status === "assumption" && !r.why).map(([k]) => k);
   check("every assumption in Room Clima's register gives its reason", E.length > 80 && !no.length, no.join(", "));
+}
+{
+  const { S, wx } = require(ROOT + "/room/tests/h16.js"), W = wx("Mannheim"), c = { scenario: "cellular", azimuth: 180, wwr: 0.5, opaque: "u21", uglass: 0.8, gglass: 0.45, mass: "medium", fixed: "none", shading: 2, dayAch: 1, nightAch: 1, fans: 1, supply: "outdoor", roof: "standard" };
+  let same = true, runs = true, more = true; const say = [];
+  for (const [use, k] of [["office", 73 / 144], ["school", 120 / 144], ["dwelling", 0.9]]) {
+    const a = S.runCombo(S.context(W, use, {}), c), g = S.runCombo(S.context(W, use, { enDe: true }), c), x = S.runCombo(Object.assign(S.context(W, use, {}), { gainK: k }), c, "cool").cool, { en, ...rest } = g.cool, e = S.energySide(g.cool);
+    same = same && JSON.stringify([a.heat, a.cool]) === JSON.stringify([g.heat, rest]) && S.energySide(a.cool) === a.cool && S.coolClassK(e.cPeak) === S.coolClassK(a.cool.cPeak);
+    runs = runs && ["qh", "qcs", "ql", "qc", "fanE"].every((q) => e[q] === x[q]); more = more && e.qh > a.cool.qh && e.qcs <= a.cool.qcs; say.push(`${use} heating ${a.cool.qh} to ${e.qh}, cooling ${a.cool.qc} to ${e.qc} kWh/m²a`);
+  }
+  check("Room Clima in Germany: comfort, peak load and class unchanged", same); check("Room Clima in Germany: energy equals a run with the gains of DIN V 18599-10", runs && more, say.join("; "));
 }
 console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);

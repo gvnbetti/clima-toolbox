@@ -40,8 +40,19 @@ installed during the study period: ⌈50 / L⌉.</p>
 <p><strong>Operational carbon.</strong> Delivered energy is multiplied by an assumed electricity-grid factor of 0.25 kg CO₂e/kWh and by
 the 50-year study period.</p>
 <p>The factor represents an assumed average over the study period, not today's grid intensity. Germany's electricity mix
-was approximately 0.41 kg CO₂e/kWh in 2024, including upstream emissions (Icha &amp; Lauf, 2026). The lower factor reflects the expected decarbonisation of electricity
-generation. It can be changed in the app.</p>
+was approximately 0.41 kg CO₂e/kWh in 2024, including upstream emissions (Icha &amp; Lauf, 2026). The factor can be changed in the app.</p>
+<p><strong>What the single factor leaves out.</strong> It is the same for every country and every year.</p>
+<ul>
+<li><strong>For Germany it is high.</strong> A straight line from 0.41 in 2024 to zero in 2045, the year for climate neutrality in the German climate law (Bundesrepublik Deutschland, 2024), gives a mean of
+  0.07 kg CO₂e/kWh for 2026 to 2075. At 10 kWh/m²a that is 37 kg CO₂e/m² over 50 years instead of 125.</li>
+<li><strong>For a country with a slow transition it can be low.</strong></li>
+<li><strong>What it changes.</strong> A high factor favours designs that save energy, a low one designs that save material. It decides most under the priority Lowest overall carbon. Under the other
+  priorities carbon only separates designs with equal scores.</li>
+</ul>
+<p><strong>Difference from Clima Budget.</strong> Clima Budget sums the operational pathways of CRREM (CRREM, 2025), in which both the emission factors and the energy use of buildings fall from year to
+year, by country. Room Clima multiplies the constant energy use of one room by one constant factor. The two results cannot be compared.</p>
+<p><strong>What is planned.</strong> One factor per country and year, falling along the CRREM pathways. The data in this repository hold only finished budgets per m², from which the
+factor of electricity cannot be recovered, since energy use and other fuels are mixed in. Until the factors are at hand, 0.25 stays as a stated assumption.</p>
 <h2>Embodied carbon of design options</h2>
 <div class="tw"><table>
 <thead>
@@ -184,8 +195,8 @@ facade area.</p>
 </tr>
 <tr>
 <td>Wall</td>
-<td>5.4 m² × (45 + 0.42 × 24) = 297 kg (15.3 kg/m² floor)</td>
-<td>7.56 m² × (45 + 0.42 × 14) = 385 kg (19.8 kg/m² floor)</td>
+<td>5.4 m² × (45 + 0.42 × 23) = 295 kg (15.2 kg/m² floor)</td>
+<td>7.56 m² × (45 + 0.42 × 12) = 378 kg (19.5 kg/m² floor)</td>
 </tr>
 <tr>
 <td>Blinds</td>
@@ -214,8 +225,8 @@ facade area.</p>
 </tr>
 <tr>
 <td><strong>Embodied carbon</strong></td>
-<td><strong>119.2 kg CO₂e/m² floor</strong></td>
-<td><strong>87.1 kg CO₂e/m² floor</strong></td>
+<td><strong>119.1 kg CO₂e/m² floor</strong></td>
+<td><strong>86.8 kg CO₂e/m² floor</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -233,11 +244,13 @@ carbon is not one of the main search criteria, and the initial search could othe
 <p>The recommendation therefore prioritises meeting the comfort, energy and daylight requirements, then uses whole-life
 carbon to identify the better-performing option among eligible designs.</p>
 <h2>References</h2>
-<!-- refs: oekobaudat bnb dgnb icha2026 cibse_tm65 -->
+<!-- refs: oekobaudat bnb dgnb icha2026 cibse_tm65 ksg crrem_v205 -->
 
 <p class="ref">Bundesministerium für Wohnen, Stadtentwicklung und Bauwesen. (n.d.-a). <em>Bewertungssystem Nachhaltiges Bauen (BNB)</em>. <a href="https://www.bnb-nachhaltigesbauen.de">https://www.bnb-nachhaltigesbauen.de</a></p>
 <p class="ref">Bundesministerium für Wohnen, Stadtentwicklung und Bauwesen. (n.d.-b). <em>ÖKOBAUDAT</em>. <a href="https://www.oekobaudat.de">https://www.oekobaudat.de</a></p>
+<p class="ref">Bundesrepublik Deutschland. (2024). <em>Bundes-Klimaschutzgesetz vom 12. Dezember 2019 (BGBl. I S. 2513), zuletzt geändert durch Artikel 1 des Gesetzes vom 15. Juli 2024 (BGBl. 2024 I Nr. 235)</em>. <a href="https://www.gesetze-im-internet.de/ksg/">https://www.gesetze-im-internet.de/ksg/</a></p>
 <p class="ref">CIBSE. (2021). <em>TM65: Embodied carbon in building services: A calculation methodology</em>. Chartered Institution of Building Services Engineers.</p>
+<p class="ref">CRREM. (2025). <em>CRREM pathways</em> (Version 2.05) [Data set]. Carbon Risk Real Estate Monitor. <a href="https://www.crrem.org">https://www.crrem.org</a></p>
 <p class="ref">Deutsche Gesellschaft für Nachhaltiges Bauen. (n.d.). <em>DGNB System</em>. <a href="https://www.dgnb-system.de">https://www.dgnb-system.de</a></p>
 <p class="ref">Icha, P., &amp; Lauf, T. (2026). <em>Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen Strommix in den Jahren 1990–2025</em> (Climate Change 16/2026). Umweltbundesamt.</p>
 <p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/room-clima-carbon.md">docs/methods/room-clima-carbon.md</a></p>
