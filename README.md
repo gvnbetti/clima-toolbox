@@ -74,6 +74,15 @@ python3 tests/pw/p2.py build          # browser run, Mannheim south office (need
 python3 tests/names_test.py           # names in a user's files are never run as markup (needs Playwright)
 ```
 
+## Checks
+
+```
+python3 shared/check.py               # needs Node.js and Python-Markdown (pip install markdown); about ten seconds
+```
+Runs the calculation checks that need no outside tool and makes sure that every generated file is up to date with its source; an old one is
+written new, ready to commit. GitHub runs the same on each pull request (`.github/workflows/checks.yml`). The studies with EnergyPlus,
+Radiance and SOLWEIG and the browser tests stay manual.
+
 ## Versions
 
 One release number covers the whole toolbox: the seven apps, the shared calculation core and the validation. It is in
