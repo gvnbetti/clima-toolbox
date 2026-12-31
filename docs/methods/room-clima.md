@@ -133,10 +133,10 @@ The angular behaviour of individual slats is not modelled.
 **Useful daylight.** Useful daylight (Nabil & Mardaljevic, 2005) is expressed as the share of floor area and occupied hours within the following
 illuminance ranges:
 
-The coloured floor of the 3D room shows the same measure point by point, with the blinds as operated.
-
 - Non-residential: 300 to 3,000 lx.
 - Residential: 100 to 2,000 lx.
+
+The coloured floor of the 3D room shows the same measure point by point, with the blinds as operated.
 
 The corresponding EN 17037 daylight levels (CEN, 2018) are also reported.
 
