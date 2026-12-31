@@ -4648,7 +4648,7 @@ self.onmessage=(e)=>{const m=e.data;
   const runRelease = () => st.loaded ? st.loaded.release : release();
   function settingsLink() {
     if (st.modsRun && (st.modsRun.level || st.modsRun.uhi)) return ""; // a run from before 0.27.0 with a climate set in Room cannot be repeated
-    const src = st.stale && st.runIn ? st.runIn : st, w = st.runWx || st.wx, o = { v: 1, r: runRelease(), wx: [w.name, wxSum(w), st.wxList.indexOf(w) >= 0 && st.wxList.indexOf(w) < WXDATA.length ? 1 : 0], s: {} };
+    const src = st.stale && st.runIn ? st.runIn : st, w = st.runWx || st.wx, o = { v: 1, r: runRelease(), wx: [w.name, wxSum(w), st.wxList.indexOf(w) >= 0 && st.wxList.indexOf(w) < WXDATA.length ? 1 : 0, w.file || ""], s: {} };
     SL_IN.forEach((k) => { if (k !== "mods" && k !== "uhiLast" && k !== "wxIdx" && src[k] !== undefined) o.s[k] = src[k]; }); LK_READ.forEach((k) => { if (st[k] != null) o.s[k] = st[k]; });
     return LK_URL + "#run=" + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
@@ -4678,7 +4678,7 @@ self.onmessage=(e)=>{const m=e.data;
     catch (e) { lkNote("The settings in this link could not be read. Room Clima opened with its own."); return; }
     const other = d.r !== release() ? ` The report was made with ${d.r}, this is ${release()}: results can differ.` : "", name = String(d.wx[0]), i = st.wxList.findIndex((w, k) => k < WXDATA.length && w.name === name);
     if (d.wx[2] === 1 && i >= 0) { selectBuiltin(i); lkApply(s); lkWait = null; lkNote(`Settings of a report for ${name}. Press Run to repeat it.` + (wxSum(st.wx) === d.wx[1] ? "" : " The weather file has changed since: results can differ.") + other); }
-    else { lkApply(s); lkWait = { s, name, sum: d.wx[1], other }; lkNote(`Settings of a report for ${name}. Its weather file cannot travel in a link: open the same file under Climate, then press Run.${other}`); }
+    else { const f = d.wx[3] ? String(d.wx[3]) : `the weather file of ${name}`; lkApply(s); lkWait = { s, name: f, sum: d.wx[1], other }; lkNote(`Settings of a report for ${name}. Its weather file cannot travel in a link: open the same file (${f}) under Climate, then press Run.${other}`); }
   }
   function askInline(text) {
     return new Promise((res) => {
@@ -5783,7 +5783,7 @@ self.onmessage=(e)=>{const m=e.data;
   // first pages of the report: what was asked, what is recommended, how it performs
   function reportSummary() {
     const M = MODELS[st.model], mods = st.modsRun && modLabel(st.modsRun), row = (k, v) => v ? `<tr><th scope="row">${k}</th><td>${v}</td></tr>` : "";
-    const inputs = `<h2 id="inputs">Inputs</h2><table class="rin">${row("Weather file", `${esc(st.wx.name)}${st.wx.source ? ", " + esc(st.wx.source) : ""}${st.wx.file && st.wx.file !== st.wx.name ? ", " + esc(st.wx.file) : ""}`)}${row("Changes to the weather", mods ? esc(mods) : "none")}
+    const inputs = `<h2 id="inputs">Inputs</h2><table class="rin">${row("Weather file", `${esc(st.wx.name)}${st.wx.source ? ", " + esc(st.wx.source) : ""}${st.wx.file && !`${st.wx.name} ${st.wx.source}`.includes(st.wx.file) ? ", " + esc(st.wx.file) : ""}`)}${row("Changes to the weather", mods ? esc(mods) : "none")}
       ${row("Use", esc(cap(st.use)))}${row("Room", `${st.dims.map((x) => +x.toFixed(2)).join(" × ")} m (width × depth × height)`)}${row("Rooms and facades", st.types.map((sc) => `${esc(SCLAB[sc])}: ${facList(sc).map((a) => esc(orientFull(sc, a))).join(", ")}`).join("; "))}
       ${row("Comfort", `${esc(M.label)}${M.cats.length ? ", " + esc(M.catLabel(st.cat[st.model])) : ""}`)}
       ${row("Targets", `${esc(dlName())} ${st.dlm === "EN" ? "at the EN 17037 minimum" : "at least " + Math.round(dlTNow() * 100) + " %"}; overheating at most ${fmt(limitNow())} K·h/a${st.model === "din" ? "" : ` and ${fmt(st.maxOut)} % of occupied hours`}; energy at most ${fmt(upperNow())} ${UE}, target ${fmt(targetNow())} ${UE}`)}
@@ -5802,7 +5802,7 @@ self.onmessage=(e)=>{const m=e.data;
     const head = `<p class="brand"><a href="https://climatoolbox.org/">Clima Toolbox</a> · <a href="https://climatoolbox.org/room/">Room Clima</a></p><h1>Room report</h1>
       <p class="warn"><b>This is an automatically generated report.</b> Room Clima wrote it from a simulation; nobody has checked it. It supports early design and does not replace a proof or the advice of a specialist.</p>
       <p class="mute">${esc(st.wx.name)}${mods ? " (" + esc(mods) + ")" : ""} · ${esc(cap(st.use))} · priority ${esc(prioName())} · calculated with ${esc(runRelease())} · ${day}</p>
-      ${link ? `<p><a href="${link}">Open Room Clima with these settings</a> and press Run to repeat the simulation.${own ? " You need the same weather file: it is not part of the link." : ""}</p>` : ""}
+      ${link ? `<p><a href="${link}">Open Room Clima with these settings</a>${own ? `, open the weather file <b>${esc(st.runWx.file || st.wx.name)}</b> there under Climate, and press Run to repeat the simulation. The file is not part of the link: keep it with this report.` : " and press Run to repeat the simulation."}</p>` : ""}
       <nav><h2>Contents</h2><ol><li><a href="#inputs">Inputs</a></li>${rooms.map((sc) => `<li><a href="#r-${sc}">${esc(SCLAB[sc])}: recommended design and verdict</a></li>`).join("")}<li><a href="#states">How to read the results</a></li>${pages.map((pg) => `<li><a href="#${pid(pg)}">${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}: designs compared</a></li>`).join("")}</ol></nav>`;
     const sum = reportSummary();
     const terms = `<h2 id="states">How to read the results</h2><p class="small"><b>Optimum</b> is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. <b>Optimised states</b> fix some choices and let the rest find the best combination. <b>Manual states</b> fix every switch. ★ marks the state shown under All rooms.</p><p class="small"><b>Other priorities</b> show what is recommended when something else matters most. A priority gives more weight to one target; it does not look for its best single value${robOn() ? ", and among designs of nearly equal score the robust one is chosen. So the best value of a column can stand in the row of another priority" : ""}. Glass, insulation and thermal mass are chosen for the whole building: compare facades under the same priority, and do not combine rows of different ones.</p>${sum.notes}`;
