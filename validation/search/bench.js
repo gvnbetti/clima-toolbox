@@ -24,13 +24,16 @@ function designs(ctx, o) { // every combination of the allowed levels
 const carbon = (o, dz, E) => S.carbonOf(o.rk.dims, o.rk.cscen, dz).total + E * o.rk.grid * o.rk.years;
 if (isMainThread && require.main !== module) module.exports = { S, FS, SC, setup, dlOf, designs }; // used by ../thermal/near-optimal
 else if (!isMainThread) {
-  const { id, k, n } = workerData, { ctx, o } = setup(id), D = designs(ctx, o), out = [];
-  for (let i = k; i < D.length; i += n) {
+  // results are kept as they come (WORK/search/<case>.<worker>of<n>.part), so an interrupted run goes on where it stopped
+  const { id, k, n } = workerData, { ctx, o } = setup(id), D = designs(ctx, o), part = path.join(OUT, `${id}.${k}of${n}.part`), out = fs.existsSync(part) ? fs.readFileSync(part, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+  let buf = "";
+  for (let i = k + n * out.length; i < D.length; i += n) {
     const dz = D[i], c = Object.assign({ scenario: o.scenario, azimuth: o.azimuth, supply: "outdoor" }, dz), row = { dz, heat: S.runCombo(ctx, c, "heat").heat, cool: S.runCombo(ctx, c, "cool").cool, dl: dlOf(ctx, o, dz) };
     row.heat.lightE = row.cool.lightE = row.dl && row.dl.light ? row.dl.light : 0; const x = FS.metrics(row, o);
     out.push([FS.keyOf(dz), x.S, x.C, x.E, x.H, x.din, carbon(o, dz, x.E)]);
-    if (out.length % 500 === 0) parentPort.postMessage({ n: out.length });
+    buf += JSON.stringify(out[out.length - 1]) + "\n"; if (out.length % 100 === 0) { fs.appendFileSync(part, buf); buf = ""; }
   }
+  fs.appendFileSync(part, buf);
   parentPort.postMessage({ out });
 } else (async () => {
   for (const id of process.argv.slice(2)) {
@@ -40,6 +43,7 @@ else if (!isMainThread) {
     const n = Math.max(1, +process.env.NW || os.cpus().length), t1 = Date.now(), parts = await Promise.all(Array.from({ length: n }, (_, k) => new Promise((res, rej) => { const w = new Worker(__filename, { workerData: { id, k, n } }); w.on("message", (m) => m.out && res(m.out)); w.on("error", rej); })));
     const all = [].concat(...parts), tE = n * (Date.now() - t1) / 1000;
     fs.writeFileSync(path.join(OUT, id + ".result.json"), JSON.stringify({ id, case: J.case, tSearch: tS, tAll: tE, complete: sr.complete, noneA1: sr.noneA1, levels: o.levels, rk: o.rk, limit: o.limit, found, all }));
+    for (let k = 0; k < n; k++) fs.rmSync(path.join(OUT, `${id}.${k}of${n}.part`), { force: true });
     console.log(id, "enumerated", all.length, "in", (tE / 60).toFixed(0), "core minutes"); void dzOf;
   }
 })();
