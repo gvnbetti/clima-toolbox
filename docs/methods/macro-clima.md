@@ -32,7 +32,7 @@ there into the calculation core shared with Micro and Room Clima (`shared/climam
 | Sky and daylight | Perez sky classifications and the number of hours above 10, 20 and 50 klx. | Perez et al. (1990) |
 | Rain and wind | Driving rain index by orientation and wind roses divided into 16 directional sectors. | ISO 15927-3 (ISO, 2009) |
 | Passive strategies | Givoni-Milne climate strategy zones, plotted on the psychrometric chart. | Givoni (1969, 1992); Milne & Givoni (1979); Milne (n.d.) |
-| PV potential | PVWatts v5 calculation chain, using fixed assumptions. | Dobos (2014) |
+| PV potential | PVWatts v5 calculation chain, using fixed assumptions: reflection at the glass by angle of incidence, cell temperature from air, sun and wind, 14 % losses, and an inverter with an AC rating of 1/1.2 of the panel power. Rows on a flat roof shade each other. | Dobos (2014); Martin & Ruiz (2001); Faiman (2008); Passias & Källbäck (1984); Martínez-Moreno et al. (2010) |
 | Future climate | The file compared with itself at three levels of global warming. See [Future and urban climate](climate-scenarios.md). | See dedicated method |
 
 Seasons are grouped into December–February, March–May and so on, with the seasons reversed for locations in the
@@ -81,12 +81,14 @@ pvlib's Perez model within 0.2%. Psychrometric calculations, UTCI and the adapti
 corresponding implementations in psychrolib (Meyer & Thevenard, 2019) and pythermalcomfort (Tartarini &
 Schiavon, 2020).
 
+PV potential agrees with pvlib within 0.11 % a year for the same assumptions, on 11 planes and in 13 climates.
+
 The first verification, carried out on 7 November 2026, also covered PMV, mean radiant temperature, degree days,
 climate extremes, sky classifications, rain, wind and the EPW file reader. The verification results are documented in
 the [validation records](../../validation/climate-reading/).
 
 ## References
-<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 dinNA amev2023 zhai2015 holmgren2018 reda2004 meyer2019 tartarini2020 -->
+<!-- refs: usdoe2024 noaa meeus1998 perez1990 ashraeF hyland1983 brode2012 arens2015 cen16798_1 ashrae55 iso7730 vdi4710 iso15927_6 dwd iso15927_3 givoni1969 givoni1992 milne1979 milneCC dobos2014 martin2001 faiman2008 passias1984 martinez2010 dinNA amev2023 zhai2015 holmgren2018 reda2004 meyer2019 tartarini2020 -->
 
 AMEV. (2023). *Planung, Ausführung und Betrieb von raumlufttechnischen Anlagen in öffentlichen Gebäuden (RLT-Anlagenbau 2023)*. Arbeitskreis Maschinen- und Elektrotechnik staatlicher und kommunaler Verwaltungen. https://www.amev-online.de
 
@@ -106,6 +108,8 @@ DIN. (2021). *E DIN EN 16798-1/NA:2021-06 Nationaler Anhang: Nationale Ergänzun
 
 Dobos, A. P. (2014). *PVWatts version 5 manual* (NREL/TP-6A20-62641). National Renewable Energy Laboratory.
 
+Faiman, D. (2008). Assessing the outdoor operating temperature of photovoltaic modules. *Progress in Photovoltaics: Research and Applications, 16*(4), 307–315. https://doi.org/10.1002/pip.813
+
 Givoni, B. (1969). *Man, climate and architecture*. Elsevier.
 
 Givoni, B. (1992). Comfort, climate analysis and building design guidelines. *Energy and Buildings, 18*(1), 11–23. https://doi.org/10.1016/0378-7788(92)90047-K
@@ -120,6 +124,10 @@ ISO. (2007). *ISO 15927-6:2007 Hygrothermal performance of buildings: Calculatio
 
 ISO. (2009). *ISO 15927-3:2009 Hygrothermal performance of buildings: Calculation and presentation of climatic data: Part 3: Calculation of a driving rain index for vertical surfaces from hourly wind and rain data*. International Organization for Standardization.
 
+Martin, N., & Ruiz, J. M. (2001). Calculation of the PV modules angular losses under field conditions by means of an analytical model. *Solar Energy Materials and Solar Cells, 70*(1), 25–38. https://doi.org/10.1016/S0927-0248(00)00408-6
+
+Martínez-Moreno, F., Muñoz, J., & Lorenzo, E. (2010). Experimental model to estimate shading losses on PV arrays. *Solar Energy Materials and Solar Cells, 94*(12), 2298–2303. https://doi.org/10.1016/j.solmat.2010.07.029
+
 Meeus, J. (1998). *Astronomical algorithms* (2nd ed.). Willmann-Bell.
 
 Meyer, D., & Thevenard, D. (2019). PsychroLib: A library of psychrometric functions to calculate thermodynamic properties of air. *Journal of Open Source Software, 4*(33), 1137. https://doi.org/10.21105/joss.01137
@@ -129,6 +137,8 @@ Milne, M. (n.d.). *Climate Consultant* (Version 6) [Computer software]. UCLA Ene
 Milne, M., & Givoni, B. (1979). Architectural design based on climate. In D. Watson (Ed.), *Energy conservation through building design* (pp. 96–113). McGraw-Hill.
 
 NOAA Global Monitoring Laboratory. (n.d.). *NOAA solar calculator*. https://gml.noaa.gov/grad/solcalc/
+
+Passias, D., & Källbäck, B. (1984). Shading effects in rows of solar cell panels. *Solar Cells, 11*(3), 281–291. https://doi.org/10.1016/0379-6787(84)90017-6
 
 Perez, R., Ineichen, P., Seals, R., Michalsky, J., & Stewart, R. (1990). Modeling daylight availability and irradiance components from direct and global irradiance. *Solar Energy, 44*(5), 271–289. https://doi.org/10.1016/0038-092X(90)90055-H
 

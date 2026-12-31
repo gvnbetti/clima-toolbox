@@ -753,9 +753,9 @@
     const ts = sb + (Math.PI - b - sb) / (1 + Math.cos(b)), tg = sb + (b - sb) / (1 - Math.cos(b));
     return { sky: 1 - Math.exp(-(c1 + c2 * ts) * ts / PV.ar), gnd: 1 - Math.exp(-(c1 + c2 * tg) * tg / PV.ar) };
   }
-  function pvInverter(pdc) { // W per kWp DC
+  function pvInverter(pdc) { // W per kWp DC. DC/AC ratio: panel power over the inverter's AC rating pac0; its DC limit is pac0 / nominal efficiency (Dobos 2014)
     if (!(pdc > 0)) return 0;
-    const pdc0 = 1000 / PV.dcac, pac0 = PV.etaNom * pdc0, z = pdc / pdc0, eta = PV.etaNom / PV.etaRef * (-0.0162 * z - 0.0059 / z + 0.9858);
+    const pac0 = 1000 / PV.dcac, pdc0 = pac0 / PV.etaNom, z = pdc / pdc0, eta = PV.etaNom / PV.etaRef * (-0.0162 * z - 0.0059 / z + 0.9858);
     return Math.max(0, Math.min(pac0, eta * pdc));
   }
   // one fixed plane; tilt from horizontal, az clockwise from north (degrees)
@@ -804,7 +804,7 @@
     const tr = tilt * D2R, ct = Math.cos(tr), st = Math.sin(tr), ar = az * D2R, ca = Math.cos(ar), sa = Math.sin(ar), di = iamMRdiffuse(tilt), sk = di.sky, gk = di.gnd, up = 0.5 * (1 + ct), dn = (1 - ct) * 0.5;
     const { n, cz, sz, dni, dhi, ghi, alb, iso, F1, F2, B, ta, ws } = P;
     if (!P.sx) { P.sx = new Float64Array(n); P.sy = new Float64Array(n); for (let k = 0; k < n; k++) { P.sx[k] = sz[k] * Math.cos(P.saz[k]); P.sy[k] = sz[k] * Math.sin(P.saz[k]); } }
-    const sx = P.sx, sy = P.sy, qa = -1 / PV.ar, q0 = 1 / (1 - Math.exp(-1 / PV.ar)), loss = 1 - PV.loss, g = PV.gamma, u0 = PV.u0, u1 = PV.u1, pdc0 = 1000 / PV.dcac, pac0 = PV.etaNom * pdc0, er = PV.etaNom / PV.etaRef;
+    const sx = P.sx, sy = P.sy, qa = -1 / PV.ar, q0 = 1 / (1 - Math.exp(-1 / PV.ar)), loss = 1 - PV.loss, g = PV.gamma, u0 = PV.u0, u1 = PV.u1, pac0 = 1000 / PV.dcac, pdc0 = pac0 / PV.etaNom, er = PV.etaNom / PV.etaRef;
     let sum = 0;
     for (let k = 0; k < n; k++) {
       const c = cz[k] * ct + st * (sx[k] * ca + sy[k] * sa), A = c > 0 ? c : 0, beam = dni[k] * A;
