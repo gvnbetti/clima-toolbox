@@ -61,7 +61,7 @@ SHORT = [('map', 'Map', 'map/'), ('morph', 'Morph', 'morph/'), ('compare', 'Comp
 def newbar(cur, up='../'):
     a = lambda k, n, p, c='': f'<a{c} href="{up}{p}"{" aria-current=page" if k == cur else ""}>{n}</a>'
     return ('<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox">' + a('home', 'Clima Toolbox', 'index.html', ' class="home"') + ''.join(a(k, n, p + 'index.html') for k, n, p in SHORT) + '<i></i>'
-            + a('methods', 'Methods', 'methods.html') + a('validation', 'Validation', 'validation.html') + a('about', 'About', 'about.html') + f'</nav><script>(function(c){{if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120}})(document.querySelector(".bar [aria-current]"))</script>{COUNT}<!-- /clima-studio-bar -->')
+            + a('methods', 'Methods', 'methods.html') + a('validation', 'Validation', 'validation.html') + a('about', 'About', 'about.html') + a('impressum', 'Impressum', 'impressum.html') + f'</nav><script>(function(c){{if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120}})(document.querySelector(".bar [aria-current]"))</script>{COUNT}<!-- /clima-studio-bar -->')
 
 if __name__ == '__main__':
     a = sys.argv[1:]

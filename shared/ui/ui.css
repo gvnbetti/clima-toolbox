@@ -34,7 +34,7 @@ button:disabled { opacity: .4; cursor: not-allowed }
 /* bar */
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; border-bottom: var(--thin); padding: 8px 16px }
 .bar a { text-decoration: none; padding: 4px 8px } .bar a[aria-current] { background: var(--ink); color: var(--paper) } .bar a:not([aria-current]):hover { text-decoration: underline }
-.bar .home { font-weight: 500; padding-left: 0; margin-right: 8px } .bar i { flex: 1 }
+.legal2 { display: none } .bar .home { font-weight: 500; padding-left: 0; margin-right: 8px } .bar i { flex: 1 }
 /* choice between a few options: the filled one is chosen */
 .seg { display: flex; border: var(--thin) }
 .seg button { flex: 1; text-align: center; padding: 4px 8px } .seg button + button { border-left: var(--thin) }
@@ -54,7 +54,7 @@ select, input[type=number], input[type=text] { height: 32px; border: var(--thin)
 .drawing .note { padding-top: 8px; max-width: 720px }
 svg text { font: var(--note); fill: #000 } svg .b { font: 500 12px/16px var(--word) }
 @media (max-width: 900px) {
-  .page { padding: 8px } .bar { padding: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .bar a { flex: none } .bar i { display: none }
+  .page { padding: 8px } .bar { padding: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .bar a { flex: none } .bar i { display: none } .legal2 { display: block; border-top: var(--thin); padding: 8px; margin: 0 }
   .drawing { padding: 16px 8px } .drawing .scale { grid-column: 1 / -1; justify-self: stretch; padding-top: 8px } .save button { height: 32px }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }

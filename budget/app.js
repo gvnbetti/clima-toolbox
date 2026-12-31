@@ -327,6 +327,7 @@ for (const [id, k] of Object.entries(AL)) $(id).addEventListener('click', e => {
 $('alBlend').addEventListener('input', () => alSet('blend', $('alBlend').value));
 $('alMore').addEventListener('click', () => { sheet('s-fair'); scrollTo(0, 0); });
 $('reset').addEventListener('click', () => { S = structuredClone(EXAMPLE); fill(); save(); ratioTab(); shareTab(); render(); });
+$('wipe').addEventListener('click', () => { if (!confirm('Delete the project kept in this browser and show the example?')) return; S = structuredClone(EXAMPLE); fill(); ratioTab(); shareTab(); render(); try { localStorage.removeItem(KEY); } catch {} });
 $('areset').addEventListener('click', () => { S.alloc = {}; fill(); save(); render(); });
 $('rreset').addEventListener('click', () => { S.ratios = {}; save(); ratioTab(); render(); });
 $('sreset').addEventListener('click', () => { S.shares = null; save(); shareTab(); render(); });

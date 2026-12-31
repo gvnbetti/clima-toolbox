@@ -42,6 +42,6 @@
       <li>Embodied values before 2025 are carried over from the original tool; their origin is not confirmed.</li>
       <li>The floor area per person and the rate of new construction are German values for every country without national data.</li>
       <li>The North American operational pathways do not include refrigerant gases.</li></ul>` },
-    { id: "export", t: "Export and privacy", h: `<p>The charts export as SVG or PNG, the values per year as CSV. Everything is computed in your browser; your inputs are kept in this browser and are not sent anywhere.</p>` },
+    { id: "export", t: "Export and privacy", h: `<p>The charts export as SVG or PNG, the values per year as CSV. Everything is computed in your browser; your project is kept in this browser until you press Delete my inputs, and is not sent anywhere.</p>` },
   ];
 })(window);
