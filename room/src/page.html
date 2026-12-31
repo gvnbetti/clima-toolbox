@@ -1558,7 +1558,7 @@ self.onmessage=(e)=>{const m=e.data;
     const esc2 = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const v2s = (v) => typeof v === "object" ? JSON.stringify(v).replace(/[{}"]/g, "").replace(/,/g, ", ").replace(/:/g, ": ") : String(v);
     $("regtable").innerHTML = "<thead><tr><th>Entry</th><th>Value</th><th>Meaning</th><th>Status</th><th>Source</th></tr></thead><tbody>" + Object.entries(Register.REG).map(([k, r]) =>
-      `<tr><td><code>${esc2(k)}</code></td><td>${esc2(v2s(r.v))}${r.unit ? " " + esc2(r.unit) : ""}</td><td>${esc2(r.text)}</td><td class="st ${r.status}">${String(r.status).replace(/^./, (x) => x.toUpperCase())}</td><td>${esc2(r.src)}</td></tr>`).join("") + "</tbody>";
+      `<tr><td><code>${esc2(k)}</code></td><td>${esc2(v2s(r.v))}${r.unit ? " " + esc2(r.unit) : ""}</td><td>${esc2(r.text)}</td><td class="st ${r.status}">${String(r.status).replace(/^./, (x) => x.toUpperCase())}</td><td>${esc2(r.src)}${r.why ? `<br>Why it stays an assumption: ${esc2(r.why)}` : ""}</td></tr>`).join("") + "</tbody>";
     const tv = Register.val("dl.tv"), tvc = (k) => tv[k] != null ? tv[k].toFixed(2) : "–"; // light transmittance table of the method section, from the register
     $("tvtable").innerHTML = "<thead><tr><th>Glazing</th><th>g 0.60</th><th>g 0.45</th><th>g 0.30</th></tr></thead><tbody>" +
       [["d", "Double, U 1.3 W/m²K"], ["t", "Triple, U 0.8 W/m²K"]].map(([p, l]) => `<tr><td>${l}</td>${["60", "45", "30"].map((g) => `<td>${tvc(p + g)}</td>`).join("")}</tr>`).join("") + "</tbody>";
