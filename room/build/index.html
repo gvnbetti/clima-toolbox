@@ -23,7 +23,7 @@
     <h1>Room</h1>
     <button type="button" class="link tourbtn" id="tourBtn">Quick tour</button>
     <div id="side" hidden><p id="sideplace"></p><nav class="rtabs" id="rtabs" aria-label="Results"></nav>
-      <div class="sidefoot"><button type="button" class="link" id="ptin">Show inputs</button><button type="button" class="link" id="ptsave">Save results</button><button type="button" class="link" id="ptload">Load results</button><button type="button" class="link" id="ptrep" title="An HTML file: inputs, recommended design and verdict, then for each facade the states compared and the design image of each">Report</button><button type="button" class="link" id="ptpdf" title="The same report in the print window of the browser: choose Save as PDF there">Report as PDF</button></div></div>
+      <div class="sidefoot"><button type="button" class="link" id="ptin">Show inputs</button><button type="button" class="link" id="ptsave">Save results</button><button type="button" class="link" id="ptload">Load results</button><button type="button" class="link" id="ptrep" title="Inputs, recommended design and verdict, then for each facade the designs compared. Opens the print window of the browser: choose Save as PDF there">Report as PDF</button></div></div>
     <div id="exphone"><p class="note">A run takes several minutes on a phone.</p><button type="button" class="solid" onclick="document.getElementById('exrun').click()">Open a finished example</button></div>
     <div id="inputs"><section class="in grp"><h3>Climate</h3>
         <select id="wx" aria-label="Weather file"></select>
@@ -4396,7 +4396,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("ptin").onclick = () => foldInputs(!st.inFold);
     $("ptsave").onclick = () => $("savres").click();
     $("ptload").onclick = () => $("loadfile").click();
-    $("ptrep").onclick = () => makeReport("html"); $("ptpdf").onclick = () => makeReport("pdf");
+    $("ptrep").onclick = () => makeReport();
     $("ptfine").onclick = (e) => { e.preventDefault(); if (st.view !== "ov") openView("ov"); const d = $("finedet"); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: "start" }), 50); } };
   }
   // the choices fixed by the user in Suggest optimum, per room and facade, and the best design that keeps them
@@ -4681,7 +4681,7 @@ self.onmessage=(e)=>{const m=e.data;
     catch (e) { lkNote("The settings in this link could not be read. Room Clima opened with its own."); return; }
     const other = d.r !== release() ? ` The report was made with ${d.r}, this is ${release()}: results can differ.` : "", name = String(d.wx[0]), i = st.wxList.findIndex((w, k) => k < WXDATA.length && w.name === name);
     if (d.wx[2] === 1 && i >= 0) { selectBuiltin(i); lkApply(s); lkWait = null; lkNote(`Settings of a report for ${name}. Press Run to repeat it.` + (wxSum(st.wx) === d.wx[1] ? "" : " The weather file has changed since: results can differ.") + other); }
-    else { const f = d.wx[3] ? String(d.wx[3]) : `the weather file of ${name}`; lkApply(s); lkWait = { s, name: f, sum: d.wx[1], other }; lkNote(`Settings of a report for ${name}. Its weather file cannot travel in a link: open the same file (${f}) under Climate, then press Run.${other}`); }
+    else { const f = d.wx[3] ? String(d.wx[3]) : `the weather file of ${name}`; lkApply(s); lkWait = { s, name: f, sum: d.wx[1], other }; lkNote(`Settings of a report for ${name}. Its weather file cannot travel in a link: open the same file (${f}) under Climate, then press Run. A saved results file contains the weather: open it with Load results instead.${other}`); }
   }
   function askInline(text) {
     return new Promise((res) => {
@@ -5720,8 +5720,8 @@ self.onmessage=(e)=>{const m=e.data;
       } }).then((cv) => new Promise((res, rej) => cv.toBlob((b) => b ? res(b) : rej(new Error("No image")), "image/png")));
   }
   /* 0.20.0 (#35): the report. One section per facade: the states compared, then the design image of every state, all
-     treated alike. Before them, since #26, a summary of the run: inputs, recommended design, verdict. "Report" saves an HTML file with the images inside;
-     "Report as PDF" opens the browser's print window with the same pages. Nothing is sent to a server. */
+     treated alike. Before them, since #26, a summary of the run: inputs, recommended design, verdict. The button opens
+     the browser's print window, where it is saved as PDF. Nothing is sent to a server. */
   async function settleFacade(sc, a, x) {
     const t1 = Date.now() + 40000;
     while (Date.now() < t1) {
@@ -5762,8 +5762,8 @@ self.onmessage=(e)=>{const m=e.data;
       ${bad ? row("Misses the target", "", (g) => miss(g.r).length ? `<span class="bad">${cap(listJoin(miss(g.r)))}</span>` : "none") : ""}</tbody></table>
       <p class="small lgd">On the floor: useful daylight with the blinds as operated, % of the hours in use. ${A.LIGHT.map((c, i) => `<span><i style="background:${c}"></i>${A.NAMES[i].replace(" %", "")}</span>`).join(" ")}</p>`;
   }
-  async function makeReport(kind) {
-    const btn = $(kind === "pdf" ? "ptpdf" : "ptrep"), lab = btn.textContent; if (!st.fac || $("savres").disabled) { setStatus("The report can be made once the run has finished."); return; }
+  async function makeReport() {
+    const btn = $("ptrep"), lab = btn.textContent; if (!st.fac || $("savres").disabled) { setStatus("The report can be made once the run has finished."); return; }
     if (st.stale) { setStatus("The inputs have changed since the run. Run again, then make the report."); return; }
     const keep = { view: st.view, wi: st.wi, swMode: st.swMode, locks: JSON.parse(JSON.stringify(st.locks || {})), act: Object.assign({}, st.act), sel: st.sel, lk: st._lastKey, y: window.scrollY };
     const toUrl = (b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
@@ -5778,7 +5778,7 @@ self.onmessage=(e)=>{const m=e.data;
             imgs.push({ x, url: await toUrl(await tabShot(sc, a, $("v4fac"), "v4fac", 1.25)) }); }
           pages.push({ sc, a, imgs, table: cmpTableHtml(sc, a) + prioTable(P, sc, a), star: starOf(sc, a) }); } }
       Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel });
-      const html = reportHtml(pages); if (kind === "pdf") await printHtml(html); else await saveFile(safeName(`${st.wx.name}_Room_Clima_report`) + ".html", new Blob([html], { type: "text/html" })); setStatus("");
+      const html = reportHtml(pages); await printHtml(html); setStatus(st.wxList.indexOf(st.runWx || st.wx) >= WXDATA.length ? "To repeat this run later, also use Save results: the file contains your weather data." : "");
     } catch (e) { setStatus("The report failed: " + (e.message || e)); }
     finally { Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel, _lastKey: keep.lk }); document.body.classList.remove("rc-report"); btn.disabled = false; btn.textContent = lab; renderAll(); window.scrollTo(0, keep.y); }
   }
@@ -5812,7 +5812,7 @@ self.onmessage=(e)=>{const m=e.data;
     const head = `<p class="brand"><a href="https://climatoolbox.org/">Clima Toolbox</a> · <a href="https://climatoolbox.org/room/">Room Clima</a></p><h1>Room report</h1>
       <p class="warn"><b>This is an automatically generated report.</b> Room Clima wrote it from a simulation; nobody has checked it. It supports early design and does not replace a proof or the advice of a specialist.</p>
       <p class="mute">${esc(st.wx.name)}${mods ? " (" + esc(mods) + ")" : ""} · ${esc(cap(st.use))} · priority ${esc(prioName())} · calculated with ${esc(runRelease())} · ${day}</p>
-      ${link ? `<p><a href="${link}">Open Room Clima with these settings</a>${own ? `, open the weather file <b>${esc(st.runWx.file || st.wx.name)}</b> there under Climate, and press Run to repeat the simulation. The file is not part of the link: keep it with this report.` : " and press Run to repeat the simulation."}</p>` : ""}
+      ${link ? `<p><a href="${link}">Open Room Clima with these settings</a>${own ? `, open the weather file <b>${esc(st.runWx.file || st.wx.name)}</b> there under Climate, and press Run to repeat the simulation. The link does not contain the weather file. The results file does, with all settings: use Save results in Room Clima, keep that file with this report, and open it with Load results.` : " and press Run to repeat the simulation."}</p>` : ""}
       <nav><h2>Contents</h2><ol><li><a href="#inputs">Inputs</a></li>${rooms.map((sc) => `<li><a href="#r-${sc}">${esc(SCLAB[sc])}: recommended design and verdict</a></li>`).join("")}<li><a href="#states">How to read the results</a></li>${pages.map((pg) => `<li><a href="#${pid(pg)}">${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}: designs compared</a></li>`).join("")}</ol></nav>`;
     const sum = reportSummary();
     const terms = `<h2 id="states">How to read the results</h2><p class="small"><b>Optimum</b> is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. <b>Optimised states</b> fix some choices and let the rest find the best combination. <b>Manual states</b> fix every switch. ★ marks the state shown under All rooms.</p><p class="small"><b>Other priorities</b> show what is recommended when something else matters most. A priority gives more weight to one target; it does not look for its best single value${robOn() ? ", and among designs of nearly equal score the robust one is chosen. So the best value of a column can stand in the row of another priority" : ""}. Glass, insulation and thermal mass are chosen for the whole building: compare facades under the same priority, and do not combine rows of different ones.</p>${sum.notes}`;

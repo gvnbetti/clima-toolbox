@@ -1,4 +1,4 @@
-"""The report of a full run (#26): loads the example, makes the PDF report and the HTML report, and checks both.
+"""The report of a full run (#26): loads the example, makes the report, checks it,
 and follows the link with the settings, for a bundled and for an own weather file.
 Usage: python3 report.py [folder for report.pdf] [rerun]      needs Playwright for Python and Chrome or Chromium; one to three minutes
 rerun: also runs the simulation again from the link and compares the results; about seven minutes more"""
@@ -17,10 +17,9 @@ with sync_playwright() as p:
     base = f'http://127.0.0.1:{srv.server_port}/'; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('request', lambda r: sent.append(r.url) if not r.url.startswith((base, 'data:', 'blob:')) else None)
     pg.goto(base + 'room/build/index.html'); pg.wait_for_timeout(1500); pg.click('#exrun'); pg.wait_for_function("!document.getElementById('savres').disabled", timeout=120000); pg.wait_for_timeout(2000)
     before = pg.evaluate("document.getElementById('ptop').innerText + document.getElementById('sideplace').innerText"); sent.clear()
-    pg.evaluate("document.getElementById('ptpdf').click()"); pg.wait_for_function("document.getElementById('repframe') && !document.getElementById('ptpdf').disabled", timeout=600000)
+    pg.evaluate("document.getElementById('ptrep').click()"); pg.wait_for_function("document.getElementById('repframe') && !document.getElementById('ptrep').disabled", timeout=600000)
     html = pg.evaluate("document.getElementById('repframe').srcdoc"); check('the page is as before the report', before == pg.evaluate("document.getElementById('ptop').innerText + document.getElementById('sideplace').innerText"))
-    with pg.expect_download(timeout=600000) as d: pg.evaluate("document.getElementById('ptrep').click()")
-    saved = pathlib.Path(d.value.path()).read_text(); strip = lambda h: re.sub(r'src="data:[^"]*"', '', h); check('HTML and PDF report say the same', strip(html) == strip(saved))
+    strip = lambda h: re.sub(r'src="data:[^"]*"', '', h)
     text = re.sub(r'<[^>]+>', ' ', re.sub(r'<style>.*?</style>', '', strip(html), flags=re.S))
     for w in ('Inputs', 'Weather file', 'Targets', 'Priority', 'kg CO₂e/kWh', 'recommended design', 'Verdict', 'Carbon, 50 years', 'Clima Toolbox', 'Room Clima', 'This is an automatically generated report', 'Contents', 'Under other conditions', 'Other priorities', '(this report)'): check(f'the report holds "{w}"', w in text)
     bad = re.findall(r'.{20}(?:undefined|NaN|\[object|running…|testing…|Checking).{20}', text); check('no unfinished or missing values', not bad, bad[:4])
