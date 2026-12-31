@@ -22,10 +22,24 @@ with sync_playwright() as p:
     with pg.expect_download(timeout=600000) as d: pg.evaluate("document.getElementById('ptrep').click()")
     saved = pathlib.Path(d.value.path()).read_text(); strip = lambda h: re.sub(r'src="data:[^"]*"', '', h); check('HTML and PDF report say the same', strip(html) == strip(saved))
     text = re.sub(r'<[^>]+>', ' ', re.sub(r'<style>.*?</style>', '', strip(html), flags=re.S))
-    for w in ('Inputs', 'Weather file', 'Targets', 'Priority', 'kg CO₂e/kWh', 'recommended design', 'Verdict', 'Carbon, 50 years', 'Clima Toolbox', 'Room Clima', 'This is an automatically generated report', 'Contents', 'Under other conditions'): check(f'the report holds "{w}"', w in text)
+    for w in ('Inputs', 'Weather file', 'Targets', 'Priority', 'kg CO₂e/kWh', 'recommended design', 'Verdict', 'Carbon, 50 years', 'Clima Toolbox', 'Room Clima', 'This is an automatically generated report', 'Contents', 'Under other conditions', 'Other priorities', '(this report)'): check(f'the report holds "{w}"', w in text)
     bad = re.findall(r'.{20}(?:undefined|NaN|\[object|running…|testing…|Checking).{20}', text); check('no unfinished or missing values', not bad, bad[:4])
     n = html.count('<img '); check(f'{n} pictures, none empty', n > 0 and not re.search(r'<img src="(data:,)?"', html))
     r = b.new_page(); r.set_content(html); r.wait_for_timeout(500); r.pdf(path=str(OUT / 'report.pdf'), format='A4', margin={k: '12mm' for k in ('top', 'bottom', 'left', 'right')}); check('PDF written', (OUT / 'report.pdf').stat().st_size > 20000)
+    # the table of priorities against the buttons of the page, facade by facade
+    secs = re.findall(r'<section id="f-(\w+)-(\d)">(.*?)</section>', strip(html), flags=re.S); shown = {}
+    for sc, a, t in secs:
+        for tr in re.findall(r'<tr><th scope="row">((?:(?!</th>).)*)</th>((?:(?!</tr>).)*)</tr>', re.search(r'<table class="prio">.*?</table>', t, flags=re.S)[0]):
+            for lab in re.sub(r'</?b>| \(this report\)', '', tr[0]).split('<br>'): shown[(lab, sc, a)] = [c.replace(',', '') for c in re.findall(r'<td>([^<]*)</td>', tr[1])[-4:]]
+    want, early = {}, {}; ALL = "App.state.types.flatMap((sc) => { const B = App.audit.buildResult(sc); return B.A.map((a) => { const r = B.best.per[a]; return [sc, String(a), r.m.S, r.m.C, r.m.E]; }); })"
+    f = b.new_page(viewport={'width': 1400, 'height': 1000}); f.goto(base + 'room/build/index.html'); f.wait_for_timeout(1500); f.click('#exrun'); f.wait_for_function("!document.getElementById('savres').disabled", timeout=120000); f.wait_for_timeout(2000) # a page of its own, where nothing is calculated yet
+    for i, lab in enumerate(f.evaluate("[...document.querySelectorAll('#ptseg button')].map((x) => x.textContent.trim())")):
+        f.evaluate("(i) => document.querySelectorAll('#ptseg button')[i].click()", i); f.wait_for_timeout(400)
+        for sc, a, S, C, E in f.evaluate(ALL): early[(lab, sc, a)] = [S, C, E]
+        f.wait_for_function("App.state.types.every((sc) => { const B = App.audit.buildResult(sc); return B && !(B.rob && B.rob.wait); })", timeout=120000, polling=300); f.wait_for_timeout(500)
+        for sc, a, S, C, E in f.evaluate(ALL): want[(lab, sc, a)] = [S, C, E]
+    num = lambda t: float(re.search(r'[\d.]+', t)[0]); print(f'      {sum(early[k] != want[k] for k in want)} of {len(want)} designs change while the page tests how robust they are')
+    off = [(k, want[k], shown.get(k)) for k in want if k not in shown or abs(num(shown[k][0]) - 100 * want[k][0]) > .51 or abs(num(shown[k][1]) - want[k][1]) > .51 or abs(num(shown[k][2]) - want[k][2]) > .051]; check(f'{len(want)} designs of the priorities as the buttons give them', want and not off, off[:4])
     check('every entry of the contents leads somewhere', all(f'id="{x}"' in html for x in re.findall(r'href="#([^"]+)"', html)) and html.count('href="#') > 3)
     # the link: same settings, no old names, nothing taken over that the app does not offer
     KEYS = ['use', 'region', 'model', 'cat', 'dims', 'wall', 'coolSet', 'fanW', 'blindCtl', 'blindRule', 'blinds', 'ori', 'corners', 'rot', 'types', 'allow', 'mode', 'refineWin', 'dlm', 'floor', 'copH', 'w', 'ceilCap', 'maxOut', 'limit', 'target', 'upper', 'dlT', 'grid', 'prio', 'robTol']

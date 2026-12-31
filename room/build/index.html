@@ -5728,6 +5728,30 @@ self.onmessage=(e)=>{const m=e.data;
     }
     renderAll(); await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   }
+  /* The recommended designs under each priority, as the buttons under "What matters most" give them, robust choice included.
+     Its test runs in the workers, so this waits for it. Weights and caches of the page are put back afterwards. */
+  async function prioResults(tell) {
+    const keep = { w: st.w, prio: st.prio, cache: st.cache, wManual: st.wManual, wAuto: st.wAuto }, cur = curPreset(), out = [];
+    const L = PRESETS.map(([k, lab, w]) => ({ k, lab, w: normW(w), prio: k === "carbon" ? "carbon" : null, now: !!cur && cur[0] === k })); if (!cur) L.unshift({ k: "own", lab: "Your own weights", w: st.w, prio: st.prio, now: true });
+    try {
+      for (const x of L) { tell(x.lab); st.w = x.w; st.prio = x.prio; st.wManual = true; st.wAuto = false; st.cache = {}; const t1 = Date.now() + 90000; let B;
+        for (;;) { B = {}; st.types.forEach((sc) => { B[sc] = buildResult(sc); });
+          const wait = Object.values(B).some((b) => b && b.rob && b.rob.wait) || queue.length || slipPending.size || dinPending.size;
+          if (!wait) break; if (Date.now() > t1) throw new Error(`the designs for ${x.lab} were not finished in time`); await new Promise((r) => setTimeout(r, 200)); }
+        const per = {}; st.types.forEach((sc) => { if (B[sc]) B[sc].A.forEach((a) => { const r = B[sc].best.per[a]; per[sc + a] = { r, co2: carbonOf(r).tot }; }); });
+        out.push(Object.assign({ per }, x)); }
+    } finally { Object.assign(st, keep); }
+    return out;
+  }
+  // one row per different design; only the measures in which the rows differ are named
+  function prioTable(P, sc, a) {
+    const G = []; P.slice().sort((x, y) => y.now - x.now).forEach((x) => { const d = x.per[sc + a]; if (!d) return; const k = FS.keyOf(d.r.dz), g = G.find((q) => q.k === k); if (g) g.L.push(x); else G.push({ k, L: [x], r: d.r, co2: d.co2 }); });
+    if (!G.length) return ""; const h = `<h3>Other priorities</h3>`;
+    if (G.length === 1) return h + `<p>Every priority leads to the same design here.</p>`;
+    const vary = PKM.filter((p) => G.some((g) => g.r.dz[p] !== G[0].r.dz[p])), miss = (r) => [[r.t.S && r.t.A1, "daylight"], [r.t.C, "overheating"], [r.t.E, "energy"], [r.t.din !== false, "DIN 4108-2"]].filter((q) => !q[0]).map((q) => q[1]);
+    return h + `<table class="prio"><thead><tr><th>Priority</th><th>Design, where it differs</th><th>Daylight<small>${esc(DLU[st.dlm].replace(/,.*$/, ""))}</small></th><th>Overheating<small>K·h/a</small></th><th>Energy<small>${UE}</small></th><th>Carbon<small>kg CO₂e/m² over ${Register.val("carbon.years")} years</small></th></tr></thead><tbody>${G.map((g) => { const m = miss(g.r);
+      return `<tr><th scope="row">${g.L.map((x) => x.now ? `<b>${esc(x.lab)}</b> (this report)` : esc(x.lab)).join("<br>")}</th><td>${vary.map((p) => esc(lcF(choice4(p, g.r.dz[p]).replace(/ \(.*\)$/, "")))).join("; ")}${m.length ? `<br><span class="bad">Misses the target: ${listJoin(m)}</span>` : ""}</td><td>${dlVal(g.r.m.S)}</td><td>${fmt(Math.round(g.r.m.C))}</td><td>${fmt(g.r.m.E)}</td><td>${fmt(Math.round(g.co2))}</td></tr>`; }).join("")}</tbody></table>`;
+  }
   async function makeReport(kind) {
     const btn = $(kind === "pdf" ? "ptpdf" : "ptrep"), lab = btn.textContent; if (!st.fac || $("savres").disabled) { setStatus("The report can be made once the run has finished."); return; }
     if (st.stale) { setStatus("The inputs have changed since the run. Run again, then make the report."); return; }
@@ -5736,12 +5760,13 @@ self.onmessage=(e)=>{const m=e.data;
     const tot = st.types.reduce((k, sc) => k + facList(sc).reduce((m, a) => m + 1 + statesOf(sc, a).length, 0), 0), pages = []; let n = 0;
     btn.disabled = true; document.body.classList.add("rc-report");
     try {
+      const P = await prioResults((lab) => { btn.textContent = "Report: priorities"; setStatus(`Making the report: designs for the priority ${lab}`); });
       for (const sc of st.types) { const B = buildResult(sc); if (!B) continue;
         for (const a of B.A) { const imgs = [];
           for (const x of [OPT0].concat(statesOf(sc, a))) { n++; btn.textContent = `Report: ${n} of ${tot}`; setStatus(`Making the report: image ${n} of ${tot}`);
             st.view = sc + "|" + a; st.scen = sc; st.fa = a; st._lastKey = lkKey(sc, a); applyState(sc, a, x); renderAll(); await settleFacade(sc, a, x);
             imgs.push({ x, url: await toUrl(await tabShot(sc, a, $("v4fac"), "v4fac", 1.25)) }); }
-          pages.push({ sc, a, imgs, table: cmpTableHtml(sc, a), star: starOf(sc, a) }); } }
+          pages.push({ sc, a, imgs, table: cmpTableHtml(sc, a) + prioTable(P, sc, a), star: starOf(sc, a) }); } }
       Object.assign(st, { view: keep.view, wi: keep.wi, swMode: keep.swMode, locks: keep.locks, act: keep.act, sel: keep.sel });
       const html = reportHtml(pages); if (kind === "pdf") await printHtml(html); else await saveFile(safeName(`${st.wx.name}_Room_Clima_report`) + ".html", new Blob([html], { type: "text/html" })); setStatus("");
     } catch (e) { setStatus("The report failed: " + (e.message || e)); }
@@ -5771,8 +5796,8 @@ self.onmessage=(e)=>{const m=e.data;
   function reportHtml(pages) {
     const mods = st.modsRun && modLabel(st.modsRun), day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const css = `body{font:16px/24px Ronzino,Arial,sans-serif;color:#000;max-width:1100px;margin:24px auto;padding:0 16px}h1{font-size:36px;line-height:40px;margin:0 0 8px;font-weight:500;letter-spacing:-.03em}h2{font-size:24px;line-height:32px;margin:0 0 8px;font-weight:500}h3{font-size:16px;margin:24px 0 0;font-weight:500}.mute,small,table{font:12px/16px B612,Verdana,sans-serif}section{break-before:page;padding-top:16px;border-top:5px solid #000;margin-top:24px}img{width:100%;border:1px solid #000}
-      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}.rin th{width:200px}.bad{color:#b00000}.lead{margin:8px 0}h2{margin-top:32px}h2,h3,.v4h{break-after:avoid}tr,li,nav{break-inside:avoid}h2[id^="r-"]{break-before:page;margin-top:0}a{color:inherit}.small,.cond{font-size:14px;line-height:20px}.condh{break-after:avoid;margin-bottom:4px}.brand{font-weight:500;margin:0 0 16px}.warn{border:2px solid #000;padding:8px 16px;margin:8px 0}ol,ul{margin:0 0 16px;padding-left:24px}
-      @media print{body{margin:0;max-width:none;font-size:14px;line-height:20px}.small,.cond{font-size:12px;line-height:16px}p{margin:8px 0}th,td{padding:3px 8px}section{margin-top:0;border-top:0}img{break-inside:avoid}}`;
+      table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #c8c8c8;padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}small{display:block}.cbest{text-decoration:underline}.rin th{width:200px}.bad{color:#b00000}.lead{margin:8px 0}h2{margin-top:32px}h2,h3,.v4h{break-after:avoid}tr,li,nav{break-inside:avoid}h2[id^="r-"]{break-before:page;margin-top:0}a{color:inherit}.small,.cond{font-size:14px;line-height:20px}.condh{break-after:avoid;margin-bottom:4px}.prio th[scope]{width:22%}section .mute{break-after:avoid}.brand{font-weight:500;margin:0 0 16px}.warn{border:2px solid #000;padding:8px 16px;margin:8px 0}ol,ul{margin:0 0 16px;padding-left:24px}
+      @media print{body{margin:0;max-width:none;font-size:14px;line-height:20px}.small,.cond{font-size:12px;line-height:16px}p{margin:8px 0}th,td{padding:3px 8px}section{margin-top:0;border-top:0}img{break-inside:avoid;width:auto;max-width:100%;max-height:235mm}}`;
     const link = settingsLink(), own = st.runWx && st.wxList.indexOf(st.runWx) >= WXDATA.length, rooms = st.types.filter((sc) => pages.some((pg) => pg.sc === sc)), pid = (pg) => `f-${pg.sc}-${pg.a}`;
     const head = `<p class="brand"><a href="https://climatoolbox.org/">Clima Toolbox</a> · <a href="https://climatoolbox.org/room/">Room Clima</a></p><h1>Room report</h1>
       <p class="warn"><b>This is an automatically generated report.</b> Room Clima wrote it from a simulation; nobody has checked it. It supports early design and does not replace a proof or the advice of a specialist.</p>
@@ -5780,7 +5805,7 @@ self.onmessage=(e)=>{const m=e.data;
       ${link ? `<p><a href="${link}">Open Room Clima with these settings</a> and press Run to repeat the simulation.${own ? " You need the same weather file: it is not part of the link." : ""}</p>` : ""}
       <nav><h2>Contents</h2><ol><li><a href="#inputs">Inputs</a></li>${rooms.map((sc) => `<li><a href="#r-${sc}">${esc(SCLAB[sc])}: recommended design and verdict</a></li>`).join("")}<li><a href="#states">How to read the results</a></li>${pages.map((pg) => `<li><a href="#${pid(pg)}">${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}: designs compared</a></li>`).join("")}</ol></nav>`;
     const sum = reportSummary();
-    const terms = `<h2 id="states">How to read the results</h2><p class="small"><b>Optimum</b> is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. <b>Optimised states</b> fix some choices and let the rest find the best combination. <b>Manual states</b> fix every switch. ★ marks the state shown under All rooms.</p>${sum.notes}`;
+    const terms = `<h2 id="states">How to read the results</h2><p class="small"><b>Optimum</b> is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. <b>Optimised states</b> fix some choices and let the rest find the best combination. <b>Manual states</b> fix every switch. ★ marks the state shown under All rooms.</p><p class="small"><b>Other priorities</b> show what is recommended when something else matters most. A priority gives more weight to one target; it does not look for its best single value${robOn() ? ", and among designs of nearly equal score the robust one is chosen. So the best value of a column can stand in the row of another priority" : ""}. Glass, insulation and thermal mass are chosen for the whole building: compare facades under the same priority, and do not combine rows of different ones.</p>${sum.notes}`;
     const body = terms + pages.map((pg) => `<section id="${pid(pg)}"><h2>${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}</h2>${pg.table}
       ${pg.imgs.map(({ x, url }) => `<h3>${(pg.star ? pg.star.id === x.id : x.kind === "rec") ? "★ " : ""}${esc(x.name)}</h3><p class="mute">${esc(stateDesc(pg.sc, pg.a, x))}</p><img src="${url}" alt="${escA(x.name)}">`).join("")}</section>`).join("");
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${sum.html}${body}<p class="mute" style="margin-top:28px">Automatically generated by Room Clima, ${esc(runRelease())}, climatoolbox.org/room</p></body></html>`;
