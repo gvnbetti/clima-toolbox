@@ -21,8 +21,10 @@ const MNAME = { ceiling: 'Sector pathway budget', fair: 'Allocated budget' }, MS
 // plain colours, not CSS variables: the exported SVG and PNG stand alone, without the page's style sheet
 // embodied in greys (graue Energie), operational in blue
 const COL = { op: '#3f6bbd', structure: '#4d4d4d', envelope: '#808080', mep: '#adadad', interiors: '#dadada' };
+// completion year: three years from now, as the period of operational carbon in Room Clima (decision of 1 January 2027)
+const YDEF = Math.min(2050, new Date().getFullYear() + 3);
 const EXAMPLE = {
-  country: 'de', pname: 'Example project', year: 2030, est: '', method: 'ceiling', view: 'comp',
+  country: 'de', pname: 'Example project', year: YDEF, est: '', method: 'ceiling', view: 'comp',
   areas: { residential: 9000, office: 3000, education: 1200, parking: 2500 },
   alloc: {}, dset: 'referenced_v0', shares: null, ratios: {}, gfa: 1.2,
   lca: { l_area: 'NFA', l_mode: 'dynamic50', l_a1a3: 420, l_a4: 25, l_a5: 35, l_b61: 160, l_b4: 120, l_c: 30, l_structure: '', l_envelope: '', l_mep: '', l_interiors: '' }
@@ -267,7 +269,7 @@ function render() {
   compute(); figs(); bars(); big(); basis(); useTable(); chain(); lca(); right();
   $('atot').textContent = f0(Object.values(S.areas).reduce((s, a) => s + (a || 0), 0)) + ' m²';
 }
-const setYear = y => { S.year = Math.min(Y1, Math.max(Y0, Math.round(+y || 2030))); $('year').value = S.year; $('yrange').value = S.year; save(); render(); };
+const setYear = y => { S.year = Math.min(Y1, Math.max(Y0, Math.round(+y || YDEF))); $('year').value = S.year; $('yrange').value = S.year; save(); render(); };
 
 // events
 $('pname').addEventListener('input', () => { S.pname = $('pname').value; save(); sums(); });

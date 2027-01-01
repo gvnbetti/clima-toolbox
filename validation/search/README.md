@@ -50,4 +50,6 @@ python3 validation/search/analyse.py
 ```
 About two hours on two cores. An interrupted run goes on where it stopped. After a change to the search alone, `ALL=keep` runs only the search and keeps the designs simulated before.
 
+**Later change.** The carbon factors now cover 2030 to 2079 (Germany 0.082 in place of 0.098, Italy 0.070 in place of 0.079) and offices in Germany have the energy scale 12 and 27. The study used the values before. It compares a search with a full enumeration under the same values, so its result does not depend on them.
+
 **Run.** 31 December 2026 and 1 January 2027, release 0.29.0 with the correction above; Phoenix and Ho Chi Minh City 22 December 2026, release 0.22.0. The times in `results.md` were measured while other work ran on the same machine and only show the proportion.

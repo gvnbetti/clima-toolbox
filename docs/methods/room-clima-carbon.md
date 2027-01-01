@@ -26,36 +26,37 @@ installed during the study period: ⌈50 / L⌉.
 
 **Operational carbon.** Delivered energy is multiplied by the mean carbon factor of electricity over the study period and by 50 years. The country of the weather file sets the factor:
 
-- **40 countries** (30 in Europe, 10 in Asia and the Pacific): the mean of the yearly factors of CRREM v2.05 (CRREM, 2026) for 2026 to 2075. The years after 2050 take the value of 2050, as in
-  Clima Budget.
+- **40 countries** (30 in Europe, 10 in Asia and the Pacific): the mean of the yearly factors of CRREM v2.05 (CRREM, 2026) over the 50 years after completion. Completion is assumed in 2030, three years from now, so
+  the mean covers 2030 to 2079. The years after 2050 take the value of 2050, as in Clima Budget. The year moves on once a year. It cannot be chosen in the app: means for several start years would give away CRREM's
+  yearly values, which are not published here.
 - **Every other country:** 0.25 kg CO₂e/kWh, an assumption. This includes the United States and Canada, which CRREM divides into regions that a weather file does not name.
 
 | Country | Mean factor, kg CO₂e/kWh |
 |---|---|
-| Germany | 0.098 |
-| Italy | 0.079 |
+| Germany | 0.082 |
+| Italy | 0.070 |
 | France | 0.024 |
-| United Kingdom | 0.019 |
-| Poland | 0.162 |
-| Japan | 0.251 |
-| India | 0.519 |
+| United Kingdom | 0.012 |
+| Poland | 0.130 |
+| Japan | 0.235 |
+| India | 0.503 |
 
 All values are in the app under Method and limits (`carbon.grid.cc`). The factor can be changed in the app. The means are calculated from CRREM data by `room/mkgrid.py` and are not official CRREM values;
 the yearly values are not published here. CRREM permits this use for non-commercial purposes, see `budget/DATA-NOTICE.md`.
 
 **What the factor means for a design.** A high factor favours designs that save energy, a low one designs that save material. It decides most under the priority Lowest overall carbon; under the other
-priorities carbon only separates designs with nearly equal scores. In the example of the app (office in Mannheim, three rooms) the change from 0.25 to 0.098 gives another design at every room under
+priorities carbon only separates designs with nearly equal scores. In the example of the app (office in Mannheim, three rooms) the change from 0.25 to 0.098, the mean for 2026 to 2075 used in release 0.29.0, gives another design at every room under
 Lowest overall carbon, and the same designs under the other priorities.
 
 **Limits.**
 
-- **The factors are a scenario, not a forecast.** They fall as policy plans for most countries. If the grid improves more slowly, operational carbon is too low here. Whether CRREM is too optimistic
-  as the default is an open question for Room Clima and Clima Budget together ([issue 107](https://github.com/gvnbetti/clima-toolbox/issues/107)).
+- **The factors are a scenario, not a forecast.** They fall as policy plans for most countries. If the grid improves more slowly, operational carbon is too low here. CRREM stays the
+  default in Room Clima and Clima Budget (decision of 1 January 2027). Whether both should offer a cautious option as well is open ([issue 107](https://github.com/gvnbetti/clima-toolbox/issues/107)).
 - **Upstream emissions** of fuels seem not to be included for European countries. For Germany in 2024 the German Environment Agency gives
   0.41 kg CO₂e/kWh with upstream emissions (Icha & Lauf, 2026), about a third more than CRREM.
 
 **Difference from Clima Budget.** Both apps use CRREM v2.05 and hold the value of 2050 after 2050. Clima Budget sums the operational pathways of CRREM (CRREM, 2025), in which the energy use of
-buildings falls from year to year as well, over 50 years from the completion year. Room Clima keeps the energy use of the room constant and counts 2026 to 2075. The two results
+buildings falls from year to year as well, over 50 years from the completion year. Room Clima counts the same 50 years at Clima Budget's default year, but keeps the energy use of the room constant. The two results
 cannot be compared directly.
 
 ## Embodied carbon of design options
@@ -109,11 +110,11 @@ The following results are calculated using the current code.
 | Night ventilation | 15 × 3 = 45 kg (2.3 kg/m² floor) | 0 |
 | **Embodied carbon** | **119.1 kg CO₂e/m² floor** | **86.8 kg CO₂e/m² floor** |
 
-In Germany, operational carbon adds 4.9 kg CO₂e/m² for every 1 kWh/m²a of delivered energy: 0.098 × 50. Where the assumption
+In Germany, operational carbon adds 4.1 kg CO₂e/m² for every 1 kWh/m²a of delivered energy: 0.082 × 50. Where the assumption
 of 0.25 applies, it adds 12.5.
 
-At 10 kWh/m²a, this amounts to 49 kg CO₂e/m² over 50 years in Germany, about half the embodied carbon of the
-options above. A design that saves 2 kWh/m²a therefore avoids approximately 10 kg CO₂e/m² over the study period. This
+At 10 kWh/m²a, this amounts to 41 kg CO₂e/m² over 50 years in Germany, a third to half of the embodied carbon of the
+options above. A design that saves 2 kWh/m²a therefore avoids approximately 8 kg CO₂e/m² over the study period. This
 provides a useful way to compare additional embodied carbon against operational energy savings.
 
 ## How carbon influences the recommendation

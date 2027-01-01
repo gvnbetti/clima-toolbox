@@ -375,9 +375,10 @@ self.onmessage=(e)=>{const m=e.data;
   }
   const coolStale = () => !!(st.fac && st.coolKeyRun && st.coolKeyRun !== coolKeyNow());
   const dinLim = () => C.dinLimit(st.use);
-  const EANCH = Register.val("score.energy"), DLS = Register.val("score.dl");
-  const targetNow = () => st.target != null ? st.target : EANCH[st.use][0];
-  const upperNow = () => st.upper != null ? st.upper : EANCH[st.use][1];
+  const EANCH = Register.val("score.energy"), ENDE = Register.val("score.energy.de"), DLS = Register.val("score.dl");
+  const eAnch = () => inGermany(st.runWx || st.wx || {}) && ENDE[st.use] || EANCH[st.use]; // offices in Germany: a scale of their own, for the gains of DIN V 18599-10
+  const targetNow = () => st.target != null ? st.target : eAnch()[0];
+  const upperNow = () => st.upper != null ? st.upper : eAnch()[1];
   // daylight target as a share 0..1 of the measure in use, by default where daylight is "sufficient" for the use; the EN 17037 rating: the minimum level
   const dlTDef = () => SC.dlScale(st.use, st.dlm)[0];
   const dlTNow = () => st.dlm === "EN" ? 1 / 3 : (st.dlT != null ? st.dlT : dlTDef()) / 100;
@@ -385,7 +386,7 @@ self.onmessage=(e)=>{const m=e.data;
      results keep the country they were calculated for until the next run */
   const gridCty = () => Register.gridOf((st.runWx || st.wx || {}).cc);
   const gridNow = () => { const g = gridCty(); return st.grid != null ? st.grid : g ? g[1] : Register.val("carbon.grid"); };
-  const gridSrc = () => { const g = gridCty(); return st.grid != null ? "set by hand" : g ? `mean of CRREM for ${g[0]}, 2026 to 2075` : "assumption, no single CRREM value for this country"; };
+  const gridSrc = () => { const g = gridCty(); return st.grid != null ? "set by hand" : g ? `mean of CRREM for ${g[0]}, ${Register.val("carbon.start")} to ${Register.val("carbon.start") + Register.val("carbon.years") - 1}` : "assumption, no single CRREM value for this country"; };
   const fillGrid = () => { $("grid").value = gridNow(); $("gridsrc").textContent = gridSrc() + (st.grid != null ? "; empty the field for the default" : ""); };
   /* lighting electricity always comes from the design's daylight, never from its thermal run: a design can be simulated before the
      daylight of its window size is known (the single changes asked for while the finer sizes start) or on its own (set by hand, or
