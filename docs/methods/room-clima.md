@@ -164,7 +164,7 @@ meeting all targets: every single change and every pair of changes of the best o
 still allows a better total. Until release 0.29.0 only single changes were tried. In a dwelling in Bologna the search then stopped at 64 kg CO₂e/m² over 50 years, where 47 were possible. In five test cases 8 to 11 % of all designs were simulated.
 
 **Time of a run.** Before a run the app shows how long it will take, as a range. It counts the rooms, directions and window variants, takes the usual number of designs per room (900 in Germany, 1,300 elsewhere) and the speed of
-this device from a short test. The real number of designs is known only after the search: in 15 runs it lay between 380 and 2,050 per room.
+this device from a short test. The real number of designs is known only after the search: in the runs timed it lay between 380 and 2,050 per room.
 
 ## Scores and recommendation
 Room Clima evaluates design alternatives against fixed performance targets. Scores are measured against these targets,
