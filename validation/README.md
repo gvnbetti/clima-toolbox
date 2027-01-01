@@ -15,7 +15,7 @@ results; the scripts that produce them; and the result files they write. Every s
 | Robust choice | Room Clima | test of every design near the best; EnergyPlus 25.2 with the app's control rules and the same cases of use | five facades in Mannheim, Bologna and San Francisco: in 10 of 10 comparisons a design as mild in its worst case as the full test's or milder, in Mannheim the same one; order of the worst cases in EnergyPlus: rank correlation 0.93 to 1.00 | `robustness/` |
 | Cooling in Room Clima's rooms: need, design load, capacity class | Room Clima | EnergyPlus 25.2 with ideal loads, 432 rooms in 6 climates, the app's hourly operation | need −3 % over all rooms; design load without bias, standard deviation 3.7 W/m²; the same class in 405 of 432 rooms (94 %), never off by more than one | `thermal/cooling/` |
 | Daylight with and without blinds | Room Clima | Radiance (Ward, 1994), 6 rooms × 6 climates | useful daylight within 3.2 points in all 108 cases; mean +1.0 (no blind), −0.3 (interior), −1.1 (exterior) | `daylight/` |
-| Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 36 ms against 1.40 s (38×; 17× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.66 s against 12.4 s (19×; 7× against Radiance at the app's sky resolution); a default run, 18,595 room-years and 200 daylight variants, 11.4 min against about 9 h | `performance/` |
+| Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 33 ms against 1.31 s (40×; 16× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.67 s against 12.7 s (19×; 6× against Radiance at the app's sky resolution); a default run, 21,105 room-years and 200 daylight variants, 12.8 min against about 10 h | `performance/` |
 | Blind control rule (a choice of method) | Room Clima | eight rules on the same rooms with the app's own engine, 6 climates × 8 facades | default from 0.16.0 (room air > 23 °C, thresholds by facade below DIN 4108-2): overheating 71 to 104 % of the earlier comfort-driven rule, north 50 to 100 %; daylight 0.6 to 12 points higher | `blinds/` |
 | Daylight and energy targets (a choice of method) | Room Clima | EN 17037 levels in 32,400 room cases of the app; all designs of the search study | daylight steps set from the comparison (0.25.0): 40, 60, 70 % useful daylight in offices and schools, near the medians of the minimum, medium and high level; 60, 70, 80 % in dwellings. Energy targets: own proposal for temperate climates, without a published source; no design of the office in Ho Chi Minh City reaches the limit | `targets/` |
 | Climate reading: sun, surfaces, psychrometrics, UTCI, adaptive comfort (EN 16798-1, ASHRAE 55) | Macro Clima | pvlib (Holmgren et al., 2018), psychrolib (Meyer & Thevenard, 2019), pythermalcomfort (Tartarini & Schiavon, 2020) | sun within 0.02°; surfaces within 0.2 %; psychrometrics, UTCI and both adaptive bands identical | `climate-reading/` |
@@ -90,7 +90,7 @@ Then follow "How to rerun" in each folder. `lib/app.js` loads the built Room Cli
 build Room Clima first (`python3 room/build.py`).
 
 ## Runs
-Before release 1.0 every study was either run again on the code of release 0.29.0, or its app side was compared with the code of its last run. The comparison is done by `unchanged.py`: it runs the app's step of
+The results were produced between 20 November 2026 and 1 January 2027. For release 1.0 every study was either run again on the code of release 0.29.0, or its app side was compared with the code of its last run; for blind control and the two hot climates of the search the table gives the reason why the earlier run stands. The comparison is done by `unchanged.py`: it runs the app's step of
 a study with an earlier release and with the present code and compares every number it writes. Where nothing differs, the comparison with the reference tool stands.
 
 | Study | Last run | Release |
@@ -102,7 +102,7 @@ a study with an earlier release and with the present code and compares every num
 | Climate reading | 31 December 2026 | 0.29.0, same tables as before |
 | PV potential; strategy zones | 30 December 2026 | 0.29.0 |
 | Clima Morph | hourly values 31 December 2026; reading by Ladybug 30 November, by EnergyPlus 27 November | 0.29.0; 0.17.0 and before, files without relative humidity are written correctly since 0.29.0 (`core_checks.js`) |
-| Search, robust choice | 1 January 2027; two hot climates of the search 22 December 2026 | 0.29.0 with the corrected search; 0.22.0 |
+| Search, robust choice | 1 January 2027; two hot climates of the search 22 December 2026 | 0.29.0 with the corrected search; 0.22.0, the way the search works has not changed and the correction does not act where no design meets every target |
 | Daylight and energy targets | energy 1 January 2027; daylight 23 December 2026 | 0.29.0; 0.25.0 |
 | Daylight | 1 January 2027 | 0.29.0 |
 | Blind control | 29 November 2026 | 0.15.0; compares rules with each other, the rule chosen has not changed |

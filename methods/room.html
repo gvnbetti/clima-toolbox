@@ -404,7 +404,7 @@ stage.</p>
 <p><strong>Ideal heating and cooling.</strong> Heating and cooling are assumed to be delivered ideally through all-electric heat pumps.
 Delivered energy and associated operational carbon are calculated from the corresponding system efficiencies.</p>
 <h2>Limits</h2>
-<p><strong>Thermal model accuracy.</strong> In the app's own rooms hourly temperatures agree with EnergyPlus within 0.55 K (RMSE), about 0.3 K on the cool side, and the two rank
+<p><strong>Thermal model accuracy.</strong> In the app's own rooms hourly temperatures agree with EnergyPlus within 0.53 K (RMSE), about 0.3 K on the cool side, and the two rank
 designs alike. Overheating is therefore somewhat optimistic, most of all in mild climates (Mannheim −14 % degree-hours above 26 °C). A result just under a comfort or
 DIN 4108-2 limit is a close call. The model is set for these rooms: in the ASHRAE Standard 140 test box it overestimates cooling by 12.7 %.</p>
 <p><strong>Close designs.</strong> The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates, and whether they meet the comfort target can depend on
@@ -440,19 +440,19 @@ daylight and the outside view.</p>
 </tr>
 <tr>
 <td>Cooling</td>
-<td>Need, design load and capacity class against EnergyPlus, 432 rooms: need −3 %, same class in 95 % of rooms. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/cooling">validation/thermal/cooling/</a></td>
+<td>Need, design load and capacity class against EnergyPlus, 432 rooms: need −3 %, same class in 94 % of rooms. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/cooling">validation/thermal/cooling/</a></td>
 </tr>
 <tr>
 <td>Search</td>
-<td>Against the simulation of every design, six facades: the best design found in 42 of 42 tests. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/search">validation/search/</a></td>
+<td>Against the simulation of every design, five facades in three climates: the best design found in 35 of 35 tests. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/search">validation/search/</a></td>
 </tr>
 <tr>
 <td>Near-best designs</td>
-<td>The ten best designs of six facades in EnergyPlus with its own window and blind control. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">validation/thermal/near-optimal/</a></td>
+<td>The ten best designs of five facades in EnergyPlus with its own window and blind control. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/thermal/near-optimal">validation/thermal/near-optimal/</a></td>
 </tr>
 <tr>
 <td>Robust choice</td>
-<td>Against a test of every design near the best, and in EnergyPlus, three facades. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/robustness">validation/robustness/</a></td>
+<td>Against a test of every design near the best, and in EnergyPlus, five facades in three climates. <a href="https://github.com/gvnbetti/clima-toolbox/tree/main/validation/robustness">validation/robustness/</a></td>
 </tr>
 <tr>
 <td>Daylight and blinds</td>

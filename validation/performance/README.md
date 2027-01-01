@@ -6,24 +6,25 @@ Radiance 6.0a (Ward, 1994) on the same rooms, with the same models and settings 
 `thermal/room-types/` and `daylight/`. Everything runs on one machine, one core per process.
 
 **Result in short.**
-- Thermal, one year of one room: 36 ms in the app against 1.40 s in EnergyPlus at the 10-minute step used for the
-  validation, 38 times faster (29 to 53 times over the rooms). Against EnergyPlus at the app's own 1-hour step, 0.57 s,
-  17 times faster. With the start-up of the EnergyPlus process taken off, 33 and 10 times.
-- Daylight, one room, one orientation, one climate, annual hourly illuminance at 63 sensors: 0.66 s in the app against
-  12.4 s in Radiance as the validation runs it, 19 times faster; 14 times against Radiance with binary matrices. Much
-  of that gap is the sky resolution: Radiance at the app's 145 sky patches (MF:1) takes 7 times as long as the app,
-  and its mean illuminance stays within 2.5 % of MF:4. With both blinds, which Radiance models as two more rooms, 45
-  and 33 times at MF:4.
-- A complete run of the app with its default inputs (8 facades) simulates 18,595 room-years and 200 daylight room
-  variants. It took 11.4 minutes on one worker in the browser. At the measured times, the same runs would take about
-  7 hours in EnergyPlus and 2 hours in Radiance on one core, about 9 hours in all, roughly 50 times longer.
+- Thermal, one year of one room: 33 ms in the app against 1.31 s in EnergyPlus at the 10-minute step used for the
+  validation, 40 times faster (29 to 52 times over the rooms). Against EnergyPlus at the app's own 1-hour step, 0.52 s,
+  16 times faster. With the start-up of the EnergyPlus process taken off, 33 and 9 times.
+- Daylight, one room, one orientation, one climate, annual hourly illuminance at 63 sensors: 0.67 s in the app against
+  12.7 s in Radiance as the validation runs it, 19 times faster; 14 times against Radiance with binary matrices. Much
+  of that gap is the sky resolution: Radiance at the app's 145 sky patches (MF:1) takes 6 times as long as the app,
+  and its mean illuminance stays within 2.5 % of MF:4. With both blinds, which Radiance models as two more rooms, 47
+  and 34 times at MF:4.
+- A complete run of the app with its default inputs (8 facades) simulates 21,105 room-years and 200 daylight room
+  variants. It took 12.8 minutes on one worker in the browser. At the measured times, the same runs would take about
+  8 hours in EnergyPlus and 2 hours in Radiance on one core, about 10 hours in all, roughly 45 times longer.
+- One cellular office in Mannheim takes 50 s (east) to 97 s (north) on one worker, all four directions 4 min 32 s. The time follows the number of designs the search simulates, 379 to 1,094.
 
 **What this means.** For one simulation the simplified models are one to two orders of magnitude faster, not more:
 EnergyPlus on a single room and two-phase Radiance are themselves fast. The difference that matters for design is the
-number of runs. A run of the app evaluates about 9,000 designs; in the reference tools this is a working day of computing with a scripted
-setup, in the app about ten minutes in a browser, with nothing to install. The accuracy of
-the simplified models for the same rooms is reported in `thermal/` (hourly RMSE 0.59 K, same ranking of designs, 0.98)
-and `daylight/` (useful daylight within 3.0 points).
+number of runs. A run of the app evaluates about 7,000 designs; in the reference tools this is a working day of computing with a scripted
+setup, in the app about thirteen minutes in a browser, with nothing to install. The accuracy of
+the simplified models for the same rooms is reported in `thermal/` (hourly RMSE 0.48 K, same ranking of designs, 0.98)
+and `daylight/` (useful daylight within 3.2 points).
 
 ## Base cases
 
@@ -50,63 +51,72 @@ per process. Node 22 for the app (V8, the engine of Chrome and Edge).
 
 | Reference setting | EnergyPlus (s) | App (s) | App faster by |
 |---|---|---|---|
-| 10-minute step (as validated) | 1.40 (1.20 to 1.64) | 0.036 | 38× (29 to 53); 33× without start-up |
-| 1-hour step (as the app) | 0.57 (0.50 to 0.66) | 0.036 | 17× (12 to 22); 10× without start-up |
+| 10-minute step (as validated) | 1.31 (1.13 to 1.54) | 0.033 | 40× (29 to 52); 33× without start-up |
+| 1-hour step (as the app) | 0.52 (0.48 to 0.58) | 0.033 | 16× (12 to 21); 9× without start-up |
 
-By room type at the 10-minute step: cellular 1.26 s against 32 ms (38×), corner 1.50 s against 37 ms (44×), top-floor
-corner 1.41 s against 41 ms (34×). Over all 432 rooms the app takes 36 ms per year (27 to 51 ms). One design option, a heated and a cooled year, takes
-79 ms. Preparing a climate (sun, sky and weather for a use) takes 16 ms, once per climate and use.
+By room type at the 10-minute step: cellular 1.16 s against 30 ms (38×), corner 1.38 s against 37 ms (45×), top-floor
+corner 1.37 s against 36 ms (42×). Over all 432 rooms the app takes 35 ms per year (25 to 48 ms). One design option, a heated and a cooled year, takes
+77 ms. Preparing a climate (sun, sky and weather for a use) takes 16 ms, once per climate and use.
 
 **Daylight, one room, one orientation, one climate**
 
 | Stage | Radiance, text (s) | Radiance, binary (s) | App (s) |
 |---|---|---|---|
-| Daylight coefficients | 3.53 | 3.53 | 0.40 |
-| Annual hourly illuminance at the sensors | 8.83 | 5.45 | 0.26 |
-| **Clear glass** | **12.4** | **9.0** | **0.66** |
-| Sky matrix of a climate (once per climate) | 6.61 | 1.99 | in the illuminance |
-| Clear glass and both blinds | 37.3 | 27.2 | 0.82 (whole job) |
+| Daylight coefficients | 3.49 | 3.49 | 0.41 |
+| Annual hourly illuminance at the sensors | 9.16 | 5.80 | 0.25 |
+| **Clear glass** | **12.7** | **9.3** | **0.67** |
+| Sky matrix of a climate (once per climate) | 7.10 | 1.59 | in the illuminance |
+| Clear glass and both blinds | 38.1 | 28.0 | 0.82 (whole job) |
 
 In Radiance most of the time goes into the annual step: multiplying the coefficients with 8,760 skies of 2,305 patches
 and the ground, and reading and writing the matrices. The app uses the 145 patches of the Tregenza sky (Tregenza,
-1987) and traces the sun exactly. At that resolution the annual step in Radiance takes 1.05 s (text) or 0.34 s
-(binary), as fast as the app's 0.39 s; the app's lead is then in the daylight coefficients, 0.63 s against 6.3 s.
+1987) and traces the sun exactly. At that resolution the annual step in Radiance takes 0.71 s (text) or 0.23 s
+(binary), about as fast as the app's 0.25 s; the app's lead is then in the daylight coefficients, 0.40 s against 3.5 s.
 
-**Daylight at the app's sky resolution** (`daylight_radiance_mf1.py`; one session, clear glass, medians; the session
-ran on a slower processor, so the absolute times are higher than in the table above):
+**Daylight at the app's sky resolution** (`daylight_radiance_mf1.py`; one session, clear glass, medians):
 
 | | Coefficients (s) | Annual illuminance, text / binary (s) | Clear glass, text / binary (s) | App faster by |
 |---|---|---|---|---|
-| Radiance MF:4, as validated (S35, W50) | 6.37 | 11.50 / 6.35 | 17.9 / 12.7 | 18× / 13× |
-| Radiance MF:1, the app's sky (six rooms) | 6.25 | 1.05 / 0.34 | 7.3 / 6.6 | 7× / 7× |
-| App | 0.63 | 0.39 | 1.01 | |
+| Radiance MF:4, as validated (S35, W50) | 3.53 | 9.10 / 5.75 | 12.6 / 9.3 | 19× / 14× |
+| Radiance MF:1, the app's sky (six rooms) | 3.48 | 0.71 / 0.23 | 4.2 / 3.7 | 6× / 6× |
+| App | 0.40 | 0.25 | 0.65 | |
 
-Radiance's mean illuminance with MF:1 is 0.983 to 1.024 of its MF:4 value over the 6 rooms and 6 climates. So a fair
-like-for-like figure for daylight is about 7 times; the 19 times above includes the finer sky of the validation's
+Radiance's mean illuminance with MF:1 is 0.977 to 1.024 of its MF:4 value over the 6 rooms and 6 climates. So a fair
+like-for-like figure for daylight is about 6 times; the 19 times above includes the finer sky of the validation's
 reference. The app's whole job also reads every glass type and all metrics without and
 with both blinds; the two thermal runs that give the hours with blinds down are counted under thermal.
 
 **A complete run of the app** (`app_run.py`): the page's default inputs, Mannheim, office, cellular and corner rooms,
-four orientations, in headless Chrome. The page reports 50 daylight variants (each for 4 orientations), 8,972 designs
-simulated (17,944 years), 201 DIN 4108-2 checks and 50 scenario runs, in 11 min 24 s on one worker (the page uses
-one worker less than the cores). With the 400 blind-hour years of the daylight variants this is 18,595 room-years.
+four orientations, in headless Chrome. The page reports 50 daylight variants (each for 4 orientations), 6,821 designs
+simulated, 205 DIN 4108-2 checks, 37 scenario runs and 100 robustness checks, in 12 min 48 s on one worker (the page uses
+one worker less than the cores). In Germany each design takes three years: heated, cooled, and cooled with the gains for energy. With the 400 blind-hour years of the daylight variants this is 21,105 room-years.
 
 | | App, measured | EnergyPlus and Radiance, from the times above |
 |---|---|---|
-| Thermal, 18,595 years | in the 11.4 min | 7.2 h (10-minute step); 2.9 h (1-hour step) |
-| Daylight, 200 room variants with both blinds | in the 11.4 min | 2.1 h (text); 1.5 h (binary) |
-| **All** | **11.4 min** | **9.3 h**; 4.4 h with the faster settings |
+| Thermal, 21,105 years | in the 12.8 min | 7.7 h (10-minute step); 3.1 h (1-hour step) |
+| Daylight, 200 room variants with both blinds | in the 12.8 min | 2.1 h (text); 1.6 h (binary) |
+| **All** | **12.8 min** | **9.8 h**; 4.7 h with the faster settings |
+
+**One room, one direction at a time.** A cellular office in Mannheim with the page's default settings, one worker:
+
+| Facade | Time | Designs simulated |
+|---|--:|--:|
+| North | 97 s | 1,094 |
+| East | 50 s | 379 |
+| South | 90 s | 865 |
+| West | 66 s | 604 |
+| All four | 4 min 32 s | 2,942 |
 
 The sums assume one core for the reference tools as for the app. Both scale with cores in the same way: the app runs
 one worker per core less one, and EnergyPlus and Radiance runs are independent.
 
 ## Why the ratios are conservative
 - EnergyPlus gets the app's operation as hourly schedules (air change, blind state, gains). It does not compute
-  window airflow or the blind and window rules; the app computes them in its 36 ms. A reference model that computed
+  window airflow or the blind and window rules; the app computes them in its 33 ms. A reference model that computed
   them (airflow network, control code) would take longer.
 - The daylight comparison is against two-phase Radiance, the quickest of the usual annual Radiance methods. Methods that
   trace the sun separately (three-, five-phase) or model slat geometry take longer. This point does not hold for the
-  sky resolution: at the app's coarser sky, Radiance is faster (7 times the app, not 19).
+  sky resolution: at the app's coarser sky, Radiance is faster (6 times the app, not 19).
 - The app's daylight coefficients of a room serve all eight orientations, every glass type and both blinds. Radiance
   needs new coefficients for each orientation and each blind; the table counts only what the validation needs.
 - No time for preparing models (geometry, constructions, schedules) by hand or script is counted for the reference
@@ -134,16 +144,15 @@ node daylight_app.js
 python3 daylight_radiance.py && python3 daylight_radiance_binary.py
 OUTNAME=daylight_app_mf1session.json node daylight_app.js && python3 daylight_radiance_mf1.py
 python3 app_run.py /path/to/chrome          # Playwright for Python and a Chrome or Chromium browser
+for o in 0 2 4 6 0,2,4,6; do ORI=$o TYPES=cellular python3 app_run.py; done     # one direction at a time
 python3 analyse.py                          # writes results.md and summary.json
 ```
 Run the steps one after another on an otherwise idle machine. `EP_START` sets the start-up time taken off EnergyPlus
 (default 0.21 s, measured on this machine by starting the library alone). About 2 hours in all on two cores, most of
 it in `thermal_app.js` (8 min), `thermal_ep.py` (10 min), `daylight_radiance.py` (25 min) and `app_run.py` (12 min).
 
-Run of 28 November 2026, release 0.13.2 (commit e4e9524); the sky-resolution comparison on 29 November 2026, release
-0.15.0. Between the two releases the engine changed in five lines (cooling energy reported only where needed), which
-do not touch the timed runs. Release 0.15.1 replaces the app's run-up of 28 days with 6 to 25 repetitions of
-1 January, so the app's times can only be lower than measured here.
+Run of 1 January 2027, release 0.29.0 with the corrected search for the lowest overall carbon (`../search/`). The run of 28 November 2026 (release 0.13.2) gave 38 and 17 times for the thermal model, 19 and 7 times for
+daylight, and 11.4 minutes for a complete run with 18,595 room-years.
 
 ## References
 <!-- refs: crawley2001 usdoe2025 ward1994 tregenza1987 pyenergyplus pyradiance -->
