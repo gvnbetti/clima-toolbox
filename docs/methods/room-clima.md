@@ -195,7 +195,8 @@ other targets.
 **Priorities.** The user can weight the score (balanced, daylight, comfort or energy first) or choose Lowest overall carbon. Then the designs that meet every target are ranked by their
 whole-life carbon over the study period, embodied and operational.
 
-**Robust choice.** The recommended design is the one near the best as planned that suffers least when the room is used differently from the plan (since release 0.24.0).
+**Robust choice.** The best design as planned is recommended if it also holds when the room is used differently from the plan (decision of 1 January 2027). If a room fails one of the cases below, the designs near the best are tested too, and
+the one that suffers least is recommended (since release 0.24.0). With several rooms, the best designs are kept only if every room passes, because glass, insulation and mass are chosen for the whole building.
 
 1. *Candidates:* designs with the same target status and a score at most 5 % below the best as planned; under Lowest overall carbon, at most 5 % more carbon. The
    allowance can be set to 0 (off), 3, 5, 10 or 15 % under Reading.

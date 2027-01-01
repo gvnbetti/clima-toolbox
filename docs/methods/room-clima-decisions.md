@@ -24,7 +24,7 @@ Since release 0.24.0 the app recommends the design near the best one that suffer
 
 **Repeated for release 0.29.0 (1 January 2027)**, with the wall values of today, in Germany the gains of DIN V 18599-10, and two more cases: a dwelling in Bologna and an office in San Francisco. The cooling class agrees in 94 % of rooms, the search finds
 the best design in 35 of 35 tests, and 49 of 50 near-best designs pass in EnergyPlus when windows and blinds react every 10 minutes (29 to 32 once an hour). In Bologna and San Francisco the best as planned already passes every case of use.
-The robust choice still replaces it there, for a slightly milder worst case at a cost in daylight.
+Until then the robust choice replaced it there, for a slightly milder worst case at a cost in daylight: from 77 to 67 % in San Francisco. **Since 1 January 2027 the best as planned is kept when it passes every case.**
 
 ## Which cases to test
 The first version tested four cases. They were revised after a look at published studies.
@@ -64,7 +64,6 @@ buildings to the Passive House limit, with one step between. Values and sources 
 - The size of 30 % more internal heat is an assumption.
 - Offices in Mannheim do not become robust with the measures tested. Night air across storeys and ceiling fans were not part of these tests.
 - The 19 values marked as assumptions in the parameter register were read and confirmed on 1 January 2027. They stay assumptions; those for windows, walls and mass wait for project LCA data.
-- In climates like Bologna and San Francisco the best as planned passes every case of use. Should it then be kept? Today the mildest worst case is recommended.
 - The robust choice was tested for single facades. The choice of glass, insulation and mass for a whole building was not compared with a full test.
 - All comparisons are between models. No measured building was used.
 
