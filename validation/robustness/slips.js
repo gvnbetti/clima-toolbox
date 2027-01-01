@@ -15,7 +15,7 @@ if (child) {
     for (const s in r) { const b = r[s][x.k.split("|")[9] === "1" && o.fanOk ? key : o.key]; v[s] = [b[0], 100 * b[3] / o.rk.nOcc]; } out[x.k] = v; });
   fs.writeFileSync(path.join(OUT, `${id}.${k}.part`), JSON.stringify(out));
 } else (async () => {
-  const picks = {};
+  const PF = path.join(OUT, "picks.json"), picks = fs.existsSync(PF) ? JSON.parse(fs.readFileSync(PF)) : {}; // cases run earlier stay
   for (const id of process.argv.slice(2)) {
     await Promise.all([0, 1].map((k) => new Promise((a) => cp.spawn(process.execPath, [__filename, "child", id, k], { stdio: "inherit" }).on("exit", a))));
     const V = Object.assign({}, ...[0, 1].map((k) => { const f = path.join(OUT, `${id}.${k}.part`), v = JSON.parse(fs.readFileSync(f)); fs.unlinkSync(f); return v; }));
