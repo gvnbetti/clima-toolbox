@@ -290,7 +290,7 @@ DIN 4108-2 limit is a close call. The model is set for these rooms: in the ASHRA
 **Close designs.** The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates, and whether they meet the comfort target can depend on
 how fast windows and blinds react. The robust choice is the answer to this for the recommended design; among the other designs shown, small differences should not decide.
 
-**Robust choice.** The cases are extremes or assumptions, and only one happens at a time. The absolute size of a worst case is less certain than the order of the designs.
+**Robust choice.** The cases are extremes or assumptions, and only one happens at a time. The absolute size of a worst case is less certain than the order of the designs. It was tested for facades in Mannheim, Bologna and San Francisco. It is not made in climates that need cooling (among the built-in ones Phoenix, Dubai and Ho Chi Minh City), so it says nothing about hot climates.
 
 **Blinds.** Venetian blinds are represented as a diffusing optical layer in the daylight calculation. The
 angle-dependent behaviour of individual slats is not modelled.

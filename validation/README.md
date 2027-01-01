@@ -50,7 +50,7 @@ hour by hour.
   is 13 to 32 % of the total (Mannheim −14 %), which matters for the DIN 4108-2 check: a result just under the limit is a close call.
 - In mild climates "meets every target" can depend on how fast windows and blinds react: 49 of 50 near-best designs meet the targets in EnergyPlus when they react every
   10 minutes, 29 to 32 when they react once an hour (`thermal/near-optimal/`). Room Clima therefore recommends a robust design.
-- The robust choice is checked for five facades in Mannheim, Bologna and San Francisco, one case of different use at a time. In the two milder climates it costs daylight although the best as planned passes every case. EnergyPlus agrees on the order of the worst cases, less on
+- The robust choice is checked for five facades in Mannheim, Bologna and San Francisco, one case of different use at a time. In the two milder climates it costs daylight although the best as planned passes every case. It is not made in hot climates, where no design is comfortable without cooling. EnergyPlus agrees on the order of the worst cases, less on
   their size: up to 15 percentage points lower in an office (`robustness/`).
 - Cooling in Room Clima's rooms is compared for the sensible need, the design load and the class. The removal of moisture, the seasonal
   efficiencies and the chilled-ceiling rule are not compared with a reference.
