@@ -159,7 +159,7 @@ For homes, 0.28 is not a limit for each wall: the law limits the building as a w
 (roofs 0.20, 0.12 and 0.08). The insulation thickness for the embodied carbon is 12, 16 and 23 cm, from 0.035 W/mK × (1/U − 0.17 m²K/W).
 
 **Search strategy.** Not every design is simulated. The search starts with designs spread over all combinations, varies the best trade-offs of daylight, overheating and energy, and then tries every single change of each of them until nothing better
-is found. Trade-offs far from the targets are not followed. A last step looks for the lowest carbon. In five test cases 8 to 11 % of all designs were simulated, and the best one was always among them. [How the design search works](room-clima-search.md) shows each step with a real search.
+is found. Trade-offs far from the targets are not followed. A last step looks for the lowest carbon. In five test cases 8 to 11 % of all designs were simulated, and the best one was always among them. [How the design search works](room-clima-search.md) shows each step with a real search, also the one for finer window sizes in steps of 5 %.
 
 **Time of a run.** Before a run the app shows how long it will take, as a range. It counts the rooms, directions and window variants, takes the usual number of designs per room (900 in Germany, 1,300 elsewhere) and the speed of
 this device from a short test. The real number of designs is known only after the search: in the runs timed it lay between 380 and 2,050 per room.

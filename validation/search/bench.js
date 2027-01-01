@@ -22,7 +22,7 @@ function designs(ctx, o) { // every combination of the allowed levels
   return L.filter((dz) => { const d = dlOf(ctx, o, dz); return d && SC.daylight(d, o.dlm, o.floor).A1; }); // the daylight minimum, as the search
 }
 const carbon = (o, dz, E) => S.carbonOf(o.rk.dims, o.rk.cscen, dz).total + E * o.rk.grid * o.rk.years;
-if (isMainThread && require.main !== module) module.exports = { S, FS, SC, setup, dlOf, designs }; // used by ../thermal/near-optimal
+if (isMainThread ? require.main !== module : workerData.fine) module.exports = { S, FS, SC, setup, dlOf, designs }; // used by ../thermal/near-optimal
 else if (!isMainThread) {
   // results are kept as they come (WORK/search/<case>.<worker>of<n>.part), so an interrupted run goes on where it stopped
   const { id, k, n } = workerData, { ctx, o } = setup(id), D = designs(ctx, o), part = path.join(OUT, `${id}.${k}of${n}.part`), out = fs.existsSync(part) ? fs.readFileSync(part, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];

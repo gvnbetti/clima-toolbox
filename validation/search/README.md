@@ -36,14 +36,20 @@ Since release 0.22.0 the wall U-values changed (0.28, 0.21 and 0.15 W/m²K in pl
 The search itself is the same but for the correction above, which needs designs that meet every target; there are none in these two climates. Their run stands for the way the search works, not for the
 present values.
 
+## Finer window sizes
+With "Refine the window size in 5% steps" the app adds sizes around the best designs, simulates their daylight and follows the front again, varying window size, outdoor shading and blinds only. `fine.js` compares this with every design that the eleven sizes allow, for the south office in
+Mannheim: 23,976 designs, of which the app simulated 1,061. The best design was found under all seven priorities. Under five of them it is the one already found with steps of 15 %; under energy, and comfort with energy, a 60 % window replaces 65 % (score 2.845 in place of 2.817, and 2.831 in place of 2.813). Run of
+1 January 2027, release 0.30.0. Carbon is not searched in this step and was not compared.
+
 ## Limits
 - The search is compared with the app's own engine, so this says nothing about the accuracy of the engine: see `../thermal/`.
 - One facade at a time. The combination of facades into a building with one glazing, insulation and mass is not tested.
-- The refinement of the window size in 5 % steps is not tested.
+- The refinement of the window size in 5 % steps is tested on one facade only (below).
 - Seven facades, two of them with an earlier release. Dubai is set up in `capture.py` but was not run.
 
 ## How to rerun
 ```
+node validation/search/fine.js            # finer window sizes; the file it needs is named at its top
 python3 validation/search/capture.py
 NOFANS=bologna_dwelling_S,san_francisco_office_W node validation/search/bench.js mannheim_office_S mannheim_dwelling_W mannheim_office_corner bologna_dwelling_S san_francisco_office_W
 python3 validation/search/analyse.py

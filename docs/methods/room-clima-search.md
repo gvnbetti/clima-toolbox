@@ -39,7 +39,35 @@ only if its embodied carbon still allows a lower total. When a better design is 
 
 In total 861 of 9,396 designs were simulated, 9 %.
 
-With finer window sizes switched on, a fifth step adds sizes in steps of 5 % around the best ones and follows the front again.
+Window sizes are searched in steps of 15 %: 20, 35, 50, 65 and 80 % of the facade. A fifth step can make them finer.
+
+## Finer window sizes, in steps of 5 %
+This step is off at first. It is switched on under "Finer window sizes", before or after a run.
+
+1. **Which sizes.** Room takes the best design of each facade under each of the seven priorities and adds the sizes 5 and 10 % below and above its window. Around 50 % these are 40, 45, 55 and 60 %. Nothing is added below 20 or above 80 %.
+2. **Daylight again.** Every new size gets its own daylight simulation, with each of the five outdoor shadings. Nothing is interpolated between the old sizes. Designs below the daylight minimum drop out, as before.
+3. **Follow the front again.** The designs already simulated stay. From the front, the search changes window size, outdoor shading and blinds until nothing better appears. Glass, insulation, mass and ventilation stay as they are in each design, and the step for the lowest carbon is not repeated.
+
+In the example the sizes 40, 45, 55, 60, 70 and 75 % were added. That took 30 daylight simulations, 196 more designs and 22 seconds on two processor cores.
+
+The table shows the best design of the example at each window size, with everything else unchanged. Useful daylight means between 300 and 3,000 lux.
+
+| Window | Useful | Too dark | Too bright | Overheating, K·h a year | Energy, kWh/m²a |
+|---|--:|--:|--:|--:|--:|
+| 35 % | 50 % | 46 % | 4 % | below the daylight minimum | |
+| 40 % (new) | 56 % | 39 % | 5 % | 38 | 17.4 |
+| 45 % (new) | 60 % | 35 % | 5 % | 48 | 16.7 |
+| **50 %** | 63 % | 32 % | 6 % | 54 | 16.1 |
+| 55 % (new) | 65 % | 29 % | 7 % | 67 | 15.5 |
+| 60 % (new) | 66 % | 27 % | 8 % | 83 | 15.1 |
+| 65 % | 67 % | 25 % | 8 % | 98 | 14.8 |
+| 70 % (new) | 68 % | 23 % | 9 % | 116 | 14.5 |
+| 75 % (new) | 68 % | 22 % | 10 % | 139 | 14.2 |
+| 80 % | 68 % | 21 % | 11 % | 160 | 14.0 |
+
+The first steps bring the most daylight: 6 points from 35 to 40 %, 2 points from 50 to 55 %. Above 70 % hardly any is gained, because the hours that are no longer too dark become too bright.
+
+**What it changes.** In the example the 50 % window stays the best under five of the seven priorities. Where energy counts most, alone or with comfort, a 60 % window takes the place of 65 %, and energy falls from 13.2 to 12.4 kWh/m²a at the same daylight. Under all seven the result was the best of all 23,976 designs with these sizes.
 
 ## From the search to the recommendation
 1. **Targets first.** Designs that meet every target come before all others: daylight, overheating, energy, and in Germany the summer check of DIN 4108-2.
@@ -59,7 +87,7 @@ A search of this kind can miss the best design. So it was compared with the simu
 
 The full study is in [validation/search/](../../validation/search/README.md). The same inputs always give the same result: the random choices of steps 1 and 2 start from a fixed number, and the number of processor cores changes the time but not the designs.
 
-**Limits.** The search finds the best among the choices offered, not the best imaginable room. It was compared with every design in five rooms, not in all. The shape of the room and its use are inputs, not searched. All results carry the error of the models behind them.
+**Limits.** The search finds the best among the choices offered, not the best imaginable room. It was compared with every design in five rooms, and with the finer window sizes in one. The shape of the room and its use are inputs, not searched. All results carry the error of the models behind them.
 
 ## References
 <!-- refs: paquete2004 cen17037 -->
