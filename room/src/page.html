@@ -727,6 +727,10 @@ self.onmessage=(e)=>{const m=e.data;
         out[x.id] = Robust.shortlist(c.map((r) => ({ key: FS.keyOf(r.dz), group: sh(r) + "|" + (r.dz.nightAch ? 1 : 0), sev: sevPlan(r) })), [FS.keyOf(x.plan.dz)]); });
       return out; });
     if (!list) return keep({ N, wait: true });
+    /* decision of 1 January 2027: the best designs as planned are tested first. If every room passes every case, they are recommended and nothing else is tested */
+    const ps = rooms.filter((x) => x.plan.t.C).map((x) => slipOf(x.sc, x.a, x.plan)), pn = ps.filter(Boolean).length;
+    if (pn < ps.length) return keep({ N, wait: true, n: pn, of: ps.length });
+    if (ps.every((s) => s.ok)) { const per = {}; rooms.forEach((x) => { (per[x.sc] = per[x.sc] || {})[x.a] = { r: x.plan, plan: true }; }); return keep({ N, done: true, kept: true, per, k4: N[scs[0]].best.k4, n: pn, of: pn }); }
     let n = 0, of = 0;
     rooms.forEach((x) => { const L = new Set(list[x.id] || []), test = x.plan.t.C; L.add(FS.keyOf(x.plan.dz));
       x.c = x.near.filter((r) => L.has(FS.keyOf(r.dz))).map((r) => { const s = test ? slipOf(x.sc, x.a, r) : null; if (test) { of++; if (s) n++; } return { r, co2: carbonOf(r).tot, plan: r === x.plan, s, worst: s ? s.worst : 0, set: sh(r), four: k4(r) }; }); });
@@ -738,7 +742,7 @@ self.onmessage=(e)=>{const m=e.data;
       for (const sc of scs) { const R = rooms.filter((x) => x.sc === sc), sets = [...new Set(R[0].c.filter((c) => c.four === f4).map((c) => c.set))]; let b = null;
         sets.forEach((k) => { const p = R.map((x) => Robust.pick(x.c.filter((c) => c.set === k))); if (p.some((c) => !c)) return; const w = p.reduce((s, c) => s + c.worst, 0), co2 = p.reduce((s, c) => s + c.co2, 0); if (!b || w < b.w - 1e-9 || (Math.abs(w - b.w) <= 1e-9 && co2 < b.co2)) b = { p, w, co2, k }; });
         if (!b) { ok = false; break; } per[sc] = R.reduce((o, x, i) => { o[x.a] = b.p[i]; return o; }, {}); shared[sc] = b.k; sum += b.w; sc2 += b.co2; }
-      if (ok) best.set(f4, { four: f4, per, worst: sum / rooms.length, co2: sc2 / rooms.length, plan: f4 === N[scs[0]].best.k4 }); });
+      if (ok) best.set(f4, { four: f4, per, worst: sum / rooms.length, co2: sc2 / rooms.length, plan: f4 === N[scs[0]].best.k4, pass: false }); });
     const g = Robust.pick([...best.values()]); if (!g) return keep({ N, off: true });
     const picks = rooms.map((x) => ({ x, c: g.per[x.sc][x.a] }));
     // the design shown has its own DIN 4108-2 check; if it fails, it drops out of the target tier and the choice is made again
@@ -750,7 +754,7 @@ self.onmessage=(e)=>{const m=e.data;
     const N = planResult(sc); if (!N || st.planOnly) return N;
     const R = robustBuild(); if (!R || R.off) return N;
     if (!R.done || !R.per[sc]) return Object.assign({}, N, { rob: { wait: true, n: R.n, of: R.of } });
-    const rob = { done: true, plan: N.best.per, n: R.n, of: R.of };
+    const rob = { done: true, kept: !!R.kept, plan: N.best.per, n: R.n, of: R.of };
     if (N.A.every((a) => R.per[sc][a].r === N.best.per[a])) return Object.assign({}, N, { rob });
     const per = {}; N.A.forEach((a) => { per[a] = R.per[sc][a].r; }); const b0 = per[N.A[0]];
     const best = { shared: FS.SHARED.reduce((o, p) => { o[p] = b0.dz[p]; return o; }, {}), per, k4: R.k4 };
@@ -781,6 +785,7 @@ self.onmessage=(e)=>{const m=e.data;
     const R = robustBuild(); if (!R) return ""; if (R.off) return `<p class="small">Robustness to use is not tested here: no recommended design meets the comfort target without cooling, or no common glass, insulation and mass was found.</p>`;
     if (!R.done) return `<p class="missnote" id="robwait"><b>Checking robustness${R.of ? `: ${R.n} of ${R.of} designs` : ""}.</b> The best designs as planned are shown; the recommendation can still change.</p>`;
     const L = Object.keys(R.per).flatMap((sc) => Object.keys(R.per[sc]).map((a) => ({ sc, a: +a, r: R.per[sc][a].r }))).filter((x) => x.r.t.C), weak = L.filter((x) => { const s = slipOf(x.sc, x.a, x.r, false); return s && !s.ok; });
+    if (R.kept) return `<p class="small robn">Recommended: the best design${L.length > 1 ? "s" : ""} as planned. The comfort target holds in every case tested when the room is used differently, so nothing is given up for it.</p>`;
     return `<p class="small robn">Recommended: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan.${weak.length ? ` <b>${weak.length === L.length ? (L.length > 1 ? "No room" : "This room") + (L.length > 1 ? " keeps" : " does not keep") : `${weak.length} of ${L.length} rooms ${weak.length === 1 ? "does" : "do"} not keep`} the comfort target in every case tested;</b> the weak point is named on ${L.length > 1 ? "each card" : "the card"}.` : ` The comfort target holds in every case tested.`}</p>`;
   }
   function robCardTxt(sc, a, r) { // on the room cards: the worst case and the weak point
@@ -1709,6 +1714,7 @@ self.onmessage=(e)=>{const m=e.data;
     const L = L0 || locksOf(sc, a), ks = Object.keys(L).filter((q) => q !== "cool"), s = ks.length && st.lockS ? st.lockS[lockSig(sc, a, L)] : null; if (ks.length && (!s || !s.done)) return n;
     const near = optPlan(sc, a, L, true).filter((r) => r === n || nearBest(r, n));
     const list = robList("opt|" + lockSig(sc, a, L), () => Robust.shortlist(near.map((r) => ({ key: FS.keyOf(r.dz), group: FS.SHARED.map((p) => r.dz[p]).join("|") + "|" + (r.dz.nightAch ? 1 : 0), sev: sevPlan(r) })), [FS.keyOf(n.dz)])); if (!list) return n;
+    const s0 = slipOf(sc, a, n); if (!s0) { (st.optWait = st.optWait || {})[lockSig(sc, a, L)] = [0, 1]; return n; } if (s0.ok) { if (st.optWait) delete st.optWait[lockSig(sc, a, L)]; return n; } // passes every case: kept
     const H = new Set(list).add(FS.keyOf(n.dz)), c = near.filter((r) => H.has(FS.keyOf(r.dz))).map((r) => ({ r, co2: carbonOf(r).tot, plan: r === n, s: slipOf(sc, a, r) }));
     if (c.some((x) => !x.s)) { (st.optWait = st.optWait || {})[lockSig(sc, a, L)] = [c.filter((x) => x.s).length, c.length]; return n; }
     if (st.optWait) delete st.optWait[lockSig(sc, a, L)];
@@ -1856,7 +1862,7 @@ self.onmessage=(e)=>{const m=e.data;
   }
   function swHead(sc, a, wi) {
     if (st.swMode === "opt") return wi ? `${robOn() ? "The robust choice" : "The best design"} for this room alone under ${esc(prioName())}${Object.keys(locksOf(sc, a)).length ? ", with your choices" : ""}. The recommended design keeps one glass, insulation and mass for the whole building; the differences against it are shown.` : `For this room the recommended design is also the best.`;
-    return wi ? "Your changes are marked; the differences against the recommended design are shown." : `The recommended design under ${esc(prioName())}${robOn() ? ", chosen for robustness to use" : ""}. Change a switch to see its effect, one at a time.`;
+    return wi ? "Your changes are marked; the differences against the recommended design are shown." : `The recommended design under ${esc(prioName())}${(() => { const q = robOn() && buildResult(sc), b = q && q.rob; return b && b.done ? (b.kept ? "; it also holds when the room is used differently" : ", chosen for robustness to use") : ""; })()}. Change a switch to see its effect, one at a time.`;
   }
   function modeBarHtml(sc, a) {
     const opt = st.swMode === "opt", L = locksOf(sc, a), ks = Object.keys(L), ksm = ks.filter((q) => q !== "cool");
@@ -3109,7 +3115,7 @@ self.onmessage=(e)=>{const m=e.data;
       ${link ? `<p><a href="${link}">Open Room Clima with these settings</a>${own ? `, open the weather file <b>${esc(st.runWx.file || st.wx.name)}</b> there under Climate, and press Run to repeat the simulation. The link does not contain the weather file. The results file does, with all settings: use Save results in Room Clima, keep that file with this report, and open it with Load results.` : " and press Run to repeat the simulation."}</p>` : ""}
       <nav><h2>Contents</h2><ol><li><a href="#inputs">Inputs</a></li>${rooms.map((sc) => `<li><a href="#r-${sc}">${esc(SCLAB[sc])}: recommended design and verdict</a></li>`).join("")}<li><a href="#states">How to read the results</a></li>${pages.map((pg) => `<li><a href="#${pid(pg)}">${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}: designs compared</a></li>`).join("")}</ol></nav>`;
     const sum = reportSummary();
-    const terms = `<h2 id="states">How to read the results</h2><p class="small"><b>Optimum</b> is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the one that suffers least when the room is used differently from the plan` : ""}. <b>Optimised states</b> fix some choices and let the rest find the best combination. <b>Manual states</b> fix every switch. ★ marks the state shown under All rooms.</p><p class="small"><b>Other priorities</b> show what is recommended when something else matters most. A priority gives more weight to one target; it does not look for its best single value${robOn() ? ", and among designs of nearly equal score the robust one is chosen. So the best value of a column can stand in the row of another priority" : ""}. Glass, insulation and thermal mass are chosen for the whole building: compare facades under the same priority, and do not combine rows of different ones.</p>${sum.notes}`;
+    const terms = `<h2 id="states">How to read the results</h2><p class="small"><b>Optimum</b> is the recommended design under the priority${robOn() ? `: of the designs within ${fmt(Math.round(robTol() * 1000) / 10)}% of the ${st.prio === "carbon" ? "lowest carbon" : "best score"}, the best one if it also holds when the room is used differently from the plan, otherwise the one that suffers least` : ""}. <b>Optimised states</b> fix some choices and let the rest find the best combination. <b>Manual states</b> fix every switch. ★ marks the state shown under All rooms.</p><p class="small"><b>Other priorities</b> show what is recommended when something else matters most. A priority gives more weight to one target; it does not look for its best single value${robOn() ? ", and among designs of nearly equal score the robust one is chosen. So the best value of a column can stand in the row of another priority" : ""}. Glass, insulation and thermal mass are chosen for the whole building: compare facades under the same priority, and do not combine rows of different ones.</p>${sum.notes}`;
     const body = terms + pages.map((pg) => `<section id="${pid(pg)}"><h2>${esc(SCLAB[pg.sc])}, ${esc(orientFull(pg.sc, pg.a))}</h2>${pg.table}
       ${pg.imgs.map(({ x, url }) => `<h3>${(pg.star ? pg.star.id === x.id : x.kind === "rec") ? "★ " : ""}${esc(x.name)}</h3><p class="mute">${esc(stateDesc(pg.sc, pg.a, x))}</p><img src="${url}" alt="${escA(x.name)}">`).join("")}</section>`).join("");
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Room report, ${esc(st.wx.name)}</title><style>${css}</style></head><body>${head}${sum.html}${body}<p class="mute" style="margin-top:28px">Automatically generated by Room Clima, ${esc(runRelease())}, climatoolbox.org/room</p></body></html>`;

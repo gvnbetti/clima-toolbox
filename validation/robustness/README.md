@@ -1,6 +1,6 @@
 # Robust choice
 
-**What is checked.** The robust choice of Room Clima (since release 0.24.0): among the designs near the best, the one with the mildest worst case under no night
+**What is checked.** The robust choice of Room Clima (since release 0.24.0): among the designs near the best, the best as planned if it passes every case, otherwise the one with the mildest worst case, under no night
 ventilation, blinds never lowered, or 30 % more internal heat. The rule is described in `docs/methods/room-clima.md`, its reasons and sources in
 `docs/methods/room-clima-decisions.md`. In the scripts the three cases are called slips. Two questions:
 
@@ -9,10 +9,9 @@ ventilation, blinds never lowered, or 30 % more internal heat. The rule is descr
 
 **Result in short** (`results.md`; in Mannheim dwelling west, office south, corner office south and west; in Bologna dwelling south; in San Francisco office west):
 
-- **Nothing worse chosen.** In Mannheim the app chose the same design as a test of every design near the best, in all six comparisons (three facades, allowance 5 and 10 %). In Bologna and San Francisco it chose
-  another one, with a worst case as mild or milder, in all four.
-- **In mild climates the choice has little to gain.** In Bologna and San Francisco the best as planned already keeps the 5 % accepted in every case of use: 1.6 and 1.4 % of the occupied hours above the band in the worst
-  one. The robust choice brings this to 1.0 and 0.5 %, at a cost in daylight (81 to 76 % and 77 to 67 %). See "What the two climates show" below.
+- **Nothing missed.** In all ten comparisons (five facades, allowance 5 and 10 %) the app chose the same design as a test of every design near the best.
+- **Where the best as planned holds, it is kept** (rule of 1 January 2027). In Bologna and San Francisco it passes every case of use: at most 1.6 and 1.4 % of the occupied hours above the band, where 5 % are accepted. In EnergyPlus
+  it passes too, with at most 2.5 and 1.6 %.
 - **EnergyPlus agrees on the order of the worst cases:** rank correlation 0.93 to 1.00 over eight to ten designs per facade, in all five cases, spread from the mildest to the hardest. This
   is far better than for the order of the best designs as planned (`../thermal/near-optimal/`).
 - **The robust choice helps in EnergyPlus too.** Dwelling in Mannheim: worst case 4.3 to 5.0 % of the occupied hours above the band instead of 11.4 to 12.9 %, so it keeps the 5 %
@@ -20,17 +19,14 @@ ventilation, blinds never lowered, or 30 % more internal heat. The rule is descr
 - **The offices in Mannheim do not become robust.** They depend on night ventilation, the corner office also on its blinds. In the south office no design within 10 % of the best is
   clearly milder than the best as planned.
 
-## What the two climates show
-- **Same or another design.** Worst cases closer than 0.5 % of the occupied hours count as equal; then the design with the least whole-life carbon is taken. In Bologna and San Francisco more than a thousand designs lie near the
-  best and many worst cases are equal in this sense. The app tests 60, in order of the least overheating as planned, so the one with the least carbon among equals can be left out. At an allowance of 5 % the
-  app's choice has 2 and 13 kg CO₂e/m² more over 50 years than the choice from all designs.
-- **Cost without need.** The rule looks for the mildest worst case even where the best as planned passes every case. An alternative would be to keep the best as planned whenever it passes them all. This
-  would be a change of method and is not decided.
+## Why the rule changed
+Until 1 January 2027 the app looked for the mildest worst case even where the best as planned passed every case. In Bologna and San Francisco this brought the worst case from 1.6 to 1.0 % and from 1.4 to 0.5 %, and cost useful daylight:
+81 to 76 % and 77 to 67 %. Nothing needed protection there. Now the other designs near the best are tested only where the best as planned fails a case in a room. In Mannheim the result is the same as before.
 
 ## What differs from EnergyPlus
 - The size of the worst case: EnergyPlus gives up to 2 percentage points more in the dwellings and in San Francisco, and 2 to 15 points less in the offices in Mannheim, least with windows
   and blinds that react every 10 minutes.
-- The hardest case is the same for every design in the Mannheim dwelling and south office, for 8 of 10 in the corner office, 9 of 10 in Bologna and 7 of 10 in San Francisco.
+- The hardest case is the same for every design in the Mannheim dwelling and south office, for 8 of 10 in the corner office, 7 of 8 in Bologna and 6 of 8 in San Francisco.
 
 ## Method
 1. `slips.js` reads the full enumeration of `../search/` (every design of a facade), takes every design within the allowance and simulates it with the three cases of use, with the

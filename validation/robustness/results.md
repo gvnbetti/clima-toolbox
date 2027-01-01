@@ -12,10 +12,10 @@ Wall U-values since release 0.23.0. Worst case: occupied hours above the comfort
 | mannheim office S | 10 % | 34 | 31 | 31 | 15.4 %, no night ventilation | 15.4 % | 15.4 % | yes |
 | mannheim office corner | 5 % | 24 | 24 | 24 | 29.5 %, blinds never lowered | 16.4 % | 16.4 % | yes |
 | mannheim office corner | 10 % | 148 | 127 | 60 | 29.5 %, blinds never lowered | 11.7 % | 11.7 % | yes |
-| bologna dwelling S | 5 % | 1356 | 445 | 60 | 1.6 %, 30 % more internal heat | 1.0 % | 1.2 % | no |
-| bologna dwelling S | 10 % | 3159 | 818 | 60 | 1.6 %, 30 % more internal heat | 0.8 % | 1.1 % | no |
-| san francisco office W | 5 % | 1407 | 594 | 60 | 1.4 %, no night ventilation | 0.5 % | 0.8 % | no |
-| san francisco office W | 10 % | 4398 | 1053 | 60 | 1.4 %, no night ventilation | 0.4 % | 0.5 % | no |
+| bologna dwelling S | 5 % | 1356 | 445 | 60 | 1.6 %, 30 % more internal heat | 1.6 % | 1.6 % | yes |
+| bologna dwelling S | 10 % | 3159 | 818 | 60 | 1.6 %, 30 % more internal heat | 1.6 % | 1.6 % | yes |
+| san francisco office W | 5 % | 1407 | 594 | 60 | 1.4 %, no night ventilation | 1.4 % | 1.4 % | yes |
+| san francisco office W | 10 % | 4398 | 1053 | 60 | 1.4 %, no night ventilation | 1.4 % | 1.4 % | yes |
 
 ## What the robust choice costs
 
@@ -27,10 +27,10 @@ Wall U-values since release 0.23.0. Worst case: occupied hours above the comfort
 | mannheim office S | 10 % | 62 → 62 % | 16.1 → 16.1 kWh/m²a | 207 → 207 kg CO₂e/m² | 4.7 → 4.7 % of hours |
 | mannheim office corner | 5 % | 66 → 65 % | 13.3 → 16.1 kWh/m²a | 290 → 304 kg CO₂e/m² | 4.7 → 1.6 % of hours |
 | mannheim office corner | 10 % | 66 → 63 % | 13.3 → 18.6 kWh/m²a | 290 → 299 kg CO₂e/m² | 4.7 → 1.0 % of hours |
-| bologna dwelling S | 5 % | 81 → 76 % | 5.1 → 4.6 kWh/m²a | 140 → 83 kg CO₂e/m² | 0.8 → 0.4 % of hours |
-| bologna dwelling S | 10 % | 81 → 66 % | 5.1 → 4.6 kWh/m²a | 140 → 87 kg CO₂e/m² | 0.8 → 0.3 % of hours |
-| san francisco office W | 5 % | 77 → 67 % | 6.8 → 6.8 kWh/m²a | 211 → 194 kg CO₂e/m² | 0.7 → 0.1 % of hours |
-| san francisco office W | 10 % | 77 → 56 % | 6.8 → 8.9 kWh/m²a | 211 → 192 kg CO₂e/m² | 0.7 → 0.0 % of hours |
+| bologna dwelling S | 5 % | 81 → 81 % | 5.1 → 5.1 kWh/m²a | 140 → 140 kg CO₂e/m² | 0.8 → 0.8 % of hours |
+| bologna dwelling S | 10 % | 81 → 81 % | 5.1 → 5.1 kWh/m²a | 140 → 140 kg CO₂e/m² | 0.8 → 0.8 % of hours |
+| san francisco office W | 5 % | 77 → 77 % | 6.8 → 6.8 kWh/m²a | 211 → 211 kg CO₂e/m² | 0.7 → 0.7 % of hours |
+| san francisco office W | 10 % | 77 → 77 % | 6.8 → 6.8 kWh/m²a | 211 → 211 kg CO₂e/m² | 0.7 → 0.7 % of hours |
 
 ## The same designs in EnergyPlus
 
@@ -44,7 +44,7 @@ EnergyPlus runs the app's control rules on its own temperatures, every hour or e
 | mannheim office S | 8 | every 10 minutes | 0.93 | 15.4 %, 10.7 % | 15.4 %, 10.7 % | 8 of 8 |
 | mannheim office corner | 10 | every hour | 0.94 | 29.5 %, 22.3 % | 16.4 %, 14.4 % | 8 of 10 |
 | mannheim office corner | 10 | every 10 minutes | 0.98 | 29.5 %, 14.8 % | 16.4 %, 9.9 % | 8 of 10 |
-| bologna dwelling S | 10 | every hour | 1.00 | 1.6 %, 2.5 % | 1.0 %, 1.5 % | 9 of 10 |
-| bologna dwelling S | 10 | every 10 minutes | 1.00 | 1.6 %, 2.4 % | 1.0 %, 1.4 % | 9 of 10 |
-| san francisco office W | 10 | every hour | 1.00 | 1.4 %, 1.6 % | 0.5 %, 0.9 % | 7 of 10 |
-| san francisco office W | 10 | every 10 minutes | 0.99 | 1.4 %, 1.6 % | 0.5 %, 0.8 % | 7 of 10 |
+| bologna dwelling S | 8 | every hour | 1.00 | 1.6 %, 2.5 % | 1.6 %, 2.5 % | 7 of 8 |
+| bologna dwelling S | 8 | every 10 minutes | 1.00 | 1.6 %, 2.4 % | 1.6 %, 2.4 % | 7 of 8 |
+| san francisco office W | 8 | every hour | 1.00 | 1.4 %, 1.6 % | 1.4 %, 1.6 % | 6 of 8 |
+| san francisco office W | 8 | every 10 minutes | 0.98 | 1.4 %, 1.6 % | 1.4 %, 1.6 % | 6 of 8 |

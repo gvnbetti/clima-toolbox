@@ -1949,10 +1949,11 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     return out;
   }
   const same = (w, m) => w <= m + Math.max(TIE.abs, TIE.rel * m) + 1e-9;
-  /* the mildest worst case; cases about as mild (register rob.tie) count as equal: then the plan's best design if it is among them, else the least whole-life carbon.
+  /* decision of 1 January 2027: the best design as planned is kept when it passes every case (worst 1 or below). Otherwise the mildest worst case; cases about as mild (register rob.tie) count as equal: then the plan's best design if it is among them, else the least whole-life carbon.
      list: { worst, co2, plan } */
   function pick(list) {
-    if (!list.length) return null; const m = Math.min(...list.map((x) => x.worst)), t = list.filter((x) => same(x.worst, m));
+    if (!list.length) return null; const p = list.find((x) => x.plan && x.pass !== false && x.worst <= 1 + 1e-9); if (p) return p; // pass: false where worst is a mean over rooms
+    const m = Math.min(...list.map((x) => x.worst)), t = list.filter((x) => same(x.worst, m));
     return t.find((x) => x.plan) || t.reduce((b, x) => (x.co2 < b.co2 - 1e-9 ? x : b), t[0]);
   }
   // near the best: same tier (meets every target / the requirements / neither) and at most tol below in score within the tier
