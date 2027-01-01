@@ -60,6 +60,13 @@ Two rules were added after the first runs in the app:
 The wall U-values were changed in the same days (release 0.23.0), from 0.24, 0.15 and 0.10 to 0.28, 0.21 and 0.15 W/m²K. The rule: from the German legal level for new
 buildings to the Passive House limit, with one step between. Values and sources are on the [method page](room-clima.md).
 
+## Wind at the facade
+Until release 0.30.0 the heat loss of the outer surfaces was calculated with the wind of the weather station, which is measured at 10 m in open country. EnergyPlus reduces it to the terrain and the height of each surface. On 1 January 2027
+both were compared in 1,008 rooms and 14 climates ([report](../../validation/thermal/choices/)). With the reduced wind, and the coefficients of the correlation that belong to it, the app runs 0.20 to 0.22 K cooler than EnergyPlus instead of 0.28 to 0.29 K. The ranking of designs is the same, and the ASHRAE Standard 140 test box comes
+closer to its reference as well (cooling 11 % instead of 13 % too high).
+
+Decision: the wind of a suburb at half the height of the room, since release 0.31.0. The reason is physical: a wall near the ground does not see the wind of an airfield. Terrain and storey are assumptions, since neither is known at concept stage.
+
 ## Open points
 - The size of 30 % more internal heat is an assumption.
 - Offices in Mannheim do not become robust with the measures tested. Night air across storeys and ceiling fans were not part of these tests.

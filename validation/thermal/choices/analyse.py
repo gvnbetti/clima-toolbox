@@ -4,7 +4,7 @@ from scipy.stats import spearmanr
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', '..', 'lib'))
 from paths import WORK
 h = np.arange(8760); OCC = {'office': ((h // 24) % 7 < 5) & (h % 24 >= 7) & (h % 24 < 18), 'dwelling': np.ones(8760, bool)}
-V = {'written': 'EN ISO 52016-1 as written', 'three': 'Changes 3, 4 and 5 only', 'localwind': 'All five, wind at the height of the facade', 'epcurve': "All five, EnergyPlus's angle curve of each glazing",
+V = {'written': 'EN ISO 52016-1 as written', 'three': 'Changes 3, 4 and 5 only', 'station': 'All five, wind of the weather station', 'epcurve': "All five, EnergyPlus's angle curve of each glazing",
      'room': 'All five, as Room Clima runs them'}
 S = {}
 for name, folder in (('calibration', 'room_types'), ('holdout', 'room_types_holdout')):

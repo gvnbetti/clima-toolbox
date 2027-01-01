@@ -6,10 +6,10 @@ targets (issue #15)? The designs are the best as planned, before the robust choi
 **Result in short.** It depends on how fast windows and blinds react to the room.
 
 - **Reacting every 10 minutes:** EnergyPlus agrees. 49 of the 50 designs that meet every target in the app also do so in EnergyPlus. The app's best design is
-  EnergyPlus's best in 3 of 5 cases and fourth in the two others. Mean rank correlation 0.80.
-- **Reacting once an hour, as the app calculates:** in the Mannheim offices most designs miss the comfort target. In the south office 5.1 to 5.8 % of the occupied hours lie above
-  the German band, in the corner office 7.2 to 7.7 %, where 5 % is accepted and the app counts 4.3 and 4.0 %. The dwellings in Mannheim (17 of 20 runs) and Bologna and the office in San Francisco meet it.
-- **Energy** agrees within 0.4 kWh/m²a on average in every case. In Germany it comes from a second cooled run with the gains of DIN V 18599-10, in the app and in EnergyPlus alike.
+  EnergyPlus's best in 4 of 5 cases and fourth in the other. Mean rank correlation 0.84.
+- **Reacting once an hour, as the app calculates:** in the Mannheim offices most designs miss the comfort target. In the south office 5.1 to 5.9 % of the occupied hours lie above
+  the German band, in the corner office 6.8 to 7.3 %, where 5 % is accepted and the app counts 4.2 and 3.8 %. The dwellings in Mannheim (17 of 20 runs) and Bologna and the office in San Francisco meet it.
+- **Energy** agrees within 0.3 kWh/m²a on average in every case. In Germany it comes from a second cooled run with the gains of DIN V 18599-10, in the app and in EnergyPlus alike.
 
 So "meets every target" is a close call for offices in Mannheim: it holds when windows and blinds follow the room closely, and not when they lag by an hour.
 
@@ -23,13 +23,13 @@ So "meets every target" is a close call for offices in Mannheim: it holds when w
 | Own control, every hour, from the end of the hour before | the same; closest to the app's timing |
 | Own control, every 10 minutes | the same rules, applied at every step: an automatic window, or an attentive occupant |
 
-With the app's operation imposed, only 22 of the 50 designs met the targets. That was mostly a fault of the test: in the corner office the hours above the band fall from 19.2 %
-to 7.2 % as soon as EnergyPlus may open its own windows.
+With the app's operation imposed, only 22 of the 50 designs met the targets. That was mostly a fault of the test: in the corner office the hours above the band fall from 17.4 %
+to 6.8 % as soon as EnergyPlus may open its own windows.
 
 ## Reading the order
-In Mannheim the ten best designs differ by at most 120 K·h/a and 3.9 kWh/m²a in the app, and their order changes with the operation. They should be read as equivalent; the robust choice (`../../robustness/`) decides
+In Mannheim the ten best designs differ by at most 122 K·h/a and 3.8 kWh/m²a in the app, and their order changes with the operation. They should be read as equivalent; the robust choice (`../../robustness/`) decides
 between such designs by how they do when used differently.
-In Bologna and San Francisco the order does not depend on it (0.77 and 0.71). Nor did it in Phoenix and Ho Chi Minh City (0.78 to 0.89), which were run with release 0.22.0
+In Bologna and San Francisco the order does not depend on it (0.92 and 0.67 to 0.68). Nor did it in Phoenix and Ho Chi Minh City (0.78 to 0.89), which were run with release 0.22.0
 (`history/results_0.22.0.md`); there no design meets the targets without cooling.
 
 ## Method
@@ -53,4 +53,4 @@ node dump.js && (cd ../cooling && STUDY=near_optimal MODES=heat,cool,energy pyth
 node control.js && for c in hour end step; do CONTROL=$c python3 ep_control.py; done
 python3 analyse.py
 ```
-**Run.** 1 January 2027, release 0.29.0. The run of 22 December 2026 (release 0.22.0, six facades, the wall U-values of that time) is in `history/`; its results were alike.
+**Run.** 1 January 2027, release 0.31.0 (wind at the facade). The run of the same day with release 0.29.0 is in `history/results_0.30.0.md`: the same 22 designs with the app's operation and 49 every 10 minutes, 29 to 32 instead of 31 to 34 once an hour. The run of 22 December 2026 (release 0.22.0, six facades, the wall U-values of that time) is in `history/`; its results were alike.

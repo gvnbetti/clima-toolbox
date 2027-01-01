@@ -4,14 +4,14 @@
 illuminance (UDI; Nabil & Mardaljevic, 2005) over the floor and the occupied hours, without blinds and with blinds lowered as the app lowers them.
 The reference is Radiance (Ward, 1994).
 
-**Result in short.** Over 6 rooms and 6 climates (108 comparisons), the app's useful daylight is within 3.2 points of
+**Result in short.** Over 6 rooms and 6 climates (108 comparisons), the app's useful daylight is within 3.4 points of
 Radiance in every case:
 - without blinds, +1.0 points on average;
 - with interior blinds, −0.3 points;
 - with exterior blinds, −1.1 points.
 
 What a blind costs in useful daylight matches too: interior −19.2 points in the app against −17.9 in Radiance, exterior
-−35.6 against −33.5. Under the blind control of release 0.16.0, blinds are down in 20 to 79 % of office hours in
+−35.6 against −33.6. Under the blind control of release 0.16.0, blinds are down in 20 to 79 % of office hours in
 these rooms (about half on average).
 
 Since 21 November 2026 the app takes its sun position from the calculation core shared with Macro and Micro Clima (NOAA
@@ -82,9 +82,9 @@ Per room, climate and blind state: `results.md`. Summary:
 
 | Blind | App minus Radiance, mean | Range | Mean absolute |
 |---|---|---|---|
-| none | +1.0 points | +0.1 to +2.3 | 1.0 |
-| interior | −0.3 points | −3.0 to +1.4 | 1.0 |
-| exterior | −1.1 points | −3.0 to +0.1 | 1.1 |
+| none | +1.0 points | +0.2 to +2.3 | 1.0 |
+| interior | −0.3 points | −3.4 to +1.8 | 1.0 |
+| exterior | −1.1 points | −3.1 to +0.2 | 1.1 |
 
 The reference itself varies a little from run to run, since Radiance samples the ambient light at random: two runs
 of the unshaded rooms differ by 0.1 points of useful daylight on average, 0.3 at most.
@@ -103,7 +103,7 @@ two-part model above replaced it on 20 November 2026.
   above.
 - Two-phase Radiance spreads the sun over sky patches, while the app traces it exactly, so sun patches differ
   slightly. Both are within the tolerances above.
-- The app is above Radiance in all 36 unshaded cases (+0.1 to +2.3 points) and has the smaller share above 3,000 lx
+- The app is above Radiance in all 36 unshaded cases (+0.2 to +2.3 points) and has the smaller share above 3,000 lx
   in 82 of 108 cases. This points at the sun patch. Two-phase Radiance spreads the sun over sky patches, so the
   reference is weakest exactly there; a reference that traces the sun separately (five-phase) would settle it.
 - One room type: a cellular office of one size and wall depth, at office hours. Corner rooms, dwellings, other room
@@ -120,7 +120,7 @@ cd daylight && node dump.js && python3 run.py && python3 analyse.py
 `run.py` needs the Radiance programs, for example from `pip install pyradiance` (rfluxmtx, gendaymtx, dctimestep, rmtxop, epw2wea); `RADIANCE_BIN` points to
 them. About 40 minutes on two cores.
 
-**Run.** 1 January 2027, release 0.29.0. Against the run of 29 November 2026 (release 0.16.0) single values move by a few tenths of a point, because the blinds come down in slightly different hours; the
+**Run.** 1 January 2027, release 0.31.0. The wind at the facade moves single values by a few tenths of a point (`history/results_0.30.0.md`). Against the run of 29 November 2026 (release 0.16.0) single values move by a few tenths of a point, because the blinds come down in slightly different hours; the
 averages are the same.
 
 ## References

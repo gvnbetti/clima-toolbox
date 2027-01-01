@@ -22,7 +22,7 @@ keywords:
 license: MIT
 repository-code: "https://github.com/gvnbetti/clima-toolbox"
 url: "https://climatoolbox.org/"
-version: 0.30.0
+version: 0.31.0
 date-released: 2027-01-01
 identifiers:
   - type: doi

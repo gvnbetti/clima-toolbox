@@ -2,7 +2,8 @@
 """Search benchmark, step 1: the inputs of the search as Room Clima's page sends them to its workers.
 
 Opens the built app in Chromium, sets each case, starts a run, records the first "init" message (weather, use, comfort limits) and
-the "fac" task (daylight table, targets, allowed levels, seed) of each facade, and stops. Nothing is copied by hand, so the benchmark
+the options of the search of each facade (daylight table, targets, allowed
+levels, seed), which since release 0.30.0 runs on the page (FacadeSearch.searchSteps), and stops. Nothing is copied by hand, so the benchmark
 runs the search a user gets. Writes WORK/search/<case>.json.
   python3 validation/search/capture.py            needs Playwright for Python with Chromium"""
 import functools, http.server, json, os, pathlib, sys, threading
@@ -20,7 +21,11 @@ CASES = {
 }
 HOOK = """(() => { const W = window.Worker; window.__init = null; window.__fac = [];
   window.Worker = class extends W { postMessage(m) { if (m && m.type === "init" && !window.__init) window.__init = JSON.stringify(m, (k, v) => ArrayBuffer.isView(v) ? Array.from(v) : v);
-    if (m && m.type === "run") for (const t of m.tasks) if (t.kind === "fac") { window.__fac.push(JSON.stringify(t, (k, v) => ArrayBuffer.isView(v) ? Array.from(v) : v)); return; } super.postMessage(m); } }; })()"""
+    super.postMessage(m); } }; })()"""
+
+
+STEPS = """() => { const F = window.FacadeSearch, f = F.searchSteps; F.searchSteps = (ctx, o) => { const { pre, ahead, ...own } = o;
+  window.__fac.push(JSON.stringify(own, (k, v) => ArrayBuffer.isView(v) ? Array.from(v) : v)); return f(ctx, o); }; }"""
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -36,7 +41,7 @@ with sync_playwright() as p:
     for cid in want:
         city, use, room, a = CASES[cid]
         g = b.new_page(viewport={"width": 1400, "height": 1000}); g.add_init_script(HOOK)
-        g.goto(f"http://127.0.0.1:{srv.server_port}/room/build/index.html"); g.wait_for_timeout(1000)
+        g.goto(f"http://127.0.0.1:{srv.server_port}/room/build/index.html"); g.wait_for_timeout(1000); g.evaluate(STEPS)
         g.evaluate("(c) => { const s = document.querySelector('#wx'); const o = [...s.options].find((x) => x.text.startsWith(c)); s.value = o.value; s.dispatchEvent(new Event('change')); }", city)
         g.wait_for_timeout(300)
         g.evaluate("(u) => document.querySelector(`#useSeg button[data-v=${u}]`).click()", use)
@@ -45,10 +50,10 @@ with sync_playwright() as p:
         for box, ok in (("ori", [str(x) for x in keep]), ("types", ["cellular"] if room == "cellular" else []), ("corners", [str(a)] if room == "corner" else [])):
             g.evaluate("([b, ok]) => { document.querySelectorAll(`#${b} input`).forEach((x) => { x.checked = !x.disabled && ok.includes(x.value); }); document.getElementById(b).dispatchEvent(new Event('change')); }", [box, ok]); g.wait_for_timeout(100)
         g.evaluate("document.getElementById('run').click()"); g.wait_for_function("window.__fac.length > 0", timeout=600000)
-        t = json.loads(g.evaluate("window.__fac[0]")); init = json.loads(g.evaluate("window.__init"))
-        assert t["id"] == [room, a], t["id"]
-        json.dump({"id": cid, "case": [city, use, room, a], "init": init, "o": t["o"]}, open(OUT / f"{cid}.json", "w"))
-        lv = t["o"]["levels"]; n = 1
+        o = json.loads(g.evaluate("window.__fac[0]")); init = json.loads(g.evaluate("window.__init"))
+        assert (o["scenario"], o["azimuth"]) == (room, a * 45), (o["scenario"], o["azimuth"])
+        json.dump({"id": cid, "case": [city, use, room, a], "init": init, "o": o}, open(OUT / f"{cid}.json", "w"))
+        lv = o["levels"]; n = 1
         for k, v in lv.items(): n *= len(v)
-        print(cid, "limit", t["o"]["limit"], "levels", {k: len(v) for k, v in lv.items()}, n, flush=True); g.close()
+        print(cid, "limit", o["limit"], "levels", {k: len(v) for k, v in lv.items()}, n, flush=True); g.close()
     b.close()

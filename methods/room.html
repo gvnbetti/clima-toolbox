@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-release="0.30.0 beta">
+<html lang="en" data-release="0.31.0 beta">
 <head>
 <meta charset="utf-8">
 <!-- seo --><title>Room Clima: ISO 52016-1 room model, method · Clima Toolbox</title>
@@ -87,7 +87,7 @@ transfer through the building elements, ventilation and heating or cooling syste
 </tr>
 <tr>
 <td>Room settings</td>
-<td>Five changes to EN ISO 52016-1: exterior convective heat transfer based on station wind using the DOE-2 correlation; glazing transmission adjusted for angle of incidence, with the curve of clear double glazing (two panes of 3 mm) for every glazing; transmitted solar radiation distributed over opaque internal surfaces only; long-wave exchange with the sky over the square root of the sky view factor, as in EnergyPlus; the sky view of a window reduced by its reveal, overhang and fins, as in EnergyPlus.</td>
+<td>Five changes to EN ISO 52016-1: exterior convective heat transfer from the wind at the facade, using the DOE-2 correlation (the wind of the weather station reduced to a suburb and to the height of the room, with the coefficients for the wind at the surface of Booten et al., 2012, as in EnergyPlus); glazing transmission adjusted for angle of incidence, with the curve of clear double glazing (two panes of 3 mm) for every glazing; transmitted solar radiation distributed over opaque internal surfaces only; long-wave exchange with the sky over the square root of the sky view factor, as in EnergyPlus; the sky view of a window reduced by its reveal, overhang and fins, as in EnergyPlus.</td>
 <td>U.S. Department of Energy (2024); ASHRAE (2017); Walton (1983); modelling decisions; validation/thermal/README.md</td>
 </tr>
 <tr>
@@ -408,9 +408,10 @@ stage.</p>
 <p><strong>Ideal heating and cooling.</strong> Heating and cooling are assumed to be delivered ideally through all-electric heat pumps.
 Delivered energy and associated operational carbon are calculated from the corresponding system efficiencies.</p>
 <h2>Limits</h2>
-<p><strong>Thermal model accuracy.</strong> In the app's own rooms hourly temperatures agree with EnergyPlus within 0.53 K (RMSE), about 0.3 K on the cool side, and the two rank
-designs alike. Overheating is therefore somewhat optimistic, most of all in mild climates (Mannheim −14 % degree-hours above 26 °C). A result just under a comfort or
-DIN 4108-2 limit is a close call. The model is set for these rooms: in the ASHRAE Standard 140 test box it overestimates cooling by 12.7 %.</p>
+<p><strong>Thermal model accuracy.</strong> In the app's own rooms hourly temperatures agree with EnergyPlus within 0.51 K (RMSE), about 0.2 K on the cool side, and the two rank
+designs alike. Overheating is therefore slightly optimistic, most of all in mild climates (Mannheim −10 %, San Francisco −28 % degree-hours above 26 °C). A result just under a comfort or
+DIN 4108-2 limit is a close call. The model is set for these rooms: in the ASHRAE Standard 140 test box it overestimates cooling by 11 %.</p>
+<p><strong>Wind at the facade.</strong> The wind is that of a suburb, near the ground. Upper floors, open country and city centres have another wind. More wind cools the facade more in summer and in winter.</p>
 <p><strong>Close designs.</strong> The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates, and whether they meet the comfort target can depend on
 how fast windows and blinds react. The robust choice is the answer to this for the recommended design; among the other designs shown, small differences should not decide.</p>
 <p><strong>Robust choice.</strong> The cases are extremes or assumptions, and only one happens at a time. The absolute size of a worst case is less certain than the order of the designs. It was tested for facades in Mannheim, Bologna and San Francisco. It is not made in climates that need cooling (among the built-in ones Phoenix, Dubai and Ho Chi Minh City), so it says nothing about hot climates.</p>
@@ -482,12 +483,13 @@ do not replace validation against measured performance in occupied buildings.</p
 <li><strong>Three known buildings</strong> with measured or certified performance: Room Clima is compared with other models, not with buildings.</li>
 </ul>
 <h2>References</h2>
-<!-- refs: iso52016 ashraeF2017 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA din18599_10 cen15251 bbsr2011 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
+<!-- refs: iso52016 booten2012 ashraeF2017 ashrae140 crawley2001 usdoe2025 noaa meeus1998 perez1990 usdoe2024 din4108 cen16798_7 asr36 cen16798_1 cen14240 ashrae55 dedear1998 dinNA din18599_10 cen15251 bbsr2011 bourgeois2008 tregenza1987 perez1993 ward1994 larson1998 nabil2005 cen17037 walton1983 levine2007 jiang_iea phi_wincomfort iso7730 -->
 
 <p class="ref">ASHRAE. (2017). <em>ASHRAE handbook: Fundamentals</em> (SI ed.), chapter 15, Fenestration. American Society of Heating, Refrigerating and Air-Conditioning Engineers. <a href="https://handbook.ashrae.org/handbooks/F17/SI/f17_ch15/f17_ch15_si.aspx">https://handbook.ashrae.org/handbooks/F17/SI/f17_ch15/f17_ch15_si.aspx</a></p>
 <p class="ref">ASHRAE. (2020a). <em>ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software</em>. American Society of Heating, Refrigerating and Air-Conditioning Engineers.</p>
 <p class="ref">ASHRAE. (2020b). <em>ANSI/ASHRAE Standard 55-2020: Thermal environmental conditions for human occupancy</em>. American Society of Heating, Refrigerating and Air-Conditioning Engineers.</p>
 <p class="ref">Ausschuss für Arbeitsstätten. (2012). <em>Technische Regeln für Arbeitsstätten: Lüftung (ASR A3.6)</em> (GMBl 2012, S. 92; zuletzt geändert GMBl 2018, S. 474). Bundesanstalt für Arbeitsschutz und Arbeitsmedizin.</p>
+<p class="ref">Booten, C., Kruis, N., &amp; Christensen, C. (2012). <em>Identifying and resolving issues in EnergyPlus and DOE-2 window heat transfer calculations</em> (NREL/TP-5500-55787). National Renewable Energy Laboratory.</p>
 <p class="ref">Bourgeois, D., Reinhart, C. F., &amp; Ward, G. (2008). Standard daylight coefficient model for dynamic daylighting simulations. <em>Building Research &amp; Information, 36</em>(1), 68–82. <a href="https://doi.org/10.1080/09613210701446325">https://doi.org/10.1080/09613210701446325</a></p>
 <p class="ref">Bundesinstitut für Bau-, Stadt- und Raumforschung. (2011). <em>Aktualisierte und erweiterte Testreferenzjahre von Deutschland für mittlere und extreme Witterungsverhältnisse</em>. BBSR; Deutscher Wetterdienst.</p>
 <p class="ref">CEN. (2004). <em>EN 14240:2004 Ventilation for buildings: Chilled ceilings: Testing and rating</em>. European Committee for Standardization.</p>

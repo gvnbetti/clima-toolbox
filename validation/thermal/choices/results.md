@@ -21,18 +21,18 @@ The rooms use EnergyPlus's simple glazing model, the test box its layer-by-layer
 
 | Engine | Hourly RMSE (K) | Bias (K) | Degree-hours > 26 °C | Heating need | Rank correlation, overheating | Same least-overheating design |
 |---|---|---|---|---|---|---|
-| EN ISO 52016-1 as written | 0.71 | -0.58 | -10 % | +11 % | 0.966 | 64 of 72 |
-| Changes 3, 4 and 5 only | 0.58 | -0.38 | -8 % | +6 % | 0.976 | 65 of 72 |
-| All five, wind at the height of the facade | 0.47 | -0.13 | -3 % | +1 % | 0.974 | 71 of 72 |
-| All five, EnergyPlus's angle curve of each glazing | 0.50 | -0.30 | -6 % | +3 % | 0.985 | 67 of 72 |
-| All five, as Room Clima runs them | 0.48 | -0.28 | -6 % | +3 % | 0.984 | 67 of 72 |
+| EN ISO 52016-1 as written | 0.71 | -0.58 | -10 % | +11 % | 0.963 | 64 of 72 |
+| Changes 3, 4 and 5 only | 0.58 | -0.38 | -8 % | +6 % | 0.972 | 65 of 72 |
+| All five, wind of the weather station | 0.48 | -0.28 | -6 % | +3 % | 0.984 | 67 of 72 |
+| All five, EnergyPlus's angle curve of each glazing | 0.48 | -0.22 | -5 % | +2 % | 0.979 | 69 of 72 |
+| All five, as Room Clima runs them | 0.46 | -0.20 | -4 % | +2 % | 0.983 | 69 of 72 |
 
 ## Held-out climates (576 rooms)
 
 | Engine | Hourly RMSE (K) | Bias (K) | Degree-hours > 26 °C | Heating need | Rank correlation, overheating | Same least-overheating design |
 |---|---|---|---|---|---|---|
 | EN ISO 52016-1 as written | 0.78 | -0.60 | -13 % | +7 % | 0.975 | 95 of 96 |
-| Changes 3, 4 and 5 only | 0.63 | -0.38 | -10 % | +5 % | 0.979 | 95 of 96 |
-| All five, wind at the height of the facade | 0.51 | -0.16 | -4 % | +1 % | 0.982 | 95 of 96 |
-| All five, EnergyPlus's angle curve of each glazing | 0.56 | -0.31 | -8 % | +3 % | 0.990 | 95 of 96 |
-| All five, as Room Clima runs them | 0.53 | -0.29 | -8 % | +2 % | 0.991 | 95 of 96 |
+| Changes 3, 4 and 5 only | 0.63 | -0.38 | -10 % | +5 % | 0.980 | 95 of 96 |
+| All five, wind of the weather station | 0.53 | -0.29 | -8 % | +2 % | 0.991 | 95 of 96 |
+| All five, EnergyPlus's angle curve of each glazing | 0.53 | -0.24 | -6 % | +2 % | 0.985 | 95 of 96 |
+| All five, as Room Clima runs them | 0.51 | -0.22 | -6 % | +2 % | 0.990 | 95 of 96 |

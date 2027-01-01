@@ -618,18 +618,20 @@
   }
 
   // ------------------------------------------------------------------ exterior convection from wind (correction)
-  // DOE-2 correlation (as in EnergyPlus): h = hn + Rf (sqrt(hn^2 + (a V^b)^2) - hn), windward a = 2.38, b = 0.89,
-  // leeward a = 2.86, b = 0.617; station wind (10 m, open terrain) converted to the surface height and site terrain
-  // with the ASHRAE power law. Walls take the mean of windward and leeward; roofs windward.
+  // DOE-2 correlation (as in EnergyPlus): h = hn + Rf (sqrt(hn^2 + (a V^b)^2) - hn), b = 0.89 windward, 0.617 leeward. The factor a
+  // goes with the wind it is used with: 3.26 and 3.55 for the wind at the surface (Booten et al., 2012; EnergyPlus since 7.2), 2.38 and
+  // 2.86 for the wind of the weather station (Yazdanian & Klems, 1994). Station wind (10 m, open terrain) is converted to the surface
+  // height and site terrain with the ASHRAE power law. Walls take the mean of windward and leeward; roofs windward.
   const TERRAIN = { country: [0.14, 270], suburbs: [0.22, 370], city: [0.33, 460] };
   function localWind(v, z, terrain) {
     if (terrain === "station") return v;
     const [a, d] = TERRAIN[terrain || "country"];
     return v * Math.pow(270 / 10, 0.14) * Math.pow(Math.max(0.5, z) / d, a);
   }
-  function hDoe2(V, Rf, hn, side) {
+  function hDoe2(V, Rf, hn, side, station) { // station: V is the wind of the weather station, not that at the surface
+    const aw = station ? 2.38 : 3.26, al = station ? 2.86 : 3.55;
     const f = (a, b) => hn + Rf * (Math.sqrt(hn * hn + Math.pow(a * Math.pow(Math.max(0, V), b), 2)) - hn);
-    return side === "windward" ? f(2.38, 0.89) : side === "leeward" ? f(2.86, 0.617) : 0.5 * (f(2.38, 0.89) + f(2.86, 0.617));
+    return side === "windward" ? f(aw, 0.89) : side === "leeward" ? f(al, 0.617) : 0.5 * (f(aw, 0.89) + f(al, 0.617));
   }
 
   // ------------------------------------------------------------------ EN ISO 52016-1 hourly method
@@ -679,7 +681,7 @@
       const hn = x.horiz === "ceil" ? 2.0 : 2.2;
       if (x.bc === "outdoor_nosun") return hn + opt.hre;
       const V = localWind(bin * BIN, x.zc, opt.wind.terrain);
-      return hDoe2(V, x.Rf, hn, x.horiz === "ceil" ? "windward" : "mean") + opt.hre;
+      return hDoe2(V, x.Rf, hn, x.horiz === "ceil" ? "windward" : "mean", opt.wind.terrain === "station") + opt.hre;
     };
     const hciOf = (x, combo) => x.horiz === "wall" ? 2.5 : x.horiz === "floor" ? (combo & 1 ? 5.0 : 0.7) : (combo & 2 ? 5.0 : 0.7);
     const combos = opt.hciDynamic ? [0, 1, 2, 3] : [opt.hciFixed || 1];
@@ -1291,7 +1293,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   function simulate(ctx, c, mode, keepHourly) {
     const { wx, use: u, occ, pres, rho } = ctx, din = mode === "din";
     const zone = Z.buildZone(zoneParams(ctx, c)), shd = shadeOf(ctx, c);
-    const eng = G.Iso52016(zone, wx, Object.assign({ wind: { terrain: "station" }, fw: "angle", shade: shd.fc < 1 ? { tau: 0, rho: 0, ratio: shd.fc, dR: shd.dR } : null }, ENGINE, ctx.engineOpt || {}));
+    const eng = G.Iso52016(zone, wx, Object.assign({ wind: { terrain: RV("run.wind") }, fw: "angle", shade: shd.fc < 1 ? { tau: 0, rho: 0, ratio: shd.fc, dR: shd.dR } : null }, ENGINE, ctx.engineOpt || {}));
     const wins = eng.windows(), thr = SHADE_IRR[ctx.useKey];
     const irr = wins.map((w) => G.irradiance(wx, 90, w.azimuth).tot), wthr = wins.map((w) => (shadeSide(wx.lat, w.azimuth) ? thr[0] : thr[1]));
     const othr = wins.map((w) => orientThr(wx.lat, w.azimuth, ctx.useKey)); // default blind control, by facade

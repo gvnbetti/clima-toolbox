@@ -10,10 +10,10 @@ const FILES = JSON.parse(require('child_process').execSync(`python3 -c "import j
 const NAMES = { mannheim: 'Mannheim', bologna: 'Bologna', san_francisco: 'San Francisco', phoenix: 'Phoenix', dubai: 'Dubai', ho_chi_minh_city: 'Ho Chi Minh City',
   miami: 'Miami', tampa: 'Tampa', new_delhi: 'New Delhi', denver: 'Denver', chicago: 'Chicago', montreal: 'Montreal', vancouver: 'Vancouver', yellowknife: 'Yellowknife' };
 const WRITTEN = { wind: null, fw: 0.9, solOnWindows: true, skySplit: false, skyShade: false };
-const VARIANTS = CH ? CH.VARIANTS : { written: WRITTEN, wind: Object.assign({}, WRITTEN, { wind: { terrain: 'station' } }), angle: Object.assign({}, WRITTEN, { fw: 'angle' }),
+const VARIANTS = CH ? CH.VARIANTS : { written: WRITTEN, wind: Object.assign({}, WRITTEN, { wind: { terrain: 'suburbs' } }), angle: Object.assign({}, WRITTEN, { fw: 'angle' }),
   opaque: Object.assign({}, WRITTEN, { solOnWindows: false }), sky: Object.assign({}, WRITTEN, { skySplit: true }), recess: Object.assign({}, WRITTEN, { skyShade: true }),
-  four: { wind: { terrain: 'station' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: false },
-  room: { wind: { terrain: 'station' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: true } };
+  four: { wind: { terrain: 'suburbs' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: false },
+  room: { wind: { terrain: 'suburbs' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: true } };
 const CASES = JSON.parse(fs.readFileSync(path.join(R, 'cases.json')));
 const wxCache = {}, ctxCache = {};
 function run(eng, ctx, zone, hr, heat) {

@@ -35,7 +35,7 @@ One room, three files, and only the sum of the gains. The test reference years a
 TRY_DIR=/folder/with/the/three/files node check.js     # about six minutes; file names contain TRY2010_02, TRY2010_04, TRY2010_12
 ```
 
-**Run.** 30 December 2026, after release 0.28.0.
+**Run.** 30 December 2026, after release 0.28.0. Not repeated since release 0.31.0 (wind at the facade): the three weather files are not in the repository. Absolute values change slightly; the study compares two weather files and two sets of gains with the same engine.
 
 ## References
 <!-- refs: din4108 bbsr2011 din18599_10 -->
