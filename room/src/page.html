@@ -1611,7 +1611,7 @@ self.onmessage=(e)=>{const m=e.data;
     sums();
   }
   /* How long the run will take, shown before it starts (1 January 2027). Rates: seconds of one worker on the computer of validation/performance, measured
-     there on 15 runs in the browser; a room with two facades takes longer per design. The number of designs is known only afterwards: on average 900 per
+     there in the browser; a room with two facades takes longer per design. The number of designs is known only afterwards: on average 900 per
      facade in Germany and 1,300 elsewhere, from 0.4 to 1.6 times that, so the text gives a range; over many facades the differences even out.
      This computer's speed: a short loop timed in a worker of its own, later the speed of the runs on this page. */
   const ETA = { fac: [0.066, 0.108], abroad: 0.83, n: [900, 1300], lo: 0.5, hi: 1, dl: [0.24, 0.64], fine: [35, 0.18], chk: 5, loop: 12 };
