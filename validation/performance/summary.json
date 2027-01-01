@@ -1,55 +1,62 @@
 {
  "thermal": {
   "ts6": {
-   "ep_s": 1.397367865000092,
-   "app_s": 0.03553945050001493,
-   "ratio": 38.416155245081704,
-   "ratio_less_startup": 32.58734953502408,
+   "ep_s": 1.313601822000237,
+   "app_s": 0.03274286150000989,
+   "ratio": 40.06126942042398,
+   "ratio_less_startup": 33.18980901652032,
    "n": 144
   },
   "ts1": {
-   "ep_s": 0.5670133965000446,
-   "app_s": 0.03553945050001493,
-   "ratio": 16.503647594255384,
-   "ratio_less_startup": 10.153986515499408,
+   "ep_s": 0.5205024489996504,
+   "app_s": 0.03274286150000989,
+   "ratio": 15.737067695762907,
+   "ratio_less_startup": 9.445478696356645,
    "n": 144
   },
-  "app_option_ms": 79.34266149997711
+  "app_option_ms": 77.47791399993002
  },
  "daylight": {
-  "rad_clear_s": 12.363647254000057,
-  "rad_clear_bin_s": 8.984280630999933,
-  "app_clear_s": 0.6616057875000405,
-  "ratio_clear": 18.687332377665,
-  "ratio_clear_bin": 13.57950731499516,
-  "rad_blinds_s": 37.34721781500025,
-  "app_job_s": 0.8235179948493997,
-  "ratio_blinds": 45.350821777525454,
-  "ratio_blinds_bin": 33.040101268188714
+  "rad_clear_s": 12.652157411499502,
+  "rad_clear_bin_s": 9.288544050999917,
+  "app_clear_s": 0.6687178784990684,
+  "ratio_clear": 18.920022655738116,
+  "ratio_clear_bin": 13.890078835409598,
+  "rad_blinds_s": 38.06582786399849,
+  "app_job_s": 0.8159077533098982,
+  "ratio_blinds": 46.654573031787734,
+  "ratio_blinds_bin": 34.28694931383288
  },
  "daylight_mf1": {
-  "app_s": 1.0137541335001587,
-  "rad_mf4_txt_s": 17.87035685950059,
-  "rad_mf4_bin_s": 12.728573926000081,
-  "rad_mf1_txt_s": 7.308757226499438,
-  "rad_mf1_bin_s": 6.595955374999903,
-  "ratio_mf4_txt": 17.627900364558947,
-  "ratio_mf4_bin": 12.555878694227872,
-  "ratio_mf1_txt": 7.209595487679748,
-  "ratio_mf1_bin": 6.506464592382222,
+  "app_s": 0.6520638954993337,
+  "rad_mf4_txt_s": 12.63687138250043,
+  "rad_mf4_bin_s": 9.286028915500538,
+  "rad_mf1_txt_s": 4.193077992999861,
+  "rad_mf1_bin_s": 3.7170880339999712,
+  "ratio_mf4_txt": 19.379805368342684,
+  "ratio_mf4_bin": 14.24098003216316,
+  "ratio_mf1_txt": 6.430471035033936,
+  "ratio_mf1_bin": 5.700496622579481,
   "E_ratio_range": [
-   0.9825201666584604,
-   1.023550451035734
+   0.9767033486013368,
+   1.0244977526747652
   ],
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
  },
  "run": {
-  "summary": "Run finished in 11 min 24 s: 50 daylight variants, 8,972 designs simulated (17,944 years), 201 DIN 4108-2 checks, 50 scenario runs, on 1 worker.",
-  "years": 18595,
-  "ep_h": 7.217793180465753,
-  "ep1_h": 2.92878169664398,
-  "rad_h": 2.0748454341666807,
-  "radb_h": 1.5116176636666598,
-  "app_min": 11.725602595011393
+  "summary": "Run finished in 12 min 48 s: 50 daylight variants, 6,821 designs simulated (13,642 years), 205 DIN 4108-2 checks, 37 scenario runs, 100 robustness checks, on 1 worker.",
+  "years": 21105,
+  "ep_h": 7.700990681476389,
+  "ep1_h": 3.05144560726045,
+  "rad_h": 2.114768214666583,
+  "radb_h": 1.554165987916652,
+  "app_min": 13.410623105367025
+ },
+ "facades": {
+  "North": "Run finished in 1 min 37 s: 25 daylight variants, 1,094 designs simulated (2,188 years), 57 DIN 4108-2 checks, 7 scenario runs, 57 robustness checks, on 1 worker.",
+  "East": "Run finished in 50 s: 25 daylight variants, 379 designs simulated (758 years), 9 DIN 4108-2 checks, 1 scenario runs, 1 robustness checks, on 1 worker.",
+  "South": "Run finished in 1 min 30 s: 25 daylight variants, 865 designs simulated (1,730 years), 34 DIN 4108-2 checks, 6 scenario runs, 3 robustness checks, on 1 worker.",
+  "West": "Run finished in 66 s: 25 daylight variants, 604 designs simulated (1,208 years), 31 DIN 4108-2 checks, 2 scenario runs, 24 robustness checks, on 1 worker.",
+  "All four": "Run finished in 4 min 32 s: 25 daylight variants, 2,942 designs simulated (5,884 years), 83 DIN 4108-2 checks, 13 scenario runs, 35 robustness checks, on 1 worker."
  }
 }

@@ -283,14 +283,14 @@ stage.
 Delivered energy and associated operational carbon are calculated from the corresponding system efficiencies.
 
 ## Limits
-**Thermal model accuracy.** In the app's own rooms hourly temperatures agree with EnergyPlus within 0.55 K (RMSE), about 0.3 K on the cool side, and the two rank
+**Thermal model accuracy.** In the app's own rooms hourly temperatures agree with EnergyPlus within 0.53 K (RMSE), about 0.3 K on the cool side, and the two rank
 designs alike. Overheating is therefore somewhat optimistic, most of all in mild climates (Mannheim −14 % degree-hours above 26 °C). A result just under a comfort or
 DIN 4108-2 limit is a close call. The model is set for these rooms: in the ASHRAE Standard 140 test box it overestimates cooling by 12.7 %.
 
 **Close designs.** The best designs of a facade often differ by less than the accuracy of the model, most of all in mild climates, and whether they meet the comfort target can depend on
 how fast windows and blinds react. The robust choice is the answer to this for the recommended design; among the other designs shown, small differences should not decide.
 
-**Robust choice.** The cases are extremes or assumptions, and only one happens at a time. The absolute size of a worst case is less certain than the order of the designs.
+**Robust choice.** The cases are extremes or assumptions, and only one happens at a time. The absolute size of a worst case is less certain than the order of the designs. It was tested for facades in Mannheim, Bologna and San Francisco. It is not made in climates that need cooling (among the built-in ones Phoenix, Dubai and Ho Chi Minh City), so it says nothing about hot climates.
 
 **Blinds.** Venetian blinds are represented as a diffusing optical layer in the daylight calculation. The
 angle-dependent behaviour of individual slats is not modelled.
@@ -314,10 +314,10 @@ The calculation modules have been checked against established simulation tools, 
 |---|---|
 | Thermal engine | ASHRAE Standard 140 and EnergyPlus, across 14 climates; the standard as written and each change on its own. [validation/thermal/engine/](../../validation/thermal/engine/) |
 | Room configurations | Comparison with EnergyPlus: 432 rooms in the six climates where the settings were chosen, 576 in eight held-out climates. [validation/thermal/room-types/](../../validation/thermal/room-types/) |
-| Cooling | Need, design load and capacity class against EnergyPlus, 432 rooms: need −3 %, same class in 95 % of rooms. [validation/thermal/cooling/](../../validation/thermal/cooling/) |
-| Search | Against the simulation of every design, six facades: the best design found in 42 of 42 tests. [validation/search/](../../validation/search/) |
-| Near-best designs | The ten best designs of six facades in EnergyPlus with its own window and blind control. [validation/thermal/near-optimal/](../../validation/thermal/near-optimal/) |
-| Robust choice | Against a test of every design near the best, and in EnergyPlus, three facades. [validation/robustness/](../../validation/robustness/) |
+| Cooling | Need, design load and capacity class against EnergyPlus, 432 rooms: need −3 %, same class in 94 % of rooms. [validation/thermal/cooling/](../../validation/thermal/cooling/) |
+| Search | Against the simulation of every design, five facades in three climates: the best design found in 35 of 35 tests. [validation/search/](../../validation/search/) |
+| Near-best designs | The ten best designs of five facades in EnergyPlus with its own window and blind control. [validation/thermal/near-optimal/](../../validation/thermal/near-optimal/) |
+| Robust choice | Against a test of every design near the best, and in EnergyPlus, five facades in three climates. [validation/robustness/](../../validation/robustness/) |
 | Daylight and blinds | Comparison with Radiance. [validation/daylight/](../../validation/daylight/) |
 | Glass light transmittance | Scaling from one glass against each glass simulated with its own τv, 180 cases. [validation/daylight/glass_scaling/](../../validation/daylight/glass_scaling/) |
 | Future climate and urban heat island | Reference climate data and independent model implementations. [validation/future-climate/](../../validation/future-climate/), [validation/urban-heat-island/](../../validation/urban-heat-island/) |

@@ -31,21 +31,20 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet,
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 want = sys.argv[1:] or list(CASES)
 with sync_playwright() as p:
-    b = p.chromium.launch(args=["--no-sandbox"])
+    exe = next((c for c in ("/usr/bin/google-chrome", "/usr/bin/chromium") if pathlib.Path(c).exists()), None)
+    b = p.chromium.launch(executable_path=exe, args=["--no-sandbox"])
     for cid in want:
         city, use, room, a = CASES[cid]
         g = b.new_page(viewport={"width": 1400, "height": 1000}); g.add_init_script(HOOK)
         g.goto(f"http://127.0.0.1:{srv.server_port}/room/build/index.html"); g.wait_for_timeout(1000)
         g.evaluate("(c) => { const s = document.querySelector('#wx'); const o = [...s.options].find((x) => x.text.startsWith(c)); s.value = o.value; s.dispatchEvent(new Event('change')); }", city)
         g.wait_for_timeout(300)
-        g.click(f"#useSeg button[data-v={use}]")
+        g.evaluate("(u) => document.querySelector(`#useSeg button[data-v=${u}]`).click()", use)
         g.wait_for_timeout(300)
-        keep = [a, (a + 2) % 8] if room == "corner" else [a]
-        for sel, ok in (("#ori input", [str(x) for x in keep]), ("#corners input", [str(a)] if room == "corner" else []), ("#types input", [room])):
-            for i in range(g.locator(sel).count()):
-                x = g.locator(sel).nth(i)
-                if x.is_checked() != (x.get_attribute("value") in ok): x.click()
-        g.click("#run"); g.wait_for_function("window.__fac.length > 0", timeout=600000)
+        keep = [a, (a + 2) % 8] if room == "corner" else [a]  # the plan of the building (release 0.29.0): sides first, since a corner needs both of its sides
+        for box, ok in (("ori", [str(x) for x in keep]), ("types", ["cellular"] if room == "cellular" else []), ("corners", [str(a)] if room == "corner" else [])):
+            g.evaluate("([b, ok]) => { document.querySelectorAll(`#${b} input`).forEach((x) => { x.checked = !x.disabled && ok.includes(x.value); }); document.getElementById(b).dispatchEvent(new Event('change')); }", [box, ok]); g.wait_for_timeout(100)
+        g.evaluate("document.getElementById('run').click()"); g.wait_for_function("window.__fac.length > 0", timeout=600000)
         t = json.loads(g.evaluate("window.__fac[0]")); init = json.loads(g.evaluate("window.__init"))
         assert t["id"] == [room, a], t["id"]
         json.dump({"id": cid, "case": [city, use, room, a], "init": init, "o": t["o"]}, open(OUT / f"{cid}.json", "w"))

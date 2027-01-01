@@ -22,6 +22,10 @@ Since release 0.24.0 the app recommends the design near the best one that suffer
 | 8 | Which cases of different use to test? | See below | No night ventilation, blinds never lowered, 30 % more internal heat |
 | 9 | Does the app find the most robust design, and does EnergyPlus agree? | Same design as a full test in 6 of 6 comparisons; the worst cases rank almost alike in EnergyPlus. [Report](../../validation/robustness/) | Released in 0.24.0 |
 
+**Repeated for release 0.29.0 (1 January 2027)**, with the wall values of today, in Germany the gains of DIN V 18599-10, and two more cases: a dwelling in Bologna and an office in San Francisco. The cooling class agrees in 94 % of rooms, the search finds
+the best design in 35 of 35 tests, and 49 of 50 near-best designs pass in EnergyPlus when windows and blinds react every 10 minutes (29 to 32 once an hour). In Bologna and San Francisco the best as planned already passes every case of use.
+The robust choice still replaces it there, for a slightly milder worst case at a cost in daylight.
+
 ## Which cases to test
 The first version tested four cases. They were revised after a look at published studies.
 
@@ -59,7 +63,8 @@ buildings to the Passive House limit, with one step between. Values and sources 
 ## Open points
 - The size of 30 % more internal heat is an assumption.
 - Offices in Mannheim do not become robust with the measures tested. Night air across storeys and ceiling fans were not part of these tests.
-- The robust choice was tested for single facades in Mannheim. The choice of glass, insulation and mass for a whole building was not compared with a full test.
+- In climates like Bologna and San Francisco the best as planned passes every case of use. Should it then be kept? Today the mildest worst case is recommended.
+- The robust choice was tested for single facades. The choice of glass, insulation and mass for a whole building was not compared with a full test.
 - All comparisons are between models. No measured building was used.
 
 ## References

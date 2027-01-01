@@ -1,5 +1,5 @@
 """Run-time comparison: reads WORK/performance/*.json and writes results.md and summary.json."""
-import json, os, sys, statistics as st
+import json, os, re, sys, statistics as st
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
 from paths import WORK
 W = os.path.join(WORK, 'performance'); J = lambda f: json.load(open(os.path.join(W, f)))
@@ -68,13 +68,20 @@ try:
     ar = J('app_run.json'); s = ar['summary']; import re
     n = lambda pat: int(re.search(pat, s).group(1).replace(',', '')) if re.search(pat, s) else 0
     dl, des, din, sc = n(r'([\d,]+) daylight variants'), n(r'([\d,]+) designs simulated'), n(r'([\d,]+) DIN'), n(r'([\d,]+) scenario')
-    nAz = len(ar['inputs']['facades']) or 1; years = 2 * des + din + sc + 2 * dl * nAz   # two blind-hour runs per variant and orientation
+    nAz = len(ar['inputs']['facades']) or 1; years = 3 * des + din + sc + 2 * dl * nAz   # three runs per design in Germany (heated, cooled, and cooled with the gains for energy), two blind-hour runs per variant and orientation
     ep = years * S['thermal']['ts6']['ep_s']; ep1 = years * S['thermal']['ts1']['ep_s']; rad = dl * nAz * S['daylight']['rad_blinds_s']; radb = dl * nAz * 3 * (dcB + step_b)
-    L += ["## A complete run of the app", "", f"The page's default inputs: Mannheim, office, room types {' and '.join(ar['inputs']['types'])}, {nAz} orientations (8 facades). The page reports: {s}", "",
-          f"Thermal years in that run, including the blind-hour runs of the daylight variants: {years:,}. "
+    L += ["## A complete run of the app", "", f"The page's default inputs: Mannheim, office, {' and '.join(ar['inputs']['types'])} and corner rooms, {nAz} orientations (8 facades). The page reports: {s}", "",
+          f"Thermal years in that run, with the third year per design that energy in Germany takes and the blind-hour runs of the daylight variants: {years:,}. "
           f"At the measured single-core times, EnergyPlus would need {ep/3600:.1f} h at the 10-minute step ({ep1/3600:.1f} h at 1 hour) "
           f"and Radiance {rad/3600:.1f} h ({radb/3600:.1f} h with binary matrices), against {ar['wall_s']/60:.1f} min for the app in the browser, page included.", ""]
     S['run'] = {'summary': s, 'years': years, 'ep_h': ep / 3600, 'ep1_h': ep1 / 3600, 'rad_h': rad / 3600, 'radb_h': radb / 3600, 'app_min': ar['wall_s'] / 60}
+except FileNotFoundError: pass
+# one room, one direction at a time
+try:
+    F = [(n, J(f'app_run_{o}_cellular.json')) for o, n in (('0', 'North'), ('2', 'East'), ('4', 'South'), ('6', 'West'), ('0,2,4,6', 'All four'))]; S['facades'] = {n: r['summary'] for n, r in F}
+    L += ["## One cellular office, by direction", "", "Mannheim, the page's default settings, `app_run.py` with ORI and TYPES.", "", "| Facade | Time | Designs simulated |", "|---|--:|--:|"]
+    for n, r in F: a = re.search(r'finished in (.*?): .*?, ([\d,]+) designs', r['summary']); L.append(f"| {n} | {a[1]} | {a[2]} |")
+    L.append("")
 except FileNotFoundError: pass
 open(os.path.join(HERE, 'results.md'), 'w').write("\n".join(L) + "\n"); json.dump(S, open(os.path.join(HERE, 'summary.json'), 'w'), indent=1)
 print("\n".join(L))

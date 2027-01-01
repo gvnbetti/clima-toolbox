@@ -15,10 +15,13 @@ if (child) {
     for (const s in r) { const b = r[s][x.k.split("|")[9] === "1" && o.fanOk ? key : o.key]; v[s] = [b[0], 100 * b[3] / o.rk.nOcc]; } out[x.k] = v; });
   fs.writeFileSync(path.join(OUT, `${id}.${k}.part`), JSON.stringify(out));
 } else (async () => {
-  const picks = {};
+  const PF = path.join(OUT, "picks.json"), picks = fs.existsSync(PF) ? JSON.parse(fs.readFileSync(PF)) : {}; // cases run earlier stay
   for (const id of process.argv.slice(2)) {
-    await Promise.all([0, 1].map((k) => new Promise((a) => cp.spawn(process.execPath, [__filename, "child", id, k], { stdio: "inherit" }).on("exit", a))));
-    const V = Object.assign({}, ...[0, 1].map((k) => { const f = path.join(OUT, `${id}.${k}.part`), v = JSON.parse(fs.readFileSync(f)); fs.unlinkSync(f); return v; }));
+    let V; // ALL=keep: the cases simulated in the last run stand, only the designs the search found have changed
+    if (process.env.ALL === "keep") V = JSON.parse(fs.readFileSync(path.join(OUT, id + ".json"))).slips; else {
+      await Promise.all([0, 1].map((k) => new Promise((a) => cp.spawn(process.execPath, [__filename, "child", id, k], { stdio: "inherit" }).on("exit", a))));
+      V = Object.assign({}, ...[0, 1].map((k) => { const f = path.join(OUT, `${id}.${k}.part`), v = JSON.parse(fs.readFileSync(f)); fs.unlinkSync(f); return v; }));
+    }
     const { o, plan, near } = load(id), sev = (C, H) => RB.severity(C, H, o.limit, o.rk.maxOut), T = {};
     const item = (x) => { const c = Object.entries(V[x.k]).map(([s, [C, H]]) => [s, C, H, sev(C, H)]).concat([["plan", x.C, x.H, sev(x.C, x.H)]]).sort((a, b) => b[3] - a[3])[0]; return Object.assign({}, x, { worst: c[3], wk: c[0], wH: c[2], wC: c[1], plan: x.k === plan.k }); };
     for (const t of TOL) { const N = near(t).map(item), F = N.filter((x) => x.found || x.plan);

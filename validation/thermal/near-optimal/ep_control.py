@@ -9,7 +9,7 @@ The rules:
   the temperature difference. Every 10 minutes the flow is reduced so that the room stays above the heating setpoint plus 2 K (over a band of 0.5 K);
 - cooled run: windows open only when the outdoor air is 2 K below the cooling limit and dry enough, and shut for the rest of the hour when the room still needs cooling.
 SLIP=night|blind|gain: the slips of ../../robustness (no night ventilation, blinds never lowered, 30 % more internal heat). CONTROL=imposed runs the app's hourly operation instead (as step 2), to check this script against ../cooling/ep_cool.py.
-Usage: python3 ep_control.py   (NP=2 parallel runs, MODES=heat,cool, ONLY=text in the case name)"""
+Usage: python3 ep_control.py   (NP=2 parallel runs, MODES=heat,cool,energy, ONLY=text in the case name)"""
 import json, os, shutil, sys
 from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,9 +22,10 @@ CASES = json.load(open(f'{R}/cases.json'))
 
 def run(a):
     c, mode = a; name = f"{c['id']}_{mode}_{HOW}" + (f'_{SLIP}' if SLIP else ''); d = f"{R}/runs/{name}"; res = f"{d}/res.json"
-    if os.path.exists(res): return True
+    js = json.load(open(f"{R}/js/{c['id']}.json")).get(mode)
+    if os.path.exists(res) or js is None: return True  # 'energy' (a cooled run with the gains for energy) exists only for Germany
     from pyenergyplus.api import EnergyPlusAPI
-    shutil.rmtree(d, ignore_errors=True); os.makedirs(d); js = json.load(open(f"{R}/js/{c['id']}.json"))[mode]; k = json.load(open(f"{R}/ctl/{c['id']}.json")); bits = dict(c['winBits']); cool = mode == 'cool'
+    shutil.rmtree(d, ignore_errors=True); os.makedirs(d); k = json.load(open(f"{R}/ctl/{c['id']}.json")); bits = dict(c['winBits']); cool = mode != 'heat'
     if SLIP == 'night': k['kNight'] = k['nightFix'] = 0
     if SLIP == 'blind': k['sunA'], k['sunB'] = ([0] * 8760 if x else x for x in (k['sunA'], k['sunB']))
     if SLIP == 'gain': js['q'] = [1.3 * q for q in js['q']]
@@ -93,6 +94,6 @@ def run(a):
 
 
 if __name__ == '__main__':
-    jobs = [(c, m) for c in CASES if os.environ.get('ONLY', '') in c['id'] for m in os.environ.get('MODES', 'heat,cool').split(',')]
+    jobs = [(c, m) for c in CASES if os.environ.get('ONLY', '') in c['id'] for m in os.environ.get('MODES', 'heat,cool,energy').split(',')]
     with Pool(int(os.environ.get('NP', 2)), maxtasksperchild=1) as p: ok = list(p.imap_unordered(run, jobs))
     print(HOW, len(jobs), 'runs,', sum(1 for o in ok if not o), 'failed')
