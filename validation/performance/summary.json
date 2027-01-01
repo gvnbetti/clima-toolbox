@@ -2,19 +2,19 @@
  "thermal": {
   "ts6": {
    "ep_s": 1.313601822000237,
-   "app_s": 0.03274286150000989,
-   "ratio": 40.06126942042398,
-   "ratio_less_startup": 33.18980901652032,
+   "app_s": 0.007494424000382424,
+   "ratio": 172.97064368114803,
+   "ratio_less_startup": 143.39638226416918,
    "n": 144
   },
   "ts1": {
    "ep_s": 0.5205024489996504,
-   "app_s": 0.03274286150000989,
-   "ratio": 15.737067695762907,
-   "ratio_less_startup": 9.445478696356645,
+   "app_s": 0.007494424000382424,
+   "ratio": 70.0853621453769,
+   "ratio_less_startup": 41.34154431226702,
    "n": 144
   },
-  "app_option_ms": 77.47791399993002
+  "app_option_ms": 20.536152000073344
  },
  "daylight": {
   "rad_clear_s": 12.652157411499502,
@@ -44,19 +44,19 @@
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
  },
  "run": {
-  "summary": "Run finished in 12 min 48 s: 50 daylight variants, 6,821 designs simulated (13,642 years), 205 DIN 4108-2 checks, 37 scenario runs, 100 robustness checks, on 1 worker.",
-  "years": 21105,
-  "ep_h": 7.700990681476389,
-  "ep1_h": 3.05144560726045,
+  "summary": "Run finished in 3 min 00 s: 50 daylight variants, 6,777 designs simulated (13,554 years), 202 DIN 4108-2 checks, 38 scenario runs, 144 robustness checks, on 2 workers.",
+  "years": 20971,
+  "ep_h": 7.652095502546381,
+  "ep1_h": 3.0320713494365745,
   "rad_h": 2.114768214666583,
   "radb_h": 1.554165987916652,
-  "app_min": 13.410623105367025
+  "app_min": 3.344392267862956
  },
  "facades": {
-  "North": "Run finished in 1 min 37 s: 25 daylight variants, 1,094 designs simulated (2,188 years), 57 DIN 4108-2 checks, 7 scenario runs, 57 robustness checks, on 1 worker.",
-  "East": "Run finished in 50 s: 25 daylight variants, 379 designs simulated (758 years), 9 DIN 4108-2 checks, 1 scenario runs, 1 robustness checks, on 1 worker.",
-  "South": "Run finished in 1 min 30 s: 25 daylight variants, 865 designs simulated (1,730 years), 34 DIN 4108-2 checks, 6 scenario runs, 3 robustness checks, on 1 worker.",
-  "West": "Run finished in 66 s: 25 daylight variants, 604 designs simulated (1,208 years), 31 DIN 4108-2 checks, 2 scenario runs, 24 robustness checks, on 1 worker.",
-  "All four": "Run finished in 4 min 32 s: 25 daylight variants, 2,942 designs simulated (5,884 years), 83 DIN 4108-2 checks, 13 scenario runs, 35 robustness checks, on 1 worker."
+  "North": "Run finished in 30 s: 25 daylight variants, 1,088 designs simulated (2,176 years), 59 DIN 4108-2 checks, 7 scenario runs, 56 robustness checks, on 2 workers.",
+  "East": "Run finished in 20 s: 25 daylight variants, 379 designs simulated (758 years), 24 DIN 4108-2 checks, 1 scenario runs, 1 robustness checks, on 2 workers.",
+  "South": "Run finished in 24 s: 25 daylight variants, 861 designs simulated (1,722 years), 33 DIN 4108-2 checks, 6 scenario runs, 3 robustness checks, on 2 workers.",
+  "West": "Run finished in 19 s: 25 daylight variants, 604 designs simulated (1,208 years), 29 DIN 4108-2 checks, 2 scenario runs, 17 robustness checks, on 2 workers.",
+  "All four": "Run finished in 70 s: 25 daylight variants, 2,932 designs simulated (5,864 years), 81 DIN 4108-2 checks, 15 scenario runs, 34 robustness checks, on 2 workers."
  }
 }
