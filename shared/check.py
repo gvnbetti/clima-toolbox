@@ -6,7 +6,7 @@
 1. The calculation checks: validation/climate-reading/core_checks.js, room/tests/smoke.js, room/tests/modcheck.js.
 2. Generated files are up to date: each generator runs again and must change nothing (shared core, Micro Clima's engine, Room Clima's build,
    reference lists, method, question and text pages). Files that were old are written new, so afterwards they only need committing.
-3. Page heads and file stamps: shared/seo.py --check, shared/stamp.py --check.
+3. Page heads and file stamps: shared/seo.py --check, shared/stamp.py --check; every page names the release in VERSION.
 Not included: validation.html, whose commit number depends on the history, and everything that needs EnergyPlus, Radiance, SOLWEIG or a browser."""
 import hashlib, pathlib, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -45,5 +45,12 @@ after = state(); old = sorted(n for n in after if after[n] != before.get(n))
 print(("ok    " if not old else "FAIL  ") + "generated files are up to date" + (": " + ", ".join(old) + " (now written new: commit them)" if old else ""))
 if old: failed.append("generated files")
 run("page heads (seo.py --check)", PY, "shared/seo.py", "--check")
+
+ver = (ROOT / "VERSION").read_text().strip(); ver += " beta" if ver.startswith("0.") else ""
+wrong = sorted(n for n in after if n.endswith(".html") and any(v != ver for v in re.findall(r'data-release="([^"]*)"|\bRelease (\d+\.\d+\.\d+(?: beta)?)', (ROOT / n).read_text(errors="ignore")) for v in v if v))
+cff = re.search(r"^version: (\S+)", (ROOT / "CITATION.cff").read_text(), re.M)[1]
+if cff != ver.split()[0]: wrong.append("CITATION.cff")
+print(("ok    " if not wrong else "FAIL  ") + f"every page names release {ver}" + (": not " + ", ".join(wrong) if wrong else ""))
+if wrong: failed.append("release number")
 
 print("\n" + (f"{len(failed)} FAILED: " + "; ".join(failed) if failed else "ALL PASS")); sys.exit(1 if failed else 0)

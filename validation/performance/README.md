@@ -164,7 +164,7 @@ Run the steps one after another on an otherwise idle machine. `EP_START` sets th
 (default 0.21 s, measured on this machine by starting the library alone). About 2 hours in all on two cores, most of
 it in `thermal_app.js` (8 min), `thermal_ep.py` (10 min), `daylight_radiance.py` (25 min) and `app_run.py` (12 min).
 
-Run of 1 January 2027, after release 0.29.0, with the faster engine. The EnergyPlus and Radiance times are of the same day. The run of 28 November 2026 (release 0.13.2) gave 38 and 17 times for the thermal model, 19 and 7 times for
+Run of 1 January 2027, release 0.30.0. The EnergyPlus and Radiance times are of the same day. The run of 28 November 2026 (release 0.13.2) gave 38 and 17 times for the thermal model, 19 and 7 times for
 daylight, and 11.4 minutes for a complete run with 18,595 room-years.
 
 ## References

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-release="0.29.0 beta">
+<html lang="en" data-release="0.30.0 beta">
 <head>
 <meta charset="utf-8">
 <!-- seo --><title>Room Clima: how the design search works · Clima Toolbox</title>
@@ -45,7 +45,112 @@ After this step 65 designs meet every target.</p>
 <p><strong>4. Lowest carbon.</strong> Carbon over 50 years is not one of the three directions of the front. So a last step starts from the design with the lowest carbon among those that meet every target, and tries every neighbour and every pair of changes. Embodied carbon is known without a simulation. A pair is simulated
 only if its embodied carbon still allows a lower total. When a better design is found, the step starts again from there. Pairs matter: in a dwelling in Bologna, single changes alone ended at 64 kg CO₂e/m², where 47 were possible.</p>
 <p>In total 861 of 9,396 designs were simulated, 9 %.</p>
-<p>With finer window sizes switched on, a fifth step adds sizes in steps of 5 % around the best ones and follows the front again.</p>
+<p>Window sizes are searched in steps of 15 %: 20, 35, 50, 65 and 80 % of the facade. A fifth step can make them finer.</p>
+<h2>Finer window sizes, in steps of 5 %</h2>
+<p>This step is off at first. It is switched on under "Finer window sizes", before or after a run.</p>
+<ol>
+<li><strong>Which sizes.</strong> Room takes the best design of each facade under each of the seven priorities and adds the sizes 5 and 10 % below and above its window. Around 50 % these are 40, 45, 55 and 60 %. Nothing is added below 20 or above 80 %.</li>
+<li><strong>Daylight again.</strong> Every new size gets its own daylight simulation, with each of the five outdoor shadings. Nothing is interpolated between the old sizes. Designs below the daylight minimum drop out, as before.</li>
+<li><strong>Follow the front again.</strong> The designs already simulated stay. From the front, the search changes window size, outdoor shading and blinds until nothing better appears. Glass, insulation, mass and ventilation stay as they are in each design, and the step for the lowest carbon is not repeated.</li>
+</ol>
+<p>In the example the sizes 40, 45, 55, 60, 70 and 75 % were added. That took 30 daylight simulations, 196 more designs and 22 seconds on two processor cores.</p>
+<p>The table shows the best design of the example at each window size, with everything else unchanged. Useful daylight means between 300 and 3,000 lux.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Window</th>
+<th style="text-align: right;">Useful</th>
+<th style="text-align: right;">Too dark</th>
+<th style="text-align: right;">Too bright</th>
+<th style="text-align: right;">Overheating, K·h a year</th>
+<th style="text-align: right;">Energy, kWh/m²a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>35 %</td>
+<td style="text-align: right;">50 %</td>
+<td style="text-align: right;">46 %</td>
+<td style="text-align: right;">4 %</td>
+<td style="text-align: right;">below the daylight minimum</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>40 % (new)</td>
+<td style="text-align: right;">56 %</td>
+<td style="text-align: right;">39 %</td>
+<td style="text-align: right;">5 %</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">17.4</td>
+</tr>
+<tr>
+<td>45 % (new)</td>
+<td style="text-align: right;">60 %</td>
+<td style="text-align: right;">35 %</td>
+<td style="text-align: right;">5 %</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">16.7</td>
+</tr>
+<tr>
+<td><strong>50 %</strong></td>
+<td style="text-align: right;">63 %</td>
+<td style="text-align: right;">32 %</td>
+<td style="text-align: right;">6 %</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">16.1</td>
+</tr>
+<tr>
+<td>55 % (new)</td>
+<td style="text-align: right;">65 %</td>
+<td style="text-align: right;">29 %</td>
+<td style="text-align: right;">7 %</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">15.5</td>
+</tr>
+<tr>
+<td>60 % (new)</td>
+<td style="text-align: right;">66 %</td>
+<td style="text-align: right;">27 %</td>
+<td style="text-align: right;">8 %</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">15.1</td>
+</tr>
+<tr>
+<td>65 %</td>
+<td style="text-align: right;">67 %</td>
+<td style="text-align: right;">25 %</td>
+<td style="text-align: right;">8 %</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">14.8</td>
+</tr>
+<tr>
+<td>70 % (new)</td>
+<td style="text-align: right;">68 %</td>
+<td style="text-align: right;">23 %</td>
+<td style="text-align: right;">9 %</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">14.5</td>
+</tr>
+<tr>
+<td>75 % (new)</td>
+<td style="text-align: right;">68 %</td>
+<td style="text-align: right;">22 %</td>
+<td style="text-align: right;">10 %</td>
+<td style="text-align: right;">139</td>
+<td style="text-align: right;">14.2</td>
+</tr>
+<tr>
+<td>80 %</td>
+<td style="text-align: right;">68 %</td>
+<td style="text-align: right;">21 %</td>
+<td style="text-align: right;">11 %</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">14.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first steps bring the most daylight: 6 points from 35 to 40 %, 2 points from 50 to 55 %. Above 70 % hardly any is gained, because the hours that are no longer too dark become too bright.</p>
+<p><strong>What it changes.</strong> In the example the 50 % window stays the best under five of the seven priorities. Where energy counts most, alone or with comfort, a 60 % window takes the place of 65 %, and energy falls from 13.2 to 12.4 kWh/m²a at the same daylight. Under all seven the result was the best of all 23,976 designs with these sizes.</p>
 <h2>From the search to the recommendation</h2>
 <ol>
 <li><strong>Targets first.</strong> Designs that meet every target come before all others: daylight, overheating, energy, and in Germany the summer check of DIN 4108-2.</li>
@@ -63,7 +168,7 @@ only if its embodied carbon still allows a lower total. When a better design is 
 <li>The search simulated 8 to 11 % of the designs.</li>
 </ul>
 <p>The full study is in <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/search/README.md">validation/search/</a>. The same inputs always give the same result: the random choices of steps 1 and 2 start from a fixed number, and the number of processor cores changes the time but not the designs.</p>
-<p><strong>Limits.</strong> The search finds the best among the choices offered, not the best imaginable room. It was compared with every design in five rooms, not in all. The shape of the room and its use are inputs, not searched. All results carry the error of the models behind them.</p>
+<p><strong>Limits.</strong> The search finds the best among the choices offered, not the best imaginable room. It was compared with every design in five rooms, and with the finer window sizes in one. The shape of the room and its use are inputs, not searched. All results carry the error of the models behind them.</p>
 <h2>References</h2>
 <!-- refs: paquete2004 cen17037 -->
 
