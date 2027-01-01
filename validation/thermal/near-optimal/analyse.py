@@ -1,7 +1,7 @@
 """Near-optimal designs, step 3: the app's ten best designs of each case, scored again with EnergyPlus's overheating and energy.
 Daylight, lighting, fans and the removal of moisture stay the app's. The energy limit, comfort band, degree-hours and ranking rule are
 the app's. Four ways to operate the EnergyPlus room: the app's hourly windows and blinds (../cooling/ep_cool.py with STUDY=near_optimal
-MODES=heat,cool), and EnergyPlus's own control by the app's rules, applied every hour (two ways) or every 10 minutes (ep_control.py).
+MODES=heat,cool,energy), and EnergyPlus's own control by the app's rules, applied every hour (two ways) or every 10 minutes (ep_control.py).
 Writes results.md and summary.json."""
 import collections, json, os, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', '..', 'lib'))
@@ -30,6 +30,8 @@ for way, suf, _ in WAYS:
         occ, hi, te, ta = np.array(js['occ']) > 0, np.array(js['hi']), np.array(f['top']), np.array(js['top']); over = lambda t: float(np.clip(t - hi, 0, None)[occ].sum()); q = np.array(g['cool']); on = np.sort(q[q > 0.01])
         pk = 0 if not len(on) else on[len(on) - 1 if len(on) < 100 else int(0.99 * len(on))]; k = int(np.searchsorted(LIM, pk)); H = 100 * float((te > hi)[occ].sum()) / o['nOcc']
         need = a['m']['H'] is None or H > o['coolOut'] if o['rk']['dinLim'] is None else (a['m']['din'] is not None and a['m']['din'] > o['rk']['dinLim'])
+        p = f"{R}/runs/{c['id']}_energy{suf}/res.json"
+        if os.path.exists(p): g = json.load(open(p)); q = np.array(g['cool'])  # Germany: energy from the run with the gains of DIN V 18599-10, class from the one above
         E = g['qh'] / o['copH'] + (((q.sum() / 1000) + a['ql'][min(k, 2)]) / COP[k] if need else 0) + a['fanEc'] + a['light']
         m = dict(S=a['m']['S'], C=over(te), E=E, H=None if a['m']['H'] is None else H, din=a['m']['din'])
         G[c['group']].append(dict(id=c['id'], d=c['design'], qa=a['q'], qe=score(m, o['rk']), Ca=a['m']['C'], Ce=m['C'], Ea=a['m']['E'], Ee=E, Ha=100 * float((ta > hi)[occ].sum()) / o['nOcc'], He=H, S=m['S'], qs=score(a['m'], o['rk'])))

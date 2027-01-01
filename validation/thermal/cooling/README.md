@@ -4,13 +4,13 @@
 efficiency, the embodied carbon and the wording of the cooling result.
 
 **Result in short** (`results.md`, 432 rooms, 6 climates):
-- **Cooling need:** 3 % lower than EnergyPlus over all rooms, 1.9 kWh/m²a on average per room. By climate −3 % (Phoenix, Dubai, Ho Chi Minh
-  City) to −8 % (Mannheim) and −16 % (San Francisco, where the need is only 6 kWh/m²a).
+- **Cooling need:** 3 % lower than EnergyPlus over all rooms, 1.7 kWh/m²a on average per room. By climate −2 to −3 % (Phoenix, Dubai, Ho Chi Minh
+  City) to −7 % (Mannheim) and −14 % (San Francisco, where the need is only 6 kWh/m²a).
 - **Design load:** no bias on average, standard deviation 3.7 W/m² of floor.
-- **Class:** the same in 411 of 432 rooms (95 %). The app names a higher class in 7 rooms and a lower one in 14; none is off by more than one class.
-  In 5 rooms the app finds no cooling need where EnergyPlus finds a small one.
-- **Ranking** of six designs by cooling need: rank correlation 0.96, same lowest design in 59 of 72 groups. In the others the app's
-  choice needs 1.4 kWh/m²a more in EnergyPlus on average, at most 3.7.
+- **Class:** the same in 405 of 432 rooms (94 %). The app names a higher class in 10 rooms and a lower one in 17; none is off by more than one class.
+  In 8 rooms the app finds no cooling need where EnergyPlus finds a small one.
+- **Ranking** of six designs by cooling need: rank correlation 0.97, same lowest design in 60 of 72 groups. In the others the app's
+  choice needs 1.3 kWh/m²a more in EnergyPlus on average, at most 4.0.
 
 ## Base cases and method
 The rooms, designs and climates of `../room-types/` (calibration set): office and dwelling, cellular, corner and top-floor corner, south and
@@ -31,4 +31,4 @@ limit within 0.7 K in every occupied hour.
 ## How to rerun
 After `dump.js` of `../room-types/`: `node dump.js && python3 ep_cool.py && python3 analyse.py`. About 6 minutes on two cores.
 
-**Run.** 22 December 2026, after release 0.21, with the sky view of windows reduced by their reveal (change 5 in `../README.md`).
+**Run.** 31 December 2026, release 0.29.0, wall U-values 0.28, 0.21 and 0.15 W/m²K. The run of 22 December 2026 with the earlier values gave the same class in 411 rooms. Both with the sky view of windows reduced by their reveal (change 5 in `../README.md`).

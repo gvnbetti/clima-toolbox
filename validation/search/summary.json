@@ -1,5 +1,23 @@
 [
  {
+  "id": "bologna_dwelling_S",
+  "all": 19116,
+  "found": 1374,
+  "extra": 0,
+  "meets": 3999,
+  "hit": 7.0,
+  "n": 7,
+  "worst": null,
+  "front": 84,
+  "front_got": 84,
+  "near": 84,
+  "near_got": 84,
+  "carbon": "+16.9 kg CO₂e/m²",
+  "tS": 110.484,
+  "tA": 1815.92,
+  "complete": true
+ },
+ {
   "id": "mannheim_dwelling_W",
   "all": 7614,
   "found": 812,
@@ -51,6 +69,24 @@
   "carbon": "found",
   "tS": 227.37,
   "tA": 4599.512,
+  "complete": true
+ },
+ {
+  "id": "san_francisco_office_W",
+  "all": 19116,
+  "found": 1468,
+  "extra": 0,
+  "meets": 8264,
+  "hit": 7.0,
+  "n": 7,
+  "worst": null,
+  "front": 94,
+  "front_got": 94,
+  "near": 94,
+  "near_got": 94,
+  "carbon": "+2.1 kg CO₂e/m²",
+  "tS": 113.849,
+  "tA": 2044.392,
   "complete": true
  }
 ]

@@ -4,14 +4,14 @@
 illuminance (UDI; Nabil & Mardaljevic, 2005) over the floor and the occupied hours, without blinds and with blinds lowered as the app lowers them.
 The reference is Radiance (Ward, 1994).
 
-**Result in short.** Over 6 rooms and 6 climates (108 comparisons), the app's useful daylight is within 3.0 points of
+**Result in short.** Over 6 rooms and 6 climates (108 comparisons), the app's useful daylight is within 3.2 points of
 Radiance in every case:
 - without blinds, +1.0 points on average;
 - with interior blinds, −0.3 points;
 - with exterior blinds, −1.1 points.
 
 What a blind costs in useful daylight matches too: interior −19.2 points in the app against −17.9 in Radiance, exterior
-−35.6 against −33.4. Under the blind control of release 0.16.0, blinds are down in 20 to 79 % of office hours in
+−35.6 against −33.5. Under the blind control of release 0.16.0, blinds are down in 20 to 79 % of office hours in
 these rooms (about half on average).
 
 Since 21 November 2026 the app takes its sun position from the calculation core shared with Macro and Micro Clima (NOAA
