@@ -4,7 +4,7 @@ The main models in the apps are checked against an established tool, an open ref
 an exact solution. The parts not yet checked are listed under "Known limits". Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
-**Release.** This overview holds for release 0.29.0, with the corrected search for the lowest overall carbon (`search/`). Each report says when its study was run; "Runs" below lists what has changed since.
+**Release.** This overview holds for release 0.30.0. Each report says when its study was run; "Runs" below lists what has changed since.
 
 | Model | Used by | Reference | Result | Folder |
 |---|---|---|---|---|
@@ -108,7 +108,7 @@ a study with an earlier release and with the present code and compares every num
 | Blind control | 29 November 2026 | 0.15.0; compares rules with each other, the rule chosen has not changed |
 | Outdoor comfort | 23 December 2026; SOLWEIG 12 December, one climate again on 23 December | 0.25.0; what Micro Clima gives to the comparisons with pvlib, EnergyPlus, Ladybug and SOLWEIG is the same with 0.29.0 in every number (`unchanged.py`); so is the sensitivity study, compared for San Francisco |
 | Future climate | same weather in every app 31 December 2026; the rest 30 November | 0.29.0; 0.17.0 |
-| Run time | 1 January 2027 | after 0.29.0, with the faster engine |
+| Run time | 1 January 2027 | 0.30.0 |
 | Clima Budget | 18 December 2026 | 0.21.0; its calculation has not changed since |
 
 Later changes to what the studies cover:
@@ -129,9 +129,9 @@ Later changes to what the studies cover:
 - 0.29.0: the coloured floor of the 3D room in Room Clima counts the blinds and uses the light range of the use, as the daylight figure does. Before, it showed the room without blinds, and dwellings with the range of offices. Figures and recommendations were not affected. `core_checks.js` compares the two.
 - 0.29.0: Room Clima takes energy in Germany from a run with the gains of DIN V 18599-10 (`thermal/din-weather/`). The search, targets, robustness and near-best studies were rerun with them.
 - 0.29.0: Room Clima takes the carbon of electricity from the country of the weather file (means of CRREM v2.05), 0.25 kg CO₂e/kWh only where CRREM has no single value. In the example only the designs under Lowest overall carbon change. The search study was rerun with the factor of each country. `core_checks.js` tests which factor a country gets.
-- After 0.29.0: the thermal engine solves each hour in another, faster way. Compared with `unchanged.py`: the same numbers in the engine study (709 files), at most 0.000000002 K in the 1,008 rooms of the room study, and the same designs and values in the search of three rooms (1,017,610 values). In the cooled run a room held at its limit no longer counts as above it (`performance/`); the cooling, search and near-best studies were run before this change.
-- After 0.29.0: the best design as planned is kept when it passes every case of use; the robustness study was run again with this rule.
-- After 0.29.0: the search for the lowest overall carbon tries two changes at a time. The search, robustness and run-time studies include it; the other studies do not use it.
+- 0.30.0: the thermal engine solves each hour in another, faster way. Compared with `unchanged.py`: the same numbers in the engine study (709 files), at most 0.000000002 K in the 1,008 rooms of the room study, and the same designs and values in the search of three rooms (1,017,610 values). In the cooled run a room held at its limit no longer counts as above it (`performance/`); the cooling, search and near-best studies were run before this change.
+- 0.30.0: the best design as planned is kept when it passes every case of use; the robustness study was run again with this rule.
+- 0.30.0: the search for the lowest overall carbon tries two changes at a time. The search, robustness and run-time studies include it; the other studies do not use it.
 - 0.29.0: Compare, Morph and Micro can show imperial units, like Macro. Calculations stay in SI (`climate-reading/`).
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
