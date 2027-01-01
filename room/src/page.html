@@ -1584,7 +1584,35 @@ self.onmessage=(e)=>{const m=e.data;
     $("wxline").innerHTML = window.climateLine(mi, "../../") + (n ? ` The recommendation is also tested at +${n} °C of global warming.` : mi && mi.fut ? " The test at a warmer climate is left out." : "") + (n && !yr.known ? " The file does not state its years; they are taken to centre on 2010." : "");
     sums();
   }
+  /* How long the run will take, shown before it starts (1 January 2027). Rates: seconds of one worker on the computer of validation/performance, measured
+     there in the browser; a room with two facades takes longer per design. The number of designs is known only afterwards: on average 900 per
+     facade in Germany and 1,300 elsewhere, from 0.4 to 1.6 times that, so the text gives a range; over many facades the differences even out.
+     This computer's speed: a short loop timed in a worker of its own, later the speed of the runs on this page. */
+  const ETA = { fac: [0.066, 0.108], abroad: 0.83, n: [900, 1300], lo: 0.5, hi: 1, dl: [0.24, 0.64], fine: [35, 0.18], chk: 5, loop: 12 };
+  let spd = null;
+  function speedTest() {
+    try {
+      const u = URL.createObjectURL(new Blob(["const a=new Float64Array(8760).fill(20);let b=1e9,s=0;for(let k=0;k<12;k++){const t=performance.now();for(let j=0;j<60;j++)for(let i=1;i<8760;i++){const x=a[i-1]-a[i];a[i]+=0.3*x+0.01*Math.exp(-x*x)*Math.sqrt(1+i);if(a[i]>40)a[i]=20;s+=a[i]}b=Math.min(b,performance.now()-t)}postMessage([b,s])"], { type: "text/javascript" })), w = new Worker(u);
+      w.onmessage = (e) => { if (e.data[0] > 0.5) spd = Math.min(8, Math.max(0.2, e.data[0] / ETA.loop)); w.terminate(); URL.revokeObjectURL(u); etaShow(); }; w.onerror = () => w.terminate();
+    } catch (e) { }
+  }
+  function etaRange() {
+    const ty = planTypes(); if (!planTotal()) return null;
+    const de = inGermany(st.wx), T = st.tm && st.tm.fac, k0 = de ? 1 : ETA.abroad, lv = effAllow(), space = (sc) => MEASURES(sc).reduce((p, m) => p * (lv[m] || S.PARAMS[m]).length, 1);
+    if (T && T.n > 300 && !st.running && st.fac && st.runWx) { const two = st.types.filter((s) => s !== "cellular").reduce((n, s) => n + facList(s).length, 0) / Math.max(1, facTotal()); spd = T.t / T.n / ((ETA.fac[0] + (ETA.fac[1] - ETA.fac[0]) * two) * (inGermany(st.runWx) ? 1 : ETA.abroad)); }
+    const nw = st.wmode === "inline" ? 1 : NW, par = nw > 2 ? nw / 1.3 : nw, v = spd || 1; let dl = 0, mid = 0, one = 0, n = 0;
+    for (const d of DLSC) { const az = new Set([].concat(...ty.filter((t) => dlScen(t) === d).map((t) => listOf(st.plan, t)))).size; if (az) dl += (S.PARAMS.wwr.length * S.PARAMS.fixed.length + ($("refwin").checked ? ETA.fine[0] : 0)) * (ETA.dl[0] + ETA.dl[1] * az); }
+    for (const sc of ty) { const f = listOf(st.plan, sc).length, s = Math.min(ETA.n[de ? 0 : 1], space(sc)) * ($("refwin").checked ? 1 + ETA.fine[1] : 1) * ETA.fac[sc === "cellular" ? 0 : 1] * k0 + ETA.chk; mid += f * s; one = Math.max(one, s); n += f; }
+    const at = (c) => v * (dl / par + Math.max(mid * (1 + c / Math.sqrt(n)) / par, one * (1 + c)));
+    return [at(-ETA.lo), at(ETA.hi)];
+  }
+  function etaShow() {
+    const e = $("eta"); if (!e || !st.wx) return; const r = st.running ? null : etaRange(); e.hidden = !r; if (!r) return;
+    const a = Math.max(1, Math.round(r[0] / 60)), b = Math.max(1, Math.ceil(r[1] / 60));
+    e.textContent = b <= 1 ? "This run takes up to 1 minute on this device." : `This run takes about ${a === b ? a : `${a} to ${b}`} minutes on this device.`;
+  }
   function sums() {
+    etaShow();
     const t = (id) => { const e = $(id); return e.options[e.selectedIndex] ? e.options[e.selectedIndex].textContent : ""; }, n = planTotal();
     $("v_use").textContent = `${cap(st.use)}, blinds ${st.blindCtl === "hand" ? "by hand" : "automatic"}`;
     $("v_room").textContent = `${st.dims.map((x) => (+x).toFixed(2)).join(" × ")} m, wall ${Math.round(st.wall * 100)} cm`;
@@ -2109,6 +2137,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("inputs").addEventListener("change", () => setTimeout(sums)); $("inputs").addEventListener("click", () => setTimeout(sums));
   bindSaveLoad(); readLink(); addEventListener("hashchange", readLink); bindTop(); $("exrun").onclick = async () => { const b = $("exrun"); b.disabled = true; try { const r = await fetch("example.zip"); if (!r.ok) throw new Error(r.status); await loadResults(new File([await r.blob()], "the example, two offices and a corner office in Mannheim")); climaCount("room-example-opened", "Room: example opened"); } catch (e) { $("loaderr").textContent = "The example could not be loaded."; } b.disabled = false; };
     pcPointer(); modsSync();
+    setTimeout(speedTest, 1200);
     let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.fac) renderAll(); }, 200); });
   }
   function setStale(on) {
