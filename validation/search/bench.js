@@ -40,6 +40,9 @@ else if (!isMainThread) {
     const { ctx, o, J } = setup(id), t0 = Date.now(), sr = FS.search(ctx, Object.assign({}, o)), tS = (Date.now() - t0) / 1000;
     const found = sr.rows.map((r) => FS.keyOf(r.dz)), D = designs(ctx, o), dzOf = new Map(D.map((d) => [FS.keyOf(d), d]));
     console.log(id, "search", found.length, "designs in", tS.toFixed(0), "s; all", D.length);
+    if (process.env.ALL === "keep") { // only the search has changed: the enumeration of the last run stands
+      const f = path.join(OUT, id + ".result.json"), R = JSON.parse(fs.readFileSync(f)); fs.writeFileSync(f, JSON.stringify(Object.assign(R, { tSearch: tS, complete: sr.complete, noneA1: sr.noneA1, found }))); continue;
+    }
     const n = Math.max(1, +process.env.NW || os.cpus().length), t1 = Date.now(), parts = await Promise.all(Array.from({ length: n }, (_, k) => new Promise((res, rej) => { const w = new Worker(__filename, { workerData: { id, k, n } }); w.on("message", (m) => m.out && res(m.out)); w.on("error", rej); })));
     const all = [].concat(...parts), tE = n * (Date.now() - t1) / 1000;
     fs.writeFileSync(path.join(OUT, id + ".result.json"), JSON.stringify({ id, case: J.case, tSearch: tS, tAll: tE, complete: sr.complete, noneA1: sr.noneA1, levels: o.levels, rk: o.rk, limit: o.limit, found, all }));

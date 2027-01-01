@@ -11,11 +11,11 @@ Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the 
 | mannheim office S | 5 % | 3 | 3 | 3 | 15.4 %, no night ventilation | 15.4 % | 15.4 % | yes |
 | mannheim office S | 10 % | 34 | 31 | 31 | 15.4 %, no night ventilation | 15.4 % | 15.4 % | yes |
 | mannheim office corner | 5 % | 24 | 24 | 24 | 29.5 %, blinds never lowered | 16.4 % | 16.4 % | yes |
-| mannheim office corner | 10 % | 148 | 124 | 60 | 29.5 %, blinds never lowered | 11.7 % | 11.7 % | yes |
-| bologna dwelling S | 5 % | 1356 | 442 | 60 | 1.6 %, 30 % more internal heat | 1.0 % | 1.2 % | no |
-| bologna dwelling S | 10 % | 3159 | 806 | 60 | 1.6 %, 30 % more internal heat | 0.8 % | 1.1 % | no |
-| san francisco office W | 5 % | 1407 | 549 | 60 | 1.4 %, no night ventilation | 0.5 % | 0.8 % | no |
-| san francisco office W | 10 % | 4398 | 960 | 60 | 1.4 %, no night ventilation | 0.2 % | 0.5 % | no |
+| mannheim office corner | 10 % | 148 | 127 | 60 | 29.5 %, blinds never lowered | 11.7 % | 11.7 % | yes |
+| bologna dwelling S | 5 % | 1356 | 445 | 60 | 1.6 %, 30 % more internal heat | 1.0 % | 1.2 % | no |
+| bologna dwelling S | 10 % | 3159 | 818 | 60 | 1.6 %, 30 % more internal heat | 0.8 % | 1.1 % | no |
+| san francisco office W | 5 % | 1407 | 594 | 60 | 1.4 %, no night ventilation | 0.5 % | 0.8 % | no |
+| san francisco office W | 10 % | 4398 | 1053 | 60 | 1.4 %, no night ventilation | 0.4 % | 0.5 % | no |
 
 ## What the robust choice costs
 
@@ -30,7 +30,7 @@ Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the 
 | bologna dwelling S | 5 % | 81 → 76 % | 5.1 → 4.6 kWh/m²a | 140 → 83 kg CO₂e/m² | 0.8 → 0.4 % of hours |
 | bologna dwelling S | 10 % | 81 → 66 % | 5.1 → 4.6 kWh/m²a | 140 → 87 kg CO₂e/m² | 0.8 → 0.3 % of hours |
 | san francisco office W | 5 % | 77 → 67 % | 6.8 → 6.8 kWh/m²a | 211 → 194 kg CO₂e/m² | 0.7 → 0.1 % of hours |
-| san francisco office W | 10 % | 77 → 59 % | 6.8 → 8.3 kWh/m²a | 211 → 206 kg CO₂e/m² | 0.7 → 0.0 % of hours |
+| san francisco office W | 10 % | 77 → 56 % | 6.8 → 8.9 kWh/m²a | 211 → 192 kg CO₂e/m² | 0.7 → 0.0 % of hours |
 
 ## The same designs in EnergyPlus
 
