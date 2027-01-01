@@ -30,6 +30,10 @@ run("shared core, comfort bands, weather files (core_checks.js)", "node", "valid
 run("Room Clima's engine runs (smoke.js)", "node", "room/tests/smoke.js")
 run("Room Clima's weather changes equal Macro Clima's (modcheck.js)", "node", "room/tests/modcheck.js")
 
+import datetime, re
+yr = int(re.search(r'"carbon\.start": \{ v: (\d+)', (ROOT / "room/src/register.js").read_text())[1])
+if yr != datetime.date.today().year + 3: print(f"note  Room Clima counts operational carbon from {yr}, Clima Budget from {datetime.date.today().year + 3}: move it on with room/mkgrid.py --start")
+
 print("Generated files")
 before = state()
 stamped = run("file stamps (stamp.py --check)", PY, "shared/stamp.py", "--check")

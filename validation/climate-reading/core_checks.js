@@ -110,6 +110,6 @@ check("heat island without a step at 08:00", step < 2.2, `largest change within 
   const R = require(ROOT + "/room/src/register.js"), T = R.REG["carbon.grid.cc"].v, g = (c) => (R.gridOf(c) || [])[1];
   const none = ["USA", "ARE", "VNM", "", null, undefined, "__proto__", "constructor"].filter((c) => R.gridOf(c) !== null);
   check("Room Clima: carbon of electricity by country, also from two-letter codes, and none where CRREM has none", Object.keys(T).length === 40 && Object.values(T).every(([n, v]) => n && v > 0 && v < 1) &&
-    g("DEU") === 0.098 && g("de") === g("DEU") && g(" GB ") === g("GBR") && g("GR") === g("GRC") && g("JP") === g("JPN") && !none.length, none.join(", "));
+    g("DEU") === 0.082 && g("de") === g("DEU") && g(" GB ") === g("GBR") && g("GR") === g("GRC") && g("JP") === g("JPN") && !none.length, none.join(", "));
 }
 console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);

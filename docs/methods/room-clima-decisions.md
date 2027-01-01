@@ -63,6 +63,7 @@ buildings to the Passive House limit, with one step between. Values and sources 
 ## Open points
 - The size of 30 % more internal heat is an assumption.
 - Offices in Mannheim do not become robust with the measures tested. Night air across storeys and ceiling fans were not part of these tests.
+- The 19 values marked as assumptions in the parameter register were read and confirmed on 1 January 2027. They stay assumptions; those for windows, walls and mass wait for project LCA data.
 - In climates like Bologna and San Francisco the best as planned passes every case of use. Should it then be kept? Today the mildest worst case is recommended.
 - The robust choice was tested for single facades. The choice of glass, insulation and mass for a whole building was not compared with a full test.
 - All comparisons are between models. No measured building was used.

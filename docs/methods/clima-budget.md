@@ -3,7 +3,7 @@
 ## What it is for
 Clima Budget gives the greenhouse gas budget of a new building at the brief stage: how much it may emit per m² of net
 floor area (NFA), over its construction and fifty years of use, to stay in line with 1.5 °C of warming. The
-inputs are the country (or region), the completion year and the floor area of each use. The result is a reference for
+inputs are the country (or region), the completion year (by default three years from now) and the floor area of each use. The result is a reference for
 design decisions and for reading a life cycle assessment (LCA), not a limit in law.
 
 The app extends the method of Betti et al. (2025) and its public tool, carbonbudget.eu (CarbonBudget, n.d.),

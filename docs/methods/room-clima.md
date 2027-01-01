@@ -177,11 +177,11 @@ never relative to the best or worst option in a particular run.
 
 | Use | Daylight: sufficient (the target) / good / very good, useful daylight | Energy: target / limit, delivered electricity |
 |---|---|---|
-| Offices, schools | 40 / 60 / 70 % | 10 / 25 kWh/m²a |
+| Offices, schools | 40 / 60 / 70 % | 10 / 25 kWh/m²a; offices in Germany 12 / 27 |
 | Dwellings | 60 / 70 / 80 % | 6 / 15 kWh/m²a |
 
 The daylight steps were set after a comparison with EN 17037 in 32,400 rooms: in offices and schools they lie close to the median of rooms at its minimum, medium and high level. Dwellings have a wider useful range and
-therefore higher steps. The energy values are our own proposal for temperate climates, without a published source; in hot climates cooling alone can exceed the limit. Both can be changed in the app. Details are in the
+therefore higher steps. The energy values are our own proposal for temperate climates, without a published source; in hot climates cooling alone can exceed the limit. Offices in Germany have a scale of their own (since 1 January 2027): their energy is computed with the lower internal gains of DIN V 18599-10, and needs about 1 to 2 kWh/m²a more. Both can be changed in the app. Details are in the
 [targets study](../../validation/targets/README.md).
 
 **Best as planned.** Designs that meet every target come first, ranked by their overall score. The first of them is the best design as planned: the best if
