@@ -458,6 +458,7 @@
     "run.vent.floor": { v: 2, unit: "K above the heating setpoint", status: "decision", src: "Decision of 12 November 2026, after tests in three climates", text: "Window air flow is reduced in the hour so that the operative temperature does not fall below the heating setpoint plus 2 K (23 °C non-residential, 22 °C residential); windows never open while heating runs" },
     "run.blinds": { v: "thresholds by orientation (default) or DIN 4108-2 exactly", status: "decision", src: "Decisions of 17 and 27 November 2026; decision of 29 November 2026", text: "Every design run, exterior and interior blinds alike, follows the blind control chosen in the inputs: thresholds by orientation with the room air above 23 °C (default everywhere), or DIN 4108-2 exactly (8.4.2 j: the standard's thresholds alone). The same hours apply to daylight. The DIN 4108-2 check always uses the standard's thresholds" },
     "run.blind.orient": { v: { nonres: [100, 100, 150], res: [100, 150, 200] }, unit: "W/m² on the window: [low-sun facade, diagonals beside it, other facades]", status: "decision", src: "Decision of 29 November 2026, after tests in six climates on eight orientations (validation/blinds/)", text: "Default blind control: blinds down when the room air is above 23 °C and the total sun on the window exceeds the threshold of its facade. Non-residential 100 W/m² facing north, 100 on north-east and north-west, 150 elsewhere; residential 100, 150 and 200. South of the Tropic of Capricorn the same with south in place of north. Between the tropics north and south both take the first value, the four diagonals the second, east and west the third. Below the DIN 4108-2 thresholds (150 and 200 non-residential, 200 and 300 residential), so that north facades are shaded too" },
+    "run.wind": { v: "suburbs", unit: "terrain", status: "assumption", why: "The surroundings and the storey are not known at concept stage. A suburb and a room near the ground are the usual case; little wind also means that the facade loses less heat in summer, which is the cautious side", src: "Power law and terrain classes of EnergyPlus (U.S. Department of Energy, 2025); decision of 1 January 2027 after a test against EnergyPlus (validation/thermal/choices/)", text: "Wind on the facade: the wind of the weather station reduced to a suburb and to the height of the room, about half of the recorded wind on a wall, with the coefficients of the DOE-2 correlation for the wind at the surface (3.26 and 3.55; Booten et al., 2012). It sets how fast the outer surfaces lose heat; it is not used for the air through windows" },
     "run.warmup": { v: { min: 6, max: 25, tol: 0.4 }, unit: "days, K", status: "decision", src: "Decision of 29 November 2026; EnergyPlus Building object (U.S. Department of Energy, 2025)", text: "Run-up before the year: 1 January repeated at least 6 and at most 25 times, until the daily maximum and minimum of air and operative temperature change by no more than 0.4 K between repetitions, as EnergyPlus warms up. Before: four weeks of December" },
     "run.blind.heatHold": { v: 23, unit: "°C", status: "decision", src: "Decision of 17 November 2026", text: "Design runs with the default blind control: blinds stay up while the room air is at or below 23 °C, to keep winter sun; above it they follow the thresholds by orientation (run.blind.orient). DIN 4108-2 exactly and the DIN 4108-2 check use the standard's thresholds alone" },
     "dl.blindRef": { v: { mass: "medium", uglass: 0.8, gglass: 0.45, opaque: "u21", dayAch: 1, nightAch: 0 }, unit: "design", status: "decision", src: "Decision of 17 November 2026 (daylight with the blind hours of the thermal runs)", text: "Daylight with blinds: the hours with blinds down come from a heated run of a reference room with the same window size, fixed shading, orientation and blind type (medium mass, triple glazing g 0.45, tilt windows by day). Daylight is computed once per window size and orientation, not per design" },
@@ -1151,18 +1152,20 @@
   }
 
   // ------------------------------------------------------------------ exterior convection from wind (correction)
-  // DOE-2 correlation (as in EnergyPlus): h = hn + Rf (sqrt(hn^2 + (a V^b)^2) - hn), windward a = 2.38, b = 0.89,
-  // leeward a = 2.86, b = 0.617; station wind (10 m, open terrain) converted to the surface height and site terrain
-  // with the ASHRAE power law. Walls take the mean of windward and leeward; roofs windward.
+  // DOE-2 correlation (as in EnergyPlus): h = hn + Rf (sqrt(hn^2 + (a V^b)^2) - hn), b = 0.89 windward, 0.617 leeward. The factor a
+  // goes with the wind it is used with: 3.26 and 3.55 for the wind at the surface (Booten et al., 2012; EnergyPlus since 7.2), 2.38 and
+  // 2.86 for the wind of the weather station (Yazdanian & Klems, 1994). Station wind (10 m, open terrain) is converted to the surface
+  // height and site terrain with the ASHRAE power law. Walls take the mean of windward and leeward; roofs windward.
   const TERRAIN = { country: [0.14, 270], suburbs: [0.22, 370], city: [0.33, 460] };
   function localWind(v, z, terrain) {
     if (terrain === "station") return v;
     const [a, d] = TERRAIN[terrain || "country"];
     return v * Math.pow(270 / 10, 0.14) * Math.pow(Math.max(0.5, z) / d, a);
   }
-  function hDoe2(V, Rf, hn, side) {
+  function hDoe2(V, Rf, hn, side, station) { // station: V is the wind of the weather station, not that at the surface
+    const aw = station ? 2.38 : 3.26, al = station ? 2.86 : 3.55;
     const f = (a, b) => hn + Rf * (Math.sqrt(hn * hn + Math.pow(a * Math.pow(Math.max(0, V), b), 2)) - hn);
-    return side === "windward" ? f(2.38, 0.89) : side === "leeward" ? f(2.86, 0.617) : 0.5 * (f(2.38, 0.89) + f(2.86, 0.617));
+    return side === "windward" ? f(aw, 0.89) : side === "leeward" ? f(al, 0.617) : 0.5 * (f(aw, 0.89) + f(al, 0.617));
   }
 
   // ------------------------------------------------------------------ EN ISO 52016-1 hourly method
@@ -1212,7 +1215,7 @@
       const hn = x.horiz === "ceil" ? 2.0 : 2.2;
       if (x.bc === "outdoor_nosun") return hn + opt.hre;
       const V = localWind(bin * BIN, x.zc, opt.wind.terrain);
-      return hDoe2(V, x.Rf, hn, x.horiz === "ceil" ? "windward" : "mean") + opt.hre;
+      return hDoe2(V, x.Rf, hn, x.horiz === "ceil" ? "windward" : "mean", opt.wind.terrain === "station") + opt.hre;
     };
     const hciOf = (x, combo) => x.horiz === "wall" ? 2.5 : x.horiz === "floor" ? (combo & 1 ? 5.0 : 0.7) : (combo & 2 ? 5.0 : 0.7);
     const combos = opt.hciDynamic ? [0, 1, 2, 3] : [opt.hciFixed || 1];
@@ -1824,7 +1827,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   function simulate(ctx, c, mode, keepHourly) {
     const { wx, use: u, occ, pres, rho } = ctx, din = mode === "din";
     const zone = Z.buildZone(zoneParams(ctx, c)), shd = shadeOf(ctx, c);
-    const eng = G.Iso52016(zone, wx, Object.assign({ wind: { terrain: "station" }, fw: "angle", shade: shd.fc < 1 ? { tau: 0, rho: 0, ratio: shd.fc, dR: shd.dR } : null }, ENGINE, ctx.engineOpt || {}));
+    const eng = G.Iso52016(zone, wx, Object.assign({ wind: { terrain: RV("run.wind") }, fw: "angle", shade: shd.fc < 1 ? { tau: 0, rho: 0, ratio: shd.fc, dR: shd.dR } : null }, ENGINE, ctx.engineOpt || {}));
     const wins = eng.windows(), thr = SHADE_IRR[ctx.useKey];
     const irr = wins.map((w) => G.irradiance(wx, 90, w.azimuth).tot), wthr = wins.map((w) => (shadeSide(wx.lat, w.azimuth) ? thr[0] : thr[1]));
     const othr = wins.map((w) => orientThr(wx.lat, w.azimuth, ctx.useKey)); // default blind control, by facade

@@ -1,7 +1,8 @@
 // The app's thermal engine (EN ISO 52016-1 hourly method, from the Room Clima build) on the Standard 140 cases, in Denver
 // and in the 14 validation climates, with the same control logic as the EnergyPlus models (ideal loads to the set points).
 // Variants: the standard as written; the first four of Room Clima's five changes, each alone; and all five together, as Room Clima
-// runs the engine. The fifth, the sky view of recessed windows, has no effect on the flush windows of the box. The first four: (1) wind-driven exterior convection at station wind speed (DOE-2), (2) angle-dependent
+// runs the engine. The fifth, the sky view of recessed windows, has no effect on the flush windows of the box. The first four: (1) wind-driven exterior convection (DOE-2), with the wind reduced to the height
+// of each surface in open country, the terrain of Standard 140 and of the EnergyPlus models here; Room Clima's rooms stand in a suburb, (2) angle-dependent
 // glazing transmission, (3) transmitted sun absorbed by the opaque surfaces only, (4) long-wave exchange with the sky
 // over the square root of the sky view factor (Walton, as EnergyPlus). Output: WORK/thermal_engine/js/<variant>/<climate>/<case>.json
 const fs = require('fs'), path = require('path'), { WORK, WX } = require('../../lib/paths.js'), H = require('../../lib/app.js'), G = H.G;
@@ -10,11 +11,11 @@ const CLIMATES = JSON.parse(require('child_process').execSync(`python3 -c "impor
 const WRITTEN = { skySplit: false, skyShade: false, fw: 0.9 };                     // EN ISO 52016-1 as written: fixed 20 W/m2K exterior convection, constant 0.9 on g, sun on all inner surfaces, full sky view
 const VARIANTS = {
   written: WRITTEN,
-  wind: Object.assign({}, WRITTEN, { wind: { terrain: 'station' } }),
+  wind: Object.assign({}, WRITTEN, { wind: { terrain: 'country' } }),
   angle: Object.assign({}, WRITTEN, { fw: 'angle' }),
   opaque: Object.assign({}, WRITTEN, { solOnWindows: false }),
   sky: Object.assign({}, WRITTEN, { skySplit: true }),
-  room: { wind: { terrain: 'station' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: true },   // as Sweep.simulate in room/src/core.js
+  room: { wind: { terrain: 'country' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: true },   // as Sweep.simulate in room/src/core.js, with the terrain of the box
 };
 // Window of the standard (two panes of 3 mm clear glass, 12 mm air): U and SHGC from EnergyPlus's own window calculation
 const WIN = { U: 2.74, g: 0.760 };

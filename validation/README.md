@@ -4,18 +4,18 @@ The main models in the apps are checked against an established tool, an open ref
 an exact solution. The parts not yet checked are listed under "Known limits". Each folder holds a report (`README.md`) with the base cases, the assumptions, the reference and the
 results; the scripts that produce them; and the result files they write. Every study can be rerun from this folder.
 
-**Release.** This overview holds for release 0.30.0. Each report says when its study was run; "Runs" below lists what has changed since.
+**Release.** This overview holds for release 0.31.0. Each report says when its study was run; "Runs" below lists what has changed since.
 
 | Model | Used by | Reference | Result | Folder |
 |---|---|---|---|---|
-| Hourly room model (EN ISO 52016-1 with five changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 4.8 %, cooling 12.7 % from the reference median | `thermal/` |
-| Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 others, held out for 3 of the 5 changes | hourly RMSE 0.48 K and 0.53 K, bias about −0.3 K; degree-hours above 26 °C −6 to −8 % (mild and cold climates −13 to −32 %); same ranking (0.98 and 0.99), same best design in 67 of 72 and 95 of 96 groups, regret at most 3 % of the spread | `thermal/` |
+| Hourly room model (EN ISO 52016-1 with five changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 5.2 %, cooling 10.6 % from the reference median | `thermal/` |
+| Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 others, held out for 3 of the 5 changes | hourly RMSE 0.46 K and 0.51 K, bias −0.20 and −0.22 K; degree-hours above 26 °C −4 to −6 % (mild and cold climates −10 to −28 %); same ranking (0.98 and 0.99), same best design in 69 of 72 and 95 of 96 groups, regret at most 1 % of the spread | `thermal/` |
 | DIN 4108-2 check on the weather of the standard; gains of DIN V 18599-10 | Room Clima | the test reference years of the three regions, 320 designs; the profiles of DIN V 18599-10 | same verdict for 97 to 99 % of designs in Mannheim, 91 to 95 % in Berlin; office heating +28 % with the lower gains | `thermal/din-weather/` |
-| Choices inside the thermal model: angle curve of the glazing, wind at the station or at the facade | Room Clima | the EnergyPlus runs of the 1,008 rooms above | EnergyPlus's own curve of each glazing does not improve the match (RMSE 0.50 and 0.56 K against 0.48 and 0.53 K); wind at the facade would halve the cool bias, not adopted so far | `thermal/choices/` |
-| Search for the best design | Room Clima | simulation of all 7,614 to 19,116 designs of five facades in three climates with the app's own engine | the best design found in 35 of 35 combinations of facade and priority, from 8 to 11 % of the designs; 358 of 372 designs on the trade-off front; the least carbon in 5 of 5, after a correction the study led to | `search/` |
-| Robust choice | Room Clima | test of every design near the best; EnergyPlus 25.2 with the app's control rules and the same cases of use | five facades in Mannheim, Bologna and San Francisco: the same design as the full test in 10 of 10 comparisons; order of the worst cases in EnergyPlus: rank correlation 0.93 to 1.00 | `robustness/` |
-| Cooling in Room Clima's rooms: need, design load, capacity class | Room Clima | EnergyPlus 25.2 with ideal loads, 432 rooms in 6 climates, the app's hourly operation | need −3 % over all rooms; design load without bias, standard deviation 3.7 W/m²; the same class in 405 of 432 rooms (94 %), never off by more than one | `thermal/cooling/` |
-| Daylight with and without blinds | Room Clima | Radiance (Ward, 1994), 6 rooms × 6 climates | useful daylight within 3.2 points in all 108 cases; mean +1.0 (no blind), −0.3 (interior), −1.1 (exterior) | `daylight/` |
+| Choices inside the thermal model: angle curve of the glazing, wind at the station or at the facade | Room Clima | the EnergyPlus runs of the 1,008 rooms above | EnergyPlus's own curve of each glazing does not improve the match (RMSE 0.48 and 0.53 K against 0.46 and 0.51 K); wind at the facade cuts the cool bias by a quarter, adopted with release 0.31.0 | `thermal/choices/` |
+| Search for the best design | Room Clima | simulation of all 7,614 to 20,574 designs of seven facades in five climates with the app's own engine | the best design found in 49 of 49 combinations of facade and priority, from 4 to 11 % of the designs; 417 of 430 designs on the trade-off front; the least carbon in 4 of 5 (in Bologna 10.6 kg CO₂e/m² above it) | `search/` |
+| Robust choice | Room Clima | test of every design near the best; EnergyPlus 25.2 with the app's control rules and the same cases of use | five facades in Mannheim, Bologna and San Francisco: the same design as the full test in 10 of 10 comparisons; order of the worst cases in EnergyPlus: rank correlation 0.86 to 1.00 | `robustness/` |
+| Cooling in Room Clima's rooms: need, design load, capacity class | Room Clima | EnergyPlus 25.2 with ideal loads, 432 rooms in 6 climates, the app's hourly operation | need −2 % over all rooms; design load +0.5 W/m² on average, standard deviation 3.7 W/m²; the same class in 407 of 432 rooms (94 %), never off by more than one | `thermal/cooling/` |
+| Daylight with and without blinds | Room Clima | Radiance (Ward, 1994), 6 rooms × 6 climates | useful daylight within 3.4 points in all 108 cases; mean +1.0 (no blind), −0.3 (interior), −1.1 (exterior) | `daylight/` |
 | Run time of the thermal and daylight models | Room Clima | EnergyPlus 25.2 and Radiance 6.0a on the rooms of the two studies above, one core | one room-year 7 ms against 1.31 s (about 170×; 70× against EnergyPlus at the app's 1-hour step); daylight of one room and climate 0.67 s against 12.7 s (19×; 6× against Radiance at the app's sky resolution); a default run, 20,971 room-years and 200 daylight variants, 3 min on two workers against about 10 h on one core | `performance/` |
 | Blind control rule (a choice of method) | Room Clima | eight rules on the same rooms with the app's own engine, 6 climates × 8 facades | default from 0.16.0 (room air > 23 °C, thresholds by facade below DIN 4108-2): overheating 71 to 104 % of the earlier comfort-driven rule, north 50 to 100 %; daylight 0.6 to 12 points higher | `blinds/` |
 | Daylight and energy targets (a choice of method) | Room Clima | EN 17037 levels in 32,400 room cases of the app; all designs of the search study | daylight steps set from the comparison (0.25.0): 40, 60, 70 % useful daylight in offices and schools, near the medians of the minimum, medium and high level; 60, 70, 80 % in dwellings. Energy targets: own proposal for temperate climates, without a published source; no design of the office in Ho Chi Minh City reaches the limit | `targets/` |
@@ -45,12 +45,12 @@ hour by hour.
   blending of the monthly change between mid-month points; kept as a property of the method (decision of 27 November
   2026).
 - Room Clima's hourly model is set for its own rooms: in the Standard 140 test box it reaches 32 of 44 ranges and
-  overestimates cooling by 12.7 %. In its rooms the settings hold in eight climates not used to choose them. Four of
+  overestimates cooling by 11 %. In its rooms the settings hold in eight climates; these were not used to choose changes 3 to 5. Three of
   the five changes take over EnergyPlus sub-models, so part of the agreement with EnergyPlus comes by construction.
-- Overheating in Room Clima is optimistic by about 0.3 K (0.45 K until release 0.21). In mild climates, where degree-hours are few, this
-  is 13 to 32 % of the total (Mannheim −14 %), which matters for the DIN 4108-2 check: a result just under the limit is a close call.
+- Overheating in Room Clima is optimistic by about 0.2 K (0.3 K until release 0.30, 0.45 K until release 0.21). In mild and cold climates, where degree-hours are few, this
+  is 10 to 28 % of the total (Mannheim −10 %), which matters for the DIN 4108-2 check: a result just under the limit is a close call.
 - In mild climates "meets every target" can depend on how fast windows and blinds react: 49 of 50 near-best designs meet the targets in EnergyPlus when they react every
-  10 minutes, 29 to 32 when they react once an hour (`thermal/near-optimal/`). Room Clima therefore recommends a robust design.
+  10 minutes, 31 to 34 when they react once an hour (`thermal/near-optimal/`). Room Clima therefore recommends a robust design.
 - The robust choice is checked for five facades in Mannheim, Bologna and San Francisco, one case of different use at a time. It is not made in hot climates, where no design is comfortable without cooling. EnergyPlus agrees on the order of the worst cases, less on
   their size: up to 15 percentage points lower in an office (`robustness/`).
 - Cooling in Room Clima's rooms is compared for the sensible need, the design load and the class. The removal of moisture, the seasonal
@@ -91,22 +91,21 @@ Then follow "How to rerun" in each folder. `lib/app.js` loads the built Room Cli
 build Room Clima first (`python3 room/build.py`).
 
 ## Runs
-The results were produced between 20 November 2026 and 1 January 2027. For release 1.0 every study was either run again on the code of release 0.29.0, or its app side was compared with the code of its last run; for blind control and the two hot climates of the search the table gives the reason why the earlier run stands. The comparison is done by `unchanged.py`: it runs the app's step of
+The results were produced between 20 November 2026 and 1 January 2027. For release 1.0 every study was either run again on the code of release 0.29.0 or later, or its app side was compared with the code of its last run; for blind control the table gives the reason why the earlier run stands. The comparison is done by `unchanged.py`: it runs the app's step of
 a study with an earlier release and with the present code and compares every number it writes. Where nothing differs, the comparison with the reference tool stands.
 
 | Study | Last run | Release |
 |---|---|---|
-| Thermal engine (Standard 140, 14 climates), window diagnostic; urban heat island | 31 December 2026 | 0.29.0, same tables as before |
-| Rooms, cooling | 31 December 2026 | 0.29.0 |
-| Choices inside the thermal model; rooms again in EnergyPlus, same numbers | 1 January 2027 | 0.30.0 |
-| Near-best designs | 1 January 2027 | 0.29.0 |
+| Thermal engine (Standard 140, 14 climates), window diagnostic, rooms, choices inside the thermal model, cooling, near-best designs | 1 January 2027 | 0.31.0 |
+| Urban heat island | 31 December 2026 | 0.29.0, same tables as before |
 | Clima Compare | 30 December 2026 | 0.29.0 |
 | Climate reading | 31 December 2026 | 0.29.0, same tables as before |
 | PV potential; strategy zones | 30 December 2026 | 0.29.0 |
 | Clima Morph | hourly values 31 December 2026; reading by Ladybug 30 November, by EnergyPlus 27 November | 0.29.0; 0.17.0 and before, files without relative humidity are written correctly since 0.29.0 (`core_checks.js`) |
-| Search, robust choice | 1 January 2027; two hot climates of the search 22 December 2026 | 0.29.0 with the corrected search; 0.22.0, the way the search works has not changed and the correction does not act where no design meets every target |
-| Daylight and energy targets | energy 1 January 2027; daylight 23 December 2026 | 0.29.0; 0.25.0 |
-| Daylight | 1 January 2027 | 0.29.0 |
+| Search, robust choice | 1 January 2027 | 0.31.0; finer window sizes 0.30.0 |
+| Daylight and energy targets | energy 1 January 2027; daylight 23 December 2026 | 0.31.0; 0.25.0 |
+| Daylight | 1 January 2027 | 0.31.0 |
+| DIN 4108-2 check on the weather of the standard | 30 December 2026 | after 0.28.0, with the wind of the weather station; the three weather files are not in the repository |
 | Blind control | 29 November 2026 | 0.15.0; compares rules with each other, the rule chosen has not changed |
 | Outdoor comfort | 23 December 2026; SOLWEIG 12 December, one climate again on 23 December | 0.25.0; what Micro Clima gives to the comparisons with pvlib, EnergyPlus, Ladybug and SOLWEIG is the same with 0.29.0 in every number (`unchanged.py`); so is the sensitivity study, compared for San Francisco |
 | Future climate | same weather in every app 31 December 2026; the rest 30 November | 0.29.0; 0.17.0 |
@@ -135,6 +134,7 @@ Later changes to what the studies cover:
 - 0.30.0: the best design as planned is kept when it passes every case of use; the robustness study was run again with this rule.
 - 0.30.0: the search for the lowest overall carbon tries two changes at a time. The search, robustness and run-time studies include it; the other studies do not use it.
 - 0.29.0: Compare, Morph and Micro can show imperial units, like Macro. Calculations stay in SI (`climate-reading/`).
+- 0.31.0: the exterior convection of Room Clima uses the wind at the facade, with the factors that belong to it, in place of the wind of the weather station. Every study that runs the thermal model was run again, except blind control, which compares rules with each other, and the DIN 4108-2 check on the weather of the standard, for which the three weather files are needed. The run time does not change.
 
 Runs of 21 November 2026 with EnergyPlus 24.2 gave the same results as 25.2. Earlier runs are kept in `history/` folders where they were published.
 

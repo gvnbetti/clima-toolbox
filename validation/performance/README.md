@@ -24,7 +24,7 @@ Radiance 6.0a (Ward, 1994) on the same rooms, with the same models and settings 
 EnergyPlus on a single room and two-phase Radiance are themselves fast. The difference that matters for design is the
 number of runs. A run of the app evaluates about 7,000 designs; in the reference tools this is a working day of computing with a scripted
 setup, in the app about three minutes in a browser, with nothing to install. The accuracy of
-the simplified models for the same rooms is reported in `thermal/` (hourly RMSE 0.48 K, same ranking of designs, 0.98)
+the simplified models for the same rooms is reported in `thermal/` (hourly RMSE 0.46 K, same ranking of designs, 0.98)
 and `daylight/` (useful daylight within 3.2 points).
 
 ## Base cases

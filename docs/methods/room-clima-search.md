@@ -1,7 +1,7 @@
 # Room Clima: how the design search works
 Room Clima looks for the best design of a room among thousands of combinations. It simulates about a tenth of them. This page explains how it chooses which ones, step by step, and what was done to check that the best one is not missed.
 
-The numbers and figures come from one real search: an office in Mannheim facing south, with the app's default settings. Other rooms and climates give other numbers.
+The numbers and figures come from one real search: an office in Mannheim facing south, with the default settings of release 0.30.0. Other rooms and climates give other numbers. Since release 0.31.0 the outer surfaces lose heat by the wind at the facade; the same run now gives slightly different values, and the search works as described.
 
 ## The question
 A design is one choice for each measure: window size, outdoor shading, glass, wall insulation, thermal mass, blinds, window opening by day and by night. In the example 8 measures have 2 to 5 choices each. That makes 12,150 designs.
@@ -78,16 +78,16 @@ The first steps bring the most daylight: 6 points from 35 to 40 %, 2 points from
 Scores and targets are described on the [method page of Room Clima](room-clima.md), the last step under [how the recommendation was developed](room-clima-decisions.md).
 
 ## How sure is it?
-A search of this kind can miss the best design. So it was compared with the simulation of every design, for five rooms in three climates:
+A search of this kind can miss the best design. So it was compared with the simulation of every design, for seven rooms in five climates:
 
-- The best design was found in 35 of 35 tests (five rooms, seven priorities).
-- The design with the lowest carbon was found in 5 of 5.
-- 358 of 372 designs on the front were found. The search does not follow trade-offs far from the targets, so it does not complete the front there.
-- The search simulated 8 to 11 % of the designs.
+- The best design was found in 49 of 49 tests (seven rooms, seven priorities).
+- The design with the lowest carbon was found in 4 of the 5 rooms where a design meets every target. In the dwelling in Bologna the search ended 10.6 kg CO₂e/m² above it.
+- 417 of 430 designs on the front were found. The search does not follow trade-offs far from the targets, so it does not complete the front there.
+- The search simulated 8 to 11 % of the designs, in the two hot climates 4 %.
 
 The full study is in [validation/search/](../../validation/search/README.md). The same inputs always give the same result: the random choices of steps 1 and 2 start from a fixed number, and the number of processor cores changes the time but not the designs.
 
-**Limits.** The search finds the best among the choices offered, not the best imaginable room. It was compared with every design in five rooms, and with the finer window sizes in one. The shape of the room and its use are inputs, not searched. All results carry the error of the models behind them.
+**Limits.** The search finds the best among the choices offered, not the best imaginable room. It was compared with every design in seven rooms, and with the finer window sizes in one. The shape of the room and its use are inputs, not searched. All results carry the error of the models behind them.
 
 ## References
 <!-- refs: paquete2004 cen17037 -->

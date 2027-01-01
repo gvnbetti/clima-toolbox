@@ -8,7 +8,7 @@
 - **Daylight, offices and schools:** 40 and 60 % match EN 17037 (CEN, 2018) well. Rooms at its minimum level have a median of 44 % (offices) and 43 % (schools), at medium 60 and 59 %, at high 70 and 68 %. 80 % was
   stricter than the highest level of the standard.
 - **Daylight, dwellings:** the same steps were too lenient. The useful range is wider there (100 to 2,000 lx), and even rooms below the EN 17037 minimum have a median of 59 %.
-- **Energy:** in Mannheim the limit excludes few designs (1 to 16 %) and the target is met by 1 to 6 %. In the milder Bologna and San Francisco about half and three quarters of the designs meet it. In Ho Chi Minh City no design of the office reaches the limit.
+- **Energy:** in Mannheim the limit excludes few designs (1 to 15 %) and the target is met by 1 to 6 %. In the milder Bologna and San Francisco about half and three quarters of the designs meet it. In Ho Chi Minh City no design of the office reaches the limit.
 
 **Decision of 23 December 2026 (release 0.25.0).** Daylight: 40, 60 and 70 % for offices and schools; 60, 70 and 80 % for dwellings. Energy: values kept, as our own proposal for temperate climates.
 
@@ -40,17 +40,17 @@ EN 17037 levels are taken without blinds, the useful daylight share with blinds 
 80 % useful daylight on average, but for 100 to 3,000 lx. Neither can be carried over directly to a share of 300 to 3,000 lx.
 
 ## Energy
-**Method.** Every design of a facade that meets the daylight minimum, simulated for the search study (`../search/`). Delivered electricity in kWh/m²a: heating with a COP of 3, cooling, fans and, in offices, lighting. Mannheim, Bologna and San Francisco with release 0.29.0, in Mannheim
-with the gains of DIN V 18599-10 for energy; Phoenix and Ho Chi Minh City with release 0.22.0 and its wall values.
+**Method.** Every design of a facade that meets the daylight minimum, simulated for the search study (`../search/`). Delivered electricity in kWh/m²a: heating with a COP of 3, cooling, fans and, in offices, lighting. All with release 0.31.0, in Mannheim
+with the gains of DIN V 18599-10 for energy.
 
 | Facade | Target / limit | Designs | Energy: lowest, 10th percentile, median, 90th percentile | At or below the target | At or below the limit |
 |---|---|---|---|---|---|
 | mannheim dwelling W | 6 / 15 | 7614 | 5.5, 6.7, 9.2, 13.1 | 2 % | 95 % |
-| mannheim office S | 12 / 27 | 9396 | 6.9, 12.5, 16.2, 19.7 | 6 % | 99 % |
-| mannheim office corner | 12 / 27 | 12150 | 9.6, 16.6, 21.9, 31.9 | 1 % | 84 % |
-| bologna dwelling S | 6 / 15 | 19116 | 0.6, 2.8, 6.1, 10.3 | 49 % | 96 % |
-| ho chi minh office E | 10 / 25 | 20412 | 35.4, 39.7, 45.0, 70.1 | 0 % | 0 % |
-| phoenix office S | 10 / 25 | 20574 | 17.3, 21.7, 24.5, 37.9 | 0 % | 60 % |
+| mannheim office S | 12 / 27 | 9396 | 6.8, 12.5, 16.2, 19.7 | 6 % | 99 % |
+| mannheim office corner | 12 / 27 | 12150 | 9.5, 16.5, 21.8, 31.9 | 1 % | 85 % |
+| bologna dwelling S | 6 / 15 | 19116 | 0.6, 2.8, 6.0, 10.2 | 49 % | 96 % |
+| ho chi minh office E | 10 / 25 | 20412 | 35.7, 39.9, 45.3, 70.3 | 0 % | 0 % |
+| phoenix office S | 10 / 25 | 20574 | 17.7, 21.9, 24.7, 38.2 | 0 % | 55 % |
 | san francisco office W | 10 / 25 | 19116 | 2.4, 5.5, 8.4, 11.7 | 76 % | 100 % |
 
 **What the gains of DIN V 18599-10 change.** Before release 0.29.0 the energy in Germany was computed with the higher internal gains of DIN 4108-2. With the present ones the lowest value, the 10th percentile and the median in Mannheim rise by 0.3 to 2.0 kWh/m²a, and fewer
@@ -65,7 +65,7 @@ cd targets && for u in office school dwelling; do node daylight.js $u; done && n
 node energy.js                                                                                      # after the search study
 ```
 
-**Run.** 23 December 2026, release 0.25.0 (daylight); energy 1 January 2027, release 0.29.0. The daylight code and the levels it uses have not changed since.
+**Run.** 23 December 2026, release 0.25.0 (daylight); energy 1 January 2027, release 0.31.0. The daylight code and the levels it uses have not changed since.
 
 ## References
 <!-- refs: cen17037 phi2013 -->
