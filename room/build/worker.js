@@ -1044,7 +1044,12 @@
     if (!c[key]) { const SH = typeof Shade !== "undefined" ? Shade : require("./shade.js"); c[key] = SH.windowShade(g, e.azimuth, wx, { grid: 12 }); }
     return c[key];
   }
+  // results that depend on the weather and a few dimensions only, kept with the weather: most designs of a search share them
+  function kept(wx, name, key, make) { let c; try { c = wx[name] || (wx[name] = new Map()); } catch (err) { return make(); } let v = c.get(key); if (!v) { if (c.size >= 160) c.clear(); c.set(key, v = make()); } return v; }
   function windowTransmitted(wx, e, opt) {
+    const g = e.geo, o = e.overhang; return kept(wx, "_trans", [e.tilt, e.azimuth, e.g, e.frame || 0, e.area, e.height, opt.fw, g ? [g.w, g.h, g.t, g.glass, g.overhang ? [g.overhang.depth, g.overhang.ext] : 0, g.fins ? g.fins.depth : 0].join() : 0, o ? [o.dep, o.gap].join() : 0].join("|"), () => transmittedRaw(wx, e, opt));
+  }
+  function transmittedRaw(wx, e, opt) {
     const I = irradiance(wx, e.tilt, e.azimuth), n = 8760, out = new Float32Array(n), dir = new Float32Array(n);
     // recessed glass with reveals and outdoor shading (shade.js, same geometry as the daylight model), else the old overhang
     const sh = e.geo ? recess(wx, e) : e.overhang ? overhang(wx, e.azimuth, e.overhang, e.height) : null;
@@ -1198,7 +1203,7 @@
       if (x.isWin) { const w = windowTransmitted(wx, x.e, opt); x.tr = w.tr; for (let i = 0; i < 8760; i++) trWin[i] += w.tr[i]; }
       else if (x.bc === "outdoor" && x.e.aSol > 0) extSrc[j] = irradiance(wx, x.e.tilt, x.e.azimuth).tot;
     });
-    const dTsky = new Float64Array(8760); for (let i = 0; i < 8760; i++) dTsky[i] = skyDelta(wx, i);
+    const dTsky = kept(wx, "_dTsky", "", () => { const a = new Float64Array(8760); for (let i = 0; i < 8760; i++) a[i] = skyDelta(wx, i); return a; });
     // matrix for one combination of convective coefficients
     const BIN = 0.5, heOf = (x, bin) => {
       if (x.bc === "adiabatic") return 0;
@@ -1209,19 +1214,6 @@
       return hDoe2(V, x.Rf, hn, x.horiz === "ceil" ? "windward" : "mean") + opt.hre;
     };
     const hciOf = (x, combo) => x.horiz === "wall" ? 2.5 : x.horiz === "floor" ? (combo & 1 ? 5.0 : 0.7) : (combo & 2 ? 5.0 : 0.7);
-    function assemble(combo, bin, shd) {
-      const A = Array.from({ length: N }, () => new Float64Array(N));
-      els.forEach((x) => {
-        const a = x.area, b = x.base, m = x.n - 1, hci = hciOf(x, combo);
-        for (let p = 0; p < x.n; p++) A[b + p][b + p] += a * x.kap[p] / dt;
-        A[b][b] += a * heOf(x, bin);
-        for (let p = 0; p < m; p++) { const g = a * (shd && x.isWin && x.e._hShaded ? x.e._hShaded : x.h[p]); A[b + p][b + p] += g; A[b + p + 1][b + p + 1] += g; A[b + p][b + p + 1] -= g; A[b + p + 1][b + p] -= g; }
-        A[b + m][b + m] += a * hci; A[b + m][ia] -= a * hci; A[ia][b + m] -= a * hci; A[ia][ia] += a * hci;
-        els.forEach((y) => { const g = opt.hri * a * y.area / Atot; A[b + m][b + m] += g; A[b + m][y.base + y.n - 1] -= g; });
-      });
-      A[ia][ia] += Cint / dt;
-      return invert(A);
-    }
     const combos = opt.hciDynamic ? [0, 1, 2, 3] : [opt.hciFixed || 1];
     // unit responses, cached per convection combination and wind bin
     const ea = new Float64Array(N); ea[ia] = 1;
@@ -1234,58 +1226,47 @@
     const fl = els.filter((x) => x.horiz === "floor" && !x.isWin), aFl = fl.reduce((s, x) => s + x.area, 0), alphaFl = 0.6;
     const bBeam = new Float64Array(N);
     if (fl.length) { fl.forEach((x) => { bBeam[x.base + x.n - 1] += alphaFl * x.area / aFl; }); for (let k = 0; k < N; k++) bBeam[k] += (1 - alphaFl) * bSol[k]; }
-    // All systems differ from one base matrix by rank-one terms (exterior coefficient on one node, interior
-    // convection between a surface and the air node, blind resistance between the two window nodes); the matrix
-    // is symmetric, so each case follows from one inversion by Sherman-Morrison updates.
-    let M0 = null;
-    function smUpdate(M, i1, i2, d) {
-      // A += d (e_i1 - e_i2)(e_i1 - e_i2)^T ; i2 < 0 means v = e_i1
-      if (d === 0) return;
-      const n = N, w = new Float64Array(n);
-      for (let r = 0; r < n; r++) w[r] = i2 >= 0 ? M[r][i1] - M[r][i2] : M[r][i1];
-      const vw = i2 >= 0 ? w[i1] - w[i2] : w[i1], k = d / (1 + d * vw);
-      for (let r = 0; r < n; r++) { const row = M[r], f = k * w[r]; if (f !== 0) for (let c = 0; c < n; c++) row[c] -= f * w[c]; }
-    }
-    const wins = els.filter((x) => x.isWin), nW = wins.length, allMask = (1 << nW) - 1;
+    /* Solution without a full matrix (1 January 2027). Each element is a chain of nodes from outside (0) to its inner surface (m); the chains meet only in two
+       unknowns, the air temperature Ta and the area-weighted mean surface temperature R. So each hour runs once along each chain (forward elimination), solves
+       two equations for Ta and R, and runs back. The result is that of the inverse matrix used before, up to rounding in the last digits. */
+    const wins = els.filter((x) => x.isWin), nW = wins.length, allMask = (1 << nW) - 1, nE = els.length;
     wins.forEach((x, w) => { x.wBit = 1 << w; });
-    function derive(combo, bin, shd) {
-      if (!M0) M0 = assemble(0, 0, false);
-      if (combo === 0 && bin === 0 && !shd) return M0;
-      const mask = shd === true ? allMask : (shd | 0);
-      const M = M0.map((r) => Float64Array.from(r));
-      els.forEach((x) => {
-        const a = x.area, b = x.base, m = x.n - 1;
-        const dh = heOf(x, bin) - heOf(x, 0); if (dh) smUpdate(M, b, -1, a * dh);
-        const dc = hciOf(x, combo) - hciOf(x, 0); if (dc) smUpdate(M, b + m, ia, a * dc);
-        if (x.isWin && (mask & x.wBit) && x.e._hShaded) smUpdate(M, b, b + 1, a * (x.e._hShaded - x.h[0]));
-      });
-      return M;
-    }
-    const cache = {};
-    const sysArr = [];
-    function sysFor(combo, bin, shd) {
-      const m = shd === true ? allMask : (shd | 0), key = ((bin * 4 + combo) << nW) + m;
-      let S = sysArr[key];
-      if (!S) { const M = derive(combo, bin, m), F = new Float64Array(N * N); for (let r = 0; r < N; r++) F.set(M[r], r * N);
-        S = sysArr[key] = { M, F, u: matvec(M, ea), yi: matvec(M, bInt), ys: matvec(M, bSol), yb: matvec(M, bBeam) }; }
+    const b0 = Int32Array.from(els.map((x) => x.base)), bm = Int32Array.from(els.map((x) => x.base + x.n - 1)), wA = Float64Array.from(els.map((x) => x.area / Atot));
+    const sysArr = new Array((41 * 4) << nW).fill(null); // one entry per wind bin, convection case and blinds lowered
+    function sysFor(combo, bin, mask) {
+      const key = ((bin * 4 + combo) << nW) + mask; let S = sysArr[key]; if (S) return S;
+      // lo[k]: conductance between node k - 1 and k; iv[k]: 1 / diagonal after elimination
+      const lo = new Float64Array(N), iv = new Float64Array(N), hA = new Float64Array(nE), hR = new Float64Array(nE), he = heRow(bin);
+      let aa = Cint / dt, ar = 0, ra = 0, rr = 1;
+      for (let j = 0; j < nE; j++) {
+        const x = els[j], a = x.area, b = b0[j], m = bm[j]; hA[j] = a * hciOf(x, combo); hR[j] = opt.hri * a;
+        for (let k = b + 1, q = 0; k <= m; k++, q++) lo[k] = a * (q === 0 && x.isWin && (mask & x.wBit) && x.e._hShaded ? x.e._hShaded : x.h[q]);
+        for (let k = b; k <= m; k++) { let d = capD[k] + (k > b ? lo[k] : he[j]) + (k < m ? lo[k + 1] : hA[j] + hR[j]); if (k > b) d -= lo[k] * lo[k] * iv[k - 1]; iv[k] = 1 / d; }
+        const c = iv[m]; aa += hA[j] * (1 - c * hA[j]); ar -= hA[j] * c * hR[j]; ra -= wA[j] * c * hA[j]; rr -= wA[j] * c * hR[j];
+      }
+      const det = 1 / (aa * rr - ar * ra);
+      S = sysArr[key] = { lo, iv, hA, hR, iaa: rr * det, iar: -ar * det, ira: -ra * det, irr: aa * det, d: new Float64Array(N), hour: -1, yA: 0, yR: 0 };
+      // responses of Ta and R to a unit of heat put on the air, of internal gains, of sun and of beam on the floor
+      const to = (v) => { let qa = v[ia], qr = 0; for (let j = 0; j < nE; j++) { const y = v[bm[j]] * iv[bm[j]]; qa += hA[j] * y; qr += wA[j] * y; } return [S.iaa * qa + S.iar * qr, S.ira * qa + S.irr * qr]; };
+      [S.uA, S.uR] = to(ea); [S.iA, S.iR] = to(bInt); [S.sA, S.sR] = to(bSol); [S.bA, S.bR] = to(bBeam);
       return S;
     }
-    const yBuf = new Float64Array(N), yBufSh = new Float64Array(N);
-    function mvFlat(F, v, o) { for (let r = 0, off = 0; r < N; r++, off += N) { let s = 0; for (let k = 0; k < N; k++) s += F[off + k] * v[k]; o[r] = s; } return o; }
-    let X = new Float64Array(N).fill(20);
     const bFix = new Float64Array(N);
-    const maskY = [], maskS = [], maskBuf = [];
-    let prepared = -1, yFix = null, combo = combos[0], sys = null, bin = 0, sysSh = null, yFixSh = null;
+    function forward(S, n) { // the hour's fixed terms along each chain; gives Ta and R without gains, sun and ventilation
+      if (S.hour === n) return; S.hour = n; const { lo, iv, hA, d } = S; let qa = bFix[ia], qr = 0;
+      for (let j = 0; j < nE; j++) { const b = b0[j], m = bm[j]; d[b] = bFix[b]; for (let k = b + 1; k <= m; k++) d[k] = bFix[k] + lo[k] * iv[k - 1] * d[k - 1]; const y = d[m] * iv[m]; qa += hA[j] * y; qr += wA[j] * y; }
+      S.yA = S.iaa * qa + S.iar * qr; S.yR = S.ira * qa + S.irr * qr;
+    }
+    let X = new Float64Array(N).fill(20);
+    let prepared = -1, tick = 0, combo = combos[0], sys = null, bin = 0;
     const gRatio = opt.shade ? els.filter((x) => x.isWin).reduce((s, x) => s + x.e._gShRatio * x.area, 0) / Math.max(1e-9, els.filter((x) => x.isWin).reduce((s, x) => s + x.area, 0)) : null;
     // window solar: total and direct parts
     const dirWin = new Float64Array(8760);
     if (opt.beamFloor) els.forEach((x) => { if (x.isWin) { const w = windowTransmitted(wx, x.e, opt); for (let i = 0; i < 8760; i++) dirWin[i] += w.dir[i]; } });
     // fast paths: exterior coefficients per wind bin, element index arrays, buffer ring for trials
-    const nE = els.length, heTab = {}, flIdx = [], ceIdx = [];
+    const heTab = new Array(41).fill(null), flIdx = [], ceIdx = [];
     els.forEach((x) => { if (x.horiz === "floor") flIdx.push(x.base + x.n - 1); if (x.horiz === "ceil") ceIdx.push(x.base + x.n - 1); });
-    const surfIdx = Int32Array.from(els.map((x) => x.base + x.n - 1)), surfW = Float64Array.from(els.map((x) => x.area / Atot));
     const capD = new Float64Array(N); els.forEach((x) => { for (let p = 0; p < x.n; p++) capD[x.base + p] = x.area * x.kap[p] / dt; }); capD[ia] = Cint / dt;
-    const extIdx = Int32Array.from(els.map((x) => x.base)), areaE = Float64Array.from(els.map((x) => x.area));
     // long-wave exchange with the sky: the part of the sky view near the horizon radiates at about air temperature;
     // EnergyPlus (Walton) counts sqrt(Fsky) of the sky view as cold sky. ISO 52016-1 counts all of it (opt.skySplit false).
     // A recessed window sees less of the sky: the reveal, overhang and fins in front of it are at about air temperature. The share
@@ -1294,7 +1275,6 @@
     const skyF = Float64Array.from(els.map((x) => x.bc === "outdoor" ? x.area * x.Fsky * skyOpen(x) * (opt.skySplit === false ? 1 : Math.sqrt(x.Fsky)) * opt.hre : 0));
     const solF = Float64Array.from(els.map((x) => x.area * (x.e.aSol || 0)));
     function heRow(b) { if (!heTab[b]) heTab[b] = Float64Array.from(els.map((x) => x.area * heOf(x, b))); return heTab[b]; }
-    const RING = 16, ring = Array.from({ length: RING }, () => new Float64Array(N)); let rk = 0;
     function prepare(i) {
       if (opt.hciDynamic) {
         let c = 0, ta = X[ia];
@@ -1303,15 +1283,15 @@
         combo = c;
       } else combo = combos[0];
       bin = opt.wind ? Math.min(40, Math.round((wx.ws ? wx.ws[i] : 4) / BIN)) : 0;
-      sys = sysFor(combo, bin, 0); sysSh = null; yFixSh = null; for (let k = 0; k < maskY.length; k++) maskY[k] = null;
+      sys = sysFor(combo, bin, 0);
       const thE = wx.t[i], dS = dTsky[i], he = heRow(bin);
       for (let k = 0; k < N; k++) bFix[k] = capD[k] * X[k];
       for (let j = 0; j < nE; j++) {
-        const b = extIdx[j];
+        const b = b0[j];
         if (he[j] > 0) { bFix[b] += he[j] * thE - skyF[j] * dS; }
         const src = extSrc[j]; if (src) bFix[b] += solF[j] * src[i];
       }
-      yFix = mvFlat(sys.F, bFix, yBuf);
+      forward(sys, ++tick);
       prepared = i;
     }
     const eng = {
@@ -1322,43 +1302,28 @@
         // shading: p.shadeMask (bit per window, in element order) or p.fShade < 1 for all windows
         let mask = 0;
         if (opt.shade) mask = p.shadeMask != null ? p.shadeMask & allMask : (p.fShade != null && p.fShade < 1 ? allMask : 0);
-        let S = sys, yF = yFix, solTr, solDir = 0;
+        let S = sys, solTr, solDir = 0;
         if (mask) {
-          if (!maskY[mask]) { maskS[mask] = sysFor(combo, bin, mask); maskBuf[mask] = maskBuf[mask] || new Float64Array(N); maskY[mask] = mvFlat(maskS[mask].F, bFix, maskBuf[mask]); }
-          S = maskS[mask]; yF = maskY[mask];
+          S = sysFor(combo, bin, mask); forward(S, tick);
           solTr = 0; for (let w = 0; w < nW; w++) { const x = wins[w]; solTr += x.tr[i] * ((mask & x.wBit) ? x.e._gShRatio : 1); }
         } else {
           const fS = opt.shade ? 1 : p.fShade == null ? 1 : p.fShade;
           solDir = opt.beamFloor ? fS * dirWin[i] : 0; solTr = fS * trWin[i] - solDir;
         }
-        const u = S.u, yi = S.yi, ys = S.ys, yb = S.yb;
-        const c = p.hVe * p.thSup + (p.phiHC || 0), qI = p.qInt;
-        const x = ring[rk]; rk = (rk + 1) % RING;
-        for (let k = 0; k < N; k++) x[k] = yF[k] + qI * yi[k] + solTr * ys[k] + solDir * yb[k] + c * u[k];
-        const f = p.hVe * x[ia] / (1 + p.hVe * u[ia]);
-        let mrt = 0;
-        for (let k = 0; k < N; k++) x[k] -= f * u[k];
-        for (let j = 0; j < nE; j++) mrt += surfW[j] * x[surfIdx[j]];
-        return { thAir: x[ia], mrt, thS: mrt, thOp: 0.5 * (x[ia] + mrt), x };
+        const qI = p.qInt, c = p.hVe * p.thSup + (p.phiHC || 0);
+        let ta = S.yA + qI * S.iA + solTr * S.sA + solDir * S.bA + c * S.uA, mrt = S.yR + qI * S.iR + solTr * S.sR + solDir * S.bR + c * S.uR;
+        const f = p.hVe * ta / (1 + p.hVe * S.uA); ta -= f * S.uA; mrt -= f * S.uR;
+        return { thAir: ta, mrt, thS: mrt, thOp: 0.5 * (ta + mrt), S, qI, solTr, solDir };
       },
-      commit(r) { X.set(r.x); prepared = -1; },
+      commit(r) { // the temperatures of all nodes, from the surfaces back to the outside
+        const { S, qI, solTr, solDir } = r, { lo, iv, hA, hR, d } = S;
+        for (let j = 0; j < nE; j++) { const b = b0[j], m = bm[j]; let x = X[m] = (d[m] + qI * bInt[m] + solTr * bSol[m] + solDir * bBeam[m] + hA[j] * r.thAir + hR[j] * r.mrt) * iv[m]; for (let k = m - 1; k >= b; k--) x = X[k] = (d[k] + lo[k + 1] * x) * iv[k]; }
+        X[ia] = r.thAir; prepared = -1;
+      },
     };
     return eng;
   }
 
-  // ------------------------------------------------------------------ linear algebra
-  function invert(A) {
-    const n = A.length, M = A.map((r) => Float64Array.from(r)), I = Array.from({ length: n }, (_, i) => { const r = new Float64Array(n); r[i] = 1; return r; });
-    for (let c = 0; c < n; c++) {
-      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
-      [M[c], M[p]] = [M[p], M[c]]; [I[c], I[p]] = [I[p], I[c]];
-      const d = M[c][c];
-      for (let k = 0; k < n; k++) { M[c][k] /= d; I[c][k] /= d; }
-      for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; if (f !== 0) for (let k = 0; k < n; k++) { M[r][k] -= f * M[c][k]; I[r][k] -= f * I[c][k]; } }
-    }
-    return I;
-  }
-  function matvec(M, v) { const n = v.length, o = new Float64Array(n); for (let r = 0; r < n; r++) { const row = M[r]; let s = 0; for (let k = 0; k < n; k++) s += row[k] * v[k]; o[r] = s; } return o; }
 
   // ------------------------------------------------------------------ the app's box, from the presets
   // Same geometry as the EnergyPlus model: 10 x 10 m, four walls and roof outdoors, adiabatic floor;
@@ -1382,7 +1347,7 @@
     return { floorArea: AF, volume: AF * h, elements: el, gains: { radFrac: 0.5 } };
   }
 
-  const api = { localWind, hDoe2, solarPosition, irradiance, iam, overhang, windowTransmitted, kappa13786, massClass, Iso13790, Iso52016, zoneFromPresets, invert, matvec };
+  const api = { kept, localWind, hDoe2, solarPosition, irradiance, iam, overhang, windowTransmitted, kappa13786, massClass, Iso13790, Iso52016, zoneFromPresets };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Geo = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -1854,6 +1819,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     }
     return d + 1;
   }
+  const TOL = 1e-6; // K: a room held at a limit by heating or cooling is at the limit, not above it; without this, rounding in the last digit decided (1 January 2027)
   function simulate(ctx, c, mode, keepHourly) {
     const { wx, use: u, occ, pres, rho } = ctx, din = mode === "din";
     const zone = Z.buildZone(zoneParams(ctx, c)), shd = shadeOf(ctx, c);
@@ -1877,6 +1843,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     const cHist = coolHi ? new Int16Array(CBINS) : null; // hours of sensible cooling by load, CBIN W/m² floor per bin
     const p = { hVe: 0, thSup: 0, qInt: 0, phiHC: 0, shadeMask: 0 };
     let tAir = 20, dayOpen = 0, nightOpen = 0;
+    const satP = (td) => G.kept(wx, "_wSat", td, () => Float64Array.from(wx.p, (q) => wSat(td, q))), wWin = coolHi ? satP(DP_WIN) : null, w30 = coolHi ? satP(DP30) : null, w50 = coolHi ? satP(DP50) : null; // humidity ratio at the dew-point limits, by hour
     const wLim = 0.012, SA = wx._supply || supplyAir(wx);
     const run = (i, rec) => {
       const te = wx.t[i], cp = rho[i] * 1006 / 3600;
@@ -1907,10 +1874,10 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
       } else { // v16 phase 2: air flow of the opening (EN 16798-7, single-sided, no wind); across storeys: 5 1/h
         /* 0.13.0: in the cooled run a window opens only when the room dew point, with the air it lets in and the moisture
            gains, stays below the chilled-ceiling water temperature minus 1 K (register cool.class) */
-        const coolOk = !coolHi || !occ[i] || te <= coolHi[i] - 2, wRad = coolHi ? wSat(DP_WIN, wx.p[i]) : 0, G0w = u.moist * Af / 1000;
+        const coolOk = !coolHi || !occ[i] || te <= coolHi[i] - 2, wRad = coolHi ? wWin[i] : 0, G0w = u.moist * Af / 1000;
         const dryAt = (a) => !coolHi || wx.w[i] + G0w / Math.max(1e-6, rho[i] * V * a) <= wRad;
         if (pres[i]) { if (c.dayAch > 0 && tAir > VR.dayT && te <= tAir - VR.dayM && te >= VR.dayOut && coolOk) { const a = ventFlow(ops, c.dayAch, tAir - te) / V; if (dryAt(a)) { want = Math.max(base, a); isDay = true; } } }
-        else if (c.nightAch > 0 && lastMax > arm && tAir > u.tHeat && te <= tAir - VR.nightM) { const a = c.nightAch === 5 ? 5 : ventFlow(ops, 1, tAir - te) / V; if (dryAt(a)) want = Math.max(base, a); }
+        else if (c.nightAch > 0 && lastMax > arm + TOL && tAir > u.tHeat && te <= tAir - VR.nightM) { const a = c.nightAch === 5 ? 5 : ventFlow(ops, 1, tAir - te) / V; if (dryAt(a)) want = Math.max(base, a); }
       }
       const sup = c.supply || "outdoor", tb = sup === "earth" ? SA.earth[i] : sup === "evap" ? SA.evap[i] : te;
       const fanOn = c.fans && !din && occ[i] && topPrev >= fanT; p.qInt = gK * (occ[i] ? gOcc : u.gainUnocc) * Af + (fanOn ? fanW * Af : 0); p.phiHC = 0; p.shadeMask = mask;
@@ -1925,11 +1892,11 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
           if (ach === want) { setAir(lo); r = eng.trial(i, p); ach = lo; } }
       }
       // 0.13.0: windows or cooling, not both: when the room still needs cooling with the window open, the window is shut
-      if (coolHi && occ[i] && ach > base + 1e-6 && r.thOp > coolHi[i]) { setAir(base); ach = base; r = eng.trial(i, p); isDay = false; }
+      if (coolHi && occ[i] && ach > base + 1e-6 && r.thOp > coolHi[i] + TOL) { setAir(base); ach = base; r = eng.trial(i, p); isDay = false; }
       if (rec && ach > base + 1e-6) { if (isDay) dayOpen++; else nightOpen++; vHours++; }
       if (heat) {
         const tC = coolHi && occ[i] ? coolHi[i] : Infinity;
-        const tg = r.thOp < u.tHeat ? u.tHeat : r.thOp > tC ? tC : null;
+        const tg = r.thOp < u.tHeat - TOL ? u.tHeat : r.thOp > tC + TOL ? tC : null;
         if (tg !== null) { p.phiHC = 1000; const r1 = eng.trial(i, p); q = 1000 * (tg - r.thOp) / (r1.thOp - r.thOp); p.phiHC = q; r = eng.trial(i, p); }
       }
       eng.commit(r); tAir = r.thAir; topPrev = r.thOp; if (rec && fanOn) { fanH++; fanMask[i] = 1; }
@@ -1959,7 +1926,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
             const wf = Math.min(w, W_DEHUM), L = m * (wSup - wf) + G0; // kg/h removed to hold the room at wf
             if (L > 0) { qLsum += L * 2.45e6 / 3600; if (L * 2.45e6 / 3600 > 0.5 * Af) latH++; }
             // 0.13.0: moisture removal at the dew-point limits of the radiant classes (cooled slab, chilled ceiling)
-            const L30 = m * (wSup - Math.min(w, wSat(DP30, wx.p[i]))) + G0, L50 = m * (wSup - Math.min(w, wSat(DP50, wx.p[i]))) + G0;
+            const L30 = m * (wSup - Math.min(w, w30[i])) + G0, L50 = m * (wSup - Math.min(w, w50[i])) + G0;
             if (L30 > 0) qL30 += L30 * 2.45e6 / 3600; if (L50 > 0) qL50 += L50 * 2.45e6 / 3600; } } // latH: hours with moisture removal above 0.5 W/m² floor
       }
     };
@@ -2303,13 +2270,20 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   }
   // lighting electricity, kWh/m²a, from the daylight of the design; also for designs simulated before their daylight was known
   const lightIn = (row) => { row.heat.lightE = row.cool.lightE = row.dl && row.dl.light ? row.dl.light : 0; return row; };
+  /* The search in steps (1 January 2027). searchSteps and topUpSteps stop before each group of designs and hand out the list of those not simulated yet. The page lets
+     all its workers simulate them and puts the results in o.pre; the search then goes on and finds them there. What is simulated and in which order the search
+     takes it does not depend on the number of workers, so the result is the same as in one go (search, topUp: used by the tests and the validation). */
+  const simRow = (ctx, c) => ({ heat: S.runCombo(ctx, c, "heat").heat, cool: S.runCombo(ctx, c, "cool").cool });
+  const drive = (it) => { let r; do r = it.next(); while (!r.done); return r.value; };
+  function search(ctx, o) { return drive(searchSteps(ctx, o)); }
+  function topUp(ctx, o) { return drive(topUpSteps(ctx, o)); }
   function evaluator(ctx, o) {
     const seen = new Map(), arch = [];
     const dlOf = (dz) => { const t = o.tab[dz.wwr + "|" + dz.fixed]; return t ? t[DS.dlKey(ctx, dz)] || t[DS.tvKey(dz.uglass, dz.gglass)] || null : null; };
     const ev = (dz) => {
       const k = keyOf(dz); if (seen.has(k)) return seen.get(k);
       const c = Object.assign({ scenario: o.scenario, azimuth: o.azimuth, supply: "outdoor" }, dz);
-      const row = { dz: Object.assign({}, dz), heat: S.runCombo(ctx, c, "heat").heat, cool: S.runCombo(ctx, c, "cool").cool, dl: dlOf(dz) };
+      const x = o.pre && o.pre.get(k) || simRow(ctx, c), row = { dz: Object.assign({}, dz), heat: x.heat, cool: x.cool, dl: dlOf(dz) };
       lightIn(row);
       row.m = metrics(row, o); seen.set(k, row); arch.push(row);
       if (o.onProgress && arch.length % 10 === 0) o.onProgress(arch.length);
@@ -2318,7 +2292,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     return { ev, dlOf, arch, seen };
   }
   // o: {scenario, azimuth, tab, key, limit, copH, copC, nRandom, rounds, perRound, seed, onProgress}
-  function search(ctx, o) {
+  function* searchSteps(ctx, o) {
     const R = rng(o.seed), E = evaluator(ctx, o), top = o.scenario === "corner_top";
     const meas = ALL.filter((p) => p !== "roof" || top);
     const geos = [];
@@ -2328,30 +2302,32 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
     let pool = geos.filter((x) => x.A1); const noneA1 = !pool.length;
     if (noneA1) pool = geos.slice().sort((a, b) => b.S - a.S).slice(0, 10);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    const rest = S.designs(o.nRandom, o.seed, o.levels);
+    const rest = S.designs(o.nRandom, o.seed, o.levels), first = [];
     for (let i = 0; i < o.nRandom; i++) {
       const g = pool[i % pool.length], r = rest[i];
-      E.ev({ wwr: g.wwr, fixed: g.fixed, uglass: g.uglass, gglass: g.gglass, opaque: r.opaque, mass: r.mass, shading: r.shading, dayAch: r.dayAch, nightAch: r.nightAch, fans: r.fans || 0, roof: top ? r.roof : "standard" });
+      first.push({ wwr: g.wwr, fixed: g.fixed, uglass: g.uglass, gglass: g.gglass, opaque: r.opaque, mass: r.mass, shading: r.shading, dayAch: r.dayAch, nightAch: r.nightAch, fans: r.fans || 0, roof: top ? r.roof : "standard" });
     }
+    yield first; first.forEach(E.ev);
     const okGeo = (dz) => { const d = E.dlOf(dz); if (!d) return false; if (noneA1) return true; return SC.daylight(d, o.dlm, o.floor).A1; };
     for (let round = 0; round < o.rounds; round++) {
       let front = SC.pareto(E.arch.map((r) => Object.assign({ row: r }, r.m))).map((m) => m.row);
       const inLim = front.filter((r) => r.m.C <= 2 * o.limit); if (inLim.length) front = inLim;
       if (!front.length) front = E.arch.slice();
-      let made = 0, tries = 0;
-      while (made < o.perRound && tries < o.perRound * 40) {
+      const L = [], have = new Set(); let tries = 0;
+      while (L.length < o.perRound && tries < o.perRound * 40) {
         tries++;
         const par = front[Math.floor(R() * front.length)], dz = Object.assign({}, par.dz), nCh = R() < 0.7 ? 1 : 2;
         for (let k = 0; k < nCh; k++) { const p = meas[Math.floor(R() * meas.length)], lv = LV(o, p).filter((x) => x !== dz[p]); if (!lv.length) continue; dz[p] = lv[Math.floor(R() * lv.length)]; }
-        if (E.seen.has(keyOf(dz)) || !okGeo(dz)) continue;
-        E.ev(dz); made++;
+        const k = keyOf(dz); if (E.seen.has(k) || have.has(k) || !okGeo(dz)) continue;
+        L.push(dz); have.add(k);
       }
+      yield L; L.forEach(E.ev);
     }
     /* Pareto local search (decision of 25 October 2026, after the brute-force benchmark): every single change of every
        design on the front of daylight, overheating and energy is simulated, until the front stops changing; stops at
        o.cap designs (default 5,000) and reports whether the front is complete. */
-    const complete = o.pls === false ? true : paretoLocal(E, o, meas, okGeo);
-    if (o.rk && o.pls !== false) lowCarbonLocal(E, o, meas, okGeo);
+    const complete = o.pls === false ? true : yield* paretoLocal(E, o, meas, okGeo);
+    if (o.rk && o.pls !== false) yield* lowCarbonLocal(E, o, meas, okGeo);
     return { rows: E.arch.map((r) => ({ dz: r.dz, heat: r.heat, cool: r.cool })), noneA1, complete };
   }
   /* v16 phase 3.2: after the front is complete, a local search around the design with the least whole-life carbon among
@@ -2359,7 +2335,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
      Every single change is tried, then every pair of changes: with single changes alone the search stopped at 64 instead of 47 kg CO2e/m2 in
      a dwelling in Bologna (validation/search, 1 January 2027). A pair is simulated only if its embodied carbon, known without a simulation, plus
      the operation at the lowest energy found so far stays below the best; the pairs with the least embodied carbon go first. */
-  function lowCarbonLocal(E, o, meas, okGeo) {
+  function* lowCarbonLocal(E, o, meas, okGeo) {
     const rk = o.rk, cap = o.cap || 5000, done = new Set(), o0 = { w: rk.pri[0], limit: o.limit, target: rk.target, upper: rk.upper, dlT: rk.dlT, maxOut: rk.maxOut, dinLim: rk.dinLim, noC: rk.noC };
     const emb = (dz) => S.carbonOf(rk.dims, rk.cscen, dz).total, use = (e) => e * rk.grid * rk.years, carb = (r) => r._k != null ? r._k : (r._k = emb(r.dz) + use(r.m.E));
     const isNew = (dz) => !E.seen.has(keyOf(dz)) && okGeo(dz), meets = (r) => SC.meets(r.m, o0).all;
@@ -2369,13 +2345,15 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
       let best = carb(lo), eMin = Infinity; for (const r of E.arch) if (r.m.E < eMin) eMin = r.m.E;
       const run = (dz) => { const r = E.ev(dz); if (r.m.E < eMin) eMin = r.m.E; if (meets(r) && carb(r) < best) best = carb(r); }, one = [], two = [];
       for (const p of meas) for (const lv of LV(o, p)) if (lv !== lo.dz[p]) one.push([p, lv]);
+      yield one.map(([p, lv]) => Object.assign({}, lo.dz, { [p]: lv })).filter(isNew);
       for (const [p, lv] of one) { const dz = Object.assign({}, lo.dz, { [p]: lv }); if (!isNew(dz)) continue; if (E.arch.length >= cap) return; run(dz); }
       one.forEach(([p, a], i) => { for (let j = i + 1; j < one.length; j++) { const [q, b] = one[j]; if (q === p) continue; const dz = Object.assign({}, lo.dz, { [p]: a, [q]: b }); if (isNew(dz)) two.push({ dz, e: emb(dz) }); } });
       two.sort((x, y) => x.e - y.e);
-      for (const x of two) { if (x.e + use(eMin) >= best) break; if (E.arch.length >= cap) return; run(x.dz); }
+      const ahead = o.ahead || 1; // the page asks for a few pairs at once; a pair that turns out not to be needed is not used
+      for (let i = 0; i < two.length; i++) { const x = two[i]; if (x.e + use(eMin) >= best) break; if (E.arch.length >= cap) return; if (i % ahead === 0) yield two.slice(i, i + ahead).filter((y) => y.e + use(eMin) < best).map((y) => y.dz); run(x.dz); }
     }
   }
-  function paretoLocal(E, o, meas, okGeo) {
+  function* paretoLocal(E, o, meas, okGeo) {
     const cap = o.cap || 5000, done = new Set();
     for (;;) {
       let front = SC.pareto(E.arch.map((r) => Object.assign({ row: r }, r.m))).map((m) => m.row).filter((r) => !done.has(keyOf(r.dz)));
@@ -2386,6 +2364,9 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
         let m0 = Infinity; for (const r of E.arch) { const x = SC.shortfall(r.m, o0).ws; if (x < m0) m0 = x; }
         const thr = Math.max(rk.prune, 2 * m0); front = front.filter((r) => SC.shortfall(r.m, o0).ws <= thr); }
       if (!front.length) return true;
+      const L = [], have = new Set(); // every single change of this round, not simulated yet
+      for (const r of front) for (const p of meas) for (const lv of LV(o, p)) { if (lv === r.dz[p] || E.arch.length + L.length >= cap) continue; const dz = Object.assign({}, r.dz, { [p]: lv }), k = keyOf(dz); if (E.seen.has(k) || have.has(k) || !okGeo(dz)) continue; L.push(dz); have.add(k); }
+      yield L;
       for (const r of front) {
         done.add(keyOf(r.dz));
         for (const p of meas) for (const lv of LV(o, p)) {
@@ -2400,13 +2381,13 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   }
   /* Top-up after the daylight measure, minimum or comfort model changed: the designs already simulated are loaded
      (no new runs for them) and Pareto local search completes the front for the new choice. Returns the new designs. */
-  function topUp(ctx, o) {
+  function* topUpSteps(ctx, o) {
     const E = evaluator(ctx, o), top = o.scenario === "corner_top"; // v16 phase 3.4: progress reported (refinement)
     const meas = (o.meas || ALL).filter((p) => p !== "roof" || top); // o.meas: only these measures are varied (window refinement)
     o.rows.forEach((x) => { const row = { dz: Object.assign({}, x.dz), heat: x.heat, cool: x.cool, dl: E.dlOf(x.dz) }; if (row.dl) lightIn(row); row.m = metrics(row, o); E.seen.set(keyOf(x.dz), row); E.arch.push(row); });
     const n0 = E.arch.length, anyA1 = E.arch.some((r) => r.m.A1);
     const okGeo = (dz) => { if (!anyA1) return true; return SC.daylight(E.dlOf(dz), o.dlm, o.floor).A1; };
-    const complete = paretoLocal(E, Object.assign({}, o, { cap: (o.cap || 5000) + n0 }), meas, okGeo);
+    const complete = yield* paretoLocal(E, Object.assign({}, o, { cap: (o.cap || 5000) + n0 }), meas, okGeo);
     return { rows: E.arch.slice(n0).map((r) => ({ dz: r.dz, heat: r.heat, cool: r.cool })), complete };
   }
   // building step 1: one set of shared measures; each facade's seed designs taken over to it; best per facade
@@ -2444,7 +2425,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
       if (LV(o, p).includes(po) && LV(o, q).includes(qo) && (o.dz[p] !== po || o.dz[q] !== qo)) E.ev(Object.assign({}, o.dz, { [p]: po, [q]: qo })); });
     return { rows: E.arch.map((r) => ({ dz: r.dz, heat: r.heat, cool: r.cool })) };
   }
-  const api = { LV, search, topUp, combineSeed, combineRefine, swaps, metrics, comfortOf, ALL, SHARED, OWN, GEO, keyOf };
+  const api = { LV, search, topUp, searchSteps, topUpSteps, simRow, combineSeed, combineRefine, swaps, metrics, comfortOf, ALL, SHARED, OWN, GEO, keyOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.FacadeSearch = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -2506,9 +2487,8 @@ self.onmessage=(e)=>{const m=e.data;
  if(m.type==='init'){const wx=m.wx;Object.assign(wx,Geo.solarPosition(wx.lat,wx.lon,wx.tz));ctx=Sweep.context(wx,m.use,{dims:m.dims,wallDepth:m.wall,coolSet:m.coolSet,coolHi:m.coolHi,coolHiFan:m.coolHiFan,gainOcc:m.gainOcc,enDe:m.enDe,fanW:m.fanW,blindCtl:m.blindCtl,blindRule:m.blindRule,blinds:m.blinds});M0=m;ctxF=null;ctxP=null;ctxS={};postMessage({type:'ready'});}
  else if(m.type==='run'){const out=m.tasks.map(t=>{let r;
    if(t.kind==='dl') r=DaySweep.job(ctx,t.job);
-   else if(t.kind==='fac') r=FacadeSearch.search(ctx,Object.assign(t.o,{onProgress:(n)=>postMessage({type:'prog',id:t.id,n})}));
+   else if(t.kind==='sims') r=t.list.map((dz)=>FacadeSearch.simRow(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},dz)));
    else if(t.kind==='swap') r=FacadeSearch.swaps(ctx,t.o);
-   else if(t.kind==='topup'||t.kind==='refine') r=FacadeSearch.topUp(ctx,Object.assign({},t.o,{onProgress:(n)=>postMessage({type:'prog',id:t.id,n,k:'refine'})}));
    else if(t.kind==='din') r=Sweep.runDin(ctx,Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
    else if(t.kind==='fmap') r=DaySweep.floorMap(ctx,t.scenario,t.wwr,t.fixed,t.az,t.tvk,t.blind);
    else if(t.kind==='one') r=two(Object.assign({scenario:t.scenario,azimuth:t.azimuth,supply:'outdoor'},t.dz));
