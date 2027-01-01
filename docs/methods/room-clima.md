@@ -160,7 +160,8 @@ For homes, 0.28 is not a limit for each wall: the law limits the building as a w
 
 **Search strategy.** Not every design is simulated. The search starts from random designs and tries every single change of each design on the trade-off front of daylight,
 overheating and energy; combinations far from the targets are not followed. A local search then looks for the lowest-carbon design among those
-meeting all targets. In six test cases 4 to 12 % of all designs were simulated.
+meeting all targets: every single change and every pair of changes of the best one so far, until none is better. A pair is simulated only if its embodied carbon, which is known beforehand,
+still allows a better total. Until release 0.29.0 only single changes were tried. In a dwelling in Bologna the search then stopped at 64 kg CO₂e/m² over 50 years, where 47 were possible. In five test cases 8 to 11 % of all designs were simulated.
 
 ## Scores and recommendation
 Room Clima evaluates design alternatives against fixed performance targets. Scores are measured against these targets,
