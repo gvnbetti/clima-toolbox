@@ -1,14 +1,16 @@
 // Room types, step 1b: each variant of the engine on the same rooms, driven by the same hourly operation that EnergyPlus
 // receives (air change, internal gains, blind state per window, all from the app's own run in dump.js). This isolates
-// the effect of each of Room Clima's four changes to EN ISO 52016-1 on the rooms the app models, in the calibration and
-// the held-out climates. Variants as in ../engine/js_run.js. Output: WORK/<set>/replay/<variant>/<case>.json
+// the effect of each of Room Clima's five changes to EN ISO 52016-1 on the rooms the app models, in the calibration and
+// the held-out climates. Variants as in ../engine/js_run.js. Output: WORK/<set>/replay/<variant>/<case>.json. CHOICES=1 runs the variants of ../choices/ instead.
+const CH = process.env.CHOICES && require('../choices/variants.js');
+if (CH && process.env.CURVE === 'energyplus') process.env.RDG_BUILD = CH.patch(require('path').join(__dirname, '../../../room/build'), require('path').join(require('../../lib/paths.js').WORK, 'choices', 'build'));
 const fs = require('fs'), path = require('path'), H = require('../../lib/app.js'), { S, G, wx } = H, P = require('../../lib/paths.js'), { readEpw } = require('../../lib/epw.js');
 const SET = process.env.SET || 'calibration', R = path.join(P.WORK, SET === 'holdout' ? 'room_types_holdout' : 'room_types');
 const FILES = JSON.parse(require('child_process').execSync(`python3 -c "import json,climates;print(json.dumps(climates.CLIMATES))"`, { cwd: path.join(__dirname, '../engine') }));
 const NAMES = { mannheim: 'Mannheim', bologna: 'Bologna', san_francisco: 'San Francisco', phoenix: 'Phoenix', dubai: 'Dubai', ho_chi_minh_city: 'Ho Chi Minh City',
   miami: 'Miami', tampa: 'Tampa', new_delhi: 'New Delhi', denver: 'Denver', chicago: 'Chicago', montreal: 'Montreal', vancouver: 'Vancouver', yellowknife: 'Yellowknife' };
 const WRITTEN = { wind: null, fw: 0.9, solOnWindows: true, skySplit: false, skyShade: false };
-const VARIANTS = { written: WRITTEN, wind: Object.assign({}, WRITTEN, { wind: { terrain: 'station' } }), angle: Object.assign({}, WRITTEN, { fw: 'angle' }),
+const VARIANTS = CH ? CH.VARIANTS : { written: WRITTEN, wind: Object.assign({}, WRITTEN, { wind: { terrain: 'station' } }), angle: Object.assign({}, WRITTEN, { fw: 'angle' }),
   opaque: Object.assign({}, WRITTEN, { solOnWindows: false }), sky: Object.assign({}, WRITTEN, { skySplit: true }), recess: Object.assign({}, WRITTEN, { skyShade: true }),
   four: { wind: { terrain: 'station' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: false },
   room: { wind: { terrain: 'station' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: true } };

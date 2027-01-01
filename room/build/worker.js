@@ -1015,8 +1015,9 @@
   }
 
   // ------------------------------------------------------------------ windows: optics and overhangs
-  // Angle dependence for clear double glazing: ASHRAE Handbook of Fundamentals, fenestration chapter, glazing 5b,
-  // SHGC 0.76 / 0.74 / 0.71 / 0.64 / 0.50 / 0.26 at 0 / 40 / 50 / 60 / 70 / 80 degrees, 0.66 hemispherical.
+  // Angle dependence for clear double glazing: ASHRAE Handbook, Fundamentals (2017), chapter 15, glazing 5a (two panes of 3 mm clear glass),
+  // SHGC 0.76 / 0.74 / 0.71 / 0.64 / 0.50 / 0.26 at 0 / 40 / 50 / 60 / 70 / 80 degrees, 0.66 hemispherical. One curve for every glazing:
+  // EnergyPlus's own curve of each glazing follows the temperatures of EnergyPlus no better (validation/thermal/choices/).
   const IAM = [[0, 1], [40, 0.974], [50, 0.934], [60, 0.842], [70, 0.658], [80, 0.342], [90, 0]];
   const IAM_DIF = 0.868;
   function iam(cosT) {

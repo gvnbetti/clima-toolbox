@@ -14,13 +14,13 @@ Within range: annual loads against the Addendum b acceptance ranges; peaks and f
 | as written + (2) angle-dependent glazing transmission | 30 | 17.6% (+17.6) | 6.9% (-6.9) | 11.8% (+11.8) | 1.7% (-0.6) | 2.0 K (-2.0) | 0.3 K (+0.1) |
 | as written + (3) transmitted sun on opaque surfaces only | 34 | 15.4% (+15.4) | 8.8% (+7.3) | 11.6% (+11.6) | 5.8% (+0.0) | 0.7 K (-0.5) | 0.3 K (+0.1) |
 | as written + (4) sky long-wave over the root of the sky view | 33 | 14.6% (+14.6) | 8.0% (+6.4) | 11.0% (+11.0) | 6.3% (-0.8) | 0.9 K (-0.7) | 0.4 K (+0.2) |
-| App engine, settings of Room Clima (1 to 4) | 32 | 4.8% (+4.8) | 12.7% (+12.7) | 10.6% (+10.6) | 6.9% (+6.9) | 0.9 K (+0.6) | 0.2 K (+0.2) |
+| App engine, settings of Room Clima (1 to 5) | 32 | 4.8% (+4.8) | 12.7% (+12.7) | 10.6% (+10.6) | 6.9% (+6.9) | 0.9 K (+0.6) | 0.2 K (+0.2) |
 
 Outside the range:
 
 - EnergyPlus 25.2: 620 peak cooling 4.81 [3.955 to 4.797]
 - App engine, EN ISO 52016-1 as written: 910 annual heating 2.46 [1.56 to 2.3]; 900 annual cooling 2.80 [2.35 to 2.6]; 600 peak heating 3.54 [3.02 to 3.359]; 610 peak heating 3.54 [3.021 to 3.36]; 620 peak heating 3.56 [3.038 to 3.385]; 900 peak heating 2.94 [2.443 to 2.778]; 910 peak heating 2.96 [2.469 to 2.799]; 920 peak heating 3.01 [2.512 to 2.895]; 940 peak heating 4.05 [3.052 to 3.882]; 950 peak cooling 2.49 [2.054 to 2.388]; 650FF maximum 60.60 [61.1 to 66.8]
-- App engine, settings of Room Clima (1 to 4): 900 annual cooling 2.88 [2.35 to 2.6]; 920 annual cooling 3.22 [2.43 to 3.08]; 600 peak heating 3.41 [3.02 to 3.359]; 610 peak heating 3.41 [3.021 to 3.36]; 620 peak heating 3.45 [3.038 to 3.385]; 900 peak heating 2.84 [2.443 to 2.778]; 910 peak heating 2.86 [2.469 to 2.799]; 920 peak heating 2.92 [2.512 to 2.895]; 940 peak heating 4.53 [3.052 to 3.882]; 620 peak cooling 4.87 [3.955 to 4.797]; 950 peak cooling 2.43 [2.054 to 2.388]; 950FF maximum 35.89 [36.1 to 37.1]
+- App engine, settings of Room Clima (1 to 5): 900 annual cooling 2.88 [2.35 to 2.6]; 920 annual cooling 3.22 [2.43 to 3.08]; 600 peak heating 3.41 [3.02 to 3.359]; 610 peak heating 3.41 [3.021 to 3.36]; 620 peak heating 3.45 [3.038 to 3.385]; 900 peak heating 2.84 [2.443 to 2.778]; 910 peak heating 2.86 [2.469 to 2.799]; 920 peak heating 2.92 [2.512 to 2.895]; 940 peak heating 4.53 [3.052 to 3.882]; 620 peak cooling 4.87 [3.955 to 4.797]; 950 peak cooling 2.43 [2.054 to 2.388]; 950FF maximum 35.89 [36.1 to 37.1]
 
 ### Per case
 
@@ -117,4 +117,4 @@ All climates, each change alone and all together:
 | as written + (2) angle-dependent glazing transmission | 12.1% (+12.1) | 5.1% (-3.4) | 1.7 K (-1.7) | 6.0% (-5.6) | 0.98 K |
 | as written + (3) transmitted sun on opaque surfaces only | 10.5% (+10.5) | 8.3% (+8.2) | 1.1 K (-0.1) | 10.2% (+10.2) | 1.39 K |
 | as written + (4) sky long-wave over the root of the sky view | 9.3% (+9.3) | 7.5% (+7.2) | 1.2 K (-0.4) | 9.4% (+9.3) | 1.39 K |
-| App engine, settings of Room Clima (1 to 4) | 4.9% (+4.6) | 11.8% (+11.4) | 1.5 K (+1.5) | 13.9% (+13.9) | 1.34 K |
+| App engine, settings of Room Clima (1 to 5) | 4.9% (+4.6) | 11.8% (+11.4) | 1.5 K (+1.5) | 13.9% (+13.9) | 1.34 K |

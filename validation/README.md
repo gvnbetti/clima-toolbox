@@ -9,8 +9,9 @@ results; the scripts that produce them; and the result files they write. Every s
 | Model | Used by | Reference | Result | Folder |
 |---|---|---|---|---|
 | Hourly room model (EN ISO 52016-1 with five changes) | Room Clima | ASHRAE Standard 140-2020 (ASHRAE, 2020a); EnergyPlus 25.2 (Crawley et al., 2001) in 14 climates | Standard 140: 32 of 44 within range (EnergyPlus 43, the standard as written 33); heating 4.8 %, cooling 12.7 % from the reference median | `thermal/` |
-| Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 held-out climates | hourly RMSE 0.48 K and 0.53 K, bias about −0.3 K; degree-hours above 26 °C −6 to −8 % (mild and cold climates −13 to −32 %); same ranking (0.98 and 0.99), same best design in 67 of 72 and 95 of 96 groups, regret at most 3 % of the spread | `thermal/` |
+| Room Clima's rooms with their operation | Room Clima | EnergyPlus 25.2: 432 rooms in the 6 climates where the settings were chosen, 576 rooms in 8 others, held out for 3 of the 5 changes | hourly RMSE 0.48 K and 0.53 K, bias about −0.3 K; degree-hours above 26 °C −6 to −8 % (mild and cold climates −13 to −32 %); same ranking (0.98 and 0.99), same best design in 67 of 72 and 95 of 96 groups, regret at most 3 % of the spread | `thermal/` |
 | DIN 4108-2 check on the weather of the standard; gains of DIN V 18599-10 | Room Clima | the test reference years of the three regions, 320 designs; the profiles of DIN V 18599-10 | same verdict for 97 to 99 % of designs in Mannheim, 91 to 95 % in Berlin; office heating +28 % with the lower gains | `thermal/din-weather/` |
+| Choices inside the thermal model: angle curve of the glazing, wind at the station or at the facade | Room Clima | the EnergyPlus runs of the 1,008 rooms above | EnergyPlus's own curve of each glazing does not improve the match (RMSE 0.50 and 0.56 K against 0.48 and 0.53 K); wind at the facade would halve the cool bias, not adopted so far | `thermal/choices/` |
 | Search for the best design | Room Clima | simulation of all 7,614 to 19,116 designs of five facades in three climates with the app's own engine | the best design found in 35 of 35 combinations of facade and priority, from 8 to 11 % of the designs; 358 of 372 designs on the trade-off front; the least carbon in 5 of 5, after a correction the study led to | `search/` |
 | Robust choice | Room Clima | test of every design near the best; EnergyPlus 25.2 with the app's control rules and the same cases of use | five facades in Mannheim, Bologna and San Francisco: the same design as the full test in 10 of 10 comparisons; order of the worst cases in EnergyPlus: rank correlation 0.93 to 1.00 | `robustness/` |
 | Cooling in Room Clima's rooms: need, design load, capacity class | Room Clima | EnergyPlus 25.2 with ideal loads, 432 rooms in 6 climates, the app's hourly operation | need −3 % over all rooms; design load without bias, standard deviation 3.7 W/m²; the same class in 405 of 432 rooms (94 %), never off by more than one | `thermal/cooling/` |
@@ -97,6 +98,7 @@ a study with an earlier release and with the present code and compares every num
 |---|---|---|
 | Thermal engine (Standard 140, 14 climates), window diagnostic; urban heat island | 31 December 2026 | 0.29.0, same tables as before |
 | Rooms, cooling | 31 December 2026 | 0.29.0 |
+| Choices inside the thermal model; rooms again in EnergyPlus, same numbers | 1 January 2027 | 0.30.0 |
 | Near-best designs | 1 January 2027 | 0.29.0 |
 | Clima Compare | 30 December 2026 | 0.29.0 |
 | Climate reading | 31 December 2026 | 0.29.0, same tables as before |
@@ -116,8 +118,8 @@ Later changes to what the studies cover:
 - 0.20.2 corrected the single-wall shading in Micro Clima; the SOLWEIG cases it touches were rerun.
 - 0.22.0 changed the daily profile of the heat island, the German comfort band in Macro Clima, the ventilation zones, the fallback for missing sky cover and the sky view of
   windows in Room Clima. The studies this touches were rerun, except SOLWEIG, blind control and run time.
-- 0.23.0 changed the wall U-values Room Clima searches, not its models. The room, cooling and near-best studies and three search cases use the earlier values, which stay in the code so
-  that they can be rerun.
+- 0.23.0 changed the wall U-values Room Clima searches, not its models. The studies that used the earlier values were rerun with the present ones for 0.29.0, except two cases of the search in
+  hot climates; the earlier values stay in the code.
 - 0.24.0 changed which design Room Clima recommends, not its models.
 - 0.25.0 changed the daylight words and the daylight target of dwellings in Room Clima (`targets/`), which leaves the search and robustness results as they are, and the wind in Micro Clima's enclosures and the strength of canopy cooling; the outdoor comfort studies were rerun, SOLWEIG for the 14 enclosures in Phoenix only.
 
