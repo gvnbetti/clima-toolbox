@@ -106,7 +106,7 @@ a study with an earlier release and with the present code and compares every num
 | Daylight and energy targets | energy 1 January 2027; daylight 23 December 2026 | 0.29.0; 0.25.0 |
 | Daylight | 1 January 2027 | 0.29.0 |
 | Blind control | 29 November 2026 | 0.15.0; compares rules with each other, the rule chosen has not changed |
-| Outdoor comfort | 23 December 2026; SOLWEIG 12 December, one climate again on 23 December | 0.25.0; what Micro Clima gives to the comparisons with pvlib, EnergyPlus, Ladybug and SOLWEIG is the same with 0.29.0 in every number (`unchanged.py`) |
+| Outdoor comfort | 23 December 2026; SOLWEIG 12 December, one climate again on 23 December | 0.25.0; what Micro Clima gives to the comparisons with pvlib, EnergyPlus, Ladybug and SOLWEIG is the same with 0.29.0 in every number (`unchanged.py`); so is the sensitivity study, compared for San Francisco |
 | Future climate | same weather in every app 31 December 2026; the rest 30 November | 0.29.0; 0.17.0 |
 | Run time | 1 January 2027 | 0.29.0 with the corrected search |
 | Clima Budget | 18 December 2026 | 0.21.0; its calculation has not changed since |
