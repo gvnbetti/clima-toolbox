@@ -11,7 +11,7 @@ PAGES = [('README.md', 'methods.html', 'Overview'), ('clima-map.md', 'methods/ma
          ('clima-morph.md', 'methods/morph.html', 'Morph'), ('clima-compare.md', 'methods/compare.html', 'Compare'),
          ('macro-clima.md', 'methods/macro.html', 'Macro'), ('climate-scenarios.md', 'methods/climate.html', 'Future and urban climate'),
          ('micro-clima.md', 'methods/micro.html', 'Micro'), ('room-clima.md', 'methods/room.html', 'Room'),
-         ('room-clima-carbon.md', 'methods/room-carbon.html', 'Room, carbon'),
+         ('room-clima-search.md', 'methods/room-search.html', 'Room, search'), ('room-clima-carbon.md', 'methods/room-carbon.html', 'Room, carbon'),
          ('room-clima-decisions.md', 'methods/room-decisions.html', 'Room, decisions'), ('clima-budget.md', 'methods/budget.html', 'Budget')]
 SITE = {md: out for md, out, _ in PAGES}
 
@@ -27,6 +27,7 @@ def links(h, out):
                 p = (SRC / base).resolve().relative_to(ROOT); href = f'{GH}/{"tree" if base.endswith("/") or (ROOT / p).is_dir() else "blob"}/main/{p.as_posix()}'
         return f'href="{href}"'
     h = re.sub(r'href="([^"]+)"', fix, h)
+    h = re.sub(r'src="(img/[^"]+)"', rf'src="{up}docs/methods/\1"', h)  # figures stay beside the text they belong to
     h = h.replace(f'href="{GH}/tree/main/validation">Validation<', f'href="{up}validation.html">Validation<')
     def code(m):  # repository paths written as code become links
         t = m.group(1); p = t.split(' ')[0]

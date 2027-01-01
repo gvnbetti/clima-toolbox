@@ -104,6 +104,7 @@ inspected.
 | [Future and urban climate](climate-scenarios.md) | morphing to levels of global warming; urban heat island; cooling by trees (Clima Morph) |
 | [Micro Clima](micro-clima.md) | ground and wall heat balance, radiant exchange, trees and canopies, enclosures, UTCI |
 | [Room Clima](room-clima.md) | hourly room model, ventilation, blinds, comfort, daylight, search, robust choice, scenarios |
+| [Room Clima: search](room-clima-search.md) | how the design search works, step by step, with a real search |
 | [Room Clima: decisions](room-clima-decisions.md) | how the recommendation was developed: questions, tests, results, alternatives not taken |
 | [Room Clima: carbon](room-clima-carbon.md) | whole-life carbon of the design options |
 | [Clima Budget](clima-budget.md) | greenhouse gas budget of a new building: sector pathway and allocated budgets, budgets per component, LCA check |
