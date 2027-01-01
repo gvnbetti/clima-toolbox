@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-release="0.29.0 beta">
+<head>
+<meta charset="utf-8">
+<!-- seo --><title>Room Clima: how the design search works · Clima Toolbox</title>
+<meta name="description" content="How Room Clima finds the best design of a room among thousands: spread, vary, follow the trade-offs, lowest carbon. Shown with a real search.">
+<link rel="canonical" href="https://climatoolbox.org/methods/room-search.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Clima Toolbox"><meta property="og:title" content="Room Clima: how the design search works · Clima Toolbox">
+<meta property="og:description" content="How Room Clima finds the best design of a room among thousands: spread, vary, follow the trade-offs, lowest carbon. Shown with a real search."><meta property="og:url" content="https://climatoolbox.org/methods/room-search.html"><meta property="og:image" content="https://climatoolbox.org/shared/icons/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Room Clima: how the design search works","url":"https://climatoolbox.org/methods/room-search.html","description":"How Room Clima finds the best design of a room among thousands: spread, vary, follow the trade-offs, lowest carbon. Shown with a real search.","inLanguage":"en","isPartOf":{"@id":"https://climatoolbox.org/#site"},"author":{"@id":"https://climatoolbox.org/about.html#giovanni-betti"},"license":"https://creativecommons.org/licenses/by/4.0/","image":"https://climatoolbox.org/shared/icons/preview.png","about":{"@id":"https://climatoolbox.org/room/build/#app"}},{"@type":"WebSite","@id":"https://climatoolbox.org/#site","name":"Clima Toolbox","alternateName":["climatoolbox","climatoolbox.org"],"url":"https://climatoolbox.org/","inLanguage":"en","author":{"@id":"https://climatoolbox.org/about.html#giovanni-betti"},"about":{"@id":"https://climatoolbox.org/#toolbox"}},{"@type":"Person","@id":"https://climatoolbox.org/about.html#giovanni-betti","name":"Giovanni Betti","jobTitle":"Professor of Building Technology and Building Physics","affiliation":{"@type":"CollegeOrUniversity","name":"German International University, Berlin"},"url":"https://climatoolbox.org/about.html","sameAs":["https://orcid.org/0000-0002-1185-9916","https://www.linkedin.com/in/gbetti/","https://github.com/gvnbetti"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Clima Toolbox","item":"https://climatoolbox.org/"},{"@type":"ListItem","position":2,"name":"Methods","item":"https://climatoolbox.org/methods.html"},{"@type":"ListItem","position":3,"name":"Room Clima: how the design search works","item":"https://climatoolbox.org/methods/room-search.html"}]}]}</script><!-- /seo -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../shared/ui/ui.css?v=f6b4bc5a">
+<link rel="stylesheet" href="../shared/ui/text.css?v=0b28e456">
+</head>
+<body>
+<div class="page"><div class="frame">
+<!-- clima-studio-bar --><nav class="bar" aria-label="Clima Toolbox"><a class="home" href="../index.html">Clima Toolbox</a><a href="../map/index.html">Map</a><a href="../morph/index.html">Morph</a><a href="../compare/index.html">Compare</a><a href="../macro/index.html">Macro</a><a href="../micro/index.html">Micro</a><a href="../room/build/index.html">Room</a><a href="../budget/index.html">Budget</a><i></i><a href="../methods.html" aria-current=page>Methods</a><a href="../validation.html">Validation</a><a href="../about.html">About</a><a href="../impressum.html">Impressum</a></nav><script>(function(c){if(c&&c.offsetLeft>innerWidth-80)c.parentNode.scrollLeft=c.offsetLeft-120})(document.querySelector(".bar [aria-current]"))</script><script>window.climaCount=function(n,t){try{window.goatcounter.count({path:n,title:t,event:true})}catch(e){}};(function(){if(!/(^|\.)climatoolbox\.org$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.setAttribute("data-goatcounter","https://climatoolbox.goatcounter.com/count");s.src="https://climatoolbox.org/shared/goatcounter-count.js";document.head.appendChild(s)})();</script><!-- /clima-studio-bar -->
+<div class="text">
+<aside><h1>Methods</h1><nav aria-label="Methods"><a href="../methods.html">Overview</a><a href="../methods/map.html">Map</a><a href="../methods/morph.html">Morph</a><a href="../methods/compare.html">Compare</a><a href="../methods/macro.html">Macro</a><a href="../methods/climate.html">Future and urban climate</a><a href="../methods/micro.html">Micro</a><a href="../methods/room.html">Room</a><a href="../methods/room-search.html" aria-current=page>Room, search</a><a href="../methods/room-carbon.html">Room, carbon</a><a href="../methods/room-decisions.html">Room, decisions</a><a href="../methods/budget.html">Budget</a></nav></aside>
+<main>
+<h2 class="name">Room Clima: how the design search works</h2>
+<p>Room Clima looks for the best design of a room among thousands of combinations. It simulates about a tenth of them. This page explains how it chooses which ones, step by step, and what was done to check that the best one is not missed.</p>
+<p>The numbers and figures come from one real search: an office in Mannheim facing south, with the app's default settings. Other rooms and climates give other numbers.</p>
+<h2>The question</h2>
+<p>A design is one choice for each measure: window size, outdoor shading, glass, wall insulation, thermal mass, blinds, window opening by day and by night. In the example 8 measures have 2 to 5 choices each. That makes 12,150 designs.</p>
+<p>There is no single best design. A larger window gives more daylight and more overheating. Less overheating can need more heating in winter. So the search does not follow one number. It looks for the <strong>trade-offs</strong>: designs where no other
+design is at least as good in daylight, overheating and energy, and better in one of them. Together they are called the front.</p>
+<p><img alt="A design drawn as a line across eight measures, with its single changes as dots and a pair of changes as a dashed line" src="../docs/methods/img/search-step.svg" /></p>
+<p>The search moves in this space by small steps. Two designs are neighbours if they differ in one choice. The design in the figure has 19 neighbours.</p>
+<h2>The way from 12,150 designs to one</h2>
+<p><img alt="The steps of the search from every combination to the recommendation, with the number of designs at each step" src="../docs/methods/img/search-flow.svg" /></p>
+<p><strong>Daylight first.</strong> Daylight depends on the window, the outdoor shading, the glass and the blinds only. It is simulated once for each of the 25 pairs of window size and outdoor shading, with the readings for every glass and blind. Designs below the minimum of EN 17037 (CEN, 2018) are left out
+before any thermal simulation. In the example 9,396 remain.</p>
+<p><strong>Every other design costs a simulation.</strong> Each design tried is simulated hour by hour for a year, once with heating only and once with heating and cooling. In Germany a third year gives the energy with the internal heat of DIN V 18599-10.</p>
+<h2>The four steps of the search</h2>
+<p>Each picture shows all 9,396 designs in light grey, by energy and overheating. Dots are designs the search simulated: coloured in this step, dark grey in an earlier one. Daylight is the third direction and is not visible here, so some dots lie behind the front.</p>
+<p class="figs"><img src="../docs/methods/img/search-1.svg" alt="Step 1: 60 designs spread over the whole cloud"><img src="../docs/methods/img/search-2.svg" alt="Step 2: 120 more designs, closer to low energy and low overheating"><img src="../docs/methods/img/search-3.svg" alt="Step 3: 628 more designs along the lower edge of the cloud"><img src="../docs/methods/img/search-4.svg" alt="Step 4: 53 more designs around the one with the lowest carbon; the best design and the lowest-carbon design are marked"></p>
+
+<p><strong>1. Spread.</strong> 60 designs are placed across the whole space, so that every choice appears about equally often. They show roughly where the good designs lie. In the example none of them meets every target yet.</p>
+<p><strong>2. Vary.</strong> In four rounds of 30, the search picks a design on the front, changes one choice at random (in three of ten cases two), and simulates the result. Good designs are the parents of new ones. After this step 10 designs meet every target.</p>
+<p><strong>3. Follow the front.</strong> From here on nothing is random. For every design on the front, every neighbour is simulated. New designs that reach the front have their own neighbours simulated, and so on, until a round brings nothing new to the front. This method is known as Pareto local search (Paquete et al., 2004).
+Designs on the front that are far from the targets are not followed: with a low-energy design that overheats heavily, more of the same kind would not help. "Far" means a shortfall larger than the target itself. If no design comes that close, as in hot climates, the bar moves to twice the smallest shortfall found.
+After this step 65 designs meet every target.</p>
+<p><strong>4. Lowest carbon.</strong> Carbon over 50 years is not one of the three directions of the front. So a last step starts from the design with the lowest carbon among those that meet every target, and tries every neighbour and every pair of changes. Embodied carbon is known without a simulation. A pair is simulated
+only if its embodied carbon still allows a lower total. When a better design is found, the step starts again from there. Pairs matter: in a dwelling in Bologna, single changes alone ended at 64 kg CO₂e/m², where 47 were possible.</p>
+<p>In total 861 of 9,396 designs were simulated, 9 %.</p>
+<p>With finer window sizes switched on, a fifth step adds sizes in steps of 5 % around the best ones and follows the front again.</p>
+<h2>From the search to the recommendation</h2>
+<ol>
+<li><strong>Targets first.</strong> Designs that meet every target come before all others: daylight, overheating, energy, and in Germany the summer check of DIN 4108-2.</li>
+<li><strong>Score.</strong> They are ranked by one score from daylight, comfort and energy, weighted by the priority chosen. Another priority ranks the same designs again; nothing has to be simulated.</li>
+<li><strong>The whole building.</strong> Glass, insulation and thermal mass are chosen once for all rooms. Window, shading, blinds and ventilation can differ by facade.</li>
+<li><strong>Misuse.</strong> The best design is tested with no night ventilation, blinds never lowered, and 30 % more internal heat. If every room passes, it is recommended. If not, up to 60 designs near the best are tested, and the one that suffers least is recommended.</li>
+</ol>
+<p>Scores and targets are described on the <a href="../methods/room.html">method page of Room Clima</a>, the last step under <a href="../methods/room-decisions.html">how the recommendation was developed</a>.</p>
+<h2>How sure is it?</h2>
+<p>A search of this kind can miss the best design. So it was compared with the simulation of every design, for five rooms in three climates:</p>
+<ul>
+<li>The best design was found in 35 of 35 tests (five rooms, seven priorities).</li>
+<li>The design with the lowest carbon was found in 5 of 5.</li>
+<li>358 of 372 designs on the front were found. The search does not follow trade-offs far from the targets, so it does not complete the front there.</li>
+<li>The search simulated 8 to 11 % of the designs.</li>
+</ul>
+<p>The full study is in <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/validation/search/README.md">validation/search/</a>. The same inputs always give the same result: the random choices of steps 1 and 2 start from a fixed number, and the number of processor cores changes the time but not the designs.</p>
+<p><strong>Limits.</strong> The search finds the best among the choices offered, not the best imaginable room. It was compared with every design in five rooms, not in all. The shape of the room and its use are inputs, not searched. All results carry the error of the models behind them.</p>
+<h2>References</h2>
+<!-- refs: paquete2004 cen17037 -->
+
+<p class="ref">CEN. (2018). <em>EN 17037:2018 Daylight in buildings</em>. European Committee for Standardization.</p>
+<p class="ref">Paquete, L., Chiarandini, M., &amp; Stützle, T. (2004). Pareto local optimum sets in the biobjective traveling salesman problem: An experimental study. In X. Gandibleux, M. Sevaux, K. Sörensen, &amp; V. T'kindt (Eds.), <em>Metaheuristics for multiobjective optimisation</em> (pp. 177–199). Springer. <a href="https://doi.org/10.1007/978-3-642-17144-4_7">https://doi.org/10.1007/978-3-642-17144-4_7</a></p>
+<p class="src">Source: <a href="https://github.com/gvnbetti/clima-toolbox/blob/main/docs/methods/room-clima-search.md">docs/methods/room-clima-search.md</a></p>
+<div class="next"><a href="../methods/room.html">Room</a><a href="../methods/room-carbon.html">Room, carbon</a></div>
+<footer><a href="../questions.html">Common questions</a><a href="../impressum.html">Impressum and privacy</a><a href="https://github.com/gvnbetti/clima-toolbox">Source on GitHub</a></footer>
+</main>
+</div>
+</div></div>
+</body>
+</html>
