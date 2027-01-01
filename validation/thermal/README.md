@@ -7,7 +7,7 @@ Department of Energy, 2025). EnergyPlus itself is first checked against ASHRAE S
 **Result in short.**
 - EnergyPlus 25.2 falls within 43 of 44 Standard 140 ranges, so it can serve as the reference.
 - In Room Clima's own rooms, the app follows EnergyPlus within 0.48 K hourly (RMSE) in the six climates where its
-  settings were chosen, and within 0.53 K in eight further climates that played no part in that choice. It runs about 0.3 K cooler,
+  settings were chosen, and within 0.53 K in eight further climates. These played no part in the choice of changes 3 to 5. It runs about 0.3 K cooler,
   so it counts 6 to 8 % fewer degree-hours above 26 °C over all rooms. In mild climates, where the totals are small, the shortfall is
   larger: Mannheim −14 %, Yellowknife −21 %, Vancouver −24 %, San Francisco −32 %.
 - It ranks the designs of each group as EnergyPlus does: rank correlation 0.984 and 0.991; the same least-overheating
@@ -24,9 +24,10 @@ Department of Energy, 2025). EnergyPlus itself is first checked against ASHRAE S
   14 climates.
 
 The five changes to EN ISO 52016-1, used by Room Clima (`Sweep.simulate`, `ENGINE`):
-1. Exterior convection from wind (DOE-2 correlation, as EnergyPlus; U.S. Department of Energy, 2024), with the weather
+1. Exterior convection from wind (DOE-2 correlation, as in EnergyPlus, which reduces the wind to the height of the facade; U.S. Department of Energy, 2024), with the weather
    station's wind speed; the window core resistance is taken from the rated U-value with EN 673 surface films (CEN, 2011).
-2. Glazing transmission by angle of incidence instead of a constant factor of 0.9.
+2. Glazing transmission by angle of incidence instead of a constant factor of 0.9: the curve of clear double glazing (two panes of
+   3 mm, glazing 5a) from the ASHRAE Handbook (ASHRAE, 2017), for every glazing.
 3. Transmitted sun is spread over the opaque inner surfaces only, not over the glass (`solOnWindows: false`).
 4. Long-wave exchange with the sky over the square root of each surface's sky view factor, after Walton (1983) as in
    EnergyPlus (`skySplit: true`); the standard counts the whole sky view as cold sky.
@@ -110,11 +111,17 @@ is off by 6.9 % and annual cooling by +12.7 % in Denver; Study 3 checks both in 
 
 **Base cases.** Room Clima's rooms, run free-running and heated, in two sets of climates:
 - **Calibration**: the six weather files bundled in the app, Mannheim (TMYx 2007-2021), Bologna, San Francisco,
-  Phoenix, Dubai, Ho Chi Minh City. Change 3 was chosen against EnergyPlus in these climates on 24 October 2026.
+  Phoenix, Dubai, Ho Chi Minh City.
   432 rooms.
-- **Held out**: the eight climates of Study 1 that played no part in that choice: Miami, Tampa, New Delhi, Denver,
+- **Held out**: the eight other climates of Study 1. They played no part in the choice of changes 3, 4 and 5 (see below): Miami, Tampa, New Delhi, Denver,
   Chicago, Montreal, Vancouver, Yellowknife. 576 rooms. The app reads the reference weather files (`lib/epw.js`), and
   EnergyPlus reads them back as the app holds them (`weather/files/app_<climate>.epw`).
+
+**In which climates each change was chosen.** Changes 3 and 4 were chosen on 24 October 2026 and change 5 on 22 December 2026, against EnergyPlus in rooms
+of the calibration climates only. Changes 1 and 2 were chosen on 23 October 2026 on two other rooms, the Standard 140 box and a 10 × 10 m box with glass on
+four sides, in all 14 climates. No coefficient was fitted, but variants were compared and the better one kept, among them the wind of the weather station in
+place of the wind at the facade. For changes 1 and 2 the eight climates are therefore new rooms, not new weather. Study 5 shows what changes 3, 4 and 5
+bring without them.
 
 In each set:
 
@@ -127,12 +134,12 @@ In each set:
 
 | Design | Window share | Wall U | Glazing U / g | Mass | Fixed shading | Blind | Day airing | Night airing | Roof |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 0.20 | 0.24 | 1.3 / 0.60 | medium | frame 0.5 m | interior | none | none | standard |
-| 1 | 0.50 | 0.10 | 0.8 / 0.45 | light | none | exterior | side-hung | tilt | cool |
-| 2 | 0.20 | 0.10 | 1.3 / 0.45 | medium | overhang 0.5 m | none | none | none | cool |
-| 3 | 0.80 | 0.15 | 0.8 / 0.30 | light | fins 0.5 m | none | tilt | across storeys | standard |
-| 4 | 0.65 | 0.15 | 0.8 / 0.60 | heavy | none | exterior | tilt | tilt | standard |
-| 5 | 0.35 | 0.24 | 1.3 / 0.30 | very heavy | overhang 1.0 m | interior | side-hung | across storeys | cool |
+| 0 | 0.20 | 0.28 | 1.3 / 0.60 | medium | frame 0.5 m | interior | none | none | standard |
+| 1 | 0.50 | 0.15 | 0.8 / 0.45 | light | none | exterior | side-hung | tilt | cool |
+| 2 | 0.20 | 0.15 | 1.3 / 0.45 | medium | overhang 0.5 m | none | none | none | cool |
+| 3 | 0.80 | 0.21 | 0.8 / 0.30 | light | fins 0.5 m | none | tilt | across storeys | standard |
+| 4 | 0.65 | 0.21 | 0.8 / 0.60 | heavy | none | exterior | tilt | tilt | standard |
+| 5 | 0.35 | 0.28 | 1.3 / 0.30 | very heavy | overhang 1.0 m | interior | side-hung | across storeys | cool |
 
 The six designs cover every level of every option but not every combination: designs 0 and 2 share medium mass and
 no airing, designs 1 and 4 share the exterior blind and tilted windows at night. Results split by a single option
@@ -234,11 +241,20 @@ Method, results and limits: `cooling/README.md`.
 The ten best designs as planned of each case of `../search/`, in EnergyPlus with its own control of windows and blinds by the app's rules. Whether they meet the
 comfort target depends in Mannheim on how fast windows and blinds react. Results: `near-optimal/README.md`. The recommendation built on this finding is tested in `../robustness/`.
 
+## Study 5: choices inside the changes (`choices/`)
+
+The 1,008 rooms again, with other choices inside changes 1 and 2, and with changes 3, 4 and 5 alone.
+- EnergyPlus's own angle curve of each glazing does not improve the match: RMSE 0.50 and 0.56 K, against 0.48 and 0.53 K with the one curve of the ASHRAE Handbook.
+- Wind reduced to the height of the facade, as EnergyPlus does, halves the cool bias (to −0.13 and −0.16 K) and leaves the RMSE almost as it is. Not adopted so far.
+- Changes 3, 4 and 5 alone, for which the eight climates are truly held out, bring the RMSE from 0.71 to 0.58 K in the calibration climates and from 0.78 to 0.63 K in the held-out ones.
+
+Method, results and limits: `choices/README.md`.
+
 ## Limits
 - Model against model: no measured room. Outside Denver the reference is one programme, EnergyPlus.
 - The calibration and held-out sets share rooms and designs; they differ in climate only.
 - The six designs of a group differ widely, so naming the same best design is an easy test. Study 4 tests designs that are close.
-- Changes 1, 2, 4 and 5 take over EnergyPlus's own sub-models (DOE-2 exterior convection, its glazing angle curve, Walton's
+- Changes 1, 4 and 5 take over EnergyPlus's own sub-models (DOE-2 exterior convection, Walton's
   sky exchange, the sky view behind obstructions). Part of the agreement with EnergyPlus therefore comes by construction. The independent check is
   Standard 140 (Study 1): there the changed model is better on heating (4.8 % against 17.2 %) but worse on cooling
   (12.7 % against 6.9 %) and within fewer ranges (32 against 33) than the standard as written.
@@ -249,7 +265,9 @@ comfort target depends in Mannheim on how fast windows and blinds react. Results
   The app uses EN 16798-7 in every climate, as one current standard throughout, with wind left out on purpose. It is
   an assumption of the method, not a result to validate: another airflow model, such as the EnergyPlus airflow network,
   follows a different method, and a comparison would measure the difference between the two.
-- Glazing transmission by angle (change 2) uses one curve, from EnergyPlus's double clear glazing, for all glazing types.
+- Glazing transmission by angle (change 2) uses one curve, that of clear double glazing in the ASHRAE Handbook (ASHRAE, 2017), for all glazing types. Study 5
+  compares it with EnergyPlus's curve of each glazing.
+- The eight held-out climates were used to choose changes 1 and 2, in other rooms.
 - Sun absorbed on the outside of window frames is ignored by the app; the room study sets the EnergyPlus frames to
   absorb none, so it does not test this. In the test box with Room Clima's windows, a frame absorptance of 0.6 adds
   7 % overheating in EnergyPlus.
@@ -266,6 +284,7 @@ cd ../room-types && node dump.js && SET=holdout node dump.js
 python3 ep_run.py && SET=holdout python3 ep_run.py
 node replay.js && SET=holdout node replay.js && python3 analyse.py
 cd ../cooling && node dump.js && python3 ep_cool.py && python3 analyse.py
+cd ../choices && python3 glazing.py   # then as in choices/README.md
 cd ../window-diagnostic && python3 diag_cases.py && python3 diag_ep.py && node diag_js.js && python3 diag_analyse.py
 ```
 EnergyPlus 25.2.0 (build cf7368216c), run through the EnergyPlus library of the `pyenergyplus-lbnl` 25.2.0 package
@@ -290,7 +309,9 @@ reported precision: `engine/history/results_ep24.2_21nov.md`, `room-types/histor
 `room-types/history/` also keeps the run of 19 November 2026 (three climates, the earlier Mannheim weather file).
 
 ## References
-<!-- refs: iso52016 crawley2001 ashrae140 usdoe2024 usdoe2025 pyenergyplus cen673 din4108 wetter2014 modelica_bestest ashrae140b wilcox2008 cen16798_7 bbsr2011 walton1983 -->
+<!-- refs: ashraeF2017 iso52016 crawley2001 ashrae140 usdoe2024 usdoe2025 pyenergyplus cen673 din4108 wetter2014 modelica_bestest ashrae140b wilcox2008 cen16798_7 bbsr2011 walton1983 -->
+
+ASHRAE. (2017). *ASHRAE handbook: Fundamentals* (SI ed.), chapter 15, Fenestration. American Society of Heating, Refrigerating and Air-Conditioning Engineers. https://handbook.ashrae.org/handbooks/F17/SI/f17_ch15/f17_ch15_si.aspx
 
 ASHRAE. (2020a). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.
 

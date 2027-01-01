@@ -1,7 +1,7 @@
 // The app's thermal engine (EN ISO 52016-1 hourly method, from the Room Clima build) on the Standard 140 cases, in Denver
 // and in the 14 validation climates, with the same control logic as the EnergyPlus models (ideal loads to the set points).
-// Variants: the standard as written; each of Room Clima's four changes alone; and all four together, as Room Clima runs
-// the engine. The four changes: (1) wind-driven exterior convection at station wind speed (DOE-2), (2) angle-dependent
+// Variants: the standard as written; the first four of Room Clima's five changes, each alone; and all five together, as Room Clima
+// runs the engine. The fifth, the sky view of recessed windows, has no effect on the flush windows of the box. The first four: (1) wind-driven exterior convection at station wind speed (DOE-2), (2) angle-dependent
 // glazing transmission, (3) transmitted sun absorbed by the opaque surfaces only, (4) long-wave exchange with the sky
 // over the square root of the sky view factor (Walton, as EnergyPlus). Output: WORK/thermal_engine/js/<variant>/<climate>/<case>.json
 const fs = require('fs'), path = require('path'), { WORK, WX } = require('../../lib/paths.js'), H = require('../../lib/app.js'), G = H.G;

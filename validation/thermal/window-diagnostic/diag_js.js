@@ -1,5 +1,5 @@
 // Window diagnostic, step 3: the app engine on the cases of diag_cases.py, in the six variants of ../engine/js_run.js:
-// the standard as written, each of the four changes alone, and all four as Room Clima runs it.
+// the standard as written, changes 1 to 4 each alone, and all five as Room Clima runs it.
 // Output: WORK/window_diag/js/<variant>/<climate>/<case>.json
 const fs = require('fs'), path = require('path'), { WORK } = require('../../lib/paths.js');
 const E = require('../engine/js_run.js'), D = path.join(WORK, 'window_diag'), C = JSON.parse(fs.readFileSync(path.join(D, 'cases.json')));

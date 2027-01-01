@@ -43,6 +43,7 @@ B = {
 "ashrae55": "ASHRAE. (2020). *ANSI/ASHRAE Standard 55-2020: Thermal environmental conditions for human occupancy*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.",
 "ashrae140": "ASHRAE. (2020). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.",
 "ashrae140b": "ASHRAE. (2023). *Addendum b to ANSI/ASHRAE Standard 140-2020* [Software acceptance criteria]. American Society of Heating, Refrigerating and Air-Conditioning Engineers.",
+"ashraeF2017": "ASHRAE. (2017). *ASHRAE handbook: Fundamentals* (SI ed.), chapter 15, Fenestration. American Society of Heating, Refrigerating and Air-Conditioning Engineers. https://handbook.ashrae.org/handbooks/F17/SI/f17_ch15/f17_ch15_si.aspx",
 "ashraeF": "ASHRAE. (2021). *ASHRAE handbook: Fundamentals*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.",
 "asr36": "Ausschuss für Arbeitsstätten. (2012). *Technische Regeln für Arbeitsstätten: Lüftung (ASR A3.6)* (GMBl 2012, S. 92; zuletzt geändert GMBl 2018, S. 474). Bundesanstalt für Arbeitsschutz und Arbeitsmedizin.",
 "belcher2005": "Belcher, S. E., Hacker, J. N., & Powell, D. S. (2005). Constructing design weather data for future climates. *Building Services Engineering Research and Technology, 26*(1), 49–61. https://doi.org/10.1191/0143624405bt112oa",
