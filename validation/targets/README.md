@@ -8,7 +8,7 @@
 - **Daylight, offices and schools:** 40 and 60 % match EN 17037 (CEN, 2018) well. Rooms at its minimum level have a median of 44 % (offices) and 43 % (schools), at medium 60 and 59 %, at high 70 and 68 %. 80 % was
   stricter than the highest level of the standard.
 - **Daylight, dwellings:** the same steps were too lenient. The useful range is wider there (100 to 2,000 lx), and even rooms below the EN 17037 minimum have a median of 59 %.
-- **Energy:** in Mannheim the limit excludes few designs (2 to 21 %) and the target is met by 1 to 7 %. In Ho Chi Minh City no design of the office reaches the limit.
+- **Energy:** in Mannheim the limit excludes few designs (2 to 24 %) and the target is met by 0 to 2 %. In the milder Bologna and San Francisco about half and three quarters of the designs meet it. In Ho Chi Minh City no design of the office reaches the limit.
 
 **Decision of 23 December 2026 (release 0.25.0).** Daylight: 40, 60 and 70 % for offices and schools; 60, 70 and 80 % for dwellings. Energy: values kept, as our own proposal for temperate climates.
 
@@ -40,17 +40,21 @@ EN 17037 levels are taken without blinds, the useful daylight share with blinds 
 80 % useful daylight on average, but for 100 to 3,000 lx. Neither can be carried over directly to a share of 300 to 3,000 lx.
 
 ## Energy
-**Method.** Every design of a facade that meets the daylight minimum, simulated for the search study (`../search/`). Delivered electricity in kWh/m²a: heating with a COP of 3, cooling, fans and, in offices, lighting. Mannheim with the wall
-values of release 0.23.0, the other climates with the earlier ones.
+**Method.** Every design of a facade that meets the daylight minimum, simulated for the search study (`../search/`). Delivered electricity in kWh/m²a: heating with a COP of 3, cooling, fans and, in offices, lighting. Mannheim, Bologna and San Francisco with release 0.29.0, in Mannheim
+with the gains of DIN V 18599-10 for energy; Phoenix and Ho Chi Minh City with release 0.22.0 and its wall values.
 
 | Facade | Target / limit | Designs | Energy: lowest, 10th percentile, median, 90th percentile | At or below the target | At or below the limit |
 |---|---|---|---|---|---|
-| mannheim dwelling W | 6 / 15 | 7614 | 5.1, 6.2, 8.9, 12.9 | 7 % | 95 % |
-| mannheim office S | 10 / 25 | 9396 | 5.4, 11.0, 15.0, 18.4 | 6 % | 98 % |
-| mannheim office corner | 10 / 25 | 12150 | 8.1, 14.6, 20.3, 34.0 | 1 % | 79 % |
+| mannheim dwelling W | 6 / 15 | 7614 | 5.5, 6.7, 9.2, 13.1 | 2 % | 95 % |
+| mannheim office S | 10 / 25 | 9396 | 6.9, 12.5, 16.2, 19.7 | 2 % | 98 % |
+| mannheim office corner | 10 / 25 | 12150 | 9.6, 16.6, 21.9, 31.9 | 0 % | 76 % |
+| bologna dwelling S | 6 / 15 | 19116 | 0.6, 2.8, 6.1, 10.3 | 49 % | 96 % |
 | ho chi minh office E | 10 / 25 | 20412 | 35.4, 39.7, 45.0, 70.1 | 0 % | 0 % |
 | phoenix office S | 10 / 25 | 20574 | 17.3, 21.7, 24.5, 37.9 | 0 % | 60 % |
-| san francisco office W | 10 / 25 | 19116 | 2.4, 5.5, 8.3, 11.6 | 77 % | 100 % |
+| san francisco office W | 10 / 25 | 19116 | 2.4, 5.5, 8.4, 11.7 | 76 % | 100 % |
+
+**What the gains of DIN V 18599-10 change.** Before release 0.29.0 the energy in Germany was computed with the higher internal gains of DIN 4108-2. With the present ones the lowest value, the 10th percentile and the median in Mannheim rise by 0.3 to 2.0 kWh/m²a, and fewer
+designs meet the targets: 2 % instead of 7 (dwelling) and 6 % (south office). The values of 6 and 10 kWh/m²a are therefore stricter in Germany than when they were set.
 
 **For comparison.** The Passive House criterion of 15 kWh/m²a of space heating demand (Passive House Institute, 2013) is 5 kWh/m²a of electricity at a COP of 3. The dwelling target of 6 is close to it. The
 office target of 10 leaves about 5 for cooling, fans and lighting. This is a plausibility check, not where the numbers came from. Schools were not simulated in the search study; they use the office values.
@@ -61,7 +65,7 @@ cd targets && for u in office school dwelling; do node daylight.js $u; done && n
 node energy.js                                                                                      # after the search study
 ```
 
-**Run.** 23 December 2026, release 0.25.0.
+**Run.** 23 December 2026, release 0.25.0 (daylight); energy 1 January 2027, release 0.29.0. The daylight code and the levels it uses have not changed since.
 
 ## References
 <!-- refs: cen17037 phi2013 -->

@@ -2,7 +2,7 @@
 
 ## Does the app find the most robust design near the best one?
 
-Mannheim, wall U-values of release 0.23.0. Worst case: occupied hours above the comfort band in the hardest of the three cases of use (5 % accepted).
+Wall U-values since release 0.23.0. Worst case: occupied hours above the comfort band in the hardest of the three cases of use (5 % accepted).
 
 | Case | Allowance | Designs near the best (all) | of them simulated by the search | tested by the app | Best as planned: worst case | Robust choice of the app | Robust choice from all | Same design |
 |---|--:|--:|--:|--:|---|--:|--:|---|

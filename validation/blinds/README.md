@@ -101,7 +101,8 @@ python3 build_rules.py                                         # the app at 0.15
 RDG_BUILD=../_work/blinds/src/room/build node rules.js          # about 40 minutes on one core
 python3 analyse.py                                             # writes results.md and summary.json
 ```
-Run of 29 November 2026.
+Run of 29 November 2026. Not repeated for release 0.29.0: the study compares rules with each other, in the same room and with the same engine, and the rule chosen has not changed since. The windows
+keep slightly more heat since release 0.22.0, which acts under every rule. The absolute values are those of release 0.15.0; the order of the rules is what the decision rests on.
 
 ## References
 <!-- refs: din4108 -->
