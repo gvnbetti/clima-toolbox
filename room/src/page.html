@@ -150,7 +150,7 @@ self.onmessage=(e)=>{const m=e.data;
     st.gen++; const gen = st.gen;
     st.dl = { cellular: {}, corner: {} }; st.fac = FAC(); st.prog = FAC(); st.build = {};
     st.coolClimate = null; if (st.wAuto) { st.w = EQW.slice(); st.wAuto = false; } st.zoom = {}; st.wwrFine = []; st.wwrBy = {}; st.refine = null; st.runDl = runKey4(); st.topping = null; st.wi = null; st.balCache = {}; st.fmap = {}; fmPending.clear(); st.evals = 0; st.dlDone = 0; st.running = true; st.mainRun = true; st.sel = null; st.rate = null; st.autoT = st.autoU = null; st.cache = {};
-    st.slipR = {}; st.robSet = {}; st.nSlip = 0; slipPending.clear();
+    st.xb = {}; st.xx = {}; st.slipR = {}; st.robSet = {}; st.nSlip = 0; slipPending.clear();
     st.scenR = {}; scenPending.clear(); st.scenLv = scenLevel(); st.tm = {}; st.nDin = 0; st.nScen = 0;
     const eng = setupCtx();
     // v16 phase 3.2: daylight only for the room types and orientations of the run
@@ -596,7 +596,7 @@ self.onmessage=(e)=>{const m=e.data;
     $("notes").innerHTML = notesHtml(); readingLine();
     { const nN = $("notes").children.length, el = $("notecount"); if (el) el.textContent = nN ? `${nN} note${nN === 1 ? "" : "s"}` : "none"; }
     maybeTopUp(); renderTypeTabs(); renderV4(); renderFacade();
-    if ($("evpc").open) renderExplorer();
+    if ($("pcdet").open) renderExplorer();
     if ($("evdet").open) { autoSel(); if (st.sel) renderDetail(); } else $("detail").innerHTML = "";
   }
   const facCount = () => st.types.reduce((n, sc) => n + facList(sc).filter((a) => st.fac[sc][a] && st.fac[sc][a].done).length, 0);
@@ -1125,7 +1125,7 @@ self.onmessage=(e)=>{const m=e.data;
     svg.onkeydown = (e) => { const k = { ArrowUp: 0, ArrowLeft: 1, ArrowRight: 2 }[e.key]; if (k == null) return; e.preventDefault(); setL(st.w.map((v, i) => i === k ? v + 0.25 : Math.max(0, v - 0.125))); };
   }
   let rrq = false;
-  function reRank() { if (rrq) return; rrq = true; requestAnimationFrame(() => { rrq = false; readingLine(); renderV4(); renderFacade(); if ($("evpc").open) renderExplorer(); }); }
+  function reRank() { if (rrq) return; rrq = true; requestAnimationFrame(() => { rrq = false; readingLine(); renderV4(); renderFacade(); if ($("pcdet").open) renderExplorer(); }); }
   // daylight score against delivered energy; colour by passive comfort; Pareto front solid; ten best ringed; corner picks named
   function tradeoffSvg(fa) {
     const W = Math.max(300, Math.min(1200, ($("evpc").clientWidth || 640) - 32)), H = 440, L = 48, R = 2, T = 24, B = 40;
@@ -1259,97 +1259,123 @@ self.onmessage=(e)=>{const m=e.data;
   }
 
   // ------------------------------------------------------------ explorer (parallel coordinates) for the selected facade
-  const PUNIT = { D: "of 100", S: "of 100", C: "K·h/a", E: UE, din: "K·h/a", hum: "hours" };
+  /* 1 January 2027: a section of its own below the room, after the Design Explorer (CORE studio, Thornton Tomasetti): one line per design, coloured by a
+     result, ranges set by dragging, and below the chart the best designs within the ranges, drawn. Exploring changes nothing else on the page: the ranges
+     (st.xb, st.xx) are kept apart from st.brush and st.excl of older result files, which also limited the recommendation.
+     Every choice has a band of its own in which its lines spread by the result that colours them, and results keep a margin at both ends, so lines do not
+     lie on top of each other on an axis nor along the edge of the chart. */
+  const PUNIT = { D: "of 100", S: "of 100", C: "K·h/a", E: UE, din: "K·h/a", hum: "hours", K: "kg CO₂e/m²" };
   const SQRT = { C: 1, din: 1, hum: 1 };
-  const BETTER = { D: "up", S: "up", C: "down", E: "down", din: "down", hum: "down" };
-  const PCNAME = { D: "Score", S: "Daylight", C: "Overheating", E: "Energy", din: "DIN 4108-2", hum: "Humid hours" }; // short axis titles
+  const BETTER = { D: "up", S: "up", C: "down", E: "down", din: "down", hum: "down", K: "down" };
+  const PCNAME = { D: "Score", S: "Daylight", C: "Overheating", E: "Energy", din: "DIN 4108-2", hum: "Humid hours", K: "Carbon" }; // short axis titles
+  const PCC = [["S", "Daylight"], ["C", "Overheating"], ["E", "Energy"], ["K", "Carbon"]], PCRAMP = ["#1f4f9c", "#6f9bd1", "#b9b9b0", "#e39a4f", "#b23a1e"]; // good to poor
   function axes() {
     const cat = MEASURES(st.scen);
     // a measure with a single level (not tested in this run) gets no axis
-    return cat.filter((k) => LVa(k).length > 1).map((k) => ({ k, cat: true, levels: LVa(k) })).concat(["S", "C", "E", "din", "hum"].map((k) => ({ k, cat: false }))); // v17: no score axis
+    return cat.filter((k) => LVa(k).length > 1).map((k) => ({ k, cat: true, levels: LVa(k) })).concat(["S", "C", "E", "K", "din", "hum"].filter((k) => k !== "din" || dinRule()).map((k) => ({ k, cat: false }))); // v17: no score axis
   }
   const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const pcV = (r, k) => k === "K" ? carbonOf(r).tot : k === "fans" ? r.dz.fans || 0 : r.v[k];
+  const pcIn = (r) => { const B = st.xb || {}, X = st.xx || {}; for (const k in B) { const x = pcV(r, k); if (x == null || x < B[k][0] || x > B[k][1]) return false; } for (const k in X) if (X[k].has(pcV(r, k))) return false; return true; };
+  const pcAny = () => Object.keys(st.xb || {}).length + Object.keys(st.xx || {}).length + Object.keys(st.brush).length + Object.keys(st.excl).length > 0;
+  const pcHalf = (n, H) => Math.min(44, H / n * 0.36); // half the height of the band of one choice
   let PX = null;
   function renderExplorer() {
-    const fa = facade(st.scen, st.fa), cv = $("pc"), box = cv.parentElement, nAx = axes().length, Wd = Math.max(box.clientWidth - 10, 40 + 40 + 84 * (nAx - 1)), Hd = 420, dpr = window.devicePixelRatio || 1;
+    const fa = facade(st.scen, st.fa), cv = $("pc"), box = cv.parentElement, nAx = axes().length, Wd = Math.max(box.clientWidth - 2, 48 + 56 + 76 * (nAx - 1)), Hd = 460, dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(Wd * dpr) || cv.height !== Math.round(Hd * dpr)) { cv.width = Math.round(Wd * dpr); cv.height = Math.round(Hd * dpr); cv.style.width = Wd + "px"; cv.style.height = Hd + "px"; }
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wd, Hd);
-    $("pctitle").textContent = `All options at this facade (${SCLAB[st.scen].toLowerCase()}, ${orientLabel(st.scen, st.fa)})`;
-    if (!fa) { PX = null; $("pccount").textContent = ""; return; }
-    const rows = fa.rows, AX = axes(), T = 50, B = 14, L = 40, Rr = 40, H = Hd - T - B;
+    $("pctitle").textContent = `${roomLine(st.scen, st.fa)}: every design tested`;
+    if (!fa || !fa.rows.length) { PX = null; $("pccount").textContent = ""; $("pccards").innerHTML = ""; return; }
+    const rows = fa.rows, AX = axes(), T = 44, B = 10, L = 48, Rr = 56, H = Hd - T - B, M = 20, ck = st.pcCol || "E";
     const xs = AX.map((_, i) => L + (Wd - L - Rr) * i / (AX.length - 1));
-    AX.forEach((ax) => { if (ax.cat) return; const v = rows.map((r) => r.v[ax.k]).filter((x) => x != null && isFinite(x));
-      let lo = v.length ? Math.min(...v) : 0, hi = v.length ? Math.max(...v) : 1; if (ax.k === "D" || ax.k === "S") { lo = 0; hi = 100; } if (hi - lo < 1e-9) hi = lo + 1; ax.lo = lo; ax.hi = hi; });
-    const yOf = (ax, x) => { if (ax.cat) { const j = ax.levels.indexOf(x), n = ax.levels.length; return T + H * (n === 1 ? 0.5 : 1 - j / (n - 1)); }
-      const f = SQRT[ax.k] ? Math.sqrt(Math.max(0, x - ax.lo)) / Math.sqrt(ax.hi - ax.lo) : (x - ax.lo) / (ax.hi - ax.lo); return T + H * (1 - f); };
-    PX = { AX, xs, yOf, T, H, Wd, fa };
-    const ink = cssVar("--ink"), mute = cssVar("--mute"), acc = cssVar("--accent"), line = cssVar("--line"), warm = cssVar("--warm"), soft = cssVar("--out");
-    const draw = (r, color, alpha, wdt) => { g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = wdt; g.beginPath(); let first = true;
-      AX.forEach((ax, i) => { const x = r.v[ax.k]; if (x == null || (!ax.cat && !isFinite(x))) { first = true; return; } const y = yOf(ax, x); if (first) g.moveTo(xs[i], y); else g.lineTo(xs[i], y); first = false; }); g.stroke(); };
-    const okSet = new Set(fa.ok.filter((r) => r.D > 0)), top = new Set(fa.an.top);
-    rows.forEach((r) => { if (!okSet.has(r)) draw(r, soft, 0.08, 1); });
-    fa.ok.forEach((r) => { if (okSet.has(r) && !top.has(r)) draw(r, soft, 0.3, 1); });
-    fa.an.top.forEach((r) => draw(r, acc, 0.85, 1));
-    const sel = st.sel && st.sel.sc === st.scen && st.sel.a === st.fa ? rows.find((x) => FS.keyOf(x.dz) === FS.keyOf(st.sel.dz)) : null;
-    if (sel) draw(sel, ink, 1, 2);
-    if (st.hover && st.hover !== sel && rows.includes(st.hover)) draw(st.hover, warm, 0.95, 2);
+    AX.forEach((ax) => { if (ax.cat) return; const v = rows.map((r) => pcV(r, ax.k)).filter((x) => x != null && isFinite(x));
+      let lo = v.length ? Math.min(...v) : 0, hi = v.length ? Math.max(...v) : 1; if (ax.k === "S") { lo = 0; hi = 100; } if (hi - lo < 1e-9) hi = lo + 1; ax.lo = lo; ax.hi = hi; });
+    // colour and place within a band: the rank of the design in the result chosen, so that equal numbers of lines get each colour
+    const val = (r) => pcV(r, ck), ord = rows.filter((r) => isFinite(val(r)) && val(r) != null).sort((x, y) => (BETTER[ck] === "up" ? -1 : 1) * (val(x) - val(y))), rank = new Map(ord.map((r, i) => [r, ord.length > 1 ? i / (ord.length - 1) : 0]));
+    const col = (r) => PCRAMP[Math.min(4, Math.floor(5 * (rank.has(r) ? rank.get(r) : 1)))];
+    const yc = (ax, j) => T + H * (1 - (j + 0.5) / ax.levels.length), yOf = (ax, x, r) => {
+      if (ax.cat) { const j = ax.levels.indexOf(x); return yc(ax, j) + (r ? (BETTER[ck] === "up" ? 1 : -1) * (2 * (rank.has(r) ? rank.get(r) : 1) - 1) * pcHalf(ax.levels.length, H) : 0); }
+      const f = SQRT[ax.k] ? Math.sqrt(Math.max(0, x - ax.lo)) / Math.sqrt(ax.hi - ax.lo) : (x - ax.lo) / (ax.hi - ax.lo); return T + M + (H - 2 * M) * (1 - f); };
+    const ink = cssVar("--ink"), mute = cssVar("--mute"), line = cssVar("--line"), paper = cssVar("--paper") || "#fff";
+    const inn = rows.filter(pcIn), inSet = new Set(inn);
+    PX = { AX, xs, yOf, yc, T, H, M, Wd, fa, inn };
+    const draw = (r, color, alpha, wdt) => { g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = wdt; g.lineJoin = "round"; g.beginPath(); let first = true;
+      AX.forEach((ax, i) => { const x = pcV(r, ax.k); if (x == null || (ax.cat ? ax.levels.indexOf(x) < 0 : !isFinite(x))) { first = true; return; } const y = yOf(ax, x, r); if (first) g.moveTo(xs[i], y); else g.lineTo(xs[i], y); first = false; }); g.stroke(); };
+    if (inn.length < rows.length) rows.forEach((r) => { if (!inSet.has(r)) draw(r, "#9a9a9a", 0.05, 1); });
+    const al = Math.min(0.9, Math.max(0.16, 60 / Math.max(1, inn.length))); ord.slice().reverse().forEach((r) => { if (inSet.has(r)) draw(r, col(r), al, 1); }); // the best on top
+    const BR = buildResult(st.scen), rec = BR && BR.best && BR.best.per[st.fa], find = (dz) => dz && rows.find((x) => FS.keyOf(x.dz) === FS.keyOf(dz)), wi = st.wi && st.wi.sc === st.scen && st.wi.a === st.fa ? find(st.wi.dz) : null, rr = rec && find(rec.dz);
+    const strong = (r, c, w, dash) => { draw(r, paper, 1, w + 3); if (dash) g.setLineDash([9, 5]); draw(r, c, 1, w); g.setLineDash([]); };
+    if (rr) strong(rr, ink, 2.5); if (wi && wi !== rr) strong(wi, ink, 2.5, true); if (st.hover && rows.includes(st.hover)) strong(st.hover, col(st.hover), 3.5);
     g.globalAlpha = 1; g.textBaseline = "middle";
+    const halo = (t, x, y, c) => { g.lineJoin = "round"; g.lineWidth = 4; g.strokeStyle = paper; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
     AX.forEach((ax, i) => {
-      const x = xs[i]; g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + H); g.stroke();
-      g.fillStyle = ax.cat ? ink : acc; g.textAlign = "center"; g.font = "500 12px " + cssVar("--f-body"); const nm = PCNAME[ax.k] || PNAME[ax.k], words = nm.split(" ");
-      if (words.length > 1) { g.fillText(words[0], x, 8); g.fillText(words.slice(1).join(" "), x, 20); } else g.fillText(nm, x, 14);
-      g.font = "12px " + cssVar("--f-data"); g.fillStyle = mute; g.fillText(ax.cat ? "" : (BETTER[ax.k] === "up" ? "↑ " : "↓ ") + (ax.k === "S" ? (st.dlm === "EN" ? "rating, 0 to 100" : "%") : PUNIT[ax.k]), x, 33);
-      if (ax.cat) { const ex = st.excl[ax.k] || new Set();
-        g.font = "12px " + cssVar("--f-data");
-        ax.levels.forEach((lv) => { const y = yOf(ax, lv), off = ex.has(lv), t = levelLabel(ax.k, lv), w = g.measureText(t).width;
-          g.globalAlpha = 1; g.fillStyle = cssVar("--panel"); g.fillRect(x - w / 2 - 3, y - 9, w + 6, 18); g.strokeStyle = line; g.lineWidth = 1; g.strokeRect(x - w / 2 - 3, y - 9, w + 6, 18);
-          g.globalAlpha = off ? 0.45 : 1; g.textAlign = "center"; g.fillStyle = off ? mute : ink; g.fillText(t, x, y);
-          if (off) { g.strokeStyle = mute; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.stroke(); } g.globalAlpha = 1; });
+      const x = xs[i]; g.strokeStyle = ink; g.lineWidth = 1; g.fillStyle = ink; g.textAlign = "center"; g.font = "12px " + cssVar("--f-body"); const nm = PCNAME[ax.k] || PNAME[ax.k], words = nm.split(" ");
+      if (words.length > 1 && ax.cat) { g.fillText(words[0], x, 8); g.fillText(words.slice(1).join(" "), x, 22); } else g.fillText(nm, x, 8);
+      g.font = "12px " + cssVar("--f-data"); g.fillStyle = mute; if (!ax.cat) g.fillText((BETTER[ax.k] === "up" ? "↑ " : "↓ ") + (ax.k === "S" ? (st.dlm === "EN" ? "of 100" : "%") : PUNIT[ax.k]), x, 22);
+      if (ax.cat) { const ex = (st.xx || {})[ax.k] || new Set(), h = pcHalf(ax.levels.length, H) + 3;
+        ax.levels.forEach((lv, q) => { const y = yc(ax, q), off = ex.has(lv), t = levelLabel(ax.k, lv), w = g.measureText(t).width;
+          g.fillStyle = paper; g.globalAlpha = 1; g.fillRect(x - 3, y - h, 6, 2 * h); g.strokeStyle = off ? mute : ink; g.strokeRect(x - 2.5, y - h, 5, 2 * h); if (!off) { g.fillStyle = ink; g.fillRect(x - 2.5, y - h, 5, 2 * h); }
+          g.fillStyle = paper; g.fillRect(x - w / 2 - 4, y - 9, w + 8, 18); g.strokeRect(x - w / 2 - 4, y - 9, w + 8, 18); g.textAlign = "center"; g.fillStyle = off ? mute : ink; g.fillText(t, x, y);
+          if (off) { g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.stroke(); } });
       } else {
-        g.fillStyle = mute; g.textAlign = "right"; g.font = "12px " + cssVar("--f-data");
-        [0, 0.25, 0.5, 0.75, 1].forEach((f) => { const v = ax.lo + (ax.hi - ax.lo) * (SQRT[ax.k] ? f * f : f), y = T + H * (1 - f); g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x, y); g.stroke(); const ty = y + (f === 1 ? 7 : f === 0 ? -2 : 3); g.lineJoin = "round"; g.lineWidth = 3.5; g.strokeStyle = cssVar("--panel"); g.strokeText(fmt(v), x - 5, ty); g.fillStyle = mute; g.fillText(fmt(v), x - 5, ty); });
-        const b = st.brush[ax.k]; if (b) { const y0 = yOf(ax, b[1]), y1 = yOf(ax, b[0]); g.fillStyle = acc; g.globalAlpha = 0.18; g.fillRect(x - 7, y0, 14, y1 - y0); g.globalAlpha = 1; g.strokeStyle = acc; g.strokeRect(x - 7, y0, 14, y1 - y0); }
+        g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + H); g.stroke(); g.textAlign = "right"; g.font = "12px " + cssVar("--f-data");
+        [0, 0.25, 0.5, 0.75, 1].forEach((f) => { const v = ax.lo + (ax.hi - ax.lo) * (SQRT[ax.k] ? f * f : f), y = T + M + (H - 2 * M) * (1 - f); g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x, y); g.stroke(); halo(fmt(Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10), x - 7, y, ink); });
+        const b = (st.xb || {})[ax.k]; if (b) { const y0 = yOf(ax, b[1]), y1 = yOf(ax, b[0]); g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(x - 8, y0, 16, y1 - y0); g.lineWidth = 2; g.strokeStyle = ink; g.strokeRect(x - 8, y0, 16, y1 - y0); }
       }
     });
-    $("pccount").innerHTML = `<b>${okSet.size}</b> of ${rows.length} options at this facade score above 0 and fall within your ranges.`;
-    $("pcreset").hidden = !Object.keys(st.brush).length && !Object.keys(st.excl).length;
+    $("pccount").innerHTML = `<b>${inn.length.toLocaleString("en-GB")}</b> of ${rows.length.toLocaleString("en-GB")} designs${pcAny() ? " within your ranges" : ""}.`;
+    $("pcreset").hidden = !pcAny();
+    document.querySelectorAll("#pccol button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === ck));
+    $("pcleg").innerHTML = `<span>${PCNAME[ck]}:</span>` + PCRAMP.map((c, i) => `<span><i style="background:${c}"></i>${["best fifth of the designs", "", "", "", "last fifth"][i]}</span>`).join("") + `<span><i style="background:#000"></i>Recommended${wi && wi !== rr ? "; dashed: your design" : ""}</span>`;
+    explorerCards(fa, inn);
+  }
+  // the six best designs within the ranges, by the priority chosen, as small drawings; a press shows one in the room above
+  function explorerCards(fa, inn) {
+    const a = st.fa, sc = st.scen, best = inn.slice().sort((x, y) => y.q - x.q).slice(0, 6), ms = MEASURES(sc).filter((p) => LVa(p).length > 1);
+    const html = best.map((r, i) => { const fm = fmapOf(sc, r.dz, a), t = (k, v, u) => `<span>${k} <b>${v}</b> ${u}</span>`;
+      return `<button type="button" class="pcc" data-i="${i}">${fm ? root.RoomAxon.draw(fm, r.dz, { small: true, light: true, az: azOf(a) }) : `<span class="c3wait">Drawing</span>`}<span class="pcn">${t("Daylight", dlVal(r.m.S), "")}${t("Overheating", fmt(Math.round(r.m.C)), "K·h/a")}${t("Energy", fmt(r.m.E), UE)}${t("Carbon", fmt(Math.round(carbonOf(r).tot)), "kg CO₂e/m²")}</span><small>${esc(ms.map((p) => levelLabel(p, pcV(r, p))).join(" · "))}</small></button>`; }).join("") || `<p class="note">No design within these ranges. Widen one of them.</p>`;
+    const el = $("pccards"); if (el._h === html) { el._b = best; return; } el._h = html; el._b = best; el.innerHTML = html;
+    el.querySelectorAll(".pcc").forEach((b) => { const r = () => el._b[+b.dataset.i]; b.onclick = () => pcShow(r()); b.onmouseenter = b.onfocus = () => { st.hover = r(); renderExplorer(); }; b.onmouseleave = b.onblur = () => { st.hover = null; renderExplorer(); }; });
+  }
+  function pcShow(r) { // the design in the panel of the room, as a choice made by hand
+    if (!r) return; const B = buildResult(r.sc), rec = B && B.best && B.best.per[r.a]; st.hover = null; st.swMode = "manual"; st.wi = rec && FS.keyOf(rec.dz) === FS.keyOf(r.dz) ? null : { sc: r.sc, a: r.a, dz: Object.assign({}, r.dz) };
+    if (st.sel) st.sel = null; renderAll(); $("v4fac").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function pcPointer() {
     const cv = $("pc"); let drag = null;
     const pos = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-    const axisAt = (x) => { if (!PX) return -1; let bi = -1, bd = 16; PX.xs.forEach((ax, i) => { const d = Math.abs(ax - x); if (d < bd) { bd = d; bi = i; } }); return bi; };
-    const valAt = (ax, y) => { const f = Math.min(1, Math.max(0, 1 - (y - PX.T) / PX.H)); return ax.lo + (ax.hi - ax.lo) * (SQRT[ax.k] ? f * f : f); };
+    const axisAt = (x) => { if (!PX) return -1; let bi = -1, bd = 18; PX.xs.forEach((ax, i) => { const d = Math.abs(ax - x); if (d < bd) { bd = d; bi = i; } }); return bi; };
+    const valAt = (ax, y) => { const f = Math.min(1, Math.max(0, 1 - (y - PX.T - PX.M) / (PX.H - 2 * PX.M))); return ax.lo + (ax.hi - ax.lo) * (SQRT[ax.k] ? f * f : f); };
     cv.onpointerdown = (e) => { const [x, y] = pos(e), i = axisAt(x); drag = { i, y0: y, moved: false, x, y }; cv.setPointerCapture(e.pointerId); };
+    cv.onpointercancel = () => { drag = null; };
     const nearest = (px, py) => {
       if (!PX) return null; let best = null, bd = 7;
       const i = PX.xs.findIndex((xx, k) => k < PX.xs.length - 1 && px >= xx && px <= PX.xs[k + 1]); if (i < 0) return null;
       const f = (px - PX.xs[i]) / (PX.xs[i + 1] - PX.xs[i]), a0 = PX.AX[i], a1 = PX.AX[i + 1];
-      PX.fa.ok.forEach((r) => { const v0 = r.v[a0.k], v1 = r.v[a1.k]; if (v0 == null || v1 == null) return; const y = PX.yOf(a0, v0) * (1 - f) + PX.yOf(a1, v1) * f, dd = Math.abs(y - py); if (dd < bd) { bd = dd; best = r; } });
+      PX.inn.forEach((r) => { const v0 = pcV(r, a0.k), v1 = pcV(r, a1.k); if (v0 == null || v1 == null) return; const y = PX.yOf(a0, v0, r) * (1 - f) + PX.yOf(a1, v1, r) * f, dd = Math.abs(y - py); if (dd < bd) { bd = dd; best = r; } });
       return best;
     };
     const tip = (r, px, py) => {
       const el = $("pctip"); if (!r) { el.hidden = true; return; }
-      el.innerHTML = `${lvWord("wwr", r.dz.wwr)}, ${FIXW[r.dz.fixed]}, ${lvWord("uglass", r.dz.uglass)}, ${lvWord("gglass", r.dz.gglass)}<br>${lvWord("opaque", r.dz.opaque)}, ${lvWord("mass", r.dz.mass)}, ${lvWord("shading", r.dz.shading)}, ${lvWord("nightAch", r.dz.nightAch)}<br>Daylight <b>${dlVal(r.m.S)}</b> · overheating <b>${fmt(Math.round(r.m.C))}</b> K·h/a · energy <b>${fmt(r.m.E)}</b> ${UE}`;
-      el.hidden = false; const box = cv.parentElement.getBoundingClientRect(), cb = cv.getBoundingClientRect();
+      el.innerHTML = `${lvWord("wwr", r.dz.wwr)}, ${FIXW[r.dz.fixed]}, ${lvWord("uglass", r.dz.uglass)}, ${lvWord("gglass", r.dz.gglass)}<br>${lvWord("opaque", r.dz.opaque)}, ${lvWord("mass", r.dz.mass)}, ${lvWord("shading", r.dz.shading)}, ${lvWord("nightAch", r.dz.nightAch)}<br>Daylight <b>${dlVal(r.m.S)}</b> · overheating <b>${fmt(Math.round(r.m.C))}</b> K·h/a · energy <b>${fmt(r.m.E)}</b> ${UE} · carbon <b>${fmt(Math.round(carbonOf(r).tot))}</b> kg CO₂e/m²`;
+      el.hidden = false; const cb = cv.getBoundingClientRect();
       // fixed to the window, so the tip never changes the size of the chart's box (no scroll bars)
       const cx = cb.left + px, cy = cb.top + py, tw = el.offsetWidth || 300, th = el.offsetHeight || 60;
       el.style.left = Math.max(8, Math.min(cx + 14, window.innerWidth - tw - 8)) + "px"; el.style.top = (cy + 14 + th > window.innerHeight - 8 ? cy - th - 10 : cy + 14) + "px";
     };
     cv.onpointerleave = () => { if (st.hover) { st.hover = null; renderExplorer(); } tip(null); };
     cv.onpointermove = (e) => {
-      if (!drag) { if (!PX) return; const [x, y] = pos(e), r = nearest(x, y); if (r !== st.hover) { st.hover = r; renderExplorer(); } tip(r, x, y); cv.style.cursor = r ? "pointer" : "crosshair"; return; }
+      if (!drag) { if (!PX) return; const [x, y] = pos(e), r = nearest(x, y); if (r !== st.hover) { st.hover = r; renderExplorer(); } tip(r, x, y); cv.style.cursor = axisAt(x) >= 0 ? "ns-resize" : r ? "pointer" : "default"; return; }
       const [, y] = pos(e); if (Math.abs(y - drag.y0) > 4) drag.moved = true;
-      if (drag.moved && drag.i >= 0 && !PX.AX[drag.i].cat) { const ax = PX.AX[drag.i], a = valAt(ax, Math.min(y, drag.y0)), b = valAt(ax, Math.max(y, drag.y0)); st.brush[ax.k] = [b, a]; renderExplorer(); }
+      if (drag.moved && drag.i >= 0 && !PX.AX[drag.i].cat) { tip(null); st.hover = null; const ax = PX.AX[drag.i], a = valAt(ax, Math.min(y, drag.y0)), b = valAt(ax, Math.max(y, drag.y0)); (st.xb = st.xb || {})[ax.k] = [b, a]; renderExplorer(); }
     };
     cv.onpointerup = () => {
-      if (!drag) return; const d = drag; drag = null;
-      if (d.moved) { renderAll(); return; }
-      if (d.i >= 0 && PX) { const ax = PX.AX[d.i];
-        if (ax.cat) { let best = null, bd = 10; ax.levels.forEach((lv) => { const dd = Math.abs(PX.yOf(ax, lv) - d.y); if (dd < bd) { bd = dd; best = lv; } });
-          if (best != null) { const s = st.excl[ax.k] || new Set(); if (s.has(best)) s.delete(best); else s.add(best); if (s.size) st.excl[ax.k] = s; else delete st.excl[ax.k]; renderAll(); return; } }
-        else if (st.brush[ax.k]) { delete st.brush[ax.k]; renderAll(); return; } }
-      const best = nearest(d.x, d.y); tip(null);
-      if (best) { st.hover = null; select(best, "Option at this facade"); }
+      if (!drag) return; const d = drag; drag = null; if (d.moved) return;
+      if (d.i >= 0 && PX) { const ax = PX.AX[d.i], X = st.xx = st.xx || {}, R = st.xb = st.xb || {};
+        if (ax.cat) { const h = pcHalf(ax.levels.length, PX.H) + 3, q = ax.levels.findIndex((_, j) => Math.abs(PX.yc(ax, j) - d.y) <= h);
+          if (q >= 0) { const s = X[ax.k] || new Set(), v = ax.levels[q]; if (s.has(v)) s.delete(v); else s.add(v); if (s.size) X[ax.k] = s; else delete X[ax.k]; tip(null); st.hover = null; renderExplorer(); return; } }
+        else if (R[ax.k]) { delete R[ax.k]; renderExplorer(); return; } }
+      const best = nearest(d.x, d.y); tip(null); if (best) pcShow(best);
     };
   }
 
@@ -2113,9 +2139,11 @@ self.onmessage=(e)=>{const m=e.data;
     $("fanw").onchange = () => { const v = +$("fanw").value; if (v >= 0 && v <= 10) { st.fanW = v; setStale(true); } };
     $("cool").onchange = () => { const v = +$("cool").value; if (v >= 20 && v <= 32) { st.coolSet = v; fillAnchors(); setStale(true); } };
     $("weq").onclick = () => { st.w = [1 / 3, 1 / 3, 1 / 3]; st.prio = null; reRank(); };
-    $("pcreset").onclick = () => { st.brush = {}; st.excl = {}; renderAll(); };
+    $("pcreset").onclick = () => { const old = Object.keys(st.brush).length || Object.keys(st.excl).length; st.xb = {}; st.xx = {}; st.brush = {}; st.excl = {}; if (old) renderAll(); else renderExplorer(); };
 
-    $("evpc").ontoggle = () => { if ($("evpc").open && st.fac) renderExplorer(); };
+    $("evpc").ontoggle = () => { if ($("evpc").open && st.fac) renderFacade(); };
+    $("pcdet").ontoggle = () => { if ($("pcdet").open && st.fac) renderExplorer(); };
+    document.querySelectorAll("#pccol button").forEach((b) => b.onclick = () => { st.pcCol = b.dataset.v; renderExplorer(); });
     $("evdet").ontoggle = () => { if (st.fac) renderAll(); };
     $("cmpdet").ontoggle = () => { if (st.fac) renderAll(); };
     bindReading();
@@ -2935,7 +2963,7 @@ self.onmessage=(e)=>{const m=e.data;
     const b = e.target.closest && e.target.closest("[data-exp]"); if (!b) return; e.preventDefault();
     const id = b.dataset.d, EX = root.ClimaExport, sc = st.scen, a = st.fa; let el = document.getElementById("d-" + id), tmp = null;
     try {
-      if (id === "pc") { const cv = $("pc"), w = parseInt(cv.style.width), h = parseInt(cv.style.height); tmp = document.createElement("div"); tmp.className = "offscreen"; tmp.innerHTML = dr4({ id: "tmp", title: `${roomLine(sc, a)}, every design tested`, sub: `${facade(sc, a).rows.length} designs, one line each. Heavy: the ten best`, states: designStates(sc, a), body: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><image href="${cv.toDataURL("image/png")}" width="${w}" height="${h}"/></svg>` }); document.body.appendChild(tmp); el = tmp.firstElementChild; }
+      if (id === "pc") { const cv = $("pc"), w = parseInt(cv.style.width), h = parseInt(cv.style.height); tmp = document.createElement("div"); tmp.className = "offscreen"; tmp.innerHTML = dr4({ id: "tmp", title: `${roomLine(sc, a)}, every design tested`, sub: `${facade(sc, a).rows.length} designs, one line each, coloured by ${PCNAME[st.pcCol || "E"].toLowerCase()}: blue best, red last. Black: recommended`, states: designStates(sc, a), body: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><image href="${cv.toDataURL("image/png")}" width="${w}" height="${h}"/></svg>` }); document.body.appendChild(tmp); el = tmp.firstElementChild; }
       await EX.save(b.dataset.exp, el, { name: EX.name("room " + el.querySelector("h3").textContent.replace(/,/g, "") + (id === "results" ? " " + roomLine(sc, a).replace(/,/g, "") : "")), source: exSource() });
     } catch (x) { console.error(x); setStatus("The picture could not be saved: " + (x.message || x)); } finally { if (tmp) tmp.remove(); }
   });
