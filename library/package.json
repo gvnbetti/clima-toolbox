@@ -1,0 +1,19 @@
+{
+  "name": "iso52016",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hourly room model of EN ISO 52016-1 in plain JavaScript, with six changes validated against EnergyPlus. One room, one year, about 10 ms.",
+  "license": "MIT",
+  "author": "Giovanni Betti",
+  "repository": { "type": "git", "url": "git+https://github.com/gvnbetti/clima-toolbox.git", "directory": "library" },
+  "type": "module",
+  "main": "./dist/iso52016.cjs",
+  "module": "./dist/iso52016.mjs",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "import": "./dist/iso52016.mjs", "require": "./dist/iso52016.cjs" } },
+  "files": ["dist", "index.d.ts", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": { "build": "python3 build.py", "test": "node --test" },
+  "keywords": ["EN ISO 52016-1", "building physics", "building energy simulation", "overheating", "thermal comfort", "early design"]
+}
