@@ -1,7 +1,7 @@
 # Room Clima: how the design search works
 Room Clima looks for the best design of a room among thousands of combinations. It simulates about a tenth of them. This page explains how it chooses which ones, step by step, and what was done to check that the best one is not missed.
 
-The numbers and figures come from one real search: an office in Mannheim facing south, with the default settings of release 0.30.0. Other rooms and climates give other numbers. Since release 0.31.0 the outer surfaces lose heat by the wind at the facade; the same run now gives slightly different values, and the search works as described.
+The numbers and figures come from one real search: an office in Mannheim facing south, with the default settings of release 0.30.0. Other rooms and climates give other numbers. Since release 0.32.0 the convection inside follows the temperature difference, and since release 0.31.0 the outer surfaces lose heat by the wind at the facade; the same run now gives slightly different values, and the search works as described.
 
 ## The question
 A design is one choice for each measure: window size, outdoor shading, glass, wall insulation, thermal mass, blinds, window opening by day and by night. In the example 8 measures have 2 to 5 choices each. That makes 12,150 designs.
@@ -81,9 +81,9 @@ Scores and targets are described on the [method page of Room Clima](room-clima.m
 A search of this kind can miss the best design. So it was compared with the simulation of every design, for seven rooms in five climates:
 
 - The best design was found in 49 of 49 tests (seven rooms, seven priorities).
-- The design with the lowest carbon was found in 4 of the 5 rooms where a design meets every target. In the dwelling in Bologna the search ended 10.6 kg CO₂e/m² above it.
-- 417 of 430 designs on the front were found. The search does not follow trade-offs far from the targets, so it does not complete the front there.
-- The search simulated 8 to 11 % of the designs, in the two hot climates 4 %.
+- The design with the lowest carbon was found in all 5 rooms where a design meets every target. In the release before, the search missed it in one of them, so this step is less certain than the others.
+- 422 of 463 designs on the front were found. The search does not follow trade-offs far from the targets, so it does not complete the front there.
+- The search simulated 7 to 10 % of the designs, in the two hot climates 4 %.
 
 The full study is in [validation/search/](../../validation/search/README.md). The same inputs always give the same result: the random choices of steps 1 and 2 start from a fixed number, and the number of processor cores changes the time but not the designs.
 

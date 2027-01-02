@@ -12,7 +12,7 @@ from paths import WORK
 import climates
 from diag_cases import GEOMS, BASES
 D = os.path.join(WORK, "window_diag"); C = json.load(open(os.path.join(D, "cases.json")))
-VARS = {"written": "as written", "wind": "+ (1) wind", "angle": "+ (2) angle", "opaque": "+ (3) sun on opaque", "sky": "+ (4) sky", "room": "all five"}
+VARS = {"written": "as written", "wind": "+ (1) wind", "angle": "+ (2) angle", "opaque": "+ (3) sun on opaque", "sky": "+ (4) sky", "inside": "+ (6) inside", "five": "1 to 5", "room": "all six"}
 LAB = {"flush": "Flush, as Standard 140", "reveal": "0.3 m outer reveal", "frame": "30 % frame", "recess": "Reveal and frame, as Room Clima",
        "single": "One window instead of two", "recess_dark0": "Reveal and frame, frame absorbs no sun"}
 ld = lambda *p: json.load(open(os.path.join(D, *p)))

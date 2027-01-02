@@ -40,6 +40,7 @@ B = {
 "eccc2020": "Environment and Climate Change Canada. (2020). *Canadian Weather Year for Energy Calculation (CWEC 2020)* [Data set]. Government of Canada.",
 "modelica_bestest": "Lawrence Berkeley National Laboratory. (2024). *Modelica Buildings library, package Buildings.ThermalZones.Detailed.Validation.BESTEST* (Version 11.1.0) [Computer software]. https://simulationresearch.lbl.gov/modelica",
 "arens2015": "Arens, E., Hoyt, T., Zhou, X., Huang, L., Zhang, H., & Schiavon, S. (2015). Modeling the comfort effects of short-wave solar radiation indoors. *Building and Environment, 88*, 3–9. https://doi.org/10.1016/j.buildenv.2014.09.004",
+"alamdari1983": "Alamdari, F., & Hammond, G. P. (1983). Improved data correlations for buoyancy-driven convection in rooms. *Building Services Engineering Research and Technology, 4*(3), 106–112. https://doi.org/10.1177/014362448300400304",
 "ashrae55": "ASHRAE. (2020). *ANSI/ASHRAE Standard 55-2020: Thermal environmental conditions for human occupancy*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.",
 "ashrae140": "ASHRAE. (2020). *ANSI/ASHRAE Standard 140-2020: Method of test for evaluating building performance simulation software*. American Society of Heating, Refrigerating and Air-Conditioning Engineers.",
 "ashrae140b": "ASHRAE. (2023). *Addendum b to ANSI/ASHRAE Standard 140-2020* [Software acceptance criteria]. American Society of Heating, Refrigerating and Air-Conditioning Engineers.",

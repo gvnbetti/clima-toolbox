@@ -1,16 +1,16 @@
 # Run time: results
 
-Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, one core per process. Node v22.24.0; EnergyPlus, Version 25.2.0-cf7368216c (No OpenGL); RADIANCE 6.0a.
+Machine: Intel(R) Xeon(R) Processor @ 2.10GHz, one core per process. Node v22.24.0; EnergyPlus, Version 25.2.0. The daylight section is from an earlier session on a processor of 2.30 GHz.
 Medians, with the 10th to 90th percentile in brackets.
 
 ## Thermal: one year of one room
 
 | Reference setting | EnergyPlus (s) | EnergyPlus less start-up (s) | App (s) | Ratio | Ratio, less start-up |
 |---|---|---|---|---|---|
-| 10-minute step (as validated) | 1.31 (1.13 to 1.54) | 1.10 | 0.007 | 173× (128 to 227) | 143× |
-| 1-hour step (as the app) | 0.52 (0.48 to 0.58) | 0.31 | 0.007 | 70× (53 to 84) | 41× |
+| 10-minute step (as validated) | 1.72 (1.39 to 2.29) | 1.51 | 0.013 | 125× (77 to 168) | 109× |
+| 1-hour step (as the app) | 0.63 (0.56 to 0.89) | 0.42 | 0.013 | 48× (28 to 67) | 33× |
 
-72 rooms drawn at random from the 432 rooms of the room-types study, each free-running and heated. App over all 432 rooms: 8 ms per year (6 to 10); one design option as the app's search evaluates it (heated year and cooled year): 21 ms. Climate context, once per climate and use: 15 ms. Writing the EnergyPlus model and schedule file: 12 ms, not counted above.
+72 rooms drawn at random from the 432 rooms of the room-types study, each free-running and heated. App over all 432 rooms: 14 ms per year (11 to 24); one design option as the app's search evaluates it (heated year and cooled year): 37 ms. Climate context, once per climate and use: 21 ms. Writing the EnergyPlus model and schedule file: 24 ms, not counted above.
 
 ## Daylight: one room, one orientation, one climate
 
@@ -36,11 +36,23 @@ Radiance with the Tregenza sky (MF:1, 145 patches and the ground), the resolutio
 
 Mean illuminance with MF:1 against MF:4: 0.977 to 1.024 of the MF:4 value over 6 rooms and 6 climates.
 
+## The solution method
+
+`solver.js`: 72 rooms, free-running and heated, the same engine in the same process.
+
+| Solution | One year of one room |
+|---|---|
+| Full matrix set up and eliminated every hour | 605.1 ms (490.5 to 927.9) |
+| Along the chains, as the app | 12.7 ms (10.3 to 15.6) |
+| Along the chains, EN ISO 52016-1 as written (fixed coefficients) | 7.6 ms (5.5 to 9.5) |
+
+The yearly results of the first two agree to 12 digits. Ratio 48.
+
 ## A complete run of the app
 
-The page's default inputs: Mannheim, office, cellular and corner rooms, 4 orientations (8 facades). The page reports: Run finished in 3 min 00 s: 50 daylight variants, 6,777 designs simulated (13,554 years), 202 DIN 4108-2 checks, 38 scenario runs, 144 robustness checks, on 2 workers.
+The page's default inputs: Mannheim, office, cellular and corner rooms, 4 orientations (8 facades). The page reports: Run finished in 2 min 57 s: 50 daylight variants, 5,110 designs simulated (10,220 years), 152 DIN 4108-2 checks, 30 scenario runs, 53 robustness checks, on 2 workers.
 
-Thermal years in that run, with the third year per design that energy in Germany takes and the blind-hour runs of the daylight variants: 20,971. At the measured single-core times, EnergyPlus would need 7.7 h at the 10-minute step (3.0 h at 1 hour) and Radiance 2.1 h (1.6 h with binary matrices), against 3.3 min for the app in the browser, page included.
+Thermal years in that run, with the third year per design that energy in Germany takes and the blind-hour runs of the daylight variants: 15,912. At the measured single-core times, EnergyPlus would need 7.6 h at the 10-minute step (2.8 h at 1 hour) and Radiance 2.1 h (1.6 h with binary matrices), against 3.3 min for the app in the browser, page included.
 
 ## One cellular office, by direction
 
@@ -48,9 +60,9 @@ Mannheim, the page's default settings, `app_run.py` with ORI and TYPES.
 
 | Facade | Time | Designs simulated |
 |---|--:|--:|
-| North | 30 s | 1,088 |
-| East | 20 s | 379 |
-| South | 24 s | 861 |
-| West | 19 s | 604 |
-| All four | 70 s | 2,932 |
+| North | 28 s | 981 |
+| East | 17 s | 276 |
+| South | 23 s | 616 |
+| West | 20 s | 463 |
+| All four | 69 s | 2,336 |
 

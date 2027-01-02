@@ -26,6 +26,9 @@ Since release 0.24.0 the app recommends the design near the best one that suffer
 the best design in 35 of 35 tests, and 49 of 50 near-best designs pass in EnergyPlus when windows and blinds react every 10 minutes (29 to 32 once an hour). In Bologna and San Francisco the best as planned already passes every case of use.
 Until then the robust choice replaced it there, for a slightly milder worst case at a cost in daylight: from 77 to 67 % in San Francisco. **Since 1 January 2027 the best as planned is kept when it passes every case.**
 
+**Repeated for release 0.32.0 (2 January 2027)**, with the convection inside the room calculated. EnergyPlus now confirms 49 of 50 near-best designs also when windows and blinds react once an hour. Steps 4 to 6 above had found a dependence on the reaction time in
+Mannheim. It came largely from the model, which ran too cool and let designs pass that just met the limit. The robust choice keeps its reason: in Mannheim the best designs as planned fail as soon as the night ventilation or the blinds are not used.
+
 ## Which cases to test
 The first version tested four cases. They were revised after a look at published studies.
 
@@ -67,6 +70,13 @@ closer to its reference as well (cooling 11 % instead of 13 % too high).
 
 Decision: the wind of a suburb at half the height of the room, since release 0.31.0. The reason is physical: a wall near the ground does not see the wind of an airfield. Terrain and storey are assumptions, since neither is known at concept stage.
 
+## Convection inside the room
+EN ISO 52016-1 gives every inner surface a fixed convection value: 2.5 W/m²K on walls, 5.0 with heat flowing upwards, 0.7 downwards. With these values the peak heating load of the ASHRAE Standard 140 test box came out too high in almost every case, and
+the rooms stayed 0.2 K too cool ([issue #131](https://github.com/gvnbetti/clima-toolbox/issues/131)). On 2 January 2027 two correlations that follow the temperature difference between surface and air were compared with the fixed values, in the rooms of the
+six calibration climates only ([report](../../validation/thermal/choices/)): the one EnergyPlus uses by default, and that of Alamdari and Hammond (1983).
+
+Decision: Alamdari and Hammond, since release 0.32.0. It was closest to EnergyPlus in the six climates (RMSE 0.33 K, against 0.34 K and 0.46 K), and the eight other climates confirmed it. In the test box 42 of 44 results lie within range, before 32. A run takes about a quarter longer.
+
 ## Open points
 - The size of 30 % more internal heat is an assumption.
 - Offices in Mannheim do not become robust with the measures tested. Night air across storeys and ceiling fans were not part of these tests.
@@ -75,7 +85,9 @@ Decision: the wind of a suburb at half the height of the room, since release 0.3
 - All comparisons are between models. No measured building was used.
 
 ## References
-<!-- refs: kotireddy2018 kotireddy2019 -->
+<!-- refs: alamdari1983 kotireddy2018 kotireddy2019 -->
+
+Alamdari, F., & Hammond, G. P. (1983). Improved data correlations for buoyancy-driven convection in rooms. *Building Services Engineering Research and Technology, 4*(3), 106–112. https://doi.org/10.1177/014362448300400304
 
 Kotireddy, R., Hoes, P., & Hensen, J. L. M. (2018). A methodology for performance robustness assessment of low-energy buildings using scenario analysis. *Applied Energy, 212*, 428–442. https://doi.org/10.1016/j.apenergy.2017.12.066
 

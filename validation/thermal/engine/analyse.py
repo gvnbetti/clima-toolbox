@@ -10,7 +10,8 @@ SPEC = json.load(open(os.path.join(D, "cases.json")))
 MODELS = {"ep": "EnergyPlus 25.2", "written": "App engine, EN ISO 52016-1 as written",
           "wind": "as written + (1) wind-driven exterior convection", "angle": "as written + (2) angle-dependent glazing transmission",
           "opaque": "as written + (3) transmitted sun on opaque surfaces only", "sky": "as written + (4) sky long-wave over the root of the sky view",
-          "room": "App engine, settings of Room Clima (1 to 5)"}
+          "inside": "as written + (6) inside convection from the temperature difference", "five": "App engine, changes 1 to 5 (release 0.31.0)",
+          "room": "App engine, settings of Room Clima (1 to 6)"}
 VARS = [m for m in MODELS if m != "ep"]
 MAIN = ("ep", "written", "room")
 

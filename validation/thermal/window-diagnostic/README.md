@@ -1,7 +1,7 @@
 # Window diagnostic: why the app engine runs warm in the Standard 140 box
 
 **Question.** With Room Clima's changes, the app engine overestimates overheating in the Standard 140 test box
-(+11.9 % over 14 climates, Study 1) but slightly underestimates it in Room Clima's own rooms (Study 2). The earlier
+(+9.1 % over 14 climates, Study 1) but slightly underestimates it in Room Clima's own rooms (Study 2). The earlier
 explanation was that the box's windows are flush with the facade, so that EnergyPlus loses part of the transmitted sun
 back out through them, while change 3 keeps all of it in the room. This diagnostic tests that explanation.
 
@@ -20,20 +20,20 @@ six window geometries (`diag_cases.py`):
 EnergyPlus 25.2 (U.S. Department of Energy, 2025) models the reveal as shading surfaces around the glass and the frame
 as an opaque subsurface with the window's U-value. The app engine models the reveal with the shading of `shade.js`
 and the frame as an opaque share of the window that transmits no sun. EnergyPlus also reports the sun transmitted
-through the glass and the part of it absorbed at the inside faces of the opaque surfaces. All six variants of the
-engine (as written, changes 1 to 4 each alone, all five) run on every case. Change 5 (the sky view of the window reduced by its
+through the glass and the part of it absorbed at the inside faces of the opaque surfaces. All variants of the
+engine (as written, changes 1 to 4 and 6 each alone, changes 1 to 5, all six) run on every case. Change 5 (the sky view of the window reduced by its
 reveal, 22 December 2026) acts only on the windows behind a reveal.
 
 **Results** (`results.md`, pooled over 14 climates and both cases):
 
-| Window | Transmitted sun kept on opaque surfaces, EnergyPlus | Summer sun through the glass relative to flush, EnergyPlus / app | Effect of change 1 | Effect of change 3 | As written | All five changes |
+| Window | Transmitted sun kept on opaque surfaces, EnergyPlus | Summer sun through the glass relative to flush, EnergyPlus / app | Effect of change 1 | Effect of change 3 | As written | All six changes |
 |---|---|---|---|---|---|---|
-| Flush, as Standard 140 | 96.4 % | 1.000 / 1.000 | +10.1 points | +2.2 points | +6.2 % (+0.40 K) | +11.0 % (+0.94 K) |
-| Reveal | 96.4 % | 0.777 / 0.738 | +10.2 | +1.8 | −2.5 % (−0.29 K) | +8.9 % (+0.63 K) |
-| Frame | 97.5 % | 0.700 / 0.700 | +10.0 | +1.7 | −3.0 % (−0.39 K) | +3.2 % (+0.16 K) |
-| Reveal and frame | 97.5 % | 0.503 / 0.467 | +9.9 | +1.3 | −12.7 % (−0.94 K) | +0.5 % (−0.06 K) |
-| One window | 98.2 % | 0.500 / 0.500 | +12.0 | +0.8 | +1.5 % (−0.01 K) | +9.4 % (+0.56 K) |
-| Reveal and frame, frame absorbs no sun | 97.4 % | 0.503 / 0.467 | +10.6 | +1.3 | −6.0 % (−0.44 K) | +8.1 % (+0.44 K) |
+| Flush, as Standard 140 | 96.4 % | 1.000 / 1.000 | +10.1 points | +2.2 points | +6.2 % (+0.40 K) | +8.9 % (+0.76 K) |
+| Reveal | 96.4 % | 0.777 / 0.738 | +10.2 | +1.8 | −2.5 % (−0.29 K) | +7.0 % (+0.50 K) |
+| Frame | 97.5 % | 0.700 / 0.700 | +10.0 | +1.7 | −3.0 % (−0.39 K) | +1.5 % (+0.05 K) |
+| Reveal and frame | 97.5 % | 0.503 / 0.467 | +9.9 | +1.3 | −12.7 % (−0.94 K) | −0.8 % (−0.13 K) |
+| One window | 98.2 % | 0.500 / 0.500 | +12.0 | +0.8 | +1.5 % (−0.01 K) | +7.7 % (+0.45 K) |
+| Reveal and frame, frame absorbs no sun | 97.4 % | 0.503 / 0.467 | +10.6 | +1.3 | −6.0 % (−0.44 K) | +6.8 % (+0.37 K) |
 
 Degree-hours above 26 °C, app against EnergyPlus; mean bias of the hourly air temperature in brackets. Summer: June to
 August (all 14 climates lie in the northern hemisphere). Effects of a change: as written with that change, minus as
@@ -48,7 +48,7 @@ written, in percentage points of the overheating deviation.
   standard cools the outside surfaces as if every hour were windy; with the wind at the facade, calm sunny hours lose less heat.
 - The window geometry shifts the starting point. Behind a reveal, the app lets 5 to 7 % less summer sun through the
   glass than EnergyPlus, so the standard as written runs cool there. With the window Room Clima models and a frame
-  that absorbs no sun, as in the room study, the warm bias with all changes falls from +0.94 K to +0.44 K. The
+  that absorbs no sun, as in the room study, the warm bias with all changes falls from +0.76 K to +0.37 K. The
   window geometry thus explains about half of the bias of the box; the rest comes from other
   differences between them (exposed faces, size, mass, gains and operation), which this diagnostic does not separate.
 - Behind a reveal, change 5 adds 0.08 to 0.11 K to the warm bias of the box. The same change removes almost half of the cool bias in
@@ -64,7 +64,7 @@ python3 diag_cases.py && python3 diag_ep.py && node diag_js.js && python3 diag_a
 ```
 About 3 minutes on two cores, after the engine study's `cases.py`.
 
-**Run.** 1 January 2027, release 0.31.0, with the wind at the facade (open country, as in the EnergyPlus model). The results with the wind of the weather station are in `history/results_0.30.0.md`.
+**Run.** 2 January 2027, release 0.32.0, with the convection inside calculated (change 6). It lowers the warm bias of the box by 0.05 to 0.18 K. Earlier results: `history/results_0.31.0.md` (fixed values inside) and `history/results_0.30.0.md` (wind of the weather station).
 
 ## References
 <!-- refs: usdoe2025 -->
