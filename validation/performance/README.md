@@ -9,7 +9,7 @@ Radiance 6.0a (Ward, 1994) on the same rooms, with the same models and settings 
 - Thermal, one year of one room: 13 ms in the app's engine in Node against 1.72 s in EnergyPlus at the 10-minute step used for the
   validation, about 125 times faster (77 to 168 times over the rooms). Against EnergyPlus at the app's own 1-hour step, 0.63 s,
   about 48 times faster. With the start-up of the EnergyPlus process taken off, about 109 and 33 times. In a browser the engine runs faster than in this test, which loads it into a separate context of Node.
-- The way the equations are solved makes the difference: setting up and eliminating the full matrix every hour takes 605 ms, 48 times as long, for the same result.
+- The way the equations are solved makes the difference: setting up and eliminating the full matrix every hour takes 169 ms, 13 times as long, for the same result.
 - Daylight, one room, one orientation, one climate, annual hourly illuminance at 63 sensors: 0.67 s in the app against
   12.7 s in Radiance as the validation runs it, 19 times faster; 14 times against Radiance with binary matrices. Much
   of that gap is the sky resolution: Radiance at the app's 145 sky patches (MF:1) takes 6 times as long as the app,
@@ -64,9 +64,9 @@ once for its shading.
 
 | Solution | One year of one room |
 |---|---|
-| Full matrix set up and eliminated every hour (Gauss with pivoting, typed arrays) | 605 ms (491 to 928) |
-| Along the chains, as the app does | 12.7 ms (10.3 to 15.6) |
-| Along the chains, with the fixed coefficients of the standard as written | 7.6 ms (5.5 to 9.5) |
+| Full matrix set up and eliminated every hour (Gauss with pivoting, typed arrays) | 169 ms (143 to 278) |
+| Along the chains, as the app does | 12.8 ms (10.1 to 16.8) |
+| Along the chains, with the fixed coefficients of the standard as written | 9.4 ms (5.7 to 16.1) |
 
 The first two give the same yearly results to 12 digits. The convection inside costs part of the speed gained on 1 January 2027: a year takes about a quarter longer than with changes 1 to 5.
 
