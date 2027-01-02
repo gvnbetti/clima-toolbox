@@ -9,7 +9,8 @@ B.mkdir(exist_ok=True)
 
 shell = (S / 'shell.html').read_text()
 wx = (S / 'wxdata.line').read_text()
-core = (S.parent.parent / 'shared' / 'climamods.js').read_text() + '\n' + (S / 'register.js').read_text() + '\n' + (S / 'core.js').read_text()  # shared core first: the worker needs it too
+engine = (V / 'clima-thermal-0.1.0' / 'clima-thermal.global.js').read_text()  # the thermal engine, a library of its own: github.com/gvnbetti/clima-thermal
+core = (S.parent.parent / 'shared' / 'climamods.js').read_text() + '\n' + engine + '\n' + (S / 'register.js').read_text() + '\n' + (S / 'core.js').read_text()  # shared core first: the worker needs it too
 page = (S / 'page.html').read_text()
 
 jszip = (V / 'jszip-3.10.1' / 'package' / 'dist' / 'jszip.min.js').read_text()

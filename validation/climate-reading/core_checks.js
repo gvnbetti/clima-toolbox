@@ -10,6 +10,7 @@
 // 8 Imperial units (macro/kit.js): temperatures, differences, ranges and minus signs in a text, and back.
 // 9 Room Clima's register: every assumption says why it stays one.
 // 10 Room Clima, Germany: energy takes the gains of DIN V 18599-10, everything else is unchanged.
+// 12 The thermal engine is the released clima-thermal, unchanged (SHA-256 in room/vendor/clima-thermal.sha256), and its sun and irradiance are those of the shared core.
 // 11 Room Clima: the coloured floor of the 3D room has the mean of the useful daylight figure beside it, with every kind of blind.
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "../.."), DIR = ROOT + "/macro/data/epw/";
 const C = require(ROOT + "/macro/core.js"), M = require(ROOT + "/shared/climamods.js");
@@ -111,5 +112,12 @@ check("heat island without a step at 08:00", step < 2.2, `largest change within 
   const none = ["USA", "ARE", "VNM", "", null, undefined, "__proto__", "constructor"].filter((c) => R.gridOf(c) !== null);
   check("Room Clima: carbon of electricity by country, also from two-letter codes, and none where CRREM has none", Object.keys(T).length === 40 && Object.values(T).every(([n, v]) => n && v > 0 && v < 1) &&
     g("DEU") === 0.082 && g("de") === g("DEU") && g(" GB ") === g("GBR") && g("GR") === g("GRC") && g("JP") === g("JPN") && !none.length, none.join(", "));
+}
+{
+  const V = ROOT + "/room/vendor/", [sha, file] = fs.readFileSync(V + "clima-thermal.sha256", "utf8").trim().split(/\s+/), t = fs.readFileSync(V + file), P = new Function(t + "; return ClimaThermal")().parts;
+  check("the thermal engine is clima-thermal as released", require("crypto").createHash("sha256").update(t).digest("hex") === sha && fs.readFileSync(ROOT + "/room/build/worker.js", "utf8").includes(t.toString()), file);
+  const W = require(ROOT + "/room/tests/h16.js").wx("Mannheim"), s = P.solarPosition(W.lat, W.lon, W.tz), m = M.solarArrays(W.lat, W.lon, W.tz), I = P.irradiance({ ...W, ...s, _irr: null }, 90, 250); let d = 0;
+  for (let i = 0; i < 8760; i++) { const ghi = W.dhi[i] + (s.el[i] > 0 ? W.dni[i] * Math.sin(s.el[i] * Math.PI / 180) : 0), q = M.poa(90, 250, 90 - s.el[i], s.az[i], W.dni[i], W.dhi[i], ghi, M.T.doy[i], 0.2); d = Math.max(d, Math.abs(s.el[i] - m.alt[i]), Math.abs(s.az[i] - m.az[i]), Math.abs(I.tot[i] - Math.max(0, q.tot))); }
+  check("its sun and irradiance are those of the shared core", d < 1e-3, `largest difference ${d.toExponential(1)}`);
 }
 console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);
