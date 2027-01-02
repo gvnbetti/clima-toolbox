@@ -39,6 +39,14 @@ The ten best designs of a case differ by at most 98 K·h/a and 3.0 kWh/m²a in t
 4. `ep_control.py` runs the rules inside EnergyPlus through its Python interface. Told to use the app's operation, it gave the same temperatures as step 2 in all 120 runs of the first study.
 5. `analyse.py` scores the designs with EnergyPlus's overheating and energy by the app's ranking rule.
 
+## Ranking rule and targets
+
+Designs that meet every target come first. They are ordered by the geometric mean, with equal weights, of three partial scores. All values were fixed before these runs; they come from `../../targets/`.
+
+- **Daylight:** share of floor area and occupied hours with useful daylight. Target 40 % in offices, 60 % in dwellings.
+- **Overheating:** 1 without degree-hours above the comfort band, 0.5 at 500 K·h (offices) or 1,200 K·h (dwellings). At most 5 % of the occupied hours may lie above the band.
+- **Energy:** delivered energy for heating, cooling, lighting and fans. 1 at or below a target, 0.5 at the limit: 27 kWh/(m²a) for offices in Mannheim, 25 for offices elsewhere, 15 for dwellings.
+
 ## Limits
 - Daylight, lighting, fans, moisture removal and the DIN 4108-2 figure stay the app's.
 - The app reduces the window air flow by trial within the hour; EnergyPlus reduces it every 10 minutes over a band of 0.5 K.
