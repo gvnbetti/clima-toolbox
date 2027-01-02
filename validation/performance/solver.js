@@ -13,7 +13,7 @@ src = src.replace(END, `{ const he = heRow(bin), A = new Float64Array(N * N), Y 
         for (let j = 0; j < nE; j++) { const b = b0[j], m = bm[j], h = S.hA[j], r = S.hR[j]; A[b * N + b] += he[j];
           for (let k = b + 1; k <= m; k++) { const g = lo[k]; A[k * N + k] += g; A[(k - 1) * N + k - 1] += g; A[k * N + k - 1] -= g; A[(k - 1) * N + k] -= g; }
           A[m * N + m] += h + r; A[m * N + ia] -= h; A[ia * N + m] -= h; A[ia * N + ia] += h; for (let q = 0; q < nE; q++) A[m * N + bm[q]] -= r * wA[q]; }
-        for (let c = 0; c < N; c++) { let p = c, mx = Math.abs(A[c * N + c]); for (let r = c + 1; r < N; r++) { const v = Math.abs(A[r * N + c]); if (v > mx) { mx = v; p = r; } }
+        for (let c = 0; c < N; c++) { let p = c, mx = A[c * N + c]; if (mx < 0) mx = -mx; for (let r = c + 1; r < N; r++) { let v = A[r * N + c]; if (v < 0) v = -v; if (v > mx) { mx = v; p = r; } }
           if (p !== c) { for (let k = c; k < N; k++) { const t = A[c * N + k]; A[c * N + k] = A[p * N + k]; A[p * N + k] = t; } for (let k = 0; k < M; k++) { const t = Y[c * M + k]; Y[c * M + k] = Y[p * M + k]; Y[p * M + k] = t; } }
           const d = A[c * N + c]; for (let r = c + 1; r < N; r++) { const f = A[r * N + c] / d; if (!f) continue; for (let k = c; k < N; k++) A[r * N + k] -= f * A[c * N + k]; for (let k = 0; k < M; k++) Y[r * M + k] -= f * Y[c * M + k]; } }
         for (let c = N - 1; c >= 0; c--) { const d = A[c * N + c]; for (let k = 0; k < M; k++) { let s = Y[c * M + k]; for (let q = c + 1; q < N; q++) s -= A[c * N + q] * Y[q * M + k]; Y[c * M + k] = s / d; } }
