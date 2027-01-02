@@ -1,7 +1,7 @@
-// node --test, in the folder library. Needs nothing but the repository.
+// node --test, in the folder engines/clima-thermal. Needs nothing but the repository.
 import test from "node:test"; import assert from "node:assert/strict"; import { createRequire } from "node:module";
-import { simulate, createEngine, room, degreeHours, readEpw } from "../dist/iso52016.mjs";
-const app = createRequire(import.meta.url)("../../validation/lib/app.js"), wx = app.wx("Mannheim"), fill = (v) => new Float64Array(8760).fill(v);
+import { simulate, createEngine, room, degreeHours, readEpw } from "../dist/clima-thermal.mjs";
+const app = createRequire(import.meta.url)("../../../validation/lib/app.js"), wx = app.wx("Mannheim"), fill = (v) => new Float64Array(8760).fill(v);
 
 test("the same temperatures as Room Clima, hour by hour", () => {
   const ctx = app.S.context(wx, "dwelling", {}), d = { scenario: "corner", azimuth: 270, wwr: 0.5, opaque: "u21", uglass: 1.3, gglass: 0.45, mass: "medium", fixed: "none", shade: "none", dayAch: 0, nightAch: 0 };

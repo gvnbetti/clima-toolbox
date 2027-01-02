@@ -1,4 +1,4 @@
-/*! iso52016 0.1.0: hourly room model of EN ISO 52016-1. MIT License, Copyright (c) 2026 Giovanni Betti. Built from https://github.com/gvnbetti/clima-toolbox, do not edit. */
+/*! clima-thermal 0.1.0: hourly room model of EN ISO 52016-1. MIT License, Copyright (c) 2026 Giovanni Betti. Built from https://github.com/gvnbetti/clima-toolbox, do not edit. */
 const lib = (() => {
 "use strict";
 const window = {}, globalThis = window, module = undefined, require = () => { throw new Error("part missing"); };
@@ -814,7 +814,7 @@ const Daylight = window.Daylight;
     const ng = opt.grid || 12, pts = [];
     for (let i = 0; i < ng; i++) for (let j = 0; j < ng; j++) pts.push([x0 + (i + 0.5) * win.w / ng, yg, z0 + (j + 0.5) * win.h / ng]);
     // A ray that leaves the glass outwards can only meet the outer reveal and the shading devices. Testing those alone, until the first hit, gives the
-    // same answer as DL.trace over the whole room, several times faster (2 January 2027; library/test checks it against DL.trace).
+    // same answer as DL.trace over the whole room, several times faster (2 January 2027; engines/clima-thermal/test checks it against DL.trace).
     const S = R.G.filter((r) => r.kind === "revOut" || r.kind === "dev"), open = (p, d) => {
       for (let i = 0; i < S.length; i++) {
         const r = S[i], n = r.n, den = d[0] * n[0] + d[1] * n[1] + d[2] * n[2]; if (den > -1e-12) continue;
@@ -1517,4 +1517,4 @@ function room(r) {
 
 return { readEpw, simulate, createEngine, room, degreeHours, METHODS };
 })();
-export const { readEpw, simulate, createEngine, room, degreeHours, METHODS } = lib;
+module.exports = lib;

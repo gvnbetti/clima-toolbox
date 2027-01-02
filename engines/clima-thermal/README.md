@@ -1,15 +1,17 @@
-# iso52016
+# clima-thermal
 
 The hourly room model of EN ISO 52016-1 in plain JavaScript, for the browser and for Node. One room over one year takes about 10 ms, so a design tool can try thousands of variants while the user waits. No dependencies.
 
 It is the thermal engine of [Room Clima](https://climatoolbox.org/room/), built from the same source files and validated with it.
+
+It is the first of five engines planned for Clima Toolbox: clima-thermal, clima-light, clima-urban, clima-future and clima-core.
 
 **Status: not published.** The package is prepared for release together with the paper on its validation. Until then the interface may change.
 
 ## Use
 
 ```js
-import { readEpw, room, simulate, degreeHours } from "iso52016";
+import { readEpw, room, simulate, degreeHours } from "clima-thermal";
 
 const weather = readEpw(await file.text());               // any EPW file
 const zone = room({ width: 4, depth: 5, height: 2.6, azimuth: 270, windowShare: 0.5, uWindow: 0.8, g: 0.45, mass: "heavy" });
@@ -68,7 +70,7 @@ Sun, irradiance and the shading of each window are kept with the weather object,
 | ASHRAE Standard 140, 44 results in Denver, within range | 33 | 42 |
 | EnergyPlus, 1,008 rooms in 14 climates, hourly operative temperature, RMSE | 0.70 to 0.77 K | 0.33 to 0.39 K |
 
-The library gives the validated temperatures to within 0.001 K in every hour (`validate.mjs`, 432 rooms). Reports, scripts and limits: [validation/thermal](../validation/thermal/README.md). These are comparisons between models, not with a measured room.
+The library gives the validated temperatures to within 0.001 K in every hour (`validate.mjs`, 432 rooms). Reports, scripts and limits: [validation/thermal](../../validation/thermal/README.md). These are comparisons between models, not with a measured room.
 
 ## What it does not do
 - One zone. Neighbouring rooms are at the same temperature, there is no ground contact.
@@ -78,9 +80,9 @@ The library gives the validated temperatures to within 0.001 K in every hour (`v
 
 ## Build and test
 ```
-python3 library/build.py        # writes dist/ from shared/climamods.js and room/src/core.js
-cd library && node --test
+python3 engines/clima-thermal/build.py        # writes dist/ from shared/climamods.js and room/src/core.js
+cd engines/clima-thermal && node --test
 ```
 
 ## Licence
-MIT. Please cite as in [CITATION.cff](../CITATION.cff).
+MIT. Please cite as in [CITATION.cff](../../CITATION.cff).

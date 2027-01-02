@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>iso52016: 120 variants of a room</title>
+<html lang="en"><meta charset="utf-8"><title>clima-thermal: 120 variants of a room</title>
 <style>body{font:16px/1.5 system-ui;max-width:42rem;margin:3rem auto;padding:0 1rem}td,th{text-align:left;padding:.2rem 1rem .2rem 0}</style>
 <h1>120 variants of a west-facing room</h1>
-<p>Choose an EPW weather file. Everything is calculated in this page. Serve the folder <code>library</code> with any web server to open it.</p>
+<p>Choose an EPW weather file. Everything is calculated in this page. Serve the folder <code>engines/clima-thermal</code> with any web server to open it.</p>
 <p><input type="file" id="f" accept=".epw"></p><p id="t"></p><table id="o"></table>
 <script type="module">
-import { readEpw, room, simulate, degreeHours } from "../dist/iso52016.mjs";
+import { readEpw, room, simulate, degreeHours } from "../dist/clima-thermal.mjs";
 document.getElementById("f").onchange = async (e) => {
   const w = readEpw(await e.target.files[0].text()), out = [], t0 = performance.now(), night = (h, s, x) => (h % 24 < 6 && s.air > 22 && x.t[h] < s.air - 2 ? 3 : 0.5);
   for (const windowShare of [0.2, 0.35, 0.5, 0.65, 0.8]) for (const g of [0.6, 0.45, 0.3]) for (const mass of ["light", "heavy"]) for (const airing of [0.5, night]) for (const blind of [null, { ratio: 0.25, down: (h, s) => s.air > 23 }]) {

@@ -30,7 +30,7 @@ run("shared core, comfort bands, weather files (core_checks.js)", "node", "valid
 run("Room Clima's engine runs (smoke.js)", "node", "room/tests/smoke.js")
 run("Room Clima's weather changes equal Macro Clima's (modcheck.js)", "node", "room/tests/modcheck.js")
 
-run("library iso52016: tests", "node", "--test", "library/test/engine.test.mjs")
+run("engine clima-thermal: tests", "node", "--test", "engines/clima-thermal/test/engine.test.mjs")
 
 import datetime, re
 yr = int(re.search(r'"carbon\.start": \{ v: (\d+)', (ROOT / "room/src/register.js").read_text())[1])
@@ -40,7 +40,7 @@ print("Generated files")
 before = state()
 stamped = run("file stamps (stamp.py --check)", PY, "shared/stamp.py", "--check")
 for name, cmd in [("shared core", ["shared/mkmods.py", "macro", "shared/climamods.js"]), ("Micro Clima's engine", ["shared/addcore.py", "micro/index.html"]), ("Room Clima's build", ["room/build.py"]),
-                  ("library iso52016", ["library/build.py"]), ("reference lists", ["shared/mkrefs.py"]), ("method pages", ["shared/mkmethods.py"]), ("question page", ["shared/mkquestions.py"]), ("text pages", ["shared/mktexts.py"])]:
+                  ("engine clima-thermal", ["engines/clima-thermal/build.py"]), ("reference lists", ["shared/mkrefs.py"]), ("method pages", ["shared/mkmethods.py"]), ("question page", ["shared/mkquestions.py"]), ("text pages", ["shared/mktexts.py"])]:
     run(f"{name}: generator runs", PY, *cmd)
 run("stamps written", PY, "shared/stamp.py")  # the generators write pages without stamps
 after = state(); old = sorted(n for n in after if after[n] != before.get(n))

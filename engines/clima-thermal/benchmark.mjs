@@ -1,9 +1,9 @@
 // Run time of the library on the 72 rooms that validation/performance/thermal_ep.py times in EnergyPlus: same rooms, same hourly air change, blinds and gains, one year free-running
 // and one heated. In Node and in headless Chrome. "First": a window of a size and direction not seen before, so its shading is calculated; "again": the shading is known, as for most variants of
-// a search. Needs WORK of the room study (validation/thermal/room-types/dump.js) and thermal_ep.json. WORK=... node library/benchmark.mjs [chrome]   Output: WORK/performance/library.json
+// a search. Needs WORK of the room study (validation/thermal/room-types/dump.js) and thermal_ep.json. WORK=... node engines/clima-thermal/benchmark.mjs [chrome]   Output: WORK/performance/library.json
 import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
-import * as node from "./dist/iso52016.mjs";
-const req = createRequire(import.meta.url), app = req("../validation/lib/app.js"), { WORK } = req("../validation/lib/paths.js"), HERE = path.dirname(fileURLToPath(import.meta.url));
+import * as node from "./dist/clima-thermal.mjs";
+const req = createRequire(import.meta.url), app = req("../../validation/lib/app.js"), { WORK } = req("../../validation/lib/paths.js"), HERE = path.dirname(fileURLToPath(import.meta.url));
 const CITY = { mannheim: "Mannheim", bologna: "Bologna", san_francisco: "San Francisco", phoenix: "Phoenix", dubai: "Dubai", ho_chi_minh_city: "Ho Chi Minh City" };
 const EP = JSON.parse(fs.readFileSync(path.join(WORK, "performance/thermal_ep.json"))), ids = new Set(EP.rows.map((r) => r.id)), plain = (w) => Object.fromEntries(["name", "lat", "lon", "tz", "t", "p", "ir", "dni", "dhi", "ws"].map((k) => [k, typeof w[k] === "object" ? Array.from(w[k]) : w[k]]));
 export const weather = {};
@@ -22,7 +22,7 @@ export function bench(lib, rooms, weather, REP) { // runs in both engines: only 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 const res = { node: process.version, cpu: req("os").cpus()[0].model, rows: bench(node, rooms, weather, 6) };
 if (process.argv[2] === "chrome") { const http = await import("node:http"), { execFileSync } = req("child_process"), dir = fs.mkdtempSync("/tmp/iso-"); fs.writeFileSync(dir + "/data.json", JSON.stringify({ rooms, weather }));
-  fs.writeFileSync(dir + "/b.html", `<script type=module>import * as lib from "./lib.mjs"; const bench = ${bench}; const { rooms, weather } = await (await fetch("data.json")).json(); document.title = JSON.stringify(bench(lib, rooms, weather, 6));</script>`); fs.copyFileSync(HERE + "/dist/iso52016.mjs", dir + "/lib.mjs");
+  fs.writeFileSync(dir + "/b.html", `<script type=module>import * as lib from "./lib.mjs"; const bench = ${bench}; const { rooms, weather } = await (await fetch("data.json")).json(); document.title = JSON.stringify(bench(lib, rooms, weather, 6));</script>`); fs.copyFileSync(HERE + "/dist/clima-thermal.mjs", dir + "/lib.mjs");
   const s = http.createServer((q, a) => { const f = dir + q.url; if (!fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, { "content-type": f.endsWith("html") ? "text/html" : f.endsWith("json") ? "application/json" : "text/javascript", "cross-origin-opener-policy": "same-origin", "cross-origin-embedder-policy": "require-corp" }); a.end(fs.readFileSync(f)); }).listen(0);
   await new Promise((r) => s.once("listening", r)); fs.writeFileSync(dir + "/c.py", `import sys,time
 from playwright.sync_api import sync_playwright
