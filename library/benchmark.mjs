@@ -6,7 +6,9 @@ import * as node from "./dist/iso52016.mjs";
 const req = createRequire(import.meta.url), app = req("../validation/lib/app.js"), { WORK } = req("../validation/lib/paths.js"), HERE = path.dirname(fileURLToPath(import.meta.url));
 const CITY = { mannheim: "Mannheim", bologna: "Bologna", san_francisco: "San Francisco", phoenix: "Phoenix", dubai: "Dubai", ho_chi_minh_city: "Ho Chi Minh City" };
 const EP = JSON.parse(fs.readFileSync(path.join(WORK, "performance/thermal_ep.json"))), ids = new Set(EP.rows.map((r) => r.id)), plain = (w) => Object.fromEntries(["name", "lat", "lon", "tz", "t", "p", "ir", "dni", "dhi", "ws"].map((k) => [k, typeof w[k] === "object" ? Array.from(w[k]) : w[k]]));
-const cases = JSON.parse(fs.readFileSync(path.join(WORK, "room_types/cases.json"))).filter((c) => ids.has(c.id)), weather = {}, ctx = {}, rooms = cases.map((c) => {
+export const weather = {};
+const cases = JSON.parse(fs.readFileSync(path.join(WORK, "room_types/cases.json"))).filter((c) => ids.has(c.id)), ctx = {};
+export const rooms = cases.map((c) => {
   weather[c.wx] ||= plain(app.wx(CITY[c.wx])); const k = c.wx + c.use, x = (ctx[k] ||= app.S.context(app.wx(CITY[c.wx]), c.use, {})), d = { scenario: c.scenario, azimuth: c.az, ...c.design }, shd = app.S.shadeOf(x, d), h = JSON.parse(fs.readFileSync(path.join(WORK, "room_types/js", c.id + ".json")));
   return { id: c.id, wx: c.wx, tHeat: x.use.tHeat, zone: JSON.parse(JSON.stringify(app.sb.SweepZone.buildZone(app.S.zoneParams(x, d)))), blind: shd.fc < 1 ? { ratio: shd.fc, dR: shd.dR } : null, free: h.free, heat: h.heat }; });
 export function bench(lib, rooms, weather, REP) { // runs in both engines: only what it is given
@@ -17,6 +19,7 @@ export function bench(lib, rooms, weather, REP) { // runs in both engines: only 
   for (const r of rooms) { const w = { ...W[r.wx] }; go({ ...r, zone: { ...r.zone, elements: r.zone.elements.filter((e) => e.kind !== "window") } }, "free", w); // reads the climate: the sun and the sky are known, no window yet
     for (const m of ["free", "heat"]) { const t = []; let first; for (let k = 0; k < REP; k++) { const a = now(), x = go(r, m, w); const ms = now() - a; if (k === 0) first = ms; else t.push(ms); if (!k) r.sum = x.heating; } out.push({ id: r.id, mode: m, first: m === "free" ? first : null, again: med(t), heat: r.sum }); } }
   return out; }
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
 const res = { node: process.version, cpu: req("os").cpus()[0].model, rows: bench(node, rooms, weather, 6) };
 if (process.argv[2] === "chrome") { const http = await import("node:http"), { execFileSync } = req("child_process"), dir = fs.mkdtempSync("/tmp/iso-"); fs.writeFileSync(dir + "/data.json", JSON.stringify({ rooms, weather }));
   fs.writeFileSync(dir + "/b.html", `<script type=module>import * as lib from "./lib.mjs"; const bench = ${bench}; const { rooms, weather } = await (await fetch("data.json")).json(); document.title = JSON.stringify(bench(lib, rooms, weather, 6));</script>`); fs.copyFileSync(HERE + "/dist/iso52016.mjs", dir + "/lib.mjs");
@@ -32,3 +35,4 @@ const q = (a, p) => { a = a.slice().sort((x, y) => x - y); const k = (a.length -
 for (const [n, rows] of [["Node " + res.node, res.rows], ...(res.chrome ? [["Chrome " + res.chrome.version, res.chrome.rows]] : [])]) { console.log(n, "| again", show(rows.map((r) => r.again)), "| first", show(rows.filter((r) => r.first != null).map((r) => r.first)));
   for (const ts of [6, 1]) { const e = EP.rows.filter((r) => r.ts === ts && r.ok), by = Object.fromEntries(rows.map((r) => [r.id + r.mode, r])), f = (sub) => e.map((r) => ((r.ep_s - sub) * 1000) / by[r.id + r.mode].again), f1 = e.filter((r) => by[r.id + r.mode].first).map((r) => (r.ep_s * 1000) / by[r.id + r.mode].first);
     console.log("  EnergyPlus,", 60 / ts, "min step:", q(e.map((r) => r.ep_s), 0.5).toFixed(2), "s; ratio again", q(f(0), 0.5).toFixed(0), `(${q(f(0), 0.1).toFixed(0)} to ${q(f(0), 0.9).toFixed(0)}), less start-up`, q(f(0.21), 0.5).toFixed(0), "; ratio first", q(f1, 0.5).toFixed(0)); } }
+}
