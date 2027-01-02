@@ -48,6 +48,18 @@ Mean illuminance with MF:1 against MF:4: 0.977 to 1.024 of the MF:4 value over 6
 
 The yearly results of the first two agree to 12 digits. Ratio 48.
 
+## The solution method
+
+`solver.js`: 72 rooms, free-running and heated, the same engine in the same process.
+
+| Solution | One year of one room |
+|---|---|
+| Full matrix set up and eliminated every hour | 168.6 ms (142.8 to 278.2) |
+| Along the chains, as the app | 12.8 ms (10.1 to 16.8) |
+| Along the chains, EN ISO 52016-1 as written (fixed coefficients) | 9.4 ms (5.7 to 16.1) |
+
+The yearly results of the first two agree to 12 digits. Ratio 13.
+
 ## A complete run of the app
 
 The page's default inputs: Mannheim, office, cellular and corner rooms, 4 orientations (8 facades). The page reports: Run finished in 2 min 57 s: 50 daylight variants, 5,110 designs simulated (10,220 years), 152 DIN 4108-2 checks, 30 scenario runs, 53 robustness checks, on 2 workers.
