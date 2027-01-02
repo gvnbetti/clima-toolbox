@@ -6,23 +6,23 @@ Each cell: EnergyPlus with the app's hourly windows and blinds; own control, eve
 
 | Case | Occupied hours above the band, app | EnergyPlus | Degree-hours above it, app | EnergyPlus | Energy, app | EnergyPlus |
 |---|--:|--:|--:|--:|--:|--:|
-| bologna dwelling S | 0.8 % | 1.3 / 1.2 / 1.2 / 1.1 % | 38 K·h/a | 67 / 66 / 64 / 61 K·h/a | 5.3 kWh/m²a | 5.0 / 5.1 / 5.1 / 5.1 kWh/m²a |
-| mannheim dwelling W | 2.4 % | 6.4 / 3.8 / 3.9 / 3.1 % | 96 K·h/a | 227 / 150 / 157 / 124 K·h/a | 6.0 kWh/m²a | 5.8 / 5.8 / 5.8 / 5.8 kWh/m²a |
-| mannheim office S | 4.2 % | 7.1 / 5.9 / 5.1 / 3.4 % | 47 K·h/a | 80 / 75 / 65 / 48 K·h/a | 14.2 kWh/m²a | 14.2 / 14.1 / 14.2 / 14.1 kWh/m²a |
-| mannheim office corner | 3.8 % | 17.4 / 7.3 / 6.8 / 3.9 % | 36 K·h/a | 216 / 98 / 96 / 60 K·h/a | 14.8 kWh/m²a | 14.8 / 14.9 / 14.9 / 14.9 kWh/m²a |
-| san francisco office W | 0.7 % | 1.5 / 1.1 / 1.1 / 1.0 % | 7 K·h/a | 23 / 14 / 14 / 13 K·h/a | 6.4 kWh/m²a | 6.4 / 6.5 / 6.5 / 6.5 kWh/m²a |
+| bologna dwelling S | 1.3 % | 1.1 / 1.0 / 1.0 / 1.0 % | 74 K·h/a | 57 / 54 / 53 / 50 K·h/a | 5.0 kWh/m²a | 4.9 / 4.9 / 4.9 / 4.9 kWh/m²a |
+| mannheim dwelling W | 3.6 % | 3.9 / 2.8 / 2.7 / 2.2 % | 125 K·h/a | 124 / 90 / 89 / 70 K·h/a | 6.0 kWh/m²a | 5.9 / 5.9 / 5.9 / 5.9 kWh/m²a |
+| mannheim office S | 4.7 % | 3.8 / 3.3 / 2.7 / 1.9 % | 53 K·h/a | 38 / 34 / 29 / 23 K·h/a | 16.9 kWh/m²a | 17.1 / 17.0 / 17.1 / 17.1 kWh/m²a |
+| mannheim office corner | 4.0 % | 5.4 / 2.3 / 2.1 / 1.3 % | 32 K·h/a | 48 / 24 / 23 / 15 K·h/a | 18.6 kWh/m²a | 18.7 / 18.7 / 18.7 / 18.7 kWh/m²a |
+| san francisco office W | 1.2 % | 1.1 / 0.9 / 0.9 / 0.9 % | 15 K·h/a | 13 / 9 / 9 / 9 K·h/a | 6.1 kWh/m²a | 6.3 / 6.4 / 6.4 / 6.4 kWh/m²a |
 
 ## Targets and order
 
 | Case | Designs meeting every target, app | EnergyPlus | Rank correlation | App's best: place in EnergyPlus | App's best against EnergyPlus's best of the ten: overheating | energy |
 |---|--:|--:|--:|--:|--:|--:|
-| bologna dwelling S | 10 of 10 | 10 / 10 / 10 / 10 of 10 | 0.92 / 0.92 / 0.92 / 0.92 | 1 / 1 / 1 / 1 | +0 / +0 / +0 / +0 K·h/a | +0.0 / +0.0 / +0.0 / +0.0 kWh/m²a |
-| mannheim dwelling W | 10 of 10 | 2 / 9 / 8 / 10 of 10 | 0.32 / 0.75 / 0.84 / 0.82 | 4 / 3 / 3 / 1 | +133 / +100 / +114 / +0 K·h/a | +0.2 / +0.2 / +0.2 / +0.0 kWh/m²a |
-| mannheim office S | 10 of 10 | 0 / 1 / 5 / 10 of 10 | -0.60 / -0.47 / -0.30 / 0.99 | 6 / 4 / 7 / 1 | +28 / +19 / +10 / +0 K·h/a | +2.3 / +2.3 / +2.4 / +0.0 kWh/m²a |
-| mannheim office corner | 10 of 10 | 0 / 1 / 1 / 9 of 10 | -0.53 / -0.48 / -0.42 / 0.82 | 7 / 7 / 7 / 1 | +158 / +72 / +70 / +0 K·h/a | -2.6 / -2.5 / -2.6 / +0.0 kWh/m²a |
-| san francisco office W | 10 of 10 | 10 / 10 / 10 / 10 of 10 | 0.68 / 0.68 / 0.68 / 0.67 | 3 / 3 / 3 / 4 | +12 / +8 / +9 / +8 K·h/a | -0.2 / -0.2 / -0.2 / -0.2 kWh/m²a |
+| bologna dwelling S | 10 of 10 | 10 / 10 / 10 / 10 of 10 | 0.33 / 0.38 / 0.38 / 0.38 | 7 / 6 / 6 / 6 | -6 / -7 / -7 / -6 K·h/a | +0.4 / +0.4 / +0.4 / +0.4 kWh/m²a |
+| mannheim dwelling W | 10 of 10 | 8 / 10 / 10 / 10 of 10 | 0.27 / 0.32 / 0.21 / 0.31 | 1 / 1 / 1 / 1 | +0 / +0 / +0 / +0 K·h/a | +0.0 / +0.0 / +0.0 / +0.0 kWh/m²a |
+| mannheim office S | 8 of 10 | 9 / 9 / 9 / 9 of 10 | 0.66 / 0.75 / 0.75 / 0.75 | 1 / 1 / 1 / 1 | +0 / +0 / +0 / +0 K·h/a | +0.0 / +0.0 / +0.0 / +0.0 kWh/m²a |
+| mannheim office corner | 10 of 10 | 4 / 10 / 10 / 10 of 10 | -0.71 / 0.95 / 0.95 / 0.95 | 6 / 1 / 1 / 1 | +9 / +0 / +0 / +0 K·h/a | -2.9 / +0.0 / +0.0 / +0.0 kWh/m²a |
+| san francisco office W | 10 of 10 | 10 / 10 / 10 / 10 of 10 | 0.93 / 0.96 / 0.96 / 0.92 | 1 / 1 / 1 / 1 | +0 / +0 / +0 / +0 K·h/a | +0.0 / +0.0 / +0.0 / +0.0 kWh/m²a |
 
-- The app's hourly windows and blinds: mean rank correlation 0.16; the app's best design meets every target in 2 of 5 cases (app: 5).
-- Own control, every hour from the mean of the hour before: mean rank correlation 0.28; the app's best design meets every target in 3 of 5 cases (app: 5).
-- Own control, every hour from the end of the hour before: mean rank correlation 0.35; the app's best design meets every target in 3 of 5 cases (app: 5).
-- Own control, every 10 minutes: mean rank correlation 0.84; the app's best design meets every target in 5 of 5 cases (app: 5).
+- The app's hourly windows and blinds: mean rank correlation 0.30; the app's best design meets every target in 4 of 5 cases (app: 5).
+- Own control, every hour from the mean of the hour before: mean rank correlation 0.67; the app's best design meets every target in 5 of 5 cases (app: 5).
+- Own control, every hour from the end of the hour before: mean rank correlation 0.65; the app's best design meets every target in 5 of 5 cases (app: 5).
+- Own control, every 10 minutes: mean rank correlation 0.66; the app's best design meets every target in 5 of 5 cases (app: 5).

@@ -1,20 +1,20 @@
 {
  "thermal": {
   "ts6": {
-   "ep_s": 1.313601822000237,
-   "app_s": 0.007494424000382424,
-   "ratio": 172.97064368114803,
-   "ratio_less_startup": 143.39638226416918,
+   "ep_s": 1.7191827729993747,
+   "app_s": 0.013482913500629367,
+   "ratio": 124.5812087535845,
+   "ratio_less_startup": 108.64142725924276,
    "n": 144
   },
   "ts1": {
-   "ep_s": 0.5205024489996504,
-   "app_s": 0.007494424000382424,
-   "ratio": 70.0853621453769,
-   "ratio_less_startup": 41.34154431226702,
+   "ep_s": 0.6324725280001076,
+   "app_s": 0.013482913500629367,
+   "ratio": 48.4965338467687,
+   "ratio_less_startup": 32.56666531787923,
    "n": 144
   },
-  "app_option_ms": 20.536152000073344
+  "app_option_ms": 37.1653420003131
  },
  "daylight": {
   "rad_clear_s": 12.652157411499502,
@@ -43,20 +43,43 @@
   ],
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz"
  },
+ "solver": {
+  "rooms": 72,
+  "rep": 5,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "chains": {
+   "median": 12.662080500274897,
+   "p10": 10.273405000567436,
+   "p90": 15.558992000296712,
+   "check": 6362.322799112373
+  },
+  "written": {
+   "median": 7.6141645004972816,
+   "p10": 5.513933999463916,
+   "p90": 9.503305999562144,
+   "check": 6352.617071801112
+  },
+  "full": {
+   "median": 605.137513499707,
+   "p10": 490.54554300010204,
+   "p90": 927.8526179995388,
+   "check": 6362.322799112375
+  }
+ },
  "run": {
-  "summary": "Run finished in 3 min 00 s: 50 daylight variants, 6,777 designs simulated (13,554 years), 202 DIN 4108-2 checks, 38 scenario runs, 144 robustness checks, on 2 workers.",
-  "years": 20971,
-  "ep_h": 7.652095502546381,
-  "ep1_h": 3.0320713494365745,
+  "summary": "Run finished in 2 min 57 s: 50 daylight variants, 5,110 designs simulated (10,220 years), 152 DIN 4108-2 checks, 30 scenario runs, 53 robustness checks, on 2 workers.",
+  "years": 15912,
+  "ep_h": 7.598787856657236,
+  "ep1_h": 2.7955285737604756,
   "rad_h": 2.114768214666583,
   "radb_h": 1.554165987916652,
-  "app_min": 3.344392267862956
+  "app_min": 3.2601962327957152
  },
  "facades": {
-  "North": "Run finished in 30 s: 25 daylight variants, 1,088 designs simulated (2,176 years), 59 DIN 4108-2 checks, 7 scenario runs, 56 robustness checks, on 2 workers.",
-  "East": "Run finished in 20 s: 25 daylight variants, 379 designs simulated (758 years), 24 DIN 4108-2 checks, 1 scenario runs, 1 robustness checks, on 2 workers.",
-  "South": "Run finished in 24 s: 25 daylight variants, 861 designs simulated (1,722 years), 33 DIN 4108-2 checks, 6 scenario runs, 3 robustness checks, on 2 workers.",
-  "West": "Run finished in 19 s: 25 daylight variants, 604 designs simulated (1,208 years), 29 DIN 4108-2 checks, 2 scenario runs, 17 robustness checks, on 2 workers.",
-  "All four": "Run finished in 70 s: 25 daylight variants, 2,932 designs simulated (5,864 years), 81 DIN 4108-2 checks, 15 scenario runs, 34 robustness checks, on 2 workers."
+  "North": "Run finished in 28 s: 25 daylight variants, 981 designs simulated (1,962 years), 50 DIN 4108-2 checks, 7 scenario runs, 40 robustness checks, on 2 workers.",
+  "East": "Run finished in 17 s: 25 daylight variants, 276 designs simulated (552 years), 22 DIN 4108-2 checks, 1 scenario runs, 1 robustness checks, on 2 workers.",
+  "South": "Run finished in 23 s: 25 daylight variants, 616 designs simulated (1,232 years), 39 DIN 4108-2 checks, 2 scenario runs, 13 robustness checks, on 2 workers.",
+  "West": "Run finished in 20 s: 25 daylight variants, 463 designs simulated (926 years), 9 DIN 4108-2 checks, 1 scenario runs, 1 robustness checks, on 2 workers.",
+  "All four": "Run finished in 69 s: 25 daylight variants, 2,336 designs simulated (4,672 years), 58 DIN 4108-2 checks, 8 scenario runs, 15 robustness checks, on 2 workers."
  }
 }

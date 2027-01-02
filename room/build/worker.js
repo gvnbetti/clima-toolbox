@@ -459,6 +459,7 @@
     "run.blinds": { v: "thresholds by orientation (default) or DIN 4108-2 exactly", status: "decision", src: "Decisions of 17 and 27 November 2026; decision of 29 November 2026", text: "Every design run, exterior and interior blinds alike, follows the blind control chosen in the inputs: thresholds by orientation with the room air above 23 °C (default everywhere), or DIN 4108-2 exactly (8.4.2 j: the standard's thresholds alone). The same hours apply to daylight. The DIN 4108-2 check always uses the standard's thresholds" },
     "run.blind.orient": { v: { nonres: [100, 100, 150], res: [100, 150, 200] }, unit: "W/m² on the window: [low-sun facade, diagonals beside it, other facades]", status: "decision", src: "Decision of 29 November 2026, after tests in six climates on eight orientations (validation/blinds/)", text: "Default blind control: blinds down when the room air is above 23 °C and the total sun on the window exceeds the threshold of its facade. Non-residential 100 W/m² facing north, 100 on north-east and north-west, 150 elsewhere; residential 100, 150 and 200. South of the Tropic of Capricorn the same with south in place of north. Between the tropics north and south both take the first value, the four diagonals the second, east and west the third. Below the DIN 4108-2 thresholds (150 and 200 non-residential, 200 and 300 residential), so that north facades are shaded too" },
     "run.wind": { v: "suburbs", unit: "terrain", status: "assumption", why: "The surroundings and the storey are not known at concept stage. A suburb and a room near the ground are the usual case; little wind also means that the facade loses less heat in summer, which is the cautious side", src: "Power law and terrain classes of EnergyPlus (U.S. Department of Energy, 2025); decision of 1 January 2027 after a test against EnergyPlus (validation/thermal/choices/)", text: "Wind on the facade: the wind of the weather station reduced to a suburb and to the height of the room, about half of the recorded wind on a wall, with the coefficients of the DOE-2 correlation for the wind at the surface (3.26 and 3.55; Booten et al., 2012). It sets how fast the outer surfaces lose heat; it is not used for the air through windows" },
+    "run.hci": { v: "alamdari", unit: "correlation", status: "decision", src: "Alamdari & Hammond (1983); decision of 2 January 2027 after a test against EnergyPlus in the six calibration climates (validation/thermal/choices/)", text: "Convection inside the room: calculated every hour for each surface from the temperature difference between surface and air, for walls and windows with the height of the room, for floor and ceiling with the size of the floor. EN ISO 52016-1 uses fixed values of 2.5 W/(m²K) on walls and 5.0 or 0.7 on floors and ceilings, which Room used until release 0.31.0" },
     "run.warmup": { v: { min: 6, max: 25, tol: 0.4 }, unit: "days, K", status: "decision", src: "Decision of 29 November 2026; EnergyPlus Building object (U.S. Department of Energy, 2025)", text: "Run-up before the year: 1 January repeated at least 6 and at most 25 times, until the daily maximum and minimum of air and operative temperature change by no more than 0.4 K between repetitions, as EnergyPlus warms up. Before: four weeks of December" },
     "run.blind.heatHold": { v: 23, unit: "°C", status: "decision", src: "Decision of 17 November 2026", text: "Design runs with the default blind control: blinds stay up while the room air is at or below 23 °C, to keep winter sun; above it they follow the thresholds by orientation (run.blind.orient). DIN 4108-2 exactly and the DIN 4108-2 check use the standard's thresholds alone" },
     "dl.blindRef": { v: { mass: "medium", uglass: 0.8, gglass: 0.45, opaque: "u21", dayAch: 1, nightAch: 0 }, unit: "design", status: "decision", src: "Decision of 17 November 2026 (daylight with the blind hours of the thermal runs)", text: "Daylight with blinds: the hours with blinds down come from a heated run of a reference room with the same window size, fixed shading, orientation and blind type (medium mass, triple glazing g 0.45, tilt windows by day). Daylight is computed once per window size and orientation, not per design" },
@@ -933,10 +934,20 @@
     opt = opt || {};
     const x0 = 0.5, z0 = 0.5, W = { x0, x1: x0 + win.w, z0, z1: z0 + win.h, wall: "A", overhang: win.overhang, fins: win.fins };
     const c = { W: win.w + 1, D: 1, H: win.h + 1, windows: [W], wall: { t: win.t || 0, glass: win.glass || 0 }, refl: { floor: 0, wall: 0, ceiling: 0, ext: 0 } };
-    const R = { G: DL.geometry(c) }, T = () => 1, yg = -((win.t || 0) - (win.glass || 0)) - 1e-6;
+    const R = { G: DL.geometry(c) }, yg = -((win.t || 0) - (win.glass || 0)) - 1e-6;
     const ng = opt.grid || 12, pts = [];
     for (let i = 0; i < ng; i++) for (let j = 0; j < ng; j++) pts.push([x0 + (i + 0.5) * win.w / ng, yg, z0 + (j + 0.5) * win.h / ng]);
-    const open = (p, d) => DL.trace(R, p[0], p[1], p[2], d[0], d[1], d[2], T).sky === true;
+    // A ray that leaves the glass outwards can only meet the outer reveal and the shading devices. Testing those alone, until the first hit, gives the
+    // same answer as DL.trace over the whole room, several times faster (2 January 2027; library/test checks it against DL.trace).
+    const S = R.G.filter((r) => r.kind === "revOut" || r.kind === "dev"), open = (p, d) => {
+      for (let i = 0; i < S.length; i++) {
+        const r = S[i], n = r.n, den = d[0] * n[0] + d[1] * n[1] + d[2] * n[2]; if (den > -1e-12) continue;
+        const s = ((r.o[0] - p[0]) * n[0] + (r.o[1] - p[1]) * n[1] + (r.o[2] - p[2]) * n[2]) / den; if (s <= 1e-9) continue;
+        const x = p[0] + s * d[0] - r.o[0], y = p[1] + s * d[1] - r.o[1], z = p[2] + s * d[2] - r.o[2], a = x * r.u[0] + y * r.u[1] + z * r.u[2]; if (a < 0 || a > r.Lu) continue;
+        const b = x * r.v[0] + y * r.v[1] + z * r.v[2]; if (b >= 0 && b <= r.Lv) return false;
+      }
+      return true;
+    };
     const rot = (surfAz - 180) * D2R, cr = Math.cos(rot), sr = Math.sin(rot);
     const local = (X, Y, Z) => [X * cr - Y * sr, X * sr + Y * cr, Z];
     // beam: sun.az, sun.el in degrees (azimuth from north, clockwise)
@@ -1170,7 +1181,7 @@
 
   // ------------------------------------------------------------------ EN ISO 52016-1 hourly method
   function Iso52016(zone, wx, opt) {
-    opt = Object.assign({ fw: 0.9, hciDynamic: true, kappaInt: 10000, fSolC: 0.1, fIntC: null, hce: 20, hre: 4.14, hri: 5.13, wind: null, beamFloor: false, shade: null, skySplit: true }, opt || {});
+    opt = Object.assign({ fw: 0.9, hci: "iso", hciDynamic: true, kappaInt: 10000, fSolC: 0.1, fIntC: null, hce: 20, hre: 4.14, hri: 5.13, wind: null, beamFloor: false, shade: null, skySplit: true }, opt || {});
     const H = zone.height || (zone.volume / zone.floorArea);
     const fIntC = opt.fIntC != null ? opt.fIntC : zone.gains && zone.gains.radFrac != null ? 1 - zone.gains.radFrac : 0.4;
     const els = [], dt = 3600;
@@ -1218,6 +1229,9 @@
       return hDoe2(V, x.Rf, hn, x.horiz === "ceil" ? "windward" : "mean", opt.wind.terrain === "station") + opt.hre;
     };
     const hciOf = (x, combo) => x.horiz === "wall" ? 2.5 : x.horiz === "floor" ? (combo & 1 ? 5.0 : 0.7) : (combo & 2 ? 5.0 : 0.7);
+    // opt.hci "iso": the fixed values of EN ISO 52016-1. "tarp": natural convection from the temperature difference between surface and air of the
+    // hour before (Walton, 1983; the default of EnergyPlus). "alamdari": the same after Alamdari & Hammond (1983).
+    const natural = opt.hci !== "iso";
     const combos = opt.hciDynamic ? [0, 1, 2, 3] : [opt.hciFixed || 1];
     // unit responses, cached per convection combination and wind bin
     const ea = new Float64Array(N); ea[ia] = 1;
@@ -1238,6 +1252,7 @@
     const b0 = Int32Array.from(els.map((x) => x.base)), bm = Int32Array.from(els.map((x) => x.base + x.n - 1)), wA = Float64Array.from(els.map((x) => x.area / Atot));
     const sysArr = new Array((41 * 4) << nW).fill(null); // one entry per wind bin, convection case and blinds lowered
     function sysFor(combo, bin, mask) {
+      if (natural) return naturalSys(bin, mask);
       const key = ((bin * 4 + combo) << nW) + mask; let S = sysArr[key]; if (S) return S;
       // lo[k]: conductance between node k - 1 and k; iv[k]: 1 / diagonal after elimination
       const lo = new Float64Array(N), iv = new Float64Array(N), hA = new Float64Array(nE), hR = new Float64Array(nE), he = heRow(bin);
@@ -1253,6 +1268,48 @@
       // responses of Ta and R to a unit of heat put on the air, of internal gains, of sun and of beam on the floor
       const to = (v) => { let qa = v[ia], qr = 0; for (let j = 0; j < nE; j++) { const y = v[bm[j]] * iv[bm[j]]; qa += hA[j] * y; qr += wA[j] * y; } return [S.iaa * qa + S.iar * qr, S.ira * qa + S.irr * qr]; };
       [S.uA, S.uR] = to(ea); [S.iA, S.iR] = to(bInt); [S.sA, S.sR] = to(bSol); [S.bA, S.bR] = to(bBeam);
+      return S;
+    }
+    /* With natural convection only the last node of each chain and the two equations change from hour to hour. The elimination up to that node is
+       kept per wind bin and blinds (dg: diagonal of the inner surface without convection), the rest is done once per hour. */
+    // The correlations are tabulated once over the fourth root of the temperature difference, in which they are almost straight, and read by interpolation.
+    const binOf = opt.wind ? kept(wx, "_windBin", "", () => Uint8Array.from({ length: 8760 }, (_, i) => Math.min(40, Math.round((wx.ws ? wx.ws[i] : 4) / BIN)))) : null; // wind bin of each hour
+    const sqrt = Math.sqrt, areaIn = Float64Array.from(els.map((x) => x.area));
+    const hcA = new Float64Array(nE), HCN = 320, hcTab = natural ? [0, 1, 2].map((kind) => Float64Array.from({ length: HCN + 2 }, (_, k) => {
+      const D = Math.pow(k / 100, 4), blend = (a, b) => Math.pow(Math.pow(a, 6) + Math.pow(b, 6), 1 / 6), c = Math.cbrt(D), L = Math.sqrt(zone.floorArea);
+      if (opt.hci === "tarp") return Math.max(0.1, [1.31, 1.509, 0.76][kind] * c);
+      return Math.max(0.1, kind === 0 ? blend(1.5 * Math.pow(D / H, 0.25), 1.23 * c) : kind === 1 ? blend(1.4 * Math.pow(D / L, 0.25), 1.63 * c) : 0.6 * Math.pow(D / (L * L), 0.2));
+    })) : null;
+    const hcKind = Int8Array.from(els.map((x) => x.horiz === "wall" ? 0 : x.horiz === "floor" ? 1 : 2));
+    function hcNow() { // 0 wall or window; 1 floor, 2 ceiling: heat flowing up (table 1) or down (table 2)
+      const ta = X[ia];
+      for (let j = 0; j < nE; j++) {
+        const dT = X[bm[j]] - ta, q = hcKind[j], s0 = 100 * sqrt(sqrt(dT < 0 ? -dT : dT)), s = s0 < HCN ? s0 : HCN, k = s | 0, t = hcTab[q === 0 ? 0 : (q === 1) === (dT > 0) ? 1 : 2];
+        hcA[j] = areaIn[j] * (t[k] + (s - k) * (t[k + 1] - t[k]));
+      }
+    }
+    function naturalSys(bin, mask) {
+      const key = (bin << nW) + mask; let S = sysArr[key];
+      if (!S) {
+        const lo = new Float64Array(N), iv = new Float64Array(N), hR = new Float64Array(nE), dg = new Float64Array(nE), he = heRow(bin);
+        for (let j = 0; j < nE; j++) {
+          const x = els[j], a = x.area, b = b0[j], m = bm[j]; hR[j] = opt.hri * a;
+          for (let k = b + 1, q = 0; k <= m; k++, q++) lo[k] = a * (q === 0 && x.isWin && (mask & x.wBit) && x.e._hShaded ? x.e._hShaded : x.h[q]);
+          for (let k = b; k <= m; k++) { let d = capD[k] + (k > b ? lo[k] : he[j]) + (k < m ? lo[k + 1] : hR[j]); if (k > b) d -= lo[k] * lo[k] * iv[k - 1]; if (k < m) iv[k] = 1 / d; else dg[j] = d; }
+        }
+        S = sysArr[key] = { lo, iv, hA: hcA, hR, dg, done: -1, d: new Float64Array(N), hour: -1, yA: 0, yR: 0 };
+      }
+      if (S.done !== tick) {
+        S.done = tick; const { iv, hR, dg } = S; let aa = Cint / dt, ar = 0, ra = 0, rr = 1, ga = 0, gr = 0, sa = 0, sr = 0, ba = 0, br = 0;
+        for (let j = 0; j < nE; j++) {
+          const m = bm[j], h = hcA[j], c = iv[m] = 1 / (dg[j] + h), hc = h * c, wc = wA[j] * c;
+          aa += h * (1 - hc); ar -= hc * hR[j]; ra -= wc * h; rr -= wc * hR[j];
+          ga += hc * bInt[m]; gr += wc * bInt[m]; sa += hc * bSol[m]; sr += wc * bSol[m]; ba += hc * bBeam[m]; br += wc * bBeam[m];
+        }
+        const det = 1 / (aa * rr - ar * ra), p = S.iaa = rr * det, q = S.iar = -ar * det, r = S.ira = -ra * det, s = S.irr = aa * det;
+        ga += bInt[ia]; sa += bSol[ia]; ba += bBeam[ia];
+        S.uA = p; S.uR = r; S.iA = p * ga + q * gr; S.iR = r * ga + s * gr; S.sA = p * sa + q * sr; S.sR = r * sa + s * sr; S.bA = p * ba + q * br; S.bR = r * ba + s * br;
+      }
       return S;
     }
     const bFix = new Float64Array(N);
@@ -1280,13 +1337,15 @@
     const solF = Float64Array.from(els.map((x) => x.area * (x.e.aSol || 0)));
     function heRow(b) { if (!heTab[b]) heTab[b] = Float64Array.from(els.map((x) => x.area * heOf(x, b))); return heTab[b]; }
     function prepare(i) {
-      if (opt.hciDynamic) {
+      tick++;
+      if (natural) hcNow();
+      else if (opt.hciDynamic) {
         let c = 0, ta = X[ia];
         for (let k = 0; k < flIdx.length; k++) if (X[flIdx[k]] > ta) { c |= 1; break; }
         for (let k = 0; k < ceIdx.length; k++) if (X[ceIdx[k]] < ta) { c |= 2; break; }
         combo = c;
       } else combo = combos[0];
-      bin = opt.wind ? Math.min(40, Math.round((wx.ws ? wx.ws[i] : 4) / BIN)) : 0;
+      bin = binOf ? binOf[i] : 0;
       sys = sysFor(combo, bin, 0);
       const thE = wx.t[i], dS = dTsky[i], he = heRow(bin);
       for (let k = 0; k < N; k++) bFix[k] = capD[k] * X[k];
@@ -1295,7 +1354,7 @@
         if (he[j] > 0) { bFix[b] += he[j] * thE - skyF[j] * dS; }
         const src = extSrc[j]; if (src) bFix[b] += solF[j] * src[i];
       }
-      forward(sys, ++tick);
+      forward(sys, tick);
       prepared = i;
     }
     const eng = {
@@ -1640,11 +1699,12 @@
     fin05: { label: "Side fins 0.5 m", fins: { depth: 0.5 } },
     box05: { label: "Frame 0.5 m", overhang: { depth: 0.5, ext: 0 }, fins: { depth: 0.5 } },
   };
-  // Room Clima's five changes to EN ISO 52016-1, set here and in the call to Geo.Iso52016 below: wind-driven exterior
+  // Room Clima's six changes to EN ISO 52016-1, set here and in the call to Geo.Iso52016 below: wind-driven exterior
 // convection (wind), angle-dependent glazing transmission (fw: "angle"), transmitted sun on opaque surfaces only
 // (solOnWindows: false, chosen after the EnergyPlus check of the room types, 24 October 2026), and sky long-wave exchange
 // over the square root of the sky view factor (skySplit, as EnergyPlus), with the sky view of a window reduced by its reveal and
-// outdoor shading (skyShade, as EnergyPlus; 22 December 2026, #16). validation/thermal/ tests each one.
+// outdoor shading (skyShade, as EnergyPlus; 22 December 2026, #16), and convection on the inner surfaces from the temperature
+// difference (hci, register run.hci, Alamdari & Hammond 1983; 2 January 2027, #131). validation/thermal/ tests each one.
 const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   const WALL = { depth: 0.35, glass: 0.25 }; // default; glass 10 cm behind the inner face. Override per run with ctx.wall
   const SHADE_LEVELS = { dwelling: ["none", "interior", "exterior"], office: ["none", "interior", "exterior"], school: ["none", "interior", "exterior"] };
@@ -1827,7 +1887,7 @@ const ENGINE = { solOnWindows: false, skySplit: true, skyShade: true };
   function simulate(ctx, c, mode, keepHourly) {
     const { wx, use: u, occ, pres, rho } = ctx, din = mode === "din";
     const zone = Z.buildZone(zoneParams(ctx, c)), shd = shadeOf(ctx, c);
-    const eng = G.Iso52016(zone, wx, Object.assign({ wind: { terrain: RV("run.wind") }, fw: "angle", shade: shd.fc < 1 ? { tau: 0, rho: 0, ratio: shd.fc, dR: shd.dR } : null }, ENGINE, ctx.engineOpt || {}));
+    const eng = G.Iso52016(zone, wx, Object.assign({ wind: { terrain: RV("run.wind") }, fw: "angle", hci: RV("run.hci"), shade: shd.fc < 1 ? { tau: 0, rho: 0, ratio: shd.fc, dR: shd.dR } : null }, ENGINE, ctx.engineOpt || {}));
     const wins = eng.windows(), thr = SHADE_IRR[ctx.useKey];
     const irr = wins.map((w) => G.irradiance(wx, 90, w.azimuth).tot), wthr = wins.map((w) => (shadeSide(wx.lat, w.azimuth) ? thr[0] : thr[1]));
     const othr = wins.map((w) => orientThr(wx.lat, w.azimuth, ctx.useKey)); // default blind control, by facade

@@ -1,12 +1,15 @@
-// Two choices inside the five changes, and the changes that were chosen without the held-out climates, tested on the rooms of ../room-types/ with the
+// Two choices inside the six changes, and the changes that were chosen without the held-out climates, tested on the rooms of ../room-types/ with the
 // same hourly operation. Run through ../room-types/replay.js:  CHOICES=1 [CURVE=energyplus] [SET=holdout] node ../room-types/replay.js
 //   station    the wind of the weather station on the facade, as Room Clima had it until release 0.30, in place of the wind at the height of the facade in a suburb
-//   three      changes 3, 4 and 5 only: the standard's fixed convection and constant 0.9 on the g-value
+//   tarp       change 6 with the correlation that EnergyPlus uses by default (Walton), in place of Alamdari and Hammond
+//   three      changes 3 to 6 only: the standard's fixed convection and constant 0.9 on the g-value
 //   epcurve    the angle curve that EnergyPlus gives each glazing (glazing.json), in place of the one curve of Room Clima
 const fs = require('fs'), path = require('path');
-const ALL = { wind: { terrain: 'suburbs' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: true };
-exports.VARIANTS = process.env.CURVE === 'energyplus' ? { epcurve: ALL }
-  : { station: Object.assign({}, ALL, { wind: { terrain: 'station' } }), three: Object.assign({}, ALL, { wind: null, fw: 0.9 }) };
+const ALL = { wind: { terrain: 'suburbs' }, fw: 'angle', solOnWindows: false, skySplit: true, skyShade: true, hci: 'alamdari' };
+// CHOICES=hci: three descriptions of the convection inside, compared in the calibration climates only
+exports.VARIANTS = process.env.CHOICES === 'hci' ? { hci_iso: Object.assign({}, ALL, { hci: 'iso' }), hci_tarp: Object.assign({}, ALL, { hci: 'tarp' }), hci_alamdari: Object.assign({}, ALL, { hci: 'alamdari' }) }
+  : process.env.CURVE === 'energyplus' ? { epcurve: ALL }
+  : { tarp: Object.assign({}, ALL, { hci: 'tarp' }), station: Object.assign({}, ALL, { wind: { terrain: 'station' } }), three: Object.assign({}, ALL, { wind: null, fw: 0.9 }) };
 // The engine holds one curve. For epcurve a copy of the built engine is written that reads the curve by g-value (the U-value changes it by less than 0.003).
 exports.patch = (build, out) => {
   const J = JSON.parse(fs.readFileSync(path.join(__dirname, 'glazing.json'))), T = {};

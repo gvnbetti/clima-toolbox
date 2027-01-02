@@ -3,15 +3,17 @@
 **Question.** The search chooses among designs that lie close together. Would EnergyPlus choose the same one, and does it agree that they meet the
 targets (issue #15)? The designs are the best as planned, before the robust choice of release 0.24.0.
 
-**Result in short.** It depends on how fast windows and blinds react to the room.
+**Result in short.** Yes, in most cases, and since release 0.32.0 this no longer depends on how fast windows and blinds react.
 
-- **Reacting every 10 minutes:** EnergyPlus agrees. 49 of the 50 designs that meet every target in the app also do so in EnergyPlus. The app's best design is
-  EnergyPlus's best in 4 of 5 cases and fourth in the other. Mean rank correlation 0.84.
-- **Reacting once an hour, as the app calculates:** in the Mannheim offices most designs miss the comfort target. In the south office 5.1 to 5.9 % of the occupied hours lie above
-  the German band, in the corner office 6.8 to 7.3 %, where 5 % is accepted and the app counts 4.2 and 3.8 %. The dwellings in Mannheim (17 of 20 runs) and Bologna and the office in San Francisco meet it.
+- **Meeting the targets.** When EnergyPlus applies the app's rules on its own temperatures, 49 of the 50 designs meet every target, whether windows and blinds react once an hour or every 10 minutes, among them all 48 that do in the app. In the south office in Mannheim
+  only eight different designs meet every target in the app. The ninth misses the daylight target (39.7 %, 40 % asked), in both programs, the tenth the comfort limit (5.05 %, 5 % accepted), in the app only.
+- **The best design.** The app's best is EnergyPlus's best in 4 of 5 cases. In the Bologna dwelling it comes sixth. There the ten designs are equivalent: the one EnergyPlus prefers needs 0.4 kWh/m²a less and has 7 K·h/a more overheating.
+- **The order of all ten** agrees less: mean rank correlation 0.65 to 0.67, from 0.2 to 0.4 in the dwellings to 0.9 and more in the corner office and in San Francisco.
 - **Energy** agrees within 0.3 kWh/m²a on average in every case. In Germany it comes from a second cooled run with the gains of DIN V 18599-10, in the app and in EnergyPlus alike.
 
-So "meets every target" is a close call for offices in Mannheim: it holds when windows and blinds follow the room closely, and not when they lag by an hour.
+**What changed.** Until release 0.31.0 only 31 to 34 of the 50 designs met the targets in EnergyPlus when windows and blinds reacted once an hour, and the app's best design was EnergyPlus's best in 1 of 5 cases. We read this as the effect of slow
+windows. It was largely the model: the app was 0.2 K too cool, and the search picked designs that just met the limit in a room that was too cool. With the convection inside calculated (change 6) the bias is gone, the search picks other designs, and the
+timing matters little. The operation still counts when it cannot react at all: with the app's hourly record imposed, 4 of 10 designs of the corner office meet the targets, with own control all ten.
 
 `results.md` lists every case.
 
@@ -23,14 +25,11 @@ So "meets every target" is a close call for offices in Mannheim: it holds when w
 | Own control, every hour, from the end of the hour before | the same; closest to the app's timing |
 | Own control, every 10 minutes | the same rules, applied at every step: an automatic window, or an attentive occupant |
 
-With the app's operation imposed, only 22 of the 50 designs met the targets. That was mostly a fault of the test: in the corner office the hours above the band fall from 17.4 %
-to 6.8 % as soon as EnergyPlus may open its own windows.
+With the app's operation imposed, 41 of the 50 designs meet the targets. In the corner office the hours above the band fall from 5.4 % to 2.1 % as soon as EnergyPlus may open its own windows.
 
 ## Reading the order
-In Mannheim the ten best designs differ by at most 122 K·h/a and 3.8 kWh/m²a in the app, and their order changes with the operation. They should be read as equivalent; the robust choice (`../../robustness/`) decides
-between such designs by how they do when used differently.
-In Bologna and San Francisco the order does not depend on it (0.92 and 0.67 to 0.68). Nor did it in Phoenix and Ho Chi Minh City (0.78 to 0.89), which were run with release 0.22.0
-(`history/results_0.22.0.md`); there no design meets the targets without cooling.
+The ten best designs of a case differ by at most 98 K·h/a and 3.0 kWh/m²a in the app, in Bologna by 37 K·h/a and 0.9 kWh/m²a. Where they are that close, their order carries little information and they should be read as equivalent. The robust choice
+(`../../robustness/`) decides between such designs by how they do when used differently. Phoenix and Ho Chi Minh City were run with release 0.22.0 only (`history/results_0.22.0.md`); there no design meets the targets without cooling.
 
 ## Method
 1. `dump.js` takes the ten best designs of each case from the full enumeration in `../../search/` (priority Balanced; designs with identical results counted once).
@@ -53,4 +52,4 @@ node dump.js && (cd ../cooling && STUDY=near_optimal MODES=heat,cool,energy pyth
 node control.js && for c in hour end step; do CONTROL=$c python3 ep_control.py; done
 python3 analyse.py
 ```
-**Run.** 1 January 2027, release 0.31.0 (wind at the facade). The run of the same day with release 0.29.0 is in `history/results_0.30.0.md`: the same 22 designs with the app's operation and 49 every 10 minutes, 29 to 32 instead of 31 to 34 once an hour. The run of 22 December 2026 (release 0.22.0, six facades, the wall U-values of that time) is in `history/`; its results were alike.
+**Run.** 2 January 2027, release 0.32.0 (convection inside). The run of 1 January with release 0.31.0 is in `history/results_0.31.0.md`. The run of the same day with release 0.29.0 is in `history/results_0.30.0.md`: the same 22 designs with the app's operation and 49 every 10 minutes, 29 to 32 instead of 31 to 34 once an hour. The run of 22 December 2026 (release 0.22.0, six facades, the wall U-values of that time) is in `history/`; its results were alike.

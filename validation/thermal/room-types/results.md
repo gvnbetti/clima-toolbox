@@ -8,99 +8,97 @@ Free-running hourly operative temperature, app minus EnergyPlus: RMSE, mean bias
 
 | Group | Rooms | Hourly RMSE (K) | Bias (K) | Annual maximum (K) | Degree-hours > 26 °C | EnergyPlus mean (K·h) | Heating need | EnergyPlus mean (kWh/m²a) |
 |---|---|---|---|---|---|---|---|---|
-| all | 432 | 0.46 | -0.20 | -0.57 | -4 % | 22,794 | +2 % | 13.0 |
-| Mannheim | 72 | 0.44 | -0.13 | -0.56 | -10 % | 2,524 | +1 % | 39.0 |
-| Bologna | 72 | 0.49 | -0.20 | -0.50 | -7 % | 9,283 | +2 % | 29.0 |
-| San Francisco | 72 | 0.44 | -0.21 | -0.69 | -28 % | 743 | +2 % | 7.5 |
-| Phoenix | 72 | 0.50 | -0.21 | -0.55 | -3 % | 35,892 | +6 % | 2.3 |
-| Dubai | 72 | 0.46 | -0.26 | -0.63 | -4 % | 48,077 | n/a | 0.0 |
-| Ho Chi Minh City | 72 | 0.45 | -0.21 | -0.50 | -5 % | 40,244 | n/a | 0.0 |
-| office | 216 | 0.45 | -0.09 | -0.57 | -5 % | 12,130 | +1 % | 16.2 |
-| dwelling | 216 | 0.47 | -0.31 | -0.57 | -4 % | 33,458 | +3 % | 9.8 |
-| cellular | 144 | 0.47 | -0.22 | -0.45 | -4 % | 23,339 | +1 % | 7.1 |
-| corner | 144 | 0.47 | -0.27 | -0.61 | -6 % | 23,124 | +2 % | 13.5 |
-| corner top | 144 | 0.45 | -0.12 | -0.65 | -3 % | 21,918 | +2 % | 18.3 |
+| all | 432 | 0.33 | -0.01 | -0.15 | -1 % | 22,770 | -1 % | 12.9 |
+| Mannheim | 72 | 0.34 | +0.02 | -0.12 | -3 % | 2,505 | -0 % | 39.0 |
+| Bologna | 72 | 0.37 | -0.03 | -0.06 | -2 % | 9,261 | +0 % | 28.9 |
+| San Francisco | 72 | 0.35 | -0.03 | -0.23 | -15 % | 735 | -4 % | 7.4 |
+| Phoenix | 72 | 0.36 | +0.02 | -0.13 | -1 % | 35,863 | -4 % | 2.3 |
+| Dubai | 72 | 0.28 | -0.03 | -0.24 | -1 % | 48,045 | n/a | 0.0 |
+| Ho Chi Minh City | 72 | 0.28 | +0.00 | -0.11 | -1 % | 40,211 | n/a | 0.0 |
+| office | 216 | 0.36 | +0.08 | -0.17 | -2 % | 12,114 | -2 % | 16.1 |
+| dwelling | 216 | 0.31 | -0.09 | -0.12 | -1 % | 33,426 | +1 % | 9.7 |
+| cellular | 144 | 0.34 | -0.01 | -0.05 | -1 % | 23,314 | -1 % | 7.1 |
+| corner | 144 | 0.32 | -0.06 | -0.18 | -2 % | 23,089 | -0 % | 13.4 |
+| corner top | 144 | 0.34 | +0.05 | -0.22 | -0 % | 21,906 | -1 % | 18.3 |
 
 ### Ranking and regret within each group of six designs (same climate, use, room position, facade)
 
-- Overheating: rank correlation 0.983 on average, lowest 0.829 (72 groups); same least-overheating design in 69 of 72 groups.
-- Where the choices differ (3 groups), EnergyPlus gives the app's choice 8 K·h more above 26 °C on average (largest 16 K·h), 0 % of the spread between the best and the worst of the six designs (largest 1 %).
-  - San Francisco, office, corner top, west: app picks design 0, EnergyPlus design 5; regret 16 K·h (0 K·h for the best), 1 % of the spread
+- Overheating: rank correlation 0.979 on average, lowest 0.829 (72 groups); same least-overheating design in 71 of 72 groups.
+- Where the choices differ (1 groups), EnergyPlus gives the app's choice 5 K·h more above 26 °C on average (largest 5 K·h), 0 % of the spread between the best and the worst of the six designs (largest 0 %).
   - San Francisco, dwelling, corner top, west: app picks design 0, EnergyPlus design 5; regret 5 K·h (0 K·h for the best), 0 % of the spread
-  - San Francisco, dwelling, cellular, south: app picks design 4, EnergyPlus design 5; regret 4 K·h (0 K·h for the best), 0 % of the spread
-- Heating need: rank correlation 0.986 on average, lowest 0.886 (45 groups with heating); same lowest-heating design in 45 of 45 groups.
-- Heated runs: hourly operative temperature RMSE 0.41 K.
+- Heating need: rank correlation 0.989 on average, lowest 0.941 (45 groups with heating); same lowest-heating design in 45 of 45 groups.
+- Heated runs: hourly operative temperature RMSE 0.27 K.
 
 ### Largest hourly differences
 
-- phoenix_dwelling_cellular_180_3: RMSE 0.76 K, bias -0.65 K; design 3
-- bologna_dwelling_cellular_270_4: RMSE 0.73 K, bias -0.61 K; design 4
-- phoenix_office_cellular_180_3: RMSE 0.72 K, bias -0.64 K; design 3
-- phoenix_office_corner_top_180_0: RMSE 0.71 K, bias +0.53 K; design 0
-- phoenix_dwelling_corner_180_1: RMSE 0.68 K, bias -0.61 K; design 1
+- phoenix_office_corner_top_180_0: RMSE 0.67 K, bias +0.54 K; design 0
+- mannheim_office_corner_180_4: RMSE 0.64 K, bias +0.37 K; design 4
+- mannheim_office_corner_top_180_4: RMSE 0.64 K, bias +0.38 K; design 4
+- ho_chi_minh_city_office_corner_top_180_0: RMSE 0.63 K, bias +0.44 K; design 0
+- phoenix_office_cellular_270_2: RMSE 0.59 K, bias +0.39 K; design 2
 
 ### Each change to EN ISO 52016-1 on these rooms
 
-Each variant of the engine runs the same rooms with the same hourly operation that EnergyPlus receives (`replay.js`). With all five changes, the replay reproduces the app's own run within 0.1 K hourly RMSE in every room; the small rest comes from the run-up (1 January repeated until settled), which the app runs under its own control.
+Each variant of the engine runs the same rooms with the same hourly operation that EnergyPlus receives (`replay.js`). With all six changes, the replay reproduces the app's own run within 0.1 K hourly RMSE in every room; the small rest comes from the run-up (1 January repeated until settled), which the app runs under its own control.
 
 | Engine | Hourly RMSE (K) | Bias (K) | Degree-hours > 26 °C | Heating need | Rank correlation, overheating | Same least-overheating design | Mean regret (K·h) |
 |---|---|---|---|---|---|---|---|
-| EN ISO 52016-1 as written | 0.71 | -0.58 | -10 % | +11 % | 0.963 | 64 of 72 | 31 |
-| + (1) wind-driven exterior convection | 0.73 | -0.62 | -8 % | +13 % | 0.977 | 64 of 72 | 31 |
-| + (2) angle-dependent glazing transmission | 0.73 | -0.62 | -10 % | +11 % | 0.972 | 64 of 72 | 31 |
-| + (3) transmitted sun on opaque surfaces only | 0.68 | -0.54 | -9 % | +10 % | 0.963 | 64 of 72 | 31 |
-| + (4) sky long-wave over the root of the sky view | 0.64 | -0.48 | -9 % | +8 % | 0.964 | 64 of 72 | 31 |
-| + (5) sky view of the window reduced by reveal and shading | 0.64 | -0.49 | -9 % | +8 % | 0.967 | 65 of 72 | 31 |
-| Changes 1 to 4 (Room Clima until release 0.21) | 0.54 | -0.37 | -6 % | +6 % | 0.982 | 67 of 72 | 13 |
-| Room Clima settings (1 to 5) | 0.46 | -0.20 | -4 % | +2 % | 0.983 | 69 of 72 | 8 |
+| EN ISO 52016-1 as written | 0.70 | -0.57 | -9 % | +11 % | 0.960 | 64 of 72 | 31 |
+| + (1) wind-driven exterior convection | 0.72 | -0.61 | -8 % | +13 % | 0.974 | 64 of 72 | 31 |
+| + (2) angle-dependent glazing transmission | 0.73 | -0.61 | -10 % | +11 % | 0.969 | 64 of 72 | 31 |
+| + (3) transmitted sun on opaque surfaces only | 0.67 | -0.53 | -9 % | +10 % | 0.961 | 64 of 72 | 31 |
+| + (4) sky long-wave over the root of the sky view | 0.63 | -0.48 | -9 % | +8 % | 0.963 | 64 of 72 | 31 |
+| + (5) sky view of the window reduced by reveal and shading | 0.64 | -0.48 | -9 % | +8 % | 0.966 | 65 of 72 | 31 |
+| + (6) convection inside from the temperature difference | 0.56 | -0.40 | -6 % | +8 % | 0.960 | 66 of 72 | 26 |
+| Changes 1 to 5 (release 0.31.0) | 0.46 | -0.20 | -4 % | +2 % | 0.978 | 69 of 72 | 8 |
+| Room Clima settings (1 to 6) | 0.33 | -0.01 | -1 % | -1 % | 0.979 | 71 of 72 | 5 |
 
 ## Held-out climates (576 rooms)
 
 | Group | Rooms | Hourly RMSE (K) | Bias (K) | Annual maximum (K) | Degree-hours > 26 °C | EnergyPlus mean (K·h) | Heating need | EnergyPlus mean (kWh/m²a) |
 |---|---|---|---|---|---|---|---|---|
-| all | 576 | 0.51 | -0.22 | -0.53 | -6 % | 12,675 | +2 % | 47.1 |
-| Miami | 72 | 0.40 | -0.20 | -0.55 | -6 % | 26,272 | n/a | 0.1 |
-| Tampa | 72 | 0.45 | -0.25 | -0.54 | -7 % | 20,567 | +15 % | 1.1 |
-| New Delhi | 72 | 0.49 | -0.18 | -0.37 | -3 % | 37,051 | +21 % | 0.6 |
-| Denver | 72 | 0.59 | -0.30 | -0.81 | -11 % | 6,668 | +3 % | 35.6 |
-| Chicago | 72 | 0.52 | -0.23 | -0.55 | -11 % | 5,203 | +2 % | 56.3 |
-| Montreal | 72 | 0.52 | -0.20 | -0.54 | -11 % | 3,548 | +1 % | 70.9 |
-| Vancouver | 72 | 0.41 | -0.14 | -0.47 | -15 % | 1,347 | +1 % | 38.5 |
-| Yellowknife | 72 | 0.68 | -0.27 | -0.42 | -15 % | 742 | +1 % | 174.0 |
-| office | 288 | 0.49 | -0.10 | -0.53 | -7 % | 7,040 | +1 % | 55.3 |
-| dwelling | 288 | 0.53 | -0.34 | -0.53 | -5 % | 18,310 | +2 % | 38.9 |
-| cellular | 192 | 0.52 | -0.24 | -0.40 | -6 % | 13,112 | +1 % | 30.8 |
-| corner | 192 | 0.50 | -0.26 | -0.58 | -7 % | 12,971 | +2 % | 49.3 |
-| corner top | 192 | 0.50 | -0.17 | -0.61 | -5 % | 11,941 | +2 % | 61.3 |
+| all | 576 | 0.39 | -0.05 | -0.16 | -2 % | 12,649 | +1 % | 47.1 |
+| Miami | 72 | 0.25 | +0.01 | -0.16 | -2 % | 26,215 | n/a | 0.1 |
+| Tampa | 72 | 0.30 | -0.04 | -0.25 | -2 % | 20,525 | +1 % | 1.1 |
+| New Delhi | 72 | 0.35 | +0.04 | -0.02 | -0 % | 37,012 | +1 % | 0.6 |
+| Denver | 72 | 0.45 | -0.14 | -0.38 | -6 % | 6,650 | +1 % | 35.5 |
+| Chicago | 72 | 0.40 | -0.08 | -0.20 | -5 % | 5,179 | +0 % | 56.2 |
+| Montreal | 72 | 0.42 | -0.05 | -0.15 | -5 % | 3,531 | +1 % | 70.8 |
+| Vancouver | 72 | 0.34 | +0.01 | -0.06 | -8 % | 1,344 | -1 % | 38.4 |
+| Yellowknife | 72 | 0.59 | -0.14 | -0.06 | -5 % | 737 | +1 % | 174.0 |
+| office | 288 | 0.39 | +0.05 | -0.18 | -3 % | 7,022 | +0 % | 55.2 |
+| dwelling | 288 | 0.38 | -0.14 | -0.14 | -2 % | 18,276 | +1 % | 38.9 |
+| cellular | 192 | 0.39 | -0.05 | -0.03 | -2 % | 13,086 | +1 % | 30.7 |
+| corner | 192 | 0.37 | -0.08 | -0.19 | -3 % | 12,938 | +1 % | 49.2 |
+| corner top | 192 | 0.40 | -0.02 | -0.25 | -1 % | 11,924 | +1 % | 61.3 |
 
 ### Ranking and regret within each group of six designs (same climate, use, room position, facade)
 
-- Overheating: rank correlation 0.990 on average, lowest 0.886 (96 groups); same least-overheating design in 95 of 96 groups.
-- Where the choices differ (1 groups), EnergyPlus gives the app's choice 0 K·h more above 26 °C on average (largest 0 K·h), 0 % of the spread between the best and the worst of the six designs (largest 0 %).
-  - Vancouver, dwelling, cellular, south: app picks design 1, EnergyPlus design 5; regret 0 K·h (0 K·h for the best), 0 % of the spread
-- Heating need: rank correlation 0.994 on average, lowest 0.898 (79 groups with heating); same lowest-heating design in 76 of 79 groups.
-- Where the choices differ (3 groups), EnergyPlus gives the app's choice 0.0 kWh/m²a more heating on average (largest 0.0 kWh/m²a), 0 % of the spread of the six designs.
-- Heated runs: hourly operative temperature RMSE 0.36 K.
+- Overheating: rank correlation 0.990 on average, lowest 0.886 (96 groups); same least-overheating design in 96 of 96 groups.
+- Heating need: rank correlation 0.995 on average, lowest 0.829 (79 groups with heating); same lowest-heating design in 75 of 79 groups.
+- Where the choices differ (4 groups), EnergyPlus gives the app's choice 0.1 kWh/m²a more heating on average (largest 0.3 kWh/m²a), 0 % of the spread of the six designs.
+- Heated runs: hourly operative temperature RMSE 0.25 K.
 
 ### Largest hourly differences
 
-- yellowknife_dwelling_cellular_270_4: RMSE 0.97 K, bias -0.57 K; design 4
-- yellowknife_dwelling_cellular_270_2: RMSE 0.95 K, bias -0.30 K; design 2
-- yellowknife_dwelling_cellular_270_5: RMSE 0.93 K, bias -0.36 K; design 5
-- yellowknife_office_corner_top_180_4: RMSE 0.89 K, bias +0.16 K; design 4
-- new_delhi_office_corner_top_180_0: RMSE 0.89 K, bias +0.74 K; design 0
+- yellowknife_office_corner_180_4: RMSE 0.93 K, bias +0.41 K; design 4
+- yellowknife_office_corner_top_180_4: RMSE 0.87 K, bias +0.32 K; design 4
+- new_delhi_office_corner_top_180_0: RMSE 0.87 K, bias +0.74 K; design 0
+- yellowknife_dwelling_cellular_270_2: RMSE 0.85 K, bias -0.19 K; design 2
+- yellowknife_dwelling_cellular_270_4: RMSE 0.84 K, bias -0.39 K; design 4
 
 ### Each change to EN ISO 52016-1 on these rooms
 
-Each variant of the engine runs the same rooms with the same hourly operation that EnergyPlus receives (`replay.js`). With all five changes, the replay reproduces the app's own run within 0.1 K hourly RMSE in every room; the small rest comes from the run-up (1 January repeated until settled), which the app runs under its own control.
+Each variant of the engine runs the same rooms with the same hourly operation that EnergyPlus receives (`replay.js`). With all six changes, the replay reproduces the app's own run within 0.1 K hourly RMSE in every room; the small rest comes from the run-up (1 January repeated until settled), which the app runs under its own control.
 
 | Engine | Hourly RMSE (K) | Bias (K) | Degree-hours > 26 °C | Heating need | Rank correlation, overheating | Same least-overheating design | Mean regret (K·h) |
 |---|---|---|---|---|---|---|---|
-| EN ISO 52016-1 as written | 0.78 | -0.60 | -13 % | +7 % | 0.975 | 95 of 96 | 0 |
-| + (1) wind-driven exterior convection | 0.84 | -0.69 | -11 % | +7 % | 0.989 | 95 of 96 | 0 |
-| + (2) angle-dependent glazing transmission | 0.78 | -0.62 | -14 % | +7 % | 0.978 | 95 of 96 | 0 |
-| + (3) transmitted sun on opaque surfaces only | 0.74 | -0.56 | -12 % | +7 % | 0.977 | 95 of 96 | 0 |
-| + (4) sky long-wave over the root of the sky view | 0.70 | -0.50 | -12 % | +6 % | 0.978 | 95 of 96 | 0 |
-| + (5) sky view of the window reduced by reveal and shading | 0.70 | -0.51 | -12 % | +6 % | 0.978 | 95 of 96 | 0 |
-| Changes 1 to 4 (Room Clima until release 0.21) | 0.60 | -0.40 | -8 % | +4 % | 0.992 | 95 of 96 | 0 |
-| Room Clima settings (1 to 5) | 0.51 | -0.22 | -6 % | +2 % | 0.990 | 95 of 96 | 0 |
+| EN ISO 52016-1 as written | 0.77 | -0.60 | -13 % | +7 % | 0.975 | 95 of 96 | 0 |
+| + (1) wind-driven exterior convection | 0.83 | -0.68 | -11 % | +7 % | 0.987 | 95 of 96 | 0 |
+| + (2) angle-dependent glazing transmission | 0.77 | -0.62 | -14 % | +7 % | 0.978 | 95 of 96 | 0 |
+| + (3) transmitted sun on opaque surfaces only | 0.74 | -0.55 | -12 % | +7 % | 0.976 | 95 of 96 | 0 |
+| + (4) sky long-wave over the root of the sky view | 0.70 | -0.49 | -11 % | +6 % | 0.978 | 95 of 96 | 0 |
+| + (5) sky view of the window reduced by reveal and shading | 0.70 | -0.50 | -11 % | +6 % | 0.978 | 95 of 96 | 0 |
+| + (6) convection inside from the temperature difference | 0.64 | -0.44 | -9 % | +6 % | 0.974 | 96 of 96 | 0 |
+| Changes 1 to 5 (release 0.31.0) | 0.50 | -0.22 | -6 % | +2 % | 0.990 | 95 of 96 | 0 |
+| Room Clima settings (1 to 6) | 0.39 | -0.05 | -2 % | +1 % | 0.990 | 96 of 96 | 0 |
