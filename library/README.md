@@ -46,6 +46,8 @@ One year of one room, 72 rooms of the validation, one core of an Intel Xeon at 2
 | Node 22 | 8.7 ms (7.4 to 16.5) | 193 times | 74 times |
 | A window of a size or direction not seen before | 39 ms | 41 times | 16 times |
 
+The equations are solved along the chain of nodes of each wall and window. Setting up and eliminating the full matrix every hour takes 187 ms for the same result (`solver.mjs`).
+
 Sun, irradiance and the shading of each window are kept with the weather object, so pass the same object for every variant. EnergyPlus does more in its time: it calculates heat conduction in finer steps, and it includes the start of the program (0.2 s) and its output.
 
 ## The standard and the six changes
