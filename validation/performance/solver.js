@@ -1,4 +1,4 @@
-// What the solution method is worth: one year of one room with the app's solution along the chains (room/src/core.js) against the plain way to solve the
+// What the solution method is worth: one year of one room with the app's solution along the chains (clima-thermal) against the plain way to solve the
 // equations of EN ISO 52016-1, which sets up the full matrix of all nodes every hour and eliminates it (Gauss, partial pivoting, typed arrays). Same engine, same
 // rooms, same process; the plain way is patched into a copy of the built worker. With the convection inside calculated every hour the matrix changes every hour, so no
 // inverse can be stored. Every sixth room of thermal/room-types/ (72 rooms), free-running and heated, median of REP after a warm-up. The sums printed must agree.

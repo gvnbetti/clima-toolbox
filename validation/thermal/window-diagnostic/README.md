@@ -18,7 +18,7 @@ six window geometries (`diag_cases.py`):
 | Reveal and frame, frame absorbs no sun | frame solar absorptance 0, as in the room study (`room-types/ep_run.py`) |
 
 EnergyPlus 25.2 (U.S. Department of Energy, 2025) models the reveal as shading surfaces around the glass and the frame
-as an opaque subsurface with the window's U-value. The app engine models the reveal with the shading of `shade.js`
+as an opaque subsurface with the window's U-value. The app engine models the reveal with the shading of `shading.js` of clima-thermal
 and the frame as an opaque share of the window that transmits no sun. EnergyPlus also reports the sun transmitted
 through the glass and the part of it absorbed at the inside faces of the opaque surfaces. All variants of the
 engine (as written, changes 1 to 4 and 6 each alone, changes 1 to 5, all six) run on every case. Change 5 (the sky view of the window reduced by its

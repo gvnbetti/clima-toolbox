@@ -1,7 +1,8 @@
 # Thermal model
 
 **What is checked.** The hourly room model of Room Clima: EN ISO 52016-1 (ISO, 2017; hourly method) with six changes,
-written in JavaScript (`room/src/core.js`, `Iso52016`). The reference is EnergyPlus 25.2 (Crawley et al., 2001; U.S.
+in JavaScript. It is based on the standard and is not an implementation of it. Since 2 January 2027 it is a library of its own,
+[clima-thermal](https://github.com/gvnbetti/clima-thermal), which Room Clima uses (`room/vendor/`). The reference is EnergyPlus 25.2 (Crawley et al., 2001; U.S.
 Department of Energy, 2025). EnergyPlus itself is first checked against ASHRAE Standard 140 (ASHRAE, 2020a).
 
 **Result in short.**

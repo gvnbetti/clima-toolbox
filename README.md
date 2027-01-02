@@ -32,12 +32,14 @@ micro/        Micro Clima (single built file)
 budget/       Clima Budget (index.html, app.js, guide.js, core.js: the calculation; data/reference.js written by mkdata.py,
               data/verification.js written by validation/clima-budget/verify.js; DATA-NOTICE.md)
 room/         Room Clima
-  src/          register.js (every constant with source and status), core.js (engine), shell.html, page.html,
+  src/          register.js (every constant with source and status), core.js (daylight, rules, search), shell.html, page.html,
                 wxdata.line (bundled weather)
   build.py      assembles build/index.html and build/worker.js
   index.html    short address: climatoolbox.org/room/ opens build/
   build/        built app as published
   edits/        scripted edits used to make each phase (history of changes)
+  vendor/       clima-thermal, the thermal engine: a library of its own, https://github.com/gvnbetti/clima-thermal. To change
+                the engine, change it there, run its validation, and copy its dist/ here (clima-thermal.sha256 names the file)
   tests/        Node harness (h16.js) and checks; pw/ browser tests (Playwright, headless Chrome)
 shared/ui/    the new design: ui.css (type, spacing, lines), fonts, tour.js ("Quick tour": the steps of every tool), export.js (saves any drawing as SVG or PNG with title,
               unit, scale, key, filters and source). In use on the home page and in Macro Clima

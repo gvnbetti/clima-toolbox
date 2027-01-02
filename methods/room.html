@@ -62,7 +62,7 @@ transfer through the building elements, ventilation and heating or cooling syste
 </tr>
 <tr>
 <td>Room heat balance</td>
-<td>Hourly EN ISO 52016-1 method, with a single thermal zone and calculation nodes for each building element.</td>
+<td>A model based on the hourly method of EN ISO 52016-1, but not an implementation of the standard: six changes bring it closer to EnergyPlus (see Room settings). A library of its own, <a href="https://github.com/gvnbetti/clima-thermal">clima-thermal</a>. Single thermal zone and calculation nodes for each building element.</td>
 <td>EN ISO 52016-1 (ISO, 2017); validation against ASHRAE Standard 140 (ASHRAE, 2020a) and EnergyPlus (Crawley et al., 2001)</td>
 </tr>
 <tr>
@@ -92,7 +92,7 @@ transfer through the building elements, ventilation and heating or cooling syste
 </tr>
 <tr>
 <td>Internal gains and schedules</td>
-<td>DIN 4108-2, clause 8.4.2: 100 Wh/m² per day for residential spaces and 144 Wh/m² per day for non-residential spaces. Used for comfort, for the question whether a room needs cooling and for the design cooling load. Energy uses the same gains outside Germany. For projects in Germany, energy comes from a run of its own with the gains of DIN V 18599-10 (DIN, 2018): 73 Wh/m² per day in offices, 120 in classrooms, 90 in dwellings, spread over the same hours.</td>
+<td>DIN 4108-2, clause 8.4.2: 100 Wh/m² per day for residential spaces and 144 Wh/m² per day for non-residential spaces. Used for comfort, for the question whether a room needs cooling and for the design cooling load. Energy uses the same gains outside Germany. For projects in Germany, energy comes from a run of its own with the gains of DIN V 18599-10 (DIN, 2018): 73 Wh/m² per day in offices, 120 in classrooms, 90 in dwellings, spread over the same hours. Half of the gains go to the air and half to the surfaces as radiation; the check after DIN 4108-2 counts them all to the air, as the standard says.</td>
 <td>DIN 4108-2 (DIN, 2013); DIN V 18599-10 (DIN, 2018); validation/thermal/din-weather/</td>
 </tr>
 <tr>

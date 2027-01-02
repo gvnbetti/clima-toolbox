@@ -1,6 +1,6 @@
 # Run time against EnergyPlus and Radiance
 
-**What is checked.** How long Room Clima's thermal model (`room/src/core.js`, `Iso52016`) and daylight model
+**What is checked.** How long Room Clima's thermal model ([clima-thermal](https://github.com/gvnbetti/clima-thermal), `Iso52016`) and daylight model
 (`Daylight`, `DaySweep`) take, against EnergyPlus 25.2 (Crawley et al., 2001; U.S. Department of Energy, 2025) and
 Radiance 6.0a (Ward, 1994) on the same rooms, with the same models and settings as the accuracy studies in
 `thermal/room-types/` and `daylight/`. Everything runs on one machine, one core per process.
